@@ -490,3 +490,12 @@ fell from 32.5 s to 7.2 s and the gate from 233 s to 213 s. Only typescript-esli
 dependency-cruiser load the API, so they stay on 6; TypeScript 7 goes in as an `ts7` alias, and npm's bin-link order decides
 that `tsc` is 7, which adoption must check. Owner question: move house-style's `tsc` to 7 or not? Nothing that ships
 changed. The board was not updated because brief-board was not available in this session. See [the brief](briefs/done/51-spike-typescript-7-for-tsc.md).
+
+## [2026-11-30] blocked | ui-sdk research, parked until it settles
+
+The owner asked whether Vercel's ui-sdk should replace Base UI across the estate, with full use of its features in
+scope. Verdict: not now. It was `0.1.0-beta.20` with 20 betas in 18 days, and a full adoption came to about 80 to 95
+briefs for small gains; its agent bridge has no consumer in the estate. The page is
+[ui-sdk-2026-11-30.md](wiki/ui-sdk-2026-11-30.md). The follow-up waits in
+[todos/blocked/](todos/blocked/revisit-ui-sdk-once-it-settles.md) until ui-sdk ships 1.0 or its work lands in Base UI.
+The Base UI decision stands. Nothing outside the corpus changed.
