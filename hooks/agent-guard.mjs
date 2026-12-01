@@ -1,44 +1,9 @@
 #!/usr/bin/env node
-// agent-guard.mjs - the PreToolUse hook of the workflow agents. It turns the
-// builders' hard rules into blocks a prompt can't talk its way past.
-//
-//   node agent-guard.mjs <mode>     (Claude Code sends the event on stdin)
-//
-// Modes:
-//   builder      no git push, no --no-verify (or git commit -n), no pkill,
-//                killall or pgrep -f, no docker builds, no .env file read or
-//                written, and kill <pid> only for a process whose working
-//                folder sits under a folder this agent worked in
-//   capturer     the builder's rules, no git command that changes a
-//                checkout, and the Write tool only inside a folder marked
-//                with .screen-capturer-out that is outside any git checkout
-//   audit        Bash is read only: an allowlist of commands, no redirect
-//                into a file, and the read-only brief-board verbs
-//   owner-steps  audit's rules, plus the read-only `node cli.ts` verbs
-//
-// A block exits 2 with the reason on stderr, which Claude Code shows the
-// agent. Anything else exits 0. Self-contained (no sibling imports), so the
-// installer copies this one file. Zero dependencies.
-//
-// The kill gate keeps, per agent, the folders it has worked in: the git
-// checkout (or, outside one, the folder) of each `cd`, `git -C`, `--prefix`
-// and `mkdir` target, and of each file it edits or writes. Broad folders
-// (the home or temp folder, their direct children, a folder of checkouts)
-// are never kept. The list lives in <temp>/agent-guard/<agent id>.roots, or
-// under AGENT_GUARD_STATE when that is set.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, sep } from "node:path";
 
-// ---------------------------------------------------------------- shell reader
 
-/**
- * Splits a bash command into simple commands, nested ones included ($(...),
- * backticks, <(...)). Each is { words, dyn, redirects }: the words with
- * their quotes removed, which of them came from an expansion, and the
- * redirects with their targets. Heredoc bodies are skipped, never read as
- * commands.
- */
 export function parseShell(src) {
   const out = [];
   lex(src, 0, null, out);
@@ -214,17 +179,11 @@ function lex(src, start, term, out) {
   return i;
 }
 
-// ------------------------------------------------------------ command shapes
 
 const KEYWORDS = new Set(["!", "{", "}", "if", "then", "else", "elif", "fi", "do", "done", "while", "until", "esac", "coproc"]);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
-/**
- * The commands a bash line runs, wrappers (sudo, env, timeout, nohup,
- * xargs ...) peeled off and `bash -c`, `sh -c` and `eval` strings read as
- * commands too. Each is { prog, argv, dyn, redirects, viaXargs }.
- */
 export function commandsOf(src, seen = 0) {
   const result = [];
   for (const raw of parseShell(src)) {
@@ -283,7 +242,6 @@ export function commandsOf(src, seen = 0) {
   return result;
 }
 
-/** git's subcommand after its global options, and the words after it. */
 export function gitSub(argv) {
   let k = 1;
   while (k < argv.length && argv[k].startsWith("-")) {
@@ -296,7 +254,6 @@ export function gitSub(argv) {
 const ENV_BASE = /^\.env($|[.\-_*?[]|rc$)/;
 const ENV_OK = /^\.env\.(example|sample|template)$/;
 
-/** True when a word names a .env file (not .env.example, not process.env). */
 export function isEnvPath(word) {
   if (typeof word !== "string" || !word) return false;
   const candidates = [word, ...word.split(/[=:,]/).slice(1)];
@@ -309,8 +266,6 @@ export function isEnvPath(word) {
 
 const EXCLUDE = /^--(exclude|exclude-dir|exclude-from|ignore|ignore-file|ignore-pattern)$/;
 
-/** A word that names a .env file, leaving out exclude and ignore values
- * (`rsync --exclude .env`, `rg --ignore-file=.env` keep the file out). */
 function namedEnvFile(argv) {
   for (let k = 0; k < argv.length; k++) {
     const a = argv[k];
@@ -324,7 +279,6 @@ function namedEnvFile(argv) {
   return false;
 }
 
-// ------------------------------------------------------------------- rules
 
 const NO_ENV = "never read, copy, print or edit a .env file; name a variable by its file and key instead";
 const GIT_CHANGES_CHECKOUT = new Set([
@@ -438,7 +392,6 @@ const under = (p, root) => {
   return a === b || a.startsWith(b.endsWith(sep) ? b : b + sep);
 };
 
-// Read-only Bash, for the auditor and the owner-steps compiler.
 const RO_PROGS = new Set([
   "cat", "head", "tail", "wc", "ls", "find", "grep", "egrep", "fgrep", "rg", "sed", "awk", "sort", "uniq", "cut",
   "tr", "diff", "cmp", "file", "stat", "jq", "readlink", "realpath", "basename", "dirname", "echo", "printf",
@@ -531,7 +484,6 @@ function gitReadOnly(argv) {
   return null;
 }
 
-// ------------------------------------------------------- roots (kill gate)
 
 function stateFile(event) {
   const dir = process.env.AGENT_GUARD_STATE || join(tmpdir(), "agent-guard");
@@ -549,13 +501,10 @@ function gitTop(dir) {
   }
 }
 
-/** The home or temp folder, or a folder above one of them. */
 function wideOrAbove(d) {
   return [homedir(), tmpdir()].map(real).some((wide) => d === wide || wide.startsWith(d.endsWith(sep) ? d : d + sep));
 }
 
-/** Too wide for a folder outside any checkout: also a direct child of home
- * or temp (a session's shared scratch), or a folder of checkouts. */
 function tooBroad(dir) {
   const d = real(dir);
   if (wideOrAbove(d)) return true;
@@ -613,7 +562,6 @@ function recalled(event) {
   }
 }
 
-// ------------------------------------------------------- the capturer's fence
 
 export const CAPTURE_MARKER = ".screen-capturer-out";
 
@@ -633,11 +581,9 @@ function captureWriteRule(file, cwd) {
   return null;
 }
 
-// --------------------------------------------------------------------- main
 
 const MODES = new Set(["builder", "capturer", "audit", "owner-steps"]);
 
-/** The reason to block this event, or null to let it run. */
 export function decide(mode, event) {
   if (!MODES.has(mode)) return null;
   const tool = event.tool_name;

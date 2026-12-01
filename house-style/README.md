@@ -382,10 +382,8 @@ repo's own go after the house config in its array. ESLint replaces a rule's
 options rather than merging them, so a repo that sets its own
 `no-restricted-syntax` spreads the exported `restrictedSyntax` first. A repo
 that starts a rule as a warning (`n/no-process-env` before its server moves
-every read into `config.ts`) sets it in its own block, with a dated comment
-that says what turns it back, never a brief number: `// A warning for now
-(2026-11-11): these files still read the environment themselves. When the
-server takes its settings from config.ts, this goes.`
+every read into `config.ts`) sets it in its own block, and a corpus todo says what
+turns it back (the config carries no comment, rule 24).
 
 `console`, `scripts` and `env` are three different exemptions. `scripts` is for
 folders of scripts run by hand: they print and read the environment. `console`

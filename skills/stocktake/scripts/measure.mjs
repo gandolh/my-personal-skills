@@ -1,16 +1,4 @@
 #!/usr/bin/env node
-// measure.mjs - the mechanical half of the stocktake rubric. One line per skill:
-// description length, when_to_use length, the listing length Claude Code truncates
-// (description plus when_to_use, 1,536), body lines, and the estimated tokens a
-// skill costs when it is invoked and at the end of the first 5,000.
-//
-//   node measure.mjs [skills-dir] [--json] [--cpt 2.7]
-//   node measure.mjs --upto <SKILL.md> "<text>" [--cpt 2.7]
-//
-// Tokens are estimated as characters divided by --cpt. The default 2.7 is the
-// ratio `claude plugin details personal-skills` implied across the library on
-// 2026-11-13 (2.6 to 3.1 per skill; the low end is used so the estimate errs
-// high). Zero dependencies.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,7 +20,6 @@ export function parseSkill(text) {
 
 export function tokens(chars, cpt = 2.7) { return Math.round(chars / cpt); }
 
-// Estimated tokens from the top of the file to the end of the first line that holds `needle`.
 export function tokensUpTo(text, needle, cpt = 2.7) {
   const at = text.indexOf(needle);
   if (at < 0) return null;

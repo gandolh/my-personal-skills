@@ -1,24 +1,4 @@
 #!/usr/bin/env node
-// verify-brief.mjs - the mechanical half of a brief's verify gate, for the
-// controller to run on a builder's commits before it reads them.
-//
-//   node scripts/verify-brief.mjs <repo> <base> [options]
-//
-//   --gate "<cmd>"       the check gate, repeatable; replaces the one read
-//                        from package.json (check, else typecheck then test)
-//   --untouched <glob>   no changed path may match it, repeatable
-//   --flaky <file>       the known-flaky list (default: .flaky-tests in the
-//                        repo); one test file per line, optionally
-//                        "<file> :: <command that runs it alone>"
-//   --no-audit           skip npm audit (it needs the network)
-//   --log <dir>          where each check's full output goes
-//
-// VERIFY_BRIEF_DENY holds extra words the diff must not add, comma
-// separated: a domain, a GitHub name. The current username is always one.
-//
-// Checks run one at a time, never in parallel, to keep the machine light.
-// One line per check: its exit code (or "skip"), its name, a short note.
-// Exits 1 when any check fails, 2 on a usage error. Zero dependencies.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
@@ -51,7 +31,6 @@ function parseArgs(argv) {
 
 const stripAnsi = (s) => s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "");
 
-/** A glob as a RegExp over a repo-relative path: **, * and ? as in git. */
 export function globToRegExp(glob) {
   let re = "";
   for (let i = 0; i < glob.length; i++) {
@@ -70,7 +49,6 @@ export function globToRegExp(glob) {
   return new RegExp(`^${re}$`);
 }
 
-/** The words and machine paths the diff must not add. */
 export function denyPatterns(env = process.env, user = safeUser()) {
   const pats = [
     { name: "home path", re: /\/home\/[a-z_][\w.-]*\//i },
@@ -95,7 +73,6 @@ function safeUser() {
   }
 }
 
-/** Test files a failing vitest, jest or node --test run names. */
 export function failingTestFiles(output) {
   const files = new Set();
   const text = stripAnsi(output);
@@ -169,7 +146,6 @@ function main() {
   const head = git(["rev-parse", "--short", "HEAD"]).out.trim();
   console.log(`verify-brief ${basename(repo)} ${base}..${head}`);
 
-  // 1. The check gate.
   const gates = opts.gates.length
     ? opts.gates.map((cmd, i) => [`gate${opts.gates.length > 1 ? i + 1 : ""}`, cmd])
     : scripts.check
@@ -204,7 +180,6 @@ function main() {
     }
   }
 
-  // 2. The house-style sync and the formatter.
   if (scripts["house-style:sync"]) {
     const r = run("sync", "npm run house-style:sync -- --check");
     line(r.code, "sync --check", "npm run house-style:sync -- --check");
@@ -214,7 +189,6 @@ function main() {
     line(r.code, "format:check", "npm run format:check");
   } else line("skip", "format:check", "no format:check script");
 
-  // 3. The tree.
   const status = git(["status", "--porcelain"]).out.split("\n").filter(Boolean);
   line(status.length ? 1 : 0, "git status", status.length ? `${status.length} changed or untracked: ${status.slice(0, 3).map((s) => s.slice(3)).join(", ")}` : "clean");
   const tracked = git(["ls-files"]).out.split("\n").filter(Boolean);
@@ -223,7 +197,6 @@ function main() {
   const bad = tracked.filter((f) => /(^|\/)node_modules\//.test(f) || (envName.test(basename(f)) && !envOk.test(basename(f))));
   line(bad.length ? 1 : 0, "tracked", bad.length ? `node_modules or .env tracked: ${bad.slice(0, 3).join(", ")}` : "no node_modules or .env tracked");
 
-  // 4. What the diff adds.
   const pats = denyPatterns();
   const hits = [];
   let file = "";
@@ -239,7 +212,6 @@ function main() {
   }
   line(hits.length ? 1 : 0, "diff grep", hits.length ? `${hits.length} added line(s): ${hits.slice(0, 3).join(", ")}` : "no machine path, username or denied word added");
 
-  // 5. Paths that must stay untouched.
   if (opts.untouched.length) {
     const changed = git(["diff", "--name-only", `${base}..HEAD`]).out.split("\n").filter(Boolean);
     const res = opts.untouched.map(globToRegExp);
@@ -247,7 +219,6 @@ function main() {
     line(touched.length ? 1 : 0, "untouched", touched.length ? `touched: ${touched.slice(0, 3).join(", ")}` : `${opts.untouched.join(" ")} untouched`);
   } else line("skip", "untouched", "no --untouched globs");
 
-  // 6. npm audit, high and above.
   if (!opts.audit) line("skip", "npm audit", "--no-audit");
   else if (!existsSync(join(repo, "package-lock.json"))) line("skip", "npm audit", "no package-lock.json");
   else {

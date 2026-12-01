@@ -1,14 +1,3 @@
-// hooks.test.mjs - runs each hook script the way Claude Code does: a JSON
-// event on stdin, in scratch folders under the system temp folder.
-//
-//   node --test hooks/hooks.test.mjs
-//
-// The agent-guard tests start a few idle node processes to point kill at,
-// and stop them when the file ends.
-//
-// The formatter tests need an installed Prettier to copy into the scratch
-// repo. They look in house-style/node_modules/prettier, or in the folder
-// PRETTIER_PACKAGE_DIR names, and are skipped when neither exists.
 import { strict as assert } from "node:assert";
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -39,7 +28,6 @@ function newSession() {
   return id;
 }
 
-/** A scratch git repo with a package.json and optional extra files. */
 function repo(scripts, files = {}) {
   const dir = mkdtempSync(join(scratch, "repo-"));
   mkdirSync(join(dir, ".git"));
@@ -61,7 +49,6 @@ const saved = (session, file) =>
     tool_input: { file_path: file },
   });
 
-// A check:fast that prints the text of fail.txt and fails while it exists.
 const FAILING = { "check:fast": "node check.mjs" };
 const CHECK = `import { existsSync, readFileSync } from "node:fs";
 if (existsSync("fail.txt")) { console.log(readFileSync("fail.txt", "utf8")); process.exit(1); }`;
@@ -90,7 +77,6 @@ describe("Stop hook", () => {
     const s = newSession();
     saved(s, join(dir, "src", "a.ts"));
     assert.deepEqual(stop(dir, s), { code: 0, stdout: "", stderr: "" });
-    // A green run forgets the saves, so the next stop has nothing to check.
     writeFileSync(join(dir, "fail.txt"), "src/a.ts(3,7): error TS2322: nope");
     assert.equal(stop(dir, s).code, 0);
     saved(s, join(dir, "src", "a.ts"));
@@ -125,7 +111,6 @@ describe("Stop hook", () => {
     assert.equal(red.code, 2);
     assert.match(red.stderr, /failed in app/);
     assert.match(red.stderr, /error TS9/);
-    // A save in a folder with no check:fast leads nowhere, and the root has none either.
     const t = newSession();
     saved(t, join(dir, "other", "b.ts"));
     assert.deepEqual(stop(dir, t), { code: 0, stdout: "", stderr: "" });
@@ -153,7 +138,7 @@ describe("Stop hook", () => {
     const s = newSession();
     saved(s, join(dir, "a.ts"));
     assert.equal(stop(dir, s).code, 2);
-    writeFileSync(join(dir, "fail.txt"), "error TS1 in 3.4s"); // only the timing changed
+    writeFileSync(join(dir, "fail.txt"), "error TS1 in 3.4s");
     const again = stop(dir, s, true);
     assert.equal(again.code, 0);
     assert.match(JSON.parse(again.stdout).systemMessage, /still fails in scratch with the same output/);
@@ -169,7 +154,6 @@ describe("Stop hook", () => {
       codes.push(stop(dir, s, i > 1).code);
     }
     assert.deepEqual(codes, [2, 2, 2, 2, 0]);
-    // A new turn starts the count again.
     saved(s, join(dir, "a.ts"));
     assert.equal(stop(dir, s, false).code, 2);
   });
@@ -190,7 +174,6 @@ describe("Stop hook", () => {
       assert.match(r.stderr, /never runs tests/);
       assert.equal(ran(dir), false);
     }
-    // A config file named after a runner is not a test run.
     const dir = repo({ "check:fast": "node -e 1 vitest.config.ts" });
     const s = newSession();
     saved(s, join(dir, "a.ts"));
@@ -247,7 +230,6 @@ describe("PostToolUse note", () => {
   });
 });
 
-// ------------------------------------------------------------- agent guard
 
 describe("agent guard", () => {
   const state = mkdtempSync(join(scratch, "guard-state-"));
@@ -256,7 +238,6 @@ describe("agent guard", () => {
   after(() => {
     for (const c of children) c.kill();
   });
-  /** An idle process whose working folder is `cwd`, to point kill at. */
   const idle = (cwd) => {
     const c = spawn(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { cwd, stdio: "ignore" });
     children.push(c);

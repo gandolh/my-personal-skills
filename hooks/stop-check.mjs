@@ -1,36 +1,4 @@
 #!/usr/bin/env node
-// stop-check.mjs - the plugin's Stop hook: run the repo's `check:fast`
-// before Claude ends a turn, and send Claude back to work when it fails.
-//
-// It reads the hook event on stdin and finds `check:fast` from the folders of
-// the files this session saved: for each saved file, the nearest package.json
-// with a `check:fast` script, up to the repo root. Each distinct package runs
-// once, so a session that edited two apps of one repo checks both. Only when
-// no saved file leads to one does it fall back to the event's `cwd`, as it
-// always did. It does nothing, silently, when:
-//   - there is no such script (a repo opts in by defining it);
-//   - this session saved no code file under that package since its last
-//     green run (hooks/note-saved-file.mjs records saves), so a turn that
-//     only read or answered costs nothing and never blocks on errors it
-//     didn't make;
-//   - the script, or a script it runs with `npm run`, names a test runner.
-//     `check:fast` is a typecheck and a lint and nothing else, because a
-//     repo's tests may read its production `.env` (just-a-bot's do). That
-//     case exits 1, which Claude Code shows the user as a hook error without
-//     blocking.
-// A green run exits 0 and prints nothing. A red run prints the tail of the
-// output to stderr and exits 2, which Claude Code hands to Claude as the
-// reason to keep working.
-//
-// The loop guard. `stop_hook_active` is true when Claude is already
-// continuing because a stop hook blocked. Claude Code's own cap (eight
-// continuations in a row) resets every time Claude calls a tool, so a model
-// that keeps editing without converging is never stopped by it. So, within
-// one turn, this hook blocks again only while the failure changes, and at
-// most MAX_BLOCKS times. The same failure twice means Claude made no
-// progress: the hook lets the turn end and tells the user, through
-// `systemMessage`, that check:fast is still red. A new turn
-// (`stop_hook_active` false) starts the count again.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -46,7 +14,7 @@ import {
 } from "./session-state.mjs";
 
 const MAX_BLOCKS = 4;
-const RUN_TIMEOUT_MS = 240_000; // under the 300 s timeout in hooks.json
+const RUN_TIMEOUT_MS = 240_000;
 const TAIL_LINES = 60;
 const TAIL_CHARS = 6000;
 
@@ -54,7 +22,6 @@ const TEST_RUNNER =
   /\b(?:vitest|jest|mocha|playwright)(?=\s|$|["'])|\bnode\s+(?:--\S+\s+)*--test\b|\b(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:t|test)\b|\bturbo\s+(?:run\s+)?test\b/;
 const NPM_RUN = /\bnpm\s+(?:run|run-script)\s+(?:-{1,2}\S+\s+)*([^\s&|;"']+)/g;
 
-/** The first script in `name`'s `npm run` graph that names a test runner. */
 function testingScript(scripts, name, seen = new Set()) {
   if (seen.has(name) || typeof scripts[name] !== "string") return null;
   seen.add(name);
@@ -105,10 +72,8 @@ function tail(text) {
   return lines.length > TAIL_CHARS ? "…" + lines.slice(-TAIL_CHARS) : lines;
 }
 
-// Timings change from run to run; they must not make a failure look new.
 const fingerprint = (text) => hash(text.replace(/\d+(?:\.\d+)?\s?(?:ms|s)\b/g, "<t>"));
 
-/** The packages whose check:fast covers the files this session saved, each once, in the order found. */
 function packagesOfSavedFiles(session) {
   const found = new Map();
   for (const file of savedFiles(session)) {
@@ -118,10 +83,6 @@ function packagesOfSavedFiles(session) {
   return [...found.values()];
 }
 
-/**
- * Checks one package. Returns what to tell Claude: `block` (exit 2), `warn` (exit 1, the user sees it),
- * or `end` (a failure that did not change, shown through systemMessage), each with its text.
- */
 async function check({ dir, pkg }, event, session) {
   const name = typeof pkg.name === "string" ? pkg.name : basename(dir);
 
@@ -165,7 +126,6 @@ async function check({ dir, pkg }, event, session) {
   const before = event.stop_hook_active === true ? readStopState(session, dir) : null;
 
   if (before && (before.fingerprint === now || before.blocks >= MAX_BLOCKS)) {
-    // No progress since the last block, or the cap: let the turn end.
     clearStopState(session, dir);
     clearSavedFilesUnder(session, dir);
     const why = before.fingerprint === now ? "with the same output as before" : `after ${before.blocks} tries`;
@@ -185,7 +145,6 @@ const session = typeof event.session_id === "string" && event.session_id ? event
 
 let packages = session ? packagesOfSavedFiles(session) : [];
 if (packages.length === 0) {
-  // No saved file leads to a check:fast: the session's working directory, as before.
   const found = findPackage(event.cwd);
   if (!found) process.exit(0);
   if (session && savedFilesUnder(session, found.dir).length === 0) process.exit(0);

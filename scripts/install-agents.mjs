@@ -1,23 +1,4 @@
 #!/usr/bin/env node
-// install-agents.mjs - copies the workflow agents and their guard hook into
-// the user's Claude Code folder, where their frontmatter hooks run.
-//
-//   node scripts/install-agents.mjs [--dry-run] [--target <dir>] [--force]
-//
-// Claude Code ignores `hooks` in a plugin agent's frontmatter, so these four
-// agents live in agent-sources/, which the plugin does not register, and
-// this script is the only way they reach a machine. It writes user-level
-// copies:
-//
-//   <target>/hooks/personal-skills/agent-guard.mjs   the guard, copied as is
-//   <target>/agents/<name>.md                        each agent, its hook
-//                                                    command naming the
-//                                                    guard's absolute path
-//
-// <target> defaults to the .claude folder in the home folder. The guard
-// sits outside agents/, because Claude Code reads that folder recursively.
-// Re-running is safe: an unchanged file is left alone. A file this script
-// didn't write is never replaced without --force. Zero dependencies.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -40,11 +21,9 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** The agent file as installed: the stamp after the opening ---, the guard's absolute path. */
 export function installedText(source, guardPath) {
   if (!source.startsWith("---\n")) throw new Error("no frontmatter");
   if (!source.includes(PLACEHOLDER)) throw new Error(`no ${PLACEHOLDER} to rewrite`);
-  // The path lands inside a double-quoted shell word in a single-quoted YAML string.
   if (/["'$`\\]/.test(guardPath)) throw new Error(`the guard's path can't hold quotes, $, backticks or backslashes: ${guardPath}`);
   return `---\n${STAMP}\n${source.slice(4).split(PLACEHOLDER).join(guardPath)}`;
 }

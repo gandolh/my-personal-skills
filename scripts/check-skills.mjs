@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// check-skills.mjs - checks every skills/*/SKILL.md against the portable
-// Agent Skills limits (name rules, description length, valid frontmatter).
-//
-//   node scripts/check-skills.mjs [skills-dir] [attribution-file]
-//
-// Zero dependencies. Exits 1 when a first-party skill breaks a rule. A
-// vendored skill (named in the ATTRIBUTION.md table) that breaks a rule is
-// only reported as a warning, since it is changed upstream.
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,12 +10,11 @@ const attribution = resolve(process.argv[3] ?? join(root, 'ATTRIBUTION.md'));
 const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_NAME = 64;
 const MAX_DESC = 1024;
-const MAX_LISTING = 1536; // Claude Code: description + when_to_use
+const MAX_LISTING = 1536;
 const PORTABLE_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 
 const len = (s) => [...s].length;
 
-// Names in the first column of the "Vendored, with upstream pins" table.
 function vendoredNames() {
   if (!existsSync(attribution)) return new Set();
   const out = new Set();
@@ -39,9 +30,6 @@ function vendoredNames() {
   return out;
 }
 
-// Reads the frontmatter block. Returns { keys: Map<key, string>, errors }.
-// Handles the YAML subset skills use: plain, quoted and block scalars at the
-// top level, with nested maps and lists kept as raw text.
 function parseFrontmatter(text) {
   const errors = [];
   const keys = new Map();
@@ -60,7 +48,6 @@ function parseFrontmatter(text) {
     if (!m) { errors.push(`line ${i + 2}: not a "key: value" line: ${line.slice(0, 60)}`); i++; continue; }
     const key = m[1];
     const rest = (m[2] ?? '').trimEnd();
-    // Gather indented continuation lines (blank lines belong to the value).
     let j = i + 1;
     const cont = [];
     while (j < fm.length && (fm[j].trim() === '' || /^\s/.test(fm[j]))) { cont.push(fm[j]); j++; }
@@ -74,9 +61,8 @@ function parseFrontmatter(text) {
       const body = cont.map((l) => l.trim());
       if (rest[0] === '|') value = body.join('\n');
       else value = body.reduce((acc, l, k) => (k === 0 ? l : acc + (l === '' || body[k - 1] === '' ? '\n' : ' ') + l), '').replace(/\n /g, '\n');
-      if (rest[0] === '>') value = value.replace(/\n(?=.)/g, (x) => x); // blank lines stay as newlines
+      if (rest[0] === '>') value = value.replace(/\n(?=.)/g, (x) => x);
     } else if (rest === '') {
-      // Nested map or list, or an empty value with a folded plain scalar below.
       const body = cont.map((l) => l.trim());
       const isNested = body.some((l) => /^- /.test(l) || /^[A-Za-z0-9_./-]+:(\s|$)/.test(l));
       value = isNested ? cont.join('\n') : body.join(' ');

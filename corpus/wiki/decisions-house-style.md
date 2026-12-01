@@ -1,6 +1,6 @@
 ---
 summary: Locked calls for the house-style harness, split from decisions.md on 2026-11-20 - house-style as a library folder vendored into each repo rather than an installed package, Prettier at one estate width of 120, and the house tsconfig's erasable flags without exactOptionalPropertyTypes (all 2026-11-10), each with the alternative and the reason.
-updated: 2026-11-20
+updated: 2026-12-01
 ---
 
 # Decisions: house-style
@@ -54,3 +54,18 @@ tsconfig with a dated comment; imbatranimOS's NestJS backend is exempt from
 scaffold and imbatranim-apps' server already run on Node's type stripping),
 and taking every strict flag at once (thousands of errors for no behaviour
 gained).
+
+## No comments (rule 24)
+_2026-12-01_ - The owner asked for the estate's code to follow pstack's
+no-comments rule and had every repo but the two uni ones cleaned to it.
+Rule 24 changed from "comments explain why, every exported member is
+documented, a decision carries its date" to no comments. Kept: licence
+headers, directives with their reasons, doc comments on a package other repos
+or a docs site read, and a short note on behaviour a browser, platform, vendor
+or protocol forces, with its issue or RFC link. A "for now" (a lowered rule, a
+tsconfig flag left off) goes in a corpus todo instead of a dated comment. The
+shipped configs drop their reason comments; the reasons are in the skill's
+table. Rejected: keeping rule 24 and running `/no-comments` only by choice
+(the next builder would write the comments back). Exempt: uni-master (the ML
+homework asks for a comment per block) and master-thesis-research (the owner:
+the comments help).

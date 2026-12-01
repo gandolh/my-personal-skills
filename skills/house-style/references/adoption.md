@@ -207,16 +207,15 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
   bare statement.
 - Node's type stripping and tsx need the real `.ts` suffix, so a repo whose
   relative imports carry `.ts` (sports-app, imbatranim-apps, just-a-bot,
-  ro-housing) keeps them, with `allowImportingTsExtensions` and a comment
-  saying why.
+  ro-housing) keeps them, with `allowImportingTsExtensions`.
 - A missing `strict` is added (comercial-website's frontend: 0 errors).
-- Where `noUncheckedIndexedAccess` is off, it stays off with a dated comment
-  saying what turns it on later and where its count is recorded. With it off,
+- Where `noUncheckedIndexedAccess` is off, it stays off, and a corpus todo
+  says what turns it on later and records its count. With it off,
   `no-unnecessary-type-assertion` flags every `!` on an indexed read (608 in
   atrium), and its autofix strips them, so the brief that turns the flag on
   would have to put them back. So the repo turns
-  `@typescript-eslint/no-unnecessary-type-assertion` off in its own block,
-  with a dated comment, until the flag lands.
+  `@typescript-eslint/no-unnecessary-type-assertion` off in its own block
+  until the flag lands.
 - **tsx repos** land the `consistent-type-imports` fix (`import type`) with
   or before `verbatimModuleSyntax`: once the flag is on, tsx stops dropping an
   import that only carries a type, and the run fails at load.
@@ -288,10 +287,8 @@ paths from the repo root; the rest are globs.
 
 Repo-specific rules go after the house config (Postern's
 `no-restricted-imports` for its `jmap` boundary), and so does a rule a repo
-starts as a warning, with a dated comment that says what turns it back (never
-a brief number), for example `// A warning for now (2026-11-11): these files
-still read the environment themselves. When the server takes its settings from
-config.ts, this goes.`
+starts as a warning; a corpus todo says what turns it back (the config carries
+no comment, rule 24).
 
 **Two widths of a test file.** The test relaxations reach everything the
 checkers count as a test or a test helper (`*.test.*`, `*.spec.*`, jest's
@@ -510,8 +507,7 @@ runs it (atrium).
   ```
 
   A rule that fails before the repo's server brief is lowered to a warning by
-  its name, with a dated comment that says what raises it again (never a brief
-  number), the way ESLint's `n/no-process-env` is: `forbidden: [{ name:
+  its name, with a corpus todo that says what raises it again, the way ESLint's `n/no-process-env` is: `forbidden: [{ name:
   "no-circular", severity: "warn" }]`. Warnings don't fail the run. A repo's
   own `forbidden` entry with the same `name` merges with the preset's rule, so
   it can also give the rule a `pathNot`: `forbidden: [{ name: "no-circular",
@@ -527,7 +523,7 @@ runs it (atrium).
   gives each feature its own options type (the code-structure skill's
   `references/migrating-a-server.md`, step 3). Until that brief, the harness
   brief lowers `no-circular` to `warn` by name in the repo's
-  `.dependency-cruiser.cjs`, with a dated comment saying what removes it.
+  `.dependency-cruiser.cjs`, with a corpus todo saying what removes it.
 
   Four more things the repos met:
   - A repo's own `options.exclude` **replaces** the preset's

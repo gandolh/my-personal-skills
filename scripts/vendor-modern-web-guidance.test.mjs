@@ -1,6 +1,3 @@
-// vendor-modern-web-guidance.test.mjs - runs the copy script on a fixture clone.
-//
-//   node --test scripts/vendor-modern-web-guidance.test.mjs
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -22,7 +19,6 @@ const git = (cwd, ...args) =>
 
 const pointer = (id) => `\`${id}\` (via \`npx -y modern-web-guidance@latest retrieve "${id}"\`)`;
 
-/** A git repo shaped like upstream: the 20 kept guides as stubs, one guide that isn't kept, then `overrides`. */
 function clone(overrides = {}) {
   const dir = mkdtempSync(join(scratch, 'clone-'));
   const files = Object.fromEntries(GUIDES.map((p) => [p, `# ${p}\n\nPlain text.\n`]));

@@ -1,36 +1,4 @@
 #!/usr/bin/env node
-/**
- * check-base-ui: the Base UI and Tailwind conventions a script can see, numbered
- * as the base-ui skill numbers them.
- *
- *   node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version <x.y.z>] [repo-root]
- *
- * It reads the web roots from the repo's conventions.json (see the house-style
- * README), then walks each one:
- *
- *   rule 1   @base-ui/react pinned exactly to --version (default below), in each
- *            package.json from a web root up to the repo root that declares it
- *   rule 2   an import from the @base-ui/react root instead of a part's subpath
- *   rule 3   a Base UI import outside a ui folder (components/ui, features/<name>/ui)
- *   rule 5   a stylesheet other than the one (styles/index.css), a CSS module, and
- *            the one stylesheet without @import "tailwindcss"
- *   rule 6   an arbitrary colour in a class name: bg-[#…], text-[rgb(…)], …
- *   rule 9   a <X.Trigger> whose first child is a component and that has no render
- *            prop, or whose render wraps its content in a span or div (a warning).
- *            An icon child (from an icon package, or named Icon or …Icon) is skipped
- *   rule 10  a <Select.Root> without items (a warning)
- *   rule 11  a native dialog: window.confirm, alert or prompt, bare or not
- *   rule 14  a bare "theme" storage key: localStorage.getItem or setItem with the
- *            literal "theme", or a constant named ...KEY set to it. Every app on a
- *            shared domain shares one localStorage, so the key is "<app>.theme". A
- *            function or constant whose name says legacy (readLegacyTheme,
- *            LEGACY_THEME_KEY) may read the bare key, for the one-time carry-over
- *
- * Each finding prints as `file:line rule-N severity: message`. Warnings never fail
- * the run; an error exits 1, and --warn-only shows errors as warnings. A finding a
- * conventions.json exception covers is dropped. Exit 2 is a usage error or a
- * malformed conventions.json. Zero dependencies: plain Node (>= 22).
- */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
@@ -50,7 +18,6 @@ import {
 } from "./conventions.mjs";
 
 const NAME = "check-base-ui";
-/** The Base UI version the estate is on; a later one is a house-style minor version. */
 const DEFAULT_VERSION = "1.9.0";
 const USAGE = "usage: node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version <x.y.z>] [repo-root]";
 
@@ -87,9 +54,6 @@ function contains(root, file) {
   return root === "." || file.startsWith(`${root}/`);
 }
 
-// ── rule 1: the pin ──────────────────────────────────────────────────────────
-
-/** Each package.json from a web root up to the repo root that declares Base UI must pin it exactly. */
 function checkPins(repo, roots, version, report) {
   const seen = new Set();
   for (const root of roots) {
@@ -111,7 +75,7 @@ function checkManifest(repo, file, version, report) {
   try {
     json = JSON.parse(text);
   } catch {
-    return; // npm reports a broken package.json better than this can.
+    return;
   }
   const lines = text.split("\n");
   for (const field of ["dependencies", "devDependencies"]) {
@@ -130,12 +94,9 @@ function checkManifest(repo, file, version, report) {
   }
 }
 
-// ── rule 5: one stylesheet ───────────────────────────────────────────────────
-
 function checkStylesheets(repo, root, stylesheet, report) {
   const one = root === "." ? stylesheet : `${root}/${stylesheet}`;
   const others = walk(repo, root).filter((file) => STYLESHEET_FILE.test(file) && file !== one);
-  // With no stylesheet at the declared path, a lone plain stylesheet is probably the repo's one, in another place.
   const loneOther =
     !existsSync(join(repo, one)) && others.filter((file) => !/\.module\.[a-z]+$/.test(file)).length === 1;
   for (const file of others) {
@@ -161,8 +122,6 @@ function checkStylesheets(repo, root, stylesheet, report) {
   }
 }
 
-// ── the source rules ─────────────────────────────────────────────────────────
-
 const IMPORT = /\b(from|import|require)\s*\(?\s*(["'])(@base-ui\/react(?:\/[^"'\n]*)?)\2/g;
 const ARBITRARY_COLOUR =
   /(?<![\w-])(?:[\w-]+:)*!?-?[a-z][a-z0-9-]*-\[(?:#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\()[^\]\s]*\]?/g;
@@ -177,9 +136,8 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
   const { code, bare } = maskSource(text);
   const lineOf = lineIndex(text);
 
-  // Rules 2 and 3: where Base UI is imported from.
   for (const match of code.matchAll(IMPORT)) {
-    if (bare.slice(match.index, match.index + match[1].length) !== match[1]) continue; // inside a string
+    if (bare.slice(match.index, match.index + match[1].length) !== match[1]) continue;
     const specifier = match[3];
     const line = lineOf(match.index + match[0].indexOf(specifier));
     if (specifier === PACKAGE) {
@@ -201,7 +159,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
   }
   if (test) return;
 
-  // Rule 6: arbitrary colours in class names.
   for (const match of code.matchAll(ARBITRARY_COLOUR)) {
     report.add({
       file,
@@ -211,7 +168,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
     });
   }
 
-  // Rule 9: triggers that wrap a component. An icon is decoration inside the button, not a control.
   const icons = iconImports(code);
   for (const match of bare.matchAll(TRIGGER)) {
     const tag = openingTag(bare, match.index + match[0].length);
@@ -233,7 +189,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
     }
     if (tag.selfClosing) continue;
     const child = firstChild(bare, tag.end);
-    // A part of the trigger's own component (<Select.Value> in <Select.Trigger>) is its anatomy, not a wrapped control.
     if (child !== null && /^[A-Z]/.test(child) && !child.startsWith(`${match[1]}.`) && !isIcon(child, icons)) {
       report.add({
         file,
@@ -245,7 +200,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
     }
   }
 
-  // Rule 10: a Select without items.
   for (const root of selectRoots(code)) {
     for (const match of bare.matchAll(root)) {
       const tag = openingTag(bare, match.index + match[0].length);
@@ -260,7 +214,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
     }
   }
 
-  // Rule 14: the bare "theme" storage key, which every app on the domain would share.
   const legacy = legacyBodies(code);
   const bareTheme = (index, message) => {
     if (legacy.some(([from, to]) => index >= from && index < to)) return;
@@ -273,7 +226,6 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
     bareTheme(match.index, MESSAGE);
   }
 
-  // Rule 11: native dialogs.
   const local = localDialogNames(bare);
   for (const match of bare.matchAll(/(?<![\w$.])(?:(window|globalThis|self)\s*\.\s*)?(confirm|alert|prompt)\s*\(/g)) {
     const owner = match[1];
@@ -283,7 +235,7 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
         continue;
       const open = match.index + match[0].length - 1;
       const close = closingBracket(bare, open);
-      if (close !== -1 && /^\s*(?:\{|:)/.test(bare.slice(close, close + 40))) continue; // a method or a signature
+      if (close !== -1 && /^\s*(?:\{|:)/.test(bare.slice(close, close + 40))) continue;
     }
     report.add({
       file,
@@ -294,18 +246,12 @@ function checkSource(repo, file, { inUi, uiNames, test }, report) {
   }
 }
 
-/**
- * The source ranges of the functions and constants whose name says legacy: the
- * statement or body that follows the name. A bare theme key read there is the
- * one-time carry-over, not a key the app owns.
- */
 function legacyBodies(code) {
   const ranges = [];
   for (const match of code.matchAll(LEGACY_FUNCTION)) {
     const start = match.index + match[0].length;
     const brace = code.indexOf("{", start);
     const semicolon = code.indexOf(";", start);
-    // A function's body is its braces; a constant's value runs to the end of its statement.
     const isBody = match[1] !== undefined || (brace !== -1 && (semicolon === -1 || brace < semicolon));
     let end;
     if (isBody && brace !== -1) {
@@ -317,11 +263,6 @@ function legacyBodies(code) {
   return ranges;
 }
 
-/**
- * The opening tag that starts just past an element name at `start`: its top-level
- * attribute text, its render prop's value, whether it spreads props, whether it
- * closes itself, and the offset after its `>`. Null when it never closes.
- */
 function openingTag(bare, start) {
   let depth = 0;
   let top = "";
@@ -354,7 +295,6 @@ function openingTag(bare, start) {
   }
 }
 
-/** The name of the first element among a tag's children, skipping blank text and empty `{}` (comments). */
 function firstChild(bare, from) {
   let i = from;
   for (;;) {
@@ -372,11 +312,9 @@ function firstChild(bare, from) {
   }
 }
 
-/** The icon packages the estate uses, and the common others; an element imported from one is an icon. */
 const ICON_PACKAGE =
   /^(?:lucide-react|react-icons(?:\/[\w-]+)?|@phosphor-icons\/react(?:\/[\w-]+)?|@heroicons\/react(?:\/[\w/-]+)?|@tabler\/icons-react|@radix-ui\/react-icons)$/;
 
-/** The names, and namespace prefixes, a file imports from an icon package. */
 function iconImports(code) {
   const names = new Set();
   const namespaces = new Set();
@@ -401,7 +339,6 @@ function isIcon(child, { names, namespaces }) {
   return dot !== -1 && namespaces.has(child.slice(0, dot));
 }
 
-/** Patterns for Select's Root under every name the file gives Base UI's Select. */
 function selectRoots(code) {
   const names = new Set(["Select"]);
   for (const match of code.matchAll(
@@ -418,7 +355,6 @@ function selectRoots(code) {
   return [...names].map((name) => new RegExp(`<(${name.replace(/[.$]/g, "\\$&")})\\.Root(?=[\\s/>])`, "g"));
 }
 
-/** confirm, alert and prompt bound in the file (a useConfirm() result, an import, a parameter), which aren't the native ones. */
 function localDialogNames(bare) {
   const names = new Set();
   for (const name of ["confirm", "alert", "prompt"]) {

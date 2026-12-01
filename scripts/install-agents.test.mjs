@@ -1,7 +1,3 @@
-// install-agents.test.mjs - runs install-agents.mjs against scratch targets,
-// never the real user folder.
-//
-//   node --test scripts/install-agents.test.mjs
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -65,7 +61,6 @@ describe("install-agents", () => {
     const target = mkdtempSync(join(scratch, "e2e-"));
     install("--target", target);
     const text = readFileSync(join(target, "agents", "brief-builder.md"), "utf8");
-    // Run the hook's command line through a shell, as Claude Code does.
     const hookCommand = /^ {10}command: '(.*)'$/m.exec(text)[1];
     const run = (command) =>
       spawnSync("bash", ["-c", hookCommand], {

@@ -11,7 +11,6 @@ import { chunk, cropPng, planPairs, readPng } from './pairs.mjs';
 const CLI = fileURLToPath(new URL('./pairs.mjs', import.meta.url));
 const SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-// --- a tiny PNG encoder and decoder for 8-bit RGB and RGBA, built at run time ---
 
 function paeth(a, b, c) {
   const p = a + b - c;
@@ -19,8 +18,6 @@ function paeth(a, b, c) {
   return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
 }
 
-// pixels: Buffer of width*height*bpp bytes. Row r uses filter r % 5, so every
-// filter type appears, and rows below depend on the rows above.
 function encode(width, height, bpp, pixels, { interlace = 0 } = {}) {
   const stride = width * bpp;
   const raw = Buffer.alloc(height * (stride + 1));
@@ -43,7 +40,6 @@ function encode(width, height, bpp, pixels, { interlace = 0 } = {}) {
   ihdr[9] = bpp === 4 ? 6 : 2;
   ihdr[12] = interlace;
   const data = deflateSync(raw);
-  // two IDAT chunks, to check they are joined
   const half = data.length >> 1;
   return Buffer.concat([SIG, chunk('IHDR', ihdr), chunk('IDAT', data.subarray(0, half)), chunk('IDAT', data.subarray(half)), chunk('IEND', Buffer.alloc(0))]);
 }
@@ -78,7 +74,6 @@ function pattern(width, height, bpp, seed) {
   return p;
 }
 
-// --- the pair plan ---
 
 test('two directions: three pairs per viewport, today alternating, as the atrium judging used', () => {
   assert.deepEqual(planPairs(['A', 'B']), [['T', 'A'], ['B', 'T'], ['A', 'B']]);
@@ -90,11 +85,9 @@ test('three directions: six pairs per viewport, every unordered pair once', () =
   assert.deepEqual(plan, [['T', 'A'], ['B', 'T'], ['T', 'C'], ['B', 'A'], ['A', 'C'], ['C', 'B']]);
   const unordered = new Set(plan.map((p) => [...p].sort().join('')));
   assert.equal(unordered.size, 6);
-  // today is on the left, then the right, then the left
   assert.deepEqual(plan.filter((p) => p.includes('T')).map((p) => p.indexOf('T')), [0, 1, 0]);
 });
 
-// --- the crop ---
 
 for (const bpp of [3, 4]) {
   test(`crop keeps the top rows pixel for pixel (${bpp === 3 ? 'RGB' : 'RGBA'}, every filter type)`, () => {
@@ -118,10 +111,8 @@ test('crop refuses an interlaced PNG and a file that is not a PNG', () => {
   assert.throws(() => cropPng(Buffer.from('not an image'), 2), /not a PNG/);
 });
 
-// --- the command, end to end ---
 
 function scene(dir, { phoneWidthB = 39 } = {}) {
-  // Scaled-down stand-ins: 128 for 1280 and 39 for 390, with different heights.
   const write = (file, w, h, seed) => {
     mkdirSync(join(file, '..'), { recursive: true });
     const px = pattern(w, h, 3, seed);

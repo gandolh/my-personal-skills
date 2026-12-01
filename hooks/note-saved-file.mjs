@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// note-saved-file.mjs - a PostToolUse hook on Edit|Write. It records that
-// this session saved a code file, so the Stop hook knows which packages to
-// check (see hooks/session-state.mjs). It prints nothing and always exits 0:
-// a note that can't be written only means the Stop hook skips that package.
 import { readEvent } from "./repo.mjs";
 import { isCodeFile, noteSavedFile } from "./session-state.mjs";
 

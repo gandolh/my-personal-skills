@@ -1,6 +1,3 @@
-// verify-brief.test.mjs - runs verify-brief.mjs on scratch git repos.
-//
-//   node --test scripts/verify-brief.test.mjs
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -20,7 +17,6 @@ const git = (cwd, ...args) =>
     encoding: "utf8",
   });
 
-/** A repo with one base commit; `files` are committed on top of it. */
 function repo(files = {}) {
   const dir = mkdtempSync(join(scratch, "repo-"));
   git(dir, "init", "-q", "-b", "main");
@@ -88,7 +84,6 @@ describe("verify-brief", () => {
   });
 
   it("fails a machine path or a denied word the diff adds", () => {
-    // Built at run time, so this file adds no machine path itself.
     const homePath = ["", "home", "someone", "projects", "x"].join("/");
     const home = verify(repo({ "doc.md": `see ${homePath}\n` }), ["--gate", "true"]);
     assert.equal(home.code, 1);

@@ -148,9 +148,9 @@ replaces that rule's `from` and `to`: ward-auth keeps its own
 `plugins/`, until its domain folders move under `domain/`. sports-app's "a
 plugin never imports a feature" stays the repo's own. The preset runs in
 every repo from the harness brief on; a rule the repo can't pass yet is
-lowered to a warning by name in its own `.dependency-cruiser.cjs`, with a
-dated comment that says what removes it (never a brief number), and the
-server brief raises it again:
+lowered to a warning by name in its own `.dependency-cruiser.cjs`, a todo in
+the repo's corpus says what removes it (the config carries no comment, house
+style rule 24), and the server brief raises it again:
 
 ```js
 module.exports = {

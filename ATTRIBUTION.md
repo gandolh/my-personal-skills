@@ -144,9 +144,10 @@ frontmatter `name`.
   opening-a-pr playbooks push branches and open or merge PRs, and worktree-cleanup deletes
   worktrees and simulators. Agents in the estate never push and use no worktrees, so those
   playbooks don't run here.
-- **The conflict:** Comment Sicko deletes the comments house-style rule 24 asks for (why in
-  full sentences, documented exports, dated decisions). house-style is unchanged. Run
-  `/no-comments` by choice, on a scope you name, and read its diff before keeping it.
+- **The conflict, settled 2026-12-01:** Comment Sicko deleted the comments house-style rule 24
+  used to ask for (why in full sentences, documented exports, dated decisions). The owner had
+  the estate's code cleaned to the no-comments rule, and rule 24 now is that rule (house-style
+  1.6.0). `/no-comments` still runs only by name.
 - **Models:** without `~/.claude/rules/pstack-models.md`, the adapter maps poteto-mode's
   defaults: Opus at xhigh for code, prose and judgment, Opus at high for small edits. It passes
   an `effort` on every spawn, which this library's rule turns down (decisions.md, "Review runs

@@ -499,3 +499,12 @@ briefs for small gains; its agent bridge has no consumer in the estate. The page
 [ui-sdk-2026-11-30.md](wiki/ui-sdk-2026-11-30.md). The follow-up waits in
 [todos/blocked/](todos/blocked/revisit-ui-sdk-once-it-settles.md) until ui-sdk ships 1.0 or its work lands in Base UI.
 The Base UI decision stands. Nothing outside the corpus changed.
+
+## [2026-12-01] decision | No comments: house-style rule 24 follows pstack's no-comments rule
+
+The owner had the estate's code cleaned to the no-comments rule (Comment Sicko) and the conflict with rule 24 settled the
+same way: rule 24 is now no comments, with the kept kinds, and a "for now" goes in a corpus todo instead of a dated
+comment. house-style 1.6.0 ships without comments and changes no rule; v0.72.0. The decision is in
+[decisions-house-style.md](wiki/decisions-house-style.md). The library's scripts, hooks and house-style lost 524 comments;
+skill templates under `references/` and the vendored skills are untouched. Owner steps: the plugin update to 0.72.0, and
+each repo's `house-style:sync` to 1.6.0 when convenient.

@@ -1,8 +1,7 @@
 # House-style review checklist
 
 What a reviewer checks by reading, because lint can't. These are the house
-style's rules 20-25 (SKILL.md) and the comment rules of brief 27's
-decision 5. `plan-split-dispatch`'s review gate points its finders here.
+style's rules 20-25 (SKILL.md). `plan-split-dispatch`'s review gate points its finders here.
 
 **Skip style the tools enforce.** Formatting, quotes, `any`, `!`, enums,
 `TODO`s, `console`, default exports, unawaited promises and every other rule
@@ -12,23 +11,27 @@ a reader would want changed, each with its file, line and reason.
 
 ## Comments
 
-- [ ] **Why, not what.** A comment says why the code is shaped this way: the
-      constraint, the trade-off, the bug it avoids. A comment that restates the
-      next line goes.
-- [ ] **Full sentences**, capitalised and punctuated, in the repo's voice.
-- [ ] **Every exported member is documented**: each exported function, type,
-      interface member and constant has a JSDoc block saying what it is for.
-      Almanac (848 blocks) and Shelfmark (1,250) are the model.
-- [ ] **A decision carries its date**, and the reason or the brief behind it:
-      "Kept on the device, not the server (2026-11-10): a theme is per screen."
+Rule 24 since 2026-12-01: no comments. Run `/no-comments` (Comment Sicko) on
+the diff; this list is what it holds a comment to.
+
+- [ ] **No narration.** No comment says what the code does or why it is shaped
+      this way. A name, a type, a smaller function or a test says it instead;
+      when only prose could explain a surprise in our own code, the code
+      changes, not the comment.
+- [ ] **Only the kept kinds**: a licence header; a directive (`prettier-ignore`,
+      an `eslint-disable` or `@ts-expect-error` with its reason, a tool
+      pragma); a doc comment on the API of a package other repos or a docs
+      site read; a short note on behaviour forced by a browser, platform,
+      vendor or protocol the repo can't change, with its issue or RFC link
+      when there is one.
 - [ ] **No commented-out code.** Git has the history.
-- [ ] **No brief numbers in code comments** ("brief 05"). Say what the code
-      does and why; the history belongs in the corpus log.
+- [ ] **No brief numbers or dates in code.** The history belongs in the corpus
+      log; a "for now" belongs in a corpus todo.
 
 ## Shapes
 
 - [ ] **Factories, not classes.** A store or service is a function that takes
-      its dependencies and returns a documented `interface`:
+      its dependencies and returns an `interface`:
       `createCalendarStore(db): CalendarStore`. Classes are for `Error`
       subclasses. A new class needs a reason a factory can't meet.
 - [ ] **The interface is the contract.** Callers and tests depend on the

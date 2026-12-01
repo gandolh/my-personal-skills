@@ -4,6 +4,18 @@ house-style's versions, newest first. Each section is the upgrade note for a
 repo moving to that version: what changed, and what to fix before syncing it.
 Tags are `house-style-v<version>`.
 
+## 1.6.0 (2026-12-01)
+
+No rule, pin, `houseStyle()` default or `tsconfig.base.json` flag changed. The shipped files lose their comments under
+the house style's new rule 24 (no comments, from pstack's no-comments rule): `eslint.config.js` no longer carries each
+rule's reason (the skill's rule table does), and the checkers in `bin/` and the dependency-cruiser and Prettier configs
+lose their narration. A lowered rule or a tsconfig flag left off now gets a corpus todo instead of a dated comment.
+
+To move a repo from 1.5.0:
+
+1. `npm run house-style:sync -- house-style-v1.6.0`.
+2. `npm run check`. Nothing should change; the copy only loses comments.
+
 ## 1.5.0 (2026-11-25)
 
 One new error, from the owner's report that picking Dark in one app turned the others dark. Apps served under a path of

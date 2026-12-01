@@ -1,23 +1,4 @@
 #!/usr/bin/env node
-// vendor-modern-web-guidance.mjs - copies the 20 guides the web-platform skill
-// keeps from a clone of GoogleChrome/modern-web-guidance at a pinned commit.
-//
-//   node scripts/vendor-modern-web-guidance.mjs <clone> <sha> [--out <dir>]
-//
-// <sha> is the full commit the clone's HEAD must be at. The copy goes to
-// skills/web-platform/references/mwg/ unless --out names another folder called
-// mwg. Each guide gets a first-line comment naming its upstream path, the
-// commit and the licence. Two kinds of line change: a pointer that ran
-// upstream's command-line tool becomes a link on the guide's id (relative when
-// the guide is vendored, else its GitHub URL at <sha>), and a polyfill import
-// from esm.sh names the npm package. Any other file under the output folder is
-// deleted, so a dropped guide shows in the diff.
-//
-// Nothing is written unless every check passes. Exit 0 written; 1 a guide is
-// missing, a pointer names no guide, or a copied line still runs a package
-// runner or loads from a CDN (file and line listed); 2 a usage error or the
-// clone is not at <sha>. Zero dependencies. It reads the clone (files and
-// `git rev-parse HEAD`) and runs nothing from it.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, posix, relative, resolve } from 'node:path';
@@ -26,7 +7,6 @@ import { fileURLToPath } from 'node:url';
 export const UPSTREAM = 'GoogleChrome/modern-web-guidance';
 export const GUIDES_DIR = 'skills/modern-web-guidance/guides';
 
-// The 20 kept guides, by upstream path under GUIDES_DIR. Brief 44 says why each is here.
 export const GUIDES = [
   'performance/performance.md',
   'performance/improve-next-page-load-performance.md',
@@ -56,7 +36,6 @@ const DEFAULT_OUT = join(root, 'skills', 'web-platform', 'references', 'mwg');
 const POINTER = /`([a-z0-9-]+)` \(via `npx -y modern-web-guidance@latest retrieve "\1"`\)/g;
 const ESM_IMPORT = /import\((['"])https:\/\/esm\.sh\/((?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:\/[a-z0-9._-]+)*)\1\)/g;
 
-// What a copied line must not hold after the rewrites. The header is checked too.
 export const FLAGGED = [
   [/npx/, 'npx'],
   [/@latest/, '@latest'],
@@ -74,7 +53,6 @@ export function header(path, sha) {
   );
 }
 
-// Every guide in the clone, keyed by id (the file name without .md).
 function guideIndex(guidesRoot) {
   const index = new Map();
   for (const category of readdirSync(guidesRoot, { withFileTypes: true })) {
@@ -88,7 +66,6 @@ function guideIndex(guidesRoot) {
   return index;
 }
 
-// Rewrites one guide. Returns the new text, the counts, and problems found while rewriting.
 export function transform(text, path, sha, index) {
   const problems = [];
   let local = 0;

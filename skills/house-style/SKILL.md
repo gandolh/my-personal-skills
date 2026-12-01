@@ -9,7 +9,7 @@ The house style is how the estate's TypeScript is already written. It was
 measured across 23 repos on 2026-11-09 and 2026-11-10 (the numbers are in the
 library's [corpus/wiki/house-style.md](../../corpus/wiki/house-style.md)): strict
 compilers, double quotes, semicolons, trailing commas, no enums, factories
-over classes, comments that explain why. The harness makes that style
+over classes. Since 2026-12-01 it also has no comments (rule 24). The harness makes that style
 mechanical, so nobody hand-formats and nobody argues about it in review.
 
 It has two layers:
@@ -31,8 +31,8 @@ a generated copy at `vendor/house-style/`, refreshed by
 
 The base is `@eslint/js` and `typescript-eslint` recommended, untyped. The
 compiler is the first gate, and the lint config adds only what a type checker
-can't see: a rule that duplicates the compiler is worse than absent. Every
-rule's entry in the shipped config carries its reason as a comment.
+can't see: a rule that duplicates the compiler is worse than absent. Each
+rule's reason is in the table below; the shipped config carries none.
 
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
@@ -55,11 +55,11 @@ rule's entry in the shipped config carries its reason as a comment.
 | 17 | React follows the rules of hooks and the compiler rules | Mirrored state and impure renders are bugs the type checker can't see | `react-hooks` `recommended` (on `web` only) |
 | 18 | Tailwind classes exist in the theme and aren't deprecated; class order is consistent once a repo has migrated | A typo'd class renders nothing and fails nowhere else | `better-tailwindcss/no-unknown-classes`, `better-tailwindcss/no-deprecated-classes`, `better-tailwindcss/enforce-consistent-class-order` (with `tailwind.order`) |
 | 19 | Tests: no committed `.only`, every test asserts, `expect(value, "why")` is fine, and so is an `expect` inside a `catch` or a hook | A focused or empty test passes for nothing | `@vitest/eslint-plugin` `recommended`, `vitest/valid-expect` (`maxArgs: 2`), `vitest/expect-expect` (helpers named in `assertFunctionNames`), `vitest/no-standalone-expect` (hooks count as test blocks; an assertion helper is a plain function, not a class method), without `vitest/no-conditional-expect` |
-| 20 | Stores and services are factory functions returning a documented `interface`; classes only for `Error` subclasses | The interface is the contract, and a fake is a plain object | review |
+| 20 | Stores and services are factory functions returning an `interface`; classes only for `Error` subclasses | The interface is the contract, and a fake is a plain object | review |
 | 21 | `interface` for object shapes, `type` for unions and mapped types | One way to say each thing | review |
 | 22 | PascalCase component files; lowercase or kebab-case modules | A file name says what it holds | review |
 | 23 | Tests sit beside their source as `*.test.ts`, on vitest (atrium: `test/` on `node:test`) | The test is found where the code is | review |
-| 24 | Comments are prose that explains why, in full sentences; every exported member is documented; a decision carries its date; no commented-out code | The code says what; only the comment can say why | review |
+| 24 | No comments: names, types, tests and structure say it (the no-comments skill, pstack's Comment Sicko). Kept only: a licence header; a directive (`prettier-ignore`, an `eslint-disable` or `@ts-expect-error` with its reason, a tool pragma such as `/// <reference>` or `@vitest-environment`); a doc comment on the API of a package other repos or a docs site read; a short note on behaviour forced by something the repo can't change (a browser, a platform, a vendor, a protocol), with its issue or RFC link when there is one. Never commented-out code | A comment drifts from the code it describes and nothing checks it; a name, a type or a test is checked | review (`/no-comments`) |
 | 25 | Exact pins: `.npmrc` with `save-exact=true` (and `engine-strict=true`) | An upgrade happens on purpose, and a too-old Node fails loudly | review |
 
 Rules 20-25 have exceptions, so they stay out of lint and out of hooks.
@@ -69,8 +69,8 @@ at it. A reviewer skips anything rules 1-19 already enforce.
 
 Escapes are rare and say why: `// eslint-disable-next-line <rule> -- <reason>`,
 or `// @ts-expect-error <reason>`. A tsconfig flag a repo can't take yet is
-turned off in its own tsconfig with a dated comment that says what turns it
-on (never a brief number: the estate's corpus rules keep those out of code).
+turned off in its own tsconfig, and a todo in the repo's corpus says what turns
+it back on (the tsconfig carries no comment, rule 24).
 A repo without `noUncheckedIndexedAccess` (the house base turns it on) also
 turns `@typescript-eslint/no-unnecessary-type-assertion` off until the flag
 lands: without the flag the rule flags every `!` on an indexed read, and its

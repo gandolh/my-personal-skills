@@ -19,7 +19,7 @@ zero.
 - **The harness is in.** The repo's house-style brief added
   `check:conventions`: knip, `depcruise`, and `check-structure --warn-only`.
   Any dependency-cruiser rule it couldn't pass is lowered to `warn` in the
-  repo's `.dependency-cruiser.cjs`, with a dated comment. This migration
+  repo's `.dependency-cruiser.cjs`, with a corpus todo. This migration
   doesn't add dependency-cruiser; it raises those rules again in step 5.
 - **The versions are in.** Fastify 5.12.x (SocialEvents moved from 5.8.5
   first) and zod **4.6.7**: 4.5.4 and earlier carry GHSA-mrhx-c7xc-m3w5, so a
@@ -152,7 +152,7 @@ zero.
   stores. A feature's index exports only what `app.ts` uses, and test helpers
   two features share go in `testing/`
   ([server-skeleton.md](server-skeleton.md)). One that must stay until later
-  is recorded: the rule stays lowered with its dated comment, and lowered
+  is recorded: the rule stays lowered with its corpus todo, and lowered
   for the web app only, where the server's cycles are gone (Shelfmark).
 - **Check:** `depcruise` reports no `feature-through-index`,
   `app-through-feature-index`, `domain-not-to-features`,
@@ -219,7 +219,7 @@ Then one commit per feature, each with its tests green:
   every later finding in the same file that contains it (newspapper,
   ward-auth).
 - **Raise every lowered dependency-cruiser rule** back to `error`: delete
-  its override and its dated comment from `.dependency-cruiser.cjs`.
+  its override from `.dependency-cruiser.cjs` and close its corpus todo.
   `depcruise` exits 0.
 - **Rewrite `.claude/rules/server.md`** to the rules as they now hold.
 - **Write the log.** The repo's `log.md` entry carries the before-and-after

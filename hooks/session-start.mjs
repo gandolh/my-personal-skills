@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// session-start.mjs - a SessionStart hook. In a repo with a corpus/ it puts a
-// small orientation in Claude's context: the generated catalog from
-// corpus/index.md, the latest `resume` checkpoint from log.md when it is newer
-// than the last `done` entry, and the names of the briefs in briefs/todo/ and
-// briefs/blocked/. It reads only files under corpus/, starts no child process,
-// and prints nothing when there is no corpus. The whole text is capped at
-// MAX_CHARS so the retrieval budget (read index.md first) still holds.
-// Idea from claude-mem's progressive-disclosure index; see ATTRIBUTION.md.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { readEvent } from "./repo.mjs";
@@ -21,7 +13,6 @@ const read = (file) => {
   }
 };
 
-/** corpus/ at the working directory, or at the nearest folder above it with a .git. */
 export function findCorpus(cwd) {
   let dir = resolve(cwd);
   const start = dir;
@@ -39,7 +30,6 @@ const clip = (text, n) => (text.length <= n ? text : text.slice(0, Math.max(0, n
 export function catalog(corpus) {
   const m = read(join(corpus, "index.md")).match(/<!-- BEGIN CATALOG -->([\s\S]*?)<!-- END CATALOG -->/);
   if (!m) return "";
-  // One short line per page: the link text and the first sentence of its summary.
   return m[1]
     .trim()
     .split("\n")
@@ -52,7 +42,6 @@ export function catalog(corpus) {
     .join("\n");
 }
 
-/** The newest resume entry, if it comes after the last done entry (the log is newest last). */
 export function latestResume(corpus) {
   const log = read(join(corpus, "log.md"));
   const heads = [...log.matchAll(/^## \[[^\]]*\]\s*(\w+)/gm)];

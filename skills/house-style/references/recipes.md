@@ -25,7 +25,6 @@ export default [
     rules: { "no-console": ["error", { allow: ["warn", "error"] }] },
   },
 
-  // One folder that still reads the environment itself (a dated comment says what removes this).
   { name: "app/legacy-env", files: ["server/src/legacy/**"], rules: { "n/no-process-env": "off" } },
 
   // The NestJS backend keeps typescript-eslint's whole type-checked set. `files` scopes each of its blocks.
@@ -235,7 +234,7 @@ export default [
 - `vitest: false` when a site's tests run on `node:test`.
 - A site's compiler flags stay in its own `tsconfig.json` over
   `astro/tsconfigs/strict`: add `erasableSyntaxOnly` and `noImplicitOverride`,
-  and where `noUncheckedIndexedAccess` stays off (a dated comment says until
+  and where `noUncheckedIndexedAccess` stays off (a corpus todo says until
   when), turn `no-unnecessary-type-assertion` off for that site's files too.
 
 **The typecheck is `astro check`**, one per site, as each site's `typecheck`
