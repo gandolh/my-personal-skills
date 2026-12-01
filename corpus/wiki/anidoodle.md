@@ -1,6 +1,6 @@
 ---
 summary: What anidoodle is (alexgreensh/anidoodle, Apache-2.0, read at 4ae27d2, v0.10.1), how its engine and method work, what adopting it would cost, the steps to bring it in when a project needs drawn art or animation, and whether it can serve game-engine's animation engine (not at run time; possibly as a third contestant in game-engine's brief 13 sprite trial for animated frames, plus two edge rules brief 11 lacks). Not in the library as of 2026-11-20.
-updated: 2026-11-20
+updated: 2026-12-01
 ---
 
 # anidoodle
@@ -88,10 +88,12 @@ with its score, GIF, WebM and APNG with transparency, and a self-contained HTML 
 4. Commit the piece's source next to the rendered files, so it can be drawn again.
 
 Uses it could serve, none filed: empty-state and 404 art in an app redesign (Hallmark deals
-photographs, not drawings); spot art on scoala-ramna or presentation-sites; a mascot or form
-companion on a web app; a drawing lesson. It is the wrong tool for README captures, which
-readme-docs wants real, and for sports-app's exercises, where the public-domain photo set its
-licensing page names is the cheaper source.
+photographs, not drawings); spot art on scoala-ramna; a mascot or form companion on a web app; a
+drawing lesson. presentation-sites was checked on 2026-12-01 and has no slot: each site's
+design already names its art source (that repo's `corpus/wiki/research-art-tools.md`). The owner
+asked for a proof of concept on its subcort site anyway: that repo's brief 24, isometric pictures
+of the four steps with sprite-gen's pixel crew. It is the wrong tool for README captures, which readme-docs wants real, and for sports-app's exercises, where
+the public-domain photo set its licensing page names is the cheaper source.
 
 ## Could it serve game-engine's animation engine?
 
