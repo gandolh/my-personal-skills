@@ -520,7 +520,7 @@ read its page. Nothing outside the corpus changed.
 
 The owner asked for a look at shared functionality across the estate and more libraries, gathered in one repository
 and vendored into the repos that need them as compiled copies with a README linking the source, the way Ward's library
-is vendored today. Filed [task 54](briefs/todo/54-survey-the-estate-for-shared-code-and-plan-a-libraries-repo.md):
+is vendored today. Filed [task 54](briefs/done/54-survey-the-estate-for-shared-code-and-plan-a-libraries-repo.md):
 survey and plan only; the libraries repository skeleton and each library become follow-up briefs.
 
 ## [2026-12-02] research | Task 53 done: juxtopposed's design work judged for the design skills
@@ -532,3 +532,14 @@ what she does well is already in the skills; three gaps became briefs 55 (base-u
 look), 56 (the design director lists today's faults) and 57 (design-md-library checks a palette on a real screen),
 each on the board for the owner's pick. Her Figma profile and CodePen sit behind a verification page, so the file
 list comes from her video descriptions. No skill changed; no version change.
+
+## [2026-12-02] research | Task 54 done: the estate's shared code surveyed, a libraries repository planned
+
+[shared-libraries-2026-12.md](wiki/shared-libraries-2026-12.md) records the three ways code travels between repos today
+and judges 29 candidate groups against the qualifying rule (two consumers or a filed second copy, a contract of a few
+lines, no app data model). One library is Now: `theme`, the Light / Dark / System store and boot script copied into 15
+apps. [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md) designs the `libraries` repository.
+Filed [58](briefs/todo/58-the-libraries-repository-skeleton.md) (the skeleton, with Ward's compiled copy and a link
+file) and [59](briefs/todo/59-a-theme-library-and-wicket-on-it.md) (the theme library, wicket first, five switch
+briefs), both on the board. The Ward sign-in move and the notes for three briefs in other repos went to the
+controller. No skill changed; no version change.

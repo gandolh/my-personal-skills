@@ -104,3 +104,29 @@ All settled. None of them is open.
   the compiled version put into the repos that need it and a markdown file linking the source; Ward's source linked,
   not copied. The repository's name (the owner's word "libraries"), the survey-first split, the qualifying rule and the
   ordering with the filed briefs are the controller's calls.
+
+## Outcome (2026-12-02)
+
+Done. The survey read every repo in the five groups and vps-deploy at their committed state, with grep and reads; no
+code ran and nothing outside this repo changed.
+
+- [shared-libraries-2026-12.md](../../wiki/shared-libraries-2026-12.md): the three sharing patterns that exist (Ward's
+  library, house-style, the imbatranim kit), and 29 candidate groups, each with its repos and files, drift, size,
+  extraction cost and verdict.
+- [shared-libraries-2026-12-repo.md](../../wiki/shared-libraries-2026-12-repo.md): the libraries repository's layout,
+  build, vendor flow, vendored README and upgrade path.
+- **Now: `theme`**, the Light / Dark / System store and boot script (15 store files and 16 inline scripts today).
+  Filed [58](../todo/58-the-libraries-repository-skeleton.md) (the repository skeleton, Ward's compiled copy at 1.2.0
+  and `ward.md`) and [59](../todo/59-a-theme-library-and-wicket-on-it.md) (the library, wicket switched, five switch
+  briefs), both on the board.
+- **Later**, each with its trigger: the SQLite runner, Web Push, headless Chromium, the polling hook, image variants,
+  the `claude -p` runner, the stepping gallery, the self-contained folders atrium 21, newspapper 22 and atrium 34
+  build, and the contrast math (in house-style). Everything styled waits on a spike: whether a consumer's Tailwind
+  build sees class names inside `vendor/`.
+- **Ward:** the sign-in form state, the gate and the auth messages are copied into 11 apps; their home is
+  `ward-auth-react`, so that is a wzd_auth brief. Ward's copies have drifted: 24 at 1.1.0, gatehouse at 1.2.0,
+  comercial-website at 0.4.0.
+- Notes for briefs filed in other repos (newspapper 25, shelfmark 27, almanac 14) went to the controller, not into
+  those repos.
+
+Commits: 1952a70, 2498b86, b2c51d3. Checks: `bash corpus/lint.sh` exit 0.
