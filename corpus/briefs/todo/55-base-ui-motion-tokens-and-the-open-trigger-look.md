@@ -35,17 +35,21 @@ nothing while open, and no rule asks for it. `tailwind.md` lists the variant onl
 All settled. None of them is open.
 
 - **Rule 7 gains the timing tokens.** Its new text: "Motion keys on `data-starting-style` and `data-ending-style`,
-  under `motion-safe:`; keyframes are `--animate-*` in `@theme`. Timings come from the app's motion tokens:
-  `--duration-fast` (100 to 150 ms: colour fades, presses, small exits), `--duration-normal` (180 to 220 ms: enters
-  and state changes), `--duration-slow` (240 to 300 ms: drawers, sheets, screen changes), `--ease-out` for enters and
-  changes, `--ease-in` for exits. An exit takes 60 to 75% of its enter. A transition names its properties
+  under `motion-safe:`; keyframes are `--animate-*` in `@theme`. The app's common timings are tokens with these names:
+  `--duration-fast` (100 to 150 ms: colour fades, small exits), `--duration-normal` (180 to 220 ms: enters and state
+  changes), `--duration-slow` (240 to 300 ms: drawers, sheets, screen changes), `--ease-out` for enters and changes,
+  `--ease-in` for exits. A moment that needs another value (a 90 ms press, a 160 ms tick) writes it once, in its
+  keyframe or its class, under `motion-safe:`. An exit is shorter than its enter. A transition names its properties
   (`transition-colors`, `transition-[opacity,scale]`), never `transition-all`. One `prefers-reduced-motion: reduce`
-  block sets the durations to `0ms`." The Why column: "One scale and one curve make every control feel made by one
-  hand; the apps had three names for 200 ms. Zeroed tokens honour reduced motion in one place, and a named property
-  list never animates layout by accident." Enforced by review.
-- **The names are fixed; the values are the app's.** The ranges hold every app's current value, so nobody's motion
-  changes. An app may add one more easing named for its use (`--ease-nav` for a screen slide). `--duration-normal`
-  wins over `--duration-base` and `--duration` because Postern ships it today.
+  block sets the duration tokens to `0ms`." The Why column: "One scale and one curve make every control feel made by
+  one hand; the apps had three names for 200 ms. Zeroed tokens and `motion-safe:` honour reduced motion, and a named
+  property list never animates layout by accident." Enforced by review.
+- **The names are fixed; the values are the app's.** The ranges hold every app's current token values, and a
+  moment's own value stays legal, so nobody's motion changes: the Satchel and Postern motion briefs use 90, 140, 160,
+  180, 260 and 280 ms for single moments, and exits at 60 to 86% of their enters. Hallmark's microinteractions aim
+  exits at 60 to 75%; the rule asks only that an exit be shorter, so no app brief has to change. An app may add one
+  more easing named for its use (`--ease-nav` for a screen slide). `--duration-normal` wins over `--duration-base`
+  and `--duration` because Postern ships it today.
 - **Where they live.** `--ease-*` is a Tailwind namespace: the easings go in `@theme` after `--ease-*: initial`, which
   gives `ease-out` and `ease-in` utilities. Durations are not a namespace; classes use `duration-(--duration-fast)`.
   Step 1 checks, in the Tailwind version `tailwind.md` records, whether an unused non-namespace `@theme` variable is
@@ -92,9 +96,9 @@ All settled. None of them is open.
 
 ## Acceptance
 
-- [ ] `grep -rnE "duration-[0-9]" skills/base-ui` prints only `duration-0` lines.
-- [ ] `grep -rn "transition-all" skills/base-ui` prints nothing.
-- [ ] Rule 7 names the five tokens, the ranges, the exit share and the reduced-motion block; rule 4 names
+- [ ] `grep -rnE "duration-[0-9]" skills/base-ui/references` prints only `duration-0` lines.
+- [ ] `grep -rn "transition-all" skills/base-ui/references` prints nothing.
+- [ ] Rule 7 names the five tokens, the ranges, the one-off value, the shorter exit and the reduced-motion block; rule 4 names
       `data-popup-open:`; the description still says 17 rules.
 - [ ] The Tailwind check's result is written in `tailwind.md`, and the token block's placement follows it.
 - [ ] `node scripts/check-skills.mjs` exits 0 and `bash corpus/lint.sh` exits 0.

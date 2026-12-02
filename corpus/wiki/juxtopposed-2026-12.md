@@ -27,7 +27,7 @@ one measured motion curve confirms the Satchel and Postern briefs' values and ch
 | [Steam Redesign](https://www.figma.com/community/file/1302616100790619521) | 2023 | Store, library, downloads, profile, community; structure, colours and fonts first |
 | [Instagram Redesign](https://www.figma.com/community/file/1327570273357184516) | 2024 | Inconsistencies, layout, home, posts, messages, explore, profile and activity |
 | [IMDb Redesign](https://www.figma.com/community/file/1351311179805670990) | 2024 | A new system, then home, page flow, data pages and user lists |
-| [Wikipedia](https://www.figma.com/community/file/1363632672800168628) | 2024 | A satire: Wikipedia redesigned only to make money |
+| [Wikipedia](https://www.figma.com/community/file/1363632672800168628) | 2024 | In her words, a redesign "solely to make it MONEY" |
 | [Spotify Redesign](https://www.figma.com/community/file/1376999463181735262) | 2024 | Desktop and phone, its UI issues fixed one by one |
 | [Discord Redesign](https://www.figma.com/community/file/1425890005832901014) | 2024 | "cozier and comfier options ... help users not get overwhelmed" |
 | [YouTube Redesign](https://www.figma.com/community/file/1450380484645543336) | 2024 | Branding, layout, home, watch page, channel, subscriptions, library, search |
@@ -71,7 +71,7 @@ violet-tinted black with one lavender button. The VLC file lets the user pick on
 [Rise of the Dark Mode](https://www.youtube.com/watch?v=6U9iC-c15AI) (chapters only: contrast, lightness and
 saturation, background shadows, muted colors, depth). In her shots, tiles sit lighter than the canvas with a hairline
 edge; Stack Sorted's cards wear a 3 px border at 15% white; the VLC build's hover box is white at 6%. **Fits:**
-Satchel's and Postern's dark themes, every island layout. Already said: Hallmark's "Elevation is lighter: +3% L per
+Satchel's and Postern's dark themes, every island layout. **Doesn't:** nothing found. Already said: Hallmark's "Elevation is lighter: +3% L per
 level" and "Cards lighter than canvas"; the critic's "lighter surfaces for elevation, calmer accents". No change.
 
 ### 4. Every group gets its own surface
@@ -96,15 +96,15 @@ fast start reads as an instant response.
   Brief 55 names one set.
 
 ### 6. A trigger shows when its panel is open
-In the VLC file, a button whose panel is open turns its icon to the accent on an accent tint, the look of a toggle
-that is on (third-party build's wiki). The eye pairs the panel with its button, and a second press reads as "close".
+In the VLC file, a button whose panel is open turns its icon to the accent on an accent tint, the look of a toggle that
+is on. One source only (the third-party build's wiki); base-ui's own toolbar.md already does it. The eye pairs the panel with its button.
 - **Fits:** Postern's toolbar, account and label menus; any app with menus. **Doesn't:** Satchel has no menus today.
 - **Skills:** base-ui's tailwind.md lists the variant (`data-popup-open:bg-hover`) as an example; no rule asks for
   it. Brief 55 makes it a rule.
 
 ### 7. Light, Dark and System in one control
-Her site cycles System, Dark, Light from one icon; the VLC file applies its three themes without a restart. Already
-base-ui rule 14 ("Every app has a Light / Dark / System choice"); she starts on System, the owner chose light. No change.
+Her site cycles System, Dark, Light from one icon; the VLC file applies its three themes without a restart. **Fits:** every
+app, as base-ui rule 14 has it ("Every app has a Light / Dark / System choice"). **Doesn't:** starting on System; the owner chose light. No change.
 
 ### 8. The keyboard is a visible path
 On her site the arrow keys (or W and S) move a `>` caret down the menu and Enter opens; Realtime Colors has a
@@ -155,7 +155,7 @@ impeccable's "Operate + Read: concentrate delight at meaningful moments". No cha
 ### 14. One frame for every product she shows
 Every thumbnail is one stage: a dark ground, a pixel title of one to three words, the product's icon under a spotlight
 in its own brand colour, a pixel wand. A viewer knows the series before the title. **Fits:** README captures,
-Gatehouse's app cards. **Doesn't:** the bait titles ("It's a mess"). readme-docs is outside this task. No change.
+Gatehouse's app cards. **Doesn't:** the bait titles ("It's a mess"). Already said: readme-docs, "every repo looks the same to a reader who moves between them". No change.
 
 ### 15. Literal and game metaphors (doesn't fit)
 Apps drawn as their names, an email client as a Skyrim menu, Minecraft, Frutiger Aero. The owner's standing taste is
@@ -175,7 +175,7 @@ inside their range, or swap a borrowed app; it adds no moment. Her measured moti
 |---|---|---|
 | The ease-out token in all four briefs | One ease-out on every state change (pattern 5) | Keep `cubic-bezier(0.16, 1, 0.3, 1)`: same family as hers, Postern ships it, Hallmark uses it |
 | Base durations: Satchel `--duration-base`, Postern `--duration-normal`, 200 ms | Her 200 ms | Confirmed. Satchel keeps its brief's name; if brief 55 ships, the name is `--duration-normal` from the next motion change |
-| Exits faster than enters (S10.5, P09.1-4) | Hers are symmetric | Keep the briefs' shorter exits; Hallmark asks 60 to 75% of the enter |
+| Exits faster than enters (S10.5, P09.1-4) | Hers are symmetric | Keep the briefs' shorter exits (60 to 86% of the enter); Hallmark aims at 60 to 75%, brief 55 asks only for shorter |
 | P09.1 dialog backdrop | Fades with the popup, 300 ms | Confirms fading backdrop and popup together; keep 200 in, 120 out |
 | P09.2 menus and popovers | VLC panels solid, no blur | Confirms: no blur, solid surface. The open trigger look waits for brief 55 |
 | S10.2 "Sending..." to time and tick | Her 300 ms text fade | Keep the instant swap and the 160 ms tick; a fading meta line is for a later brief |
