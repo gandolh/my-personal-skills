@@ -512,7 +512,7 @@ each repo's `house-style:sync` to 1.6.0 when convenient.
 ## [2026-12-02] brief | Task 53: research juxtopposed's design work
 
 The owner asked for design patterns from juxtopposed's public Figma work and a refresh of the design skills from them.
-Filed [task 53](briefs/todo/53-research-juxtopposeds-design-work-for-the-design-skills.md): research only, a judged
+Filed [task 53](briefs/done/53-research-juxtopposeds-design-work-for-the-design-skills.md): research only, a judged
 pattern page, and one follow-up brief per skill change. The Satchel and Postern interaction briefs filed the same day
 read its page. Nothing outside the corpus changed.
 
@@ -522,3 +522,13 @@ The owner asked for a look at shared functionality across the estate and more li
 and vendored into the repos that need them as compiled copies with a README linking the source, the way Ward's library
 is vendored today. Filed [task 54](briefs/todo/54-survey-the-estate-for-shared-code-and-plan-a-libraries-repo.md):
 survey and plan only; the libraries repository skeleton and each library become follow-up briefs.
+
+## [2026-12-02] research | Task 53 done: juxtopposed's design work judged for the design skills
+
+[juxtopposed-2026-12.md](wiki/juxtopposed-2026-12.md) lists her Figma community files and tools and judges 15
+patterns against the estate and the skills; its Satchel and Postern section confirms those apps' motion briefs and
+changes no value. The evidence is on [juxtopposed-2026-12-sources.md](wiki/juxtopposed-2026-12-sources.md). Most of
+what she does well is already in the skills; three gaps became briefs 55 (base-ui motion tokens and the open trigger
+look), 56 (the design director lists today's faults) and 57 (design-md-library checks a palette on a real screen),
+each on the board for the owner's pick. Her Figma profile and CodePen sit behind a verification page, so the file
+list comes from her video descriptions. No skill changed; no version change.

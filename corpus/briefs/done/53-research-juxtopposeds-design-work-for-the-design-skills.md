@@ -84,3 +84,28 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): research juxtopposed's Figma work for design patterns, and refresh the personal skills
   from it. Splitting the research from the skill edits, and the public-sources rule, are the controller's calls.
+
+## Outcome (2026-12-02, research only, no version change)
+
+- The page: [juxtopposed-2026-12.md](../../wiki/juxtopposed-2026-12.md), with her 14 Figma community files and her
+  tools, 15 judged patterns (each with where it fits, where it doesn't and the skill line that already says it, or the
+  gap), and the Satchel and Postern section keyed to those briefs' numbered moments. It confirms the four motion
+  briefs' values, swaps no borrowed app and adds no moment. Evidence, licences and the 42 videos are on
+  [juxtopposed-2026-12-sources.md](../../wiki/juxtopposed-2026-12-sources.md).
+- Three skill changes, each a brief with a ticket and no open question:
+  [55](../todo/55-base-ui-motion-tokens-and-the-open-trigger-look.md) base-ui motion tokens and the open trigger
+  look, [56](../todo/56-the-design-director-lists-todays-faults.md) the design director lists today's faults,
+  [57](../todo/57-design-md-library-checks-a-palette-on-a-real-screen.md) design-md-library checks a palette on a
+  real screen. The other twelve patterns are already in the skills (Hallmark's Floor and dark-mode ladder, its
+  texture budget, impeccable's colour strategy, the director's rule on visible structure) or don't fit.
+- Not read: her Figma profile, the community file pages and CodePen answer with a human-verification page, so the
+  file list comes from her video descriptions and may miss files. Video transcripts were outside the brief's sources.
+  The Figma connector was not called: a community page carries a 19-digit id, not a file key. The four files worth
+  duplicating are listed on the sources page.
+- Read outside this repo, read only: the Satchel and Postern motion briefs (to key the section to their moments) and
+  the estate's app stylesheets (the motion-token drift behind brief 55).
+- Pattern 6 (a trigger shows when its panel is open) rests on one source, a third-party build of her VLC file; the
+  brief asked for two or three. base-ui's own toolbar reference is the second leg, and brief 55 names it.
+- Commits: 3d56202 (the pages), 66b2c36 (briefs 55-57), 40d27da (fixes), and this closeout. Checks:
+  `bash corpus/lint.sh` exits 0. Owner steps: none required; optionally duplicate the four files, and pick which of
+  55-57 to run.
