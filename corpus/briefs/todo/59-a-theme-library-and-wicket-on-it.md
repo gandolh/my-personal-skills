@@ -2,7 +2,7 @@
 
 **Depends on:** 58 (the libraries repository, its build and its vendor script).
 
-**Builder:** opus. A small library with its tests, one consumer switched, a skill reference pointing at it, and six
+**Builder:** opus. A small library with its tests, one consumer switched, a skill reference pointing at it, and five
 short switch briefs filed in other repos.
 
 **Before you start:** run `brief-board guide`.
@@ -24,9 +24,9 @@ differ in what surrounds it:
 | gazette | `web/src/lib/theme.ts` | `gazette.theme`, carry-over | `THEME_COLOR` `#f4f5f8` / `#121418` on `<meta name="theme-color">` |
 | lantern | `web/src/theme.ts` | `lantern.theme`, carry-over | `THEME_COLOR` `#eceef1` / `#111316` |
 | ro-housing | `web/src/theme.ts` | `ro-housing.theme`, carry-over | other function names (`readTheme`, `saveTheme`, `applyTheme`) |
-| almanac | `web/src/layout/theme.ts` | `almanac.theme` | `THEME_COLORS` `#eceef1` / `#111316`; `useColorScheme()` resolves System |
 | shelfmark | `web/src/theme/theme.ts` | `shelfmark.theme` | storage passed in for tests; `THEMES` list |
-| satchel | `web/src/settings/theme.ts` | bare `theme` | also rewrites `<meta name="color-scheme">` |
+| almanac | `web/src/layout/theme.ts` | `almanac.theme` | `THEME_COLORS`, `useColorScheme()`, and rewrites `<meta name="color-scheme">` |
+| satchel | `web/src/settings/theme.ts` | bare `theme` | `THEME_COLOR`, and rewrites `<meta name="color-scheme">` |
 | sports-app | `client/src/ui/components/theme.ts` | `sports-app.theme` | an accent setting kept beside the theme |
 | mini-projects' todo app | `literally-a-todo-app/frontend/src/lib/theme.ts` | bare `theme` | not deployed |
 | SocialEvents, comercial-website | `client/src/lib/theme.ts`, `frontend/src/core/lib/theme.ts` | | resolve System into `data-theme` (the skill's second form) |
@@ -34,7 +34,7 @@ differ in what surrounds it:
 | public-resource-map | `ui/app/lib/theme.ts` | | React Router framework mode, a `ThemeProvider` |
 | atrium, 3D-sandbox, Ward's UI | | | per-profile sync and sepia; a dark default inside the app store; a dark-only console |
 
-Version 1 covers the first seven rows. The rest keep their stores until a later version covers their form or they
+Version 1 covers the first six rows. The rest keep their stores until a later version covers their form or they
 next rework their theme; this brief files nothing for them.
 
 ## Decisions
@@ -89,7 +89,8 @@ All settled. None of them is open.
     one otherwise, and keeps it current while System follows a `prefers-color-scheme` change. Without it the tag is
     never touched.
 - **`useResolvedTheme()`** returns `dark` for Dark, or for System while `prefers-color-scheme: dark` matches, and
-  re-renders on either change; it replaces hand-made resolvers such as almanac's `useColorScheme()`.
+  re-renders on either change: for code that must know the theme in force (a canvas, a map style), which the skill's
+  store section resolves by hand today.
 - **The boot script** is a string of plain ES5 (no arrow functions, no `let`), the skill's script with the app's key
   inserted through `JSON.stringify`, the carry-over only when asked, and the meta update only when `themeColor` is set.
   It is inline in the built page, as every app's is today; the estate's Content-Security-Policy allows that.
@@ -99,7 +100,7 @@ All settled. None of them is open.
   `index.html` (public-resource-map) would inline `themeBootScript` themselves; none is switched now.
 - **The switch stays in each app.** The library ships no markup and no class strings; each app keeps its `RadioGroup`
   switch (rule 16) and its labels.
-- **check-base-ui needs no change.** It skips `vendor/`, and the library can't produce a bare key. Step 5 confirms
+- **check-base-ui needs no change.** It skips `vendor/`, and the library can't produce a bare key. Step 3 confirms
   wicket's `check:conventions` passes.
 - **The skill points at the library.** `skills/base-ui/references/theme.md` gains a section "The theme library" after
   "How it fits together": where a repo vendors `theme` (`vendor/theme/`), its store module is
@@ -113,17 +114,18 @@ All settled. None of them is open.
   `getTheme`, `setTheme` and `useTheme`, and re-exports the `Theme` type, so `ThemeSwitch.tsx` and the tests keep their
   imports. `web/index.html` loses its inline script; `web/vite.config.ts` adds `themeBoot({ app: "wicket",
   carryOverBareKey: true })` to its plugins. `web/src/lib/theme.test.tsx` and `web/e2e/theme.spec.ts` stay as they are
-  and must pass unchanged.
-- **The six switch briefs** go into brief-board, gazette, lantern, ro-housing, almanac and shelfmark, one each, at that
+  and must pass without edits: the unit test re-imports wicket's module after `vi.resetModules()` for each stored
+  state and checks that a carry-over writes only `wicket.theme`, so the store must be created when that module loads
+  and must write nothing else.
+- **The five switch briefs** go into brief-board, gazette, lantern, ro-housing and shelfmark, one each, at that
   repo's next free number (the max across its four brief folders plus one), with a board ticket created from inside
   the repo (`--tag feature --tag web`). Each brief: title "The theme store comes from the vendored theme library";
   **Depends on:** my-personal-skills task 59 (named in text, no link); its table row above as the context; the steps
-  of wicket's switch with that row's options (gazette, lantern and almanac pass their `themeColor`; brief-board,
-  gazette, lantern and ro-housing pass `carryOverBareKey: true`; almanac replaces `useColorScheme()` with
-  `useResolvedTheme()`; ro-housing renames its call sites; shelfmark's tests move from the passed-in storage to
-  `localStorage`); its Acceptance: the repo's `npm run check` and its theme e2e spec pass, and the old inline script is
+  of wicket's switch with that row's options (gazette and lantern pass their `themeColor`; brief-board, gazette,
+  lantern and ro-housing pass `carryOverBareKey: true`; ro-housing renames its call sites; shelfmark's tests move from
+  the passed-in storage to `localStorage`); its Acceptance: the repo's `npm run check` and its theme e2e spec pass, and the old inline script is
   gone; its owner step: `node cli.ts <stack> deploy` from the vps-deploy checkout, the stack named after the app
-  (`brief-board`, `gazette`, `lantern`, `ro-housing`, `almanac`, `shelfmark`). Pull each repo first (`--ff-only`,
+  (`brief-board`, `gazette`, `lantern`, `ro-housing`, `shelfmark`). Pull each repo first (`--ff-only`,
   except gazette, which has no remote); in a repo whose tree is dirty or whose ticket list shows a run in progress,
   file nothing and name it in the hand-back.
 
@@ -136,12 +138,12 @@ All settled. None of them is open.
   version (`.claude-plugin/plugin.json`, both places in `.claude-plugin/marketplace.json`), the version line in
   `README.md`, `docs/history.md`, this brief's outcome, `corpus/log.md`, `corpus/wiki/status.md` (one line), and row 1
   of `corpus/wiki/shared-libraries-2026-12.md` if what shipped differs.
-- In brief-board, gazette, lantern, ro-housing, almanac and shelfmark: one new file in `corpus/briefs/todo/` each and
-  its board ticket.
+- In brief-board, gazette, lantern, ro-housing and shelfmark: one new file in `corpus/briefs/todo/` each and its board
+  ticket.
 
 ## Files you must NOT touch
 
-- Any other file in those six repos; their stores switch in their own briefs.
+- Any other file in those five repos; their stores switch in their own briefs.
 - house-style, and every other skill.
 - wzd_auth and `ward/`.
 
@@ -161,7 +163,7 @@ All settled. None of them is open.
    source `web/index.html` has none. Commit in wicket.
 4. Write the skill changes and the version bump; `node scripts/check-skills.mjs`; commit in my-personal-skills with the
    version at the end of the message.
-5. File the six switch briefs and their tickets; commit in each repo.
+5. File the five switch briefs and their tickets; commit in each repo.
 
 ## Acceptance
 
@@ -172,7 +174,7 @@ All settled. None of them is open.
       bundles, and the `provides` line.
 - [ ] `theme.md` has "The theme library" section and rule 14 names the library; the plugin version, the README line and
       `docs/history.md` agree; `node scripts/check-skills.mjs` exits 0.
-- [ ] Six switch briefs exist with tickets, or the hand-back names each repo skipped and why.
+- [ ] Five switch briefs exist with tickets, or the hand-back names each repo skipped and why.
 - [ ] `bash corpus/lint.sh` exits 0 in my-personal-skills.
 
 ## Commits and end move
@@ -191,4 +193,4 @@ my-personal-skills-59, moved from inside my-personal-skills. Wicket's web client
 - Asked 2026-12-02 (owner): shared code gathered as libraries in one repository, vendored as compiled copies with a
   markdown file linking the source. Task 54 picked the theme store as the first library (16 copies, one canonical text,
   an estate-wide change due), version 1's scope, the off-by-default carry-over, the Vite plugin in place of a
-  hand-copied script, wicket as the first consumer, and the six follow-up repos.
+  hand-copied script, wicket as the first consumer, and the five follow-up repos.

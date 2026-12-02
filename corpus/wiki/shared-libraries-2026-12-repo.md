@@ -57,8 +57,8 @@ comes when the owner asks for one. It adopts the house-style harness like every 
 
 `npm run vendor -- <library> <consumer>[/<folder>]`, run in the libraries repository.
 
-1. The consumer is a checkout name, found the way house-style's sync finds a checkout: `PROJECTS_DIR` (default
-   `~/projects`), the folder itself or one group folder down; none or two found is an error that says so.
+1. The consumer is a checkout name, found the way house-style's sync finds a checkout: under `PROJECTS_DIR` or its
+   default, the folder itself or one group folder down; none or two found is an error that says so.
 2. The library is built, then its files go into `<consumer>/<folder>/vendor/<library>/`: each bundle and its `.d.ts`,
    `LICENSE` and a generated `README.md`.
 3. It refuses a target that holds any other file (Ward's rule), so a vendored copy can't be mixed with app code.

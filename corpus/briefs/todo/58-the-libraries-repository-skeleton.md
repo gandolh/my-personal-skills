@@ -21,8 +21,8 @@ What to copy from, read before step 1:
 - wzd_auth's `shared-library/scripts/build.mjs` (rollup, `@rollup/plugin-node-resolve`, TypeScript transpiled per
   file, `rollup-plugin-dts`, peers and `node:` external, any rollup warning fails the build) and
   `shared-library/scripts/vendor.mjs` (the vendored README, the refusal of a target holding other files) with its test.
-- house-style's `bin/sync.mjs`: `projectsDir()` and `findCheckout()`, which find a checkout by name in `PROJECTS_DIR`
-  (default `~/projects`), the folder itself or one group folder down, and say so when there are none or two.
+- house-style's `bin/sync.mjs`: `projectsDir()` and `findCheckout()`, which find a checkout by name under
+  `PROJECTS_DIR` or its default, the folder itself or one group folder down, and say so when there are none or two.
 - The house-style skill's adoption steps (`skills/house-style/references/adoption.md`).
 
 This brief builds no library and switches no consumer. Brief 59 builds the first library, `theme`.
@@ -37,8 +37,8 @@ All settled. None of them is open.
 - **No corpus yet.** Its briefs stay in my-personal-skills' corpus with board tickets until the owner asks for a corpus
   of its own. `CLAUDE.md` says so.
 - **Root files:** `package.json` (`"name": "libraries"`, private, `"type": "module"`, `"engines": { "node": ">=24" }`,
-  `"workspaces": ["packages/*"]`), `README.md`, `CLAUDE.md`, `LICENSE` (MIT, the same holder line as Ward's
-  `shared-library/LICENSE`), `.gitignore` (`node_modules/`, `dist/`, `coverage/`), `scripts/`, `packages/` (with a
+  `"workspaces": ["packages/*"]`), `README.md`, `CLAUDE.md`, `LICENSE` (MIT, `Copyright (c) 2026 the libraries
+  contributors`: no account name), `.gitignore` (`node_modules/`, `dist/`, `coverage/`), `scripts/`, `packages/` (with a
   `.gitkeep` until brief 59), `ward/`, `ward.md`.
 - **Pins:** the build's devDependencies at the exact versions wzd_auth's `shared-library/package.json` pins
   (`rollup`, `@rollup/plugin-node-resolve`, `rollup-plugin-dts`, `typescript`), `vitest` and `@types/node` at the exact
@@ -83,7 +83,8 @@ All settled. None of them is open.
 - **`scripts/versions.mjs`**: `npm run versions [-- <library>]` walks every checkout under `PROJECTS_DIR` (a folder
   holding `.git`, directly or one group folder down), looks at most four levels deep for `vendor/<x>/README.md`, skips
   `node_modules`, `dist` and dot folders, and prints `<checkout>/<path to the copy>: <name> <version>` for each README
-  whose first line is `# <name> <version> (vendored)`, sorted, filtered by name when one is given. It writes nothing.
+  whose first line is `# <name> <version> (vendored)`, sorted. The filter matches the folder name `<x>`, not the
+  heading's name: Ward's copies sit in `vendor/ward/` but their heading reads `ward-auth`. It writes nothing.
 - **Ward's copy:** run wzd_auth's own vendor script once, from the wzd_auth checkout's root:
   `npm run vendor -w @ward/shared-library -- <the libraries checkout>/ward`. It rebuilds wzd_auth's git-ignored
   `shared-library/dist/` and writes the six files, its README naming 1.2.0. This is the only command the brief runs
@@ -144,9 +145,9 @@ All settled. None of them is open.
 - [ ] `npm run vendor -- ward <a scratch checkout>` and the fixture package's vendor test write the copy with the README
       shape above; a stray file in the target is refused.
 - [ ] `npm run versions -- ward` lists the estate's Ward copies with their versions.
-- [ ] `grep -rnE "/home/|~/projects|github\.com|\.ro\b" --exclude-dir=node_modules --exclude-dir=.git
-      --exclude=package-lock.json .` in the libraries repository finds only the `~/projects` default inside the copied
-      finder code and Ward's own banner inside `ward/`.
+- [ ] `grep -rnE "/home/|github\.com|\.ro\b" --exclude-dir=node_modules --exclude-dir=.git --exclude=package-lock.json .`
+      in the libraries repository finds only Ward's own banner inside `ward/`; the only home-relative path is the
+      finder's default projects folder, copied from house-style's sync.
 - [ ] `bash corpus/lint.sh` exits 0 in my-personal-skills.
 
 ## Owner steps
