@@ -16,7 +16,9 @@ grep and reads. Nothing was built, installed or changed outside this corpus. The
 - **Now: one library, `theme`.** The Light / Dark / System store and its boot script exist in 16 web apps, about 60
   lines each plus a 12-line inline script, and the copies must agree with each other on the key and the carry-over.
   An estate-wide change is already due: the bare-key carry-over comes out once no deployed build writes it. Brief 59
-  builds it and switches wicket, whose copy is the base-ui skill's text, line for line.
+  builds it and switches wicket, whose copy is the base-ui skill's text, line for line. Version 1 also fits
+  brief-board, gazette, lantern, ro-housing, almanac and shelfmark, which get switch briefs; the other stores keep
+  their own form until a later version covers it.
 - **The libraries repository itself** is brief 58: workspaces, the build, the `vendor` and `versions` scripts, Ward's
   compiled copy and its link file.
 - **The biggest duplicate belongs to Ward, not to the new repository.** The sign-in screen's form state, the gate and
