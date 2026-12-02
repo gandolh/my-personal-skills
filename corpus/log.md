@@ -515,3 +515,10 @@ The owner asked for design patterns from juxtopposed's public Figma work and a r
 Filed [task 53](briefs/todo/53-research-juxtopposeds-design-work-for-the-design-skills.md): research only, a judged
 pattern page, and one follow-up brief per skill change. The Satchel and Postern interaction briefs filed the same day
 read its page. Nothing outside the corpus changed.
+
+## [2026-12-02] brief | Task 54: survey the estate for shared code and plan a libraries repo
+
+The owner asked for a look at shared functionality across the estate and more libraries, gathered in one repository
+and vendored into the repos that need them as compiled copies with a README linking the source, the way Ward's library
+is vendored today. Filed [task 54](briefs/todo/54-survey-the-estate-for-shared-code-and-plan-a-libraries-repo.md):
+survey and plan only; the libraries repository skeleton and each library become follow-up briefs.
