@@ -34,8 +34,13 @@ All settled. None of them is open.
 - **Sources are public.** Her Figma community profile and the file pages it lists (titles, descriptions, preview
   images), her website and tools, her YouTube videos' titles, descriptions and chapters, and articles or interviews
   about her work. The Figma page renders with JavaScript: if a plain fetch returns nothing useful, read it through
-  the agent-browser tools. If a file's internals are needed and only the Figma connector can read them, that is an
-  owner step (below); carry on with the public pages meanwhile.
+  the agent-browser tools. The Figma connector was authorized on 2026-12-02. It reads only files the account can
+  open, so a community file's internals need the owner to duplicate that file into their personal drafts first (owner
+  step below); carry on with the public pages meanwhile.
+- **Figma access stays inside her public work.** Through the connector, open only juxtopposed's community files
+  or the copies the owner duplicated into their personal drafts for this task. Never search, list or open any other
+  team's or organization's files, projects or libraries, even read only, and never call `search_design_system` or
+  `get_libraries`.
 - **Each pattern is judged against the estate.** For every pattern: where it fits (name the apps, Satchel and
   Postern first), where it doesn't, and whether a skill already says it (quote the skill line). A pattern that
   contradicts the owner's standing taste is recorded as "doesn't fit" with the reason.
@@ -71,8 +76,8 @@ All settled. None of them is open.
 
 ## Owner steps
 
-- Only if the builder reports it needs a file's internals: authorize the Figma connector in claude.ai's connector
-  settings (it was not authorized on 2026-12-02), then tell the builder to continue.
+- Only if the builder names community files whose internals it needs: duplicate those files into your personal
+  drafts and give the builder their links.
 - Read the page and pick which follow-up briefs to run.
 
 ## Owner decisions
