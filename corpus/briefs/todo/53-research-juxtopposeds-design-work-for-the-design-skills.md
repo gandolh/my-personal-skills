@@ -1,0 +1,81 @@
+# Task 53: research juxtopposed's design work for the design skills
+
+**Depends on:** none.
+
+**Builder:** opus. Web research, a judgement of what transfers, and follow-up briefs written to the bar.
+
+**Before you start:** run `brief-board guide`.
+
+## Context
+
+On 2026-12-02 the owner wrote: "Can you read the figma of https://www.figma.com/@juxtopposed and inspire some design
+patterns from her? I think she does some really cool stuffs." and later in the same message: "While researching
+https://www.figma.com/@juxtopposed, you might update or refresh our personal skills for better human taste."
+
+juxtopposed is a UI designer who publishes Figma community files, design videos and web tools (Realtime Colors is
+hers). The same message asks two app briefs to borrow from her work: Satchel ("looks good but kind of plain. Maybe you
+can inspire from some work of juxtopposed or existing chat apps") and Postern ("Same for postern"). Those briefs read
+the page this task writes.
+
+The library's design skills are `skills/hallmark`, `skills/impeccable`, `skills/design-taste-frontend`,
+`skills/high-end-visual-design`, `skills/minimalist-ui`, `skills/industrial-brutalist-ui`, `skills/design-md-library`
+and `skills/design-pipeline`. The owner's standing taste: visible structure (islands, cards, surfaces) over flat
+minimalism, familiar navigation over metaphor, restrained palettes.
+
+## Decisions
+
+All settled. None of them is open.
+
+- **Research only in this task.** No skill file changes here. Each skill change it recommends becomes its own brief
+  in `briefs/todo/` with a board ticket and no open question, so the owner sees each change before it ships.
+- **Patterns, not copies.** The page records what a pattern does and why it works (a motion rule, a type pairing, a
+  way of layering surfaces, a micro-interaction), never a file to reproduce. No screenshots of her files are
+  committed; describe them and link to the public page.
+- **Sources are public.** Her Figma community profile and the file pages it lists (titles, descriptions, preview
+  images), her website and tools, her YouTube videos' titles, descriptions and chapters, and articles or interviews
+  about her work. The Figma page renders with JavaScript: if a plain fetch returns nothing useful, read it through
+  the agent-browser tools. If a file's internals are needed and only the Figma connector can read them, that is an
+  owner step (below); carry on with the public pages meanwhile.
+- **Each pattern is judged against the estate.** For every pattern: where it fits (name the apps, Satchel and
+  Postern first), where it doesn't, and whether a skill already says it (quote the skill line). A pattern that
+  contradicts the owner's standing taste is recorded as "doesn't fit" with the reason.
+
+## Files you OWN
+
+- `corpus/wiki/juxtopposed-2026-12.md` (new; under the corpus page-size limit, split if it grows past it)
+- New briefs in `corpus/briefs/todo/` for the recommended skill changes, and their board tickets
+- `corpus/wiki/status.md`, `corpus/log.md`, `corpus/index.md` (catalog line)
+
+## Files you must NOT touch
+
+- Any skill file, any app repo.
+
+## Steps
+
+1. Read the profile and list her public files and tools with one line each: what it is, what it shows.
+2. Pick the 8 to 15 patterns that recur or stand out across her work (colour, type, layout and surfaces, motion and
+   transitions, micro-interactions, playful details, how she presents a product). Two or three sources per pattern.
+3. For each pattern: what it does, why it works, where it fits in the estate, where it doesn't, and what the design
+   skills already say about it.
+4. A short section for Satchel and Postern: the interaction, transition and animation patterns that suit a chat app
+   and a webmail client without changing their main layout, each with its reference.
+5. Write the follow-up briefs: one per skill that should change, each naming the section and the rule text to add or
+   rewrite. Put them on the board.
+
+## Acceptance
+
+- [ ] `corpus/wiki/juxtopposed-2026-12.md` exists, lists her files and tools, and holds 8 to 15 judged patterns with
+      sources, plus the Satchel and Postern section.
+- [ ] Every recommended skill change is a brief in `briefs/todo/` with a ticket; none has an open question.
+- [ ] `bash corpus/lint.sh` exits 0.
+
+## Owner steps
+
+- Only if the builder reports it needs a file's internals: authorize the Figma connector in claude.ai's connector
+  settings (it was not authorized on 2026-12-02), then tell the builder to continue.
+- Read the page and pick which follow-up briefs to run.
+
+## Owner decisions
+
+- Asked 2026-12-02 (owner): research juxtopposed's Figma work for design patterns, and refresh the personal skills
+  from it. Splitting the research from the skill edits, and the public-sources rule, are the controller's calls.

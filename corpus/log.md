@@ -508,3 +508,10 @@ comment. house-style 1.6.0 ships without comments and changes no rule; v0.72.0. 
 [decisions-house-style.md](wiki/decisions-house-style.md). The library's scripts, hooks and house-style lost 524 comments;
 skill templates under `references/` and the vendored skills are untouched. Owner steps: the plugin update to 0.72.0, and
 each repo's `house-style:sync` to 1.6.0 when convenient.
+
+## [2026-12-02] brief | Task 53: research juxtopposed's design work
+
+The owner asked for design patterns from juxtopposed's public Figma work and a refresh of the design skills from them.
+Filed [task 53](briefs/todo/53-research-juxtopposeds-design-work-for-the-design-skills.md): research only, a judged
+pattern page, and one follow-up brief per skill change. The Satchel and Postern interaction briefs filed the same day
+read its page. Nothing outside the corpus changed.
