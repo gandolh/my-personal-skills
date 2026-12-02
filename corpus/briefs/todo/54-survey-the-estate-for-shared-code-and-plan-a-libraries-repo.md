@@ -51,20 +51,22 @@ All settled. None of them is open.
   skill's rules and takes its styling from the consumer's tokens. Server and browser code ship as separate bundles.
 - **Order with the briefs already filed.** An extraction waits for the brief that first builds the self-contained
   folder (for example atrium 21 before the note kit moves) and names it under `Depends on`. A second copy that a filed
-  brief is about to build gets a note on that brief instead of a rewrite: build it in a self-contained folder.
+  brief is about to build gets a note on that brief instead of a rewrite (build it in a self-contained folder), which
+  the controller adds from this task's report.
 
 ## Files you OWN
 
 - `corpus/wiki/shared-libraries-2026-12.md` (new; under the page-size limit, split if it grows past it)
 - New briefs in `corpus/briefs/todo/` and their board tickets: the libraries repository skeleton, then one per library
   recommended now. They live here until the libraries repository has its own corpus.
-- A one-line note on each filed brief in another repo that is about to build a second copy (its `Context`), only if
-  the brief is still in `briefs/todo/` and unbuilt; commit each in its own repo.
+- Nothing in another repo. Where a brief filed in another repo is about to build a second copy, list it in the page
+  and in your report with the one-line note it should carry ("build it in a self-contained folder"); the controller
+  adds the notes, because builders may be working in those repos.
 - `corpus/wiki/status.md`, `corpus/log.md`, `corpus/index.md` (catalog line)
 
 ## Files you must NOT touch
 
-- Any code in any repo. `house-style/`. wzd_auth's code.
+- Any file in any other repo, code or corpus. `house-style/`. wzd_auth's code.
 
 ## Steps
 
