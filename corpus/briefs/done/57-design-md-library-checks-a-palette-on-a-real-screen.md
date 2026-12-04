@@ -77,3 +77,7 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner, task 53): refresh the personal skills "for better human taste" from juxtopposed's work,
   each change as its own brief. The step's place, its parts and the Floor as the pass mark are task 53's calls.
+
+## Outcome (2026-12-04)
+
+Built as specified. Method step 3 names the roles and the 3 to 5 hues; new step 4 "Check it on the product" sits before the structural move, with the pass mark as the building skill's Floor and no ratio of its own; the later steps renumber. The from-scratch section gained one line after its step 1. v0.75.0.

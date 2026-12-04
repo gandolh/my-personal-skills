@@ -565,3 +565,7 @@ Rule 7 gained the five timing tokens, the one-off value, the shorter exit, no `t
 ## [2026-12-04] build | Brief 56 done: the design director lists today's faults
 
 The director's directions file gained item 2, "Today's faults" (3 to 6, each seen in a named screenshot), and each direction a line per fault saying how it settles it. `hand-offs.md` checks it at step 1 and passes it to the builder at step 6; the critic does not get the list. v0.74.0.
+
+## [2026-12-04] build | Brief 57 done: design-md-library checks a palette on a real screen
+
+The method gained step 4, "Check it on the product" (real screen, light and dark, fix in the token, pass mark is the building skill's Floor), and step 3 names the roles and the 3 to 5 hues. The from-scratch section checks the palette found in the code the same way. v0.75.0.
