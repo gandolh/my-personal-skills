@@ -543,3 +543,17 @@ Filed [58](briefs/todo/58-the-libraries-repository-skeleton.md) (the skeleton, w
 file) and [59](briefs/todo/59-a-theme-library-and-wicket-on-it.md) (the theme library, wicket first, five switch
 briefs), both on the board. The Ward sign-in move and the notes for three briefs in other repos went to the
 controller. No skill changed; no version change.
+
+## [2026-12-04] research | Task 60 done: viby-toolkit judged for the personal skills
+
+[viby-toolkit-2026-12.md](wiki/viby-toolkit-2026-12.md) maps every piece of viby-toolkit (read at `15362dba75a0`, no
+licence, nothing run) to the library's nearest one and judges 14 ideas. Six are adopted as briefs with tickets:
+[61](briefs/todo/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
+[62](briefs/todo/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
+`verify-brief` and the never-weaken rule for builders,
+[63](briefs/todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
+[64](briefs/todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
+budget, [65](briefs/todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
+files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
+a skill. Evidence on [viby-toolkit-2026-12-sources.md](wiki/viby-toolkit-2026-12-sources.md). No skill changed; no
+version change.

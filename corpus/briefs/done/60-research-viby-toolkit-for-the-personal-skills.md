@@ -108,3 +108,30 @@ All settled. None of them is open.
   borrow some ideas for our personal skills".
 - Controller's calls (2026-12-03): research split from the skill changes; ideas only, since the repository has no
   licence; read at a pinned commit and run none of its code.
+
+## Outcome (2026-12-04, research only, no version change)
+
+- The page: [viby-toolkit-2026-12.md](../../wiki/viby-toolkit-2026-12.md), read at `15362dba75a0` from a scratch
+  clone, nothing run. Every skill, command, MCP tool, agent, hook, checker and test suite is mapped to the library's
+  nearest piece or "none". 14 ideas are judged with cost, fit, estate conflicts, first use, source and verdict; the
+  overlaps (`diagnose`/`debug`, `grill-me`/`brainstorm`, `security-audit`/`secure`, `check-skills.mjs` and stocktake
+  against `extend`, `verify-brief` against `verify`) say what each side does better. Files read per idea, what was
+  not read, the figures the source cites and the moved head: [viby-toolkit-2026-12-sources.md](../../wiki/viby-toolkit-2026-12-sources.md).
+- Six ideas adopted, each a brief with a ticket and no open question, none adding a skill:
+  [61](../todo/61-the-corpus-lint-checks-the-version-lines-agree.md) the version lines agree,
+  [62](../todo/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net and the
+  never-weaken rule, [63](../todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) review
+  findings quote their line, [64](../todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the
+  listing budget, [65](../todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden text in
+  vendored files, [66](../todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`.
+  The other eight are judged no (one builder per repo, the cap of three agents, privacy, or the library already
+  stronger); outcome tests wait for the first recorded eval run.
+- Not read: the source's `CHANGELOG.md`, `docs/plans`, most decisions, reviews and studies past their titles, four
+  agent bodies, its Rust past each checker's header, its installer, launcher and browser extension. The head had
+  moved to `3bd9c6dd6a8d` (v3.5.0); judged at the pin.
+- No text or code copied: the pages and briefs describe ideas in the library's words; names of skills and checkers
+  only. Figures the source cites (a paper on test shortcuts, its routing runs) are labelled unverified and no brief
+  rests on them.
+- Commits: f55f44a (the pages), 69d93f0 (briefs 61-66), 40d2747 (fixes), and this closeout. Checks:
+  `bash corpus/lint.sh` exits 0. Owner steps: pick which of 61-66 to run; 62 and 63 change `plan-split-dispatch`, so
+  their builds carry the paid evals, and 62 the `install-agents.mjs` re-run.

@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). Then the model-routing review of the same day: review runs on Opus (brief 39, v0.59.0), with the follow-up briefs listed in the last section.
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 # Status
@@ -191,3 +191,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-01: house-style rule 24 is now no comments (pstack's no-comments rule, after the estate cleanup), house-style 1.6.0 without comments, v0.72.0. Owner steps: the plugin update to 0.72.0, the tag `house-style-v1.6.0` (pushed with this commit), each repo's `house-style:sync` to 1.6.0 when convenient.
 - 2026-12-02: brief 53 done, juxtopposed's design work judged ([juxtopposed-2026-12.md](juxtopposed-2026-12.md)): 15 patterns, the Satchel and Postern motion briefs confirmed, three skill changes filed as briefs 55-57 for the owner's pick. No version change.
 - 2026-12-02: brief 54 done, the estate's shared code surveyed ([shared-libraries-2026-12.md](shared-libraries-2026-12.md)): one library Now (`theme`), the `libraries` repository planned, briefs 58 (skeleton) and 59 (theme, wicket first) filed for the owner's pick. No version change.
+- 2026-12-04: brief 60 done, viby-toolkit judged ([viby-toolkit-2026-12.md](viby-toolkit-2026-12.md)): 14 ideas, six filed as briefs 61-66 (version check, test net, quote-checked review findings, listing budget, hidden text in vendored files, live breakage in `diagnose`) for the owner's pick. No version change.
