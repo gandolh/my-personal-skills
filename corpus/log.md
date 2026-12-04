@@ -540,7 +540,7 @@ and judges 29 candidate groups against the qualifying rule (two consumers or a f
 lines, no app data model). One library is Now: `theme`, the Light / Dark / System store and boot script copied into 15
 apps. [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md) designs the `libraries` repository.
 Filed [58](briefs/done/58-the-libraries-repository-skeleton.md) (the skeleton, with Ward's compiled copy and a link
-file) and [59](briefs/todo/59-a-theme-library-and-wicket-on-it.md) (the theme library, wicket first, five switch
+file) and [59](briefs/done/59-a-theme-library-and-wicket-on-it.md) (the theme library, wicket first, five switch
 briefs), both on the board. The Ward sign-in move and the notes for three briefs in other repos went to the
 controller. No skill changed; no version change.
 
@@ -578,3 +578,12 @@ compiled copy at 1.2.0 in `ward/` with `ward.md`, README, `CLAUDE.md` and the ho
 `npm run check` passes. `npm run versions -- ward` lists 26 copies: 24 at 1.1.0, gatehouse at 1.2.0,
 comercial-website at 0.4.0. [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md) records where
 the build differs from the plan. No skill changed; no version change.
+
+## [2026-12-04] build | Brief 59 done: a theme library, and wicket on it
+
+`@libraries/theme` 1.0.0 is in the `libraries` repository: the Light / Dark / System store with `useTheme` and
+`useResolvedTheme`, the ES5 boot script, and the `themeBoot` Vite plugin, with the carry-over from the bare `theme`
+key off unless asked; its `npm run check` passes. Wicket vendors it in `web/vendor/theme/`, its store module is five
+lines and its `index.html` has no script; its check, theme e2e spec and build pass. base-ui's `theme.md` gains "The
+theme library" and rule 14 names it, v0.76.0. Switch briefs filed with tickets: brief-board 31, gazette 24, lantern
+30, ro-housing 47, shelfmark 29. See [briefs/done/59-a-theme-library-and-wicket-on-it.md](briefs/done/59-a-theme-library-and-wicket-on-it.md).

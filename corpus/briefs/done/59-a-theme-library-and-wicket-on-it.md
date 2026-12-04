@@ -194,3 +194,42 @@ my-personal-skills-59, moved from inside my-personal-skills. Wicket's web client
   markdown file linking the source. Task 54 picked the theme store as the first library (16 copies, one canonical text,
   an estate-wide change due), version 1's scope, the off-by-default carry-over, the Vite plugin in place of a
   hand-copied script, wicket as the first consumer, and the five follow-up repos.
+
+## Outcome (2026-12-04)
+
+Built as decided, in three repositories, and the five switch briefs filed. All local; nothing pushed. Ready for
+deploy on the board (wicket's web client).
+
+- **libraries** (`8f9360d`): `packages/theme/`, `@libraries/theme` 1.0.0, with `README.md` (the contract) and
+  `CHANGELOG.md`. The source is 233 lines in five files (`options.ts`, `boot.ts`, `store.ts`, `vite.ts`, `index.ts`)
+  against the survey's "about 120 lines", the doc comments on the exported API included; 99 tests in jsdom
+  (`store.test.ts`, `boot.test.ts`), among them the boot script against a fresh store for nine stored states, four
+  option sets and both system settings. `theme-vite.js` holds the boot script and the option checks only: it imports
+  neither React nor the store, so `vite.config.ts` never loads React. `npm run check` exits 0 with 123 tests.
+- **wicket** (`aaff3c6`): `web/vendor/theme/` from `npm run vendor -- theme wicket/web`; `web/src/lib/theme.ts` is 5
+  lines; `web/index.html` has no script; `themeBoot` sits in `web/vite.config.ts`. `npm run check` exits 0,
+  `check:conventions` included; `theme.test.tsx` and `e2e/theme.spec.ts` pass unchanged (4 of 4); the built
+  `web/dist/index.html` carries the script in `<head>`. A one-paragraph `log.md` entry records the switch.
+- **my-personal-skills** (`427cbd3`, v0.76.0): `theme.md` gains "The theme library", rule 14's line names it.
+- **Switch briefs**, each with its ticket (`--tag feature --tag web`): brief-board 31 (`eab0c92`), gazette 24
+  (`a7da932`), lantern 30 (`7386220`), ro-housing 47 (`98d5d82`), shelfmark 29 (`4a546df`). No repo was dirty or had
+  a run in progress.
+
+Where the build differs from the decisions above:
+
+- `createThemeStore` also sets `<html data-theme>` (and the meta, with `themeColor`) when it is created in a browser,
+  repeating what the boot script did, as Gazette's and Lantern's stores do today. It writes storage only for a
+  carry-over. This is what makes "the boot script leaves the same `data-theme` and meta as a fresh store" testable.
+- The store reads `localStorage`, `document` and `matchMedia` as globals and works where `matchMedia` is missing
+  (jsdom has none; System then resolves to light). brief-board's tests stub those globals, so they keep working.
+- `themeColor` accepts `#rrggbb` in either case; the boot script's meta update skips a page with no theme-color meta.
+- Outside the OWN list, from brief 58's hand-off: `knip.config.js` gets the packages' entries,
+  `scripts/conventions.json` names `packages/*/src` as web code, and `packages/.gitkeep` goes.
+- The switch briefs name each repo's real theme e2e test (only Lantern has a `theme.spec.ts`; Gazette has no e2e, so
+  its Acceptance is the unit tests and the built page), retarget the unit tests that read the script out of
+  `index.html` to `themeBootScript`, and give Gazette and Lantern a `theme-options.ts` with no imports so the store and
+  the plugin share one set of colours.
+- The first e2e run in wicket failed before any test ran: Playwright 1.62.0 looked for a browser revision that is not
+  installed. The rerun with `CHROME` set to the installed Playwright Chromium (the way wicket's rules say) passed.
+- Wicket's `corpus/wiki/decisions-web.md` still says the boot script is in `web/index.html`; it was outside the OWN
+  list and is left for wicket's next corpus pass.

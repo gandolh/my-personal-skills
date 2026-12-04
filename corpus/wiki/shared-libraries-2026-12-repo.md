@@ -120,7 +120,7 @@ A consumer never edits its vendored copy. A fix goes into the library, then out 
 | Brief | What it builds | Depends on |
 |---|---|---|
 | [58](../briefs/done/58-the-libraries-repository-skeleton.md) | the repository: workspaces, build, `vendor`, `versions`, Ward's copy and `ward.md`, README, CLAUDE.md, the house-style harness | none |
-| [59](../briefs/todo/59-a-theme-library-and-wicket-on-it.md) | `@libraries/theme` 1.0.0, wicket switched, the base-ui skill pointing at it, switch briefs filed for the other v1 consumers | 58 |
+| [59](../briefs/done/59-a-theme-library-and-wicket-on-it.md) | `@libraries/theme` 1.0.0, wicket switched, the base-ui skill pointing at it, switch briefs filed for the other v1 consumers | 58 |
 
 ## As built (2026-12-04)
 

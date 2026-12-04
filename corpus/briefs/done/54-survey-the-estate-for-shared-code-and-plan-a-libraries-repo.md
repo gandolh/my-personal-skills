@@ -117,7 +117,7 @@ code ran and nothing outside this repo changed.
   build, vendor flow, vendored README and upgrade path.
 - **Now: `theme`**, the Light / Dark / System store and boot script (15 store files and 16 inline scripts today).
   Filed [58](../done/58-the-libraries-repository-skeleton.md) (the repository skeleton, Ward's compiled copy at 1.2.0
-  and `ward.md`) and [59](../todo/59-a-theme-library-and-wicket-on-it.md) (the library, wicket switched, five switch
+  and `ward.md`) and [59](../done/59-a-theme-library-and-wicket-on-it.md) (the library, wicket switched, five switch
   briefs), both on the board.
 - **Later**, each with its trigger: the SQLite runner, Web Push, headless Chromium, the polling hook, image variants,
   the `claude -p` runner, the stepping gallery, the self-contained folders atrium 21, newspapper 22 and atrium 34
