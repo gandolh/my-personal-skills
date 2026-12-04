@@ -30,6 +30,32 @@ The attribute must sit on `<html>`: popups are portalled under `<body>`,
 outside every element of the app, and a theme scoped to an inner wrapper
 doesn't reach them.
 
+## The theme library
+
+The `libraries` repository's `theme` library (1.0.0, folder
+`packages/theme/`) is this page's store and boot script as code. Vendor it
+with `npm run vendor -- theme <repo>/<web folder>` from the libraries
+checkout; the copy lands in `vendor/theme/`. Then:
+
+- The store module creates the store and re-exports what the app imports:
+  `export const { getTheme, setTheme, useTheme } = createThemeStore({ app, themeColor?, carryOverBareKey? })`,
+  with `export type { Theme }` from the same bundle (`vendor/theme/theme.js`).
+- `vite.config.ts` adds `themeBoot({ ... })` from `vendor/theme/theme-vite.js`
+  to its plugins, with the same options, and `index.html` loses its inline
+  script. The plugin puts the script in `<head>`.
+- Pass `carryOverBareKey: true` only if the app once read the bare `theme`
+  key; it is off by default. Pass `themeColor` (two `#rrggbb` colours) only if
+  the `theme-color` meta follows the switch.
+- Use `useResolvedTheme()` where code must know the theme in force (a canvas,
+  a map style) instead of resolving System by hand.
+- Keep the switch, its `RadioGroup` and its labels in the app: the library
+  ships no markup and no class strings.
+
+The library's README is the contract. Use the copy-ready store and script
+below for the forms version 1 doesn't cover (System resolved into
+`data-theme`, a store holding other display settings, per-profile sync, a
+dark default, a rewritten `color-scheme` meta) and in apps not yet switched.
+
 ## The storage key
 
 The key is `<app>.theme`, where `<app>` is the app's path name on the shared
