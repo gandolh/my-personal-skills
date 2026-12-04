@@ -111,9 +111,9 @@ Paths in the table and below are relative to `plugins/viby-toolkit/` in the sour
   "not for" between two skills as a routing bug: each side names the other.
 - **Today:** `check-skills.mjs` checks each skill alone; stocktake judges overlap. Claude Code's docs (read
   2026-12-04) give the listing a character budget of 1% of the context window and, past it, drop descriptions of the
-  least used skills first. The library's listing is about 17,300 characters over 34 skills; 1% of a 200k-token window
-  is about 2,000 tokens (some 8,000 characters, an estimate). The builder's session showed `security-audit` and
-  `stocktake` with no description (inferred cause: that overflow).
+  least used skills first. The library's 25 model-visible skills list about 15,700 characters, some 5,800 tokens at
+  stocktake's 2.7 characters a token, against 2,000 tokens on a 200k window or 10,000 on a 1M one, shared with every
+  other plugin. The builder's session listed `security-audit` and `stocktake` with no description (cause inferred).
 - **Cost** a total in stocktake's measure script, two rubric lines, one writing rule. **Fit** high. **Conflicts**
   none. **First use** the next stocktake.
 - **Source:** `skills/extend/SKILL.md`, `skills/principles/SKILL.md`, `rust/crates/viby/src/checks/check_skills.rs`.

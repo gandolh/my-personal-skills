@@ -50,10 +50,12 @@ The checker files sit in `rust/crates/viby/src/checks/`.
   house-style rules 13, 14, 19 and 24.
 - Review: `skills/plan-split-dispatch/SKILL.md` step 7, `references/review-and-verify.md`, `references/templates.md`.
 - Listing: `scripts/check-skills.mjs`, `skills/stocktake/` (SKILL, `references/rubric.md`, `scripts/measure.mjs`),
-  `docs/writing-skills.md`. Measured: the library's listing is about 17,300 characters over 34 skills. Claude Code's
-  skills documentation (read 2026-12-04, "Skill descriptions are cut short") sets a character budget of 1% of the
-  context window with no fixed count given, caps each entry at 1,536 characters, drops descriptions of the least used
-  skills first when over, and documents `skillListingBudgetFraction`, per-skill `"name-only"` in `skillOverrides`,
+  `docs/writing-skills.md`. Measured with `measure.mjs --json` on 2026-12-04: the 34 skills list 17,331 characters;
+  the 25 without `disable-model-invocation: true` (the only ones Claude Code lists for the model, per its docs) list
+  about 15,700 characters with their names, about 5,800 tokens at the script's 2.7 characters a token.
+- Claude Code's skills documentation (read 2026-12-04, "Skill descriptions are cut short"): a character budget of 1%
+  of the context window with no fixed count given, each entry capped at 1,536 characters, descriptions of the least
+  used skills dropped first when over; `skillListingBudgetFraction`, per-skill `"name-only"` in `skillOverrides`,
   `/doctor`'s estimate and the Skills row in `/context` (the listing after the budget).
 - Vendoring: `docs/vendoring.md`, `scripts/vendor-modern-web-guidance.mjs`, `ATTRIBUTION.md`.
 - Diagnose: `skills/diagnose/SKILL.md`. Evals: `evals/README.md`, [evals.md](evals.md) (no run recorded yet).
