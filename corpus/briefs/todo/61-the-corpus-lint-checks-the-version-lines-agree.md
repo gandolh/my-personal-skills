@@ -12,12 +12,12 @@ Filed 2026-12-04 by task 60 ([viby-toolkit-2026-12.md](../../wiki/viby-toolkit-2
 release checker and its own gate fail when two manifests name different versions. The idea is taken, no text or code:
 the repository has no licence.
 
-`corpus/CLAUDE.md` ("Skill changes") says every skill change bumps the version in four places: `.version` in
+`corpus/CLAUDE.md` ("Skill changes") says every skill change bumps the version in five places across four files: `.version` in
 `.claude-plugin/plugin.json`, `metadata.version` and the `personal-skills` entry's `version` in
 `.claude-plugin/marketplace.json`, the "Version X.Y.Z" on the README's `**Status:**` line, and a paragraph in
 `docs/history.md` that starts with `vX.Y.Z`. Nothing checks it. The library's history has five commits where the
 places disagreed: `82903fb`, `436e3ff` and `0ca3753` (the marketplace a version behind) and `1b6325f` and `ed965f4`
-(the README still at 0.30.0 at v0.31.0 and v0.31.1). All four places say 0.72.0 today.
+(the README still at 0.30.0 at v0.31.0 and v0.31.1). All five say 0.72.0 today.
 
 ## Decisions
 
@@ -26,7 +26,7 @@ All settled. None of them is open.
 - **A new script, `scripts/check-version.mjs`,** in the style of `scripts/check-skills.mjs`: Node built-ins only, an
   exported pure function (`checkVersions(root)` returning the exit code and the lines to print) and a CLI wrapper
   behind the same `import.meta.url` guard. It takes an optional root, defaulting to the repo root.
-- **What it compares:** the version in `plugin.json` is the reference. Each of the other three places must equal it,
+- **What it compares:** `plugin.json`'s version is the reference. Each of the other four places must equal it,
   and `docs/history.md` must hold a line that starts with `v<version> ` (a patch version counts: `v0.31.1 `).
 - **Exit codes:** 0 when every place agrees, with one line naming the version and the five places; 1 with one line
   per place that disagrees, naming the file, the field and the version found; 2 when a file, a field or the README
@@ -46,7 +46,7 @@ All settled. None of them is open.
 
 - `scripts/check-version.mjs` (new), `scripts/check-version.test.mjs` (new)
 - `corpus/lint.sh` (the one call)
-- `corpus/CLAUDE.md` ("Skill changes": one clause saying `bash corpus/lint.sh` checks the four places agree)
+- `corpus/CLAUDE.md` ("Skill changes": one clause saying `bash corpus/lint.sh` checks the five places agree)
 - `ATTRIBUTION.md` (the Influences entry)
 - `corpus/wiki/status.md`, `corpus/log.md`
 

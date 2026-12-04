@@ -22,16 +22,17 @@ a skill's prose and the way it tests whether a skill fires.
 ## The map
 
 Paths in the table and below are relative to `plugins/viby-toolkit/` in the source repo, unless they start with
-`tests/`, `evals/` or `docs/`. A checker in brackets is one the skill runs. "Idea N" points to the judged ideas.
+`tests/`, `evals/` or `docs/`; `checks/` is `rust/crates/viby/src/checks/`. A checker in brackets is one the source
+ties to that skill, in its README, the skill or the checker's own header. "Idea N" points to the judged ideas.
 
 | viby-toolkit piece | What it is for | Nearest library piece | Verdict |
 | --- | --- | --- | --- |
 | skill `brainstorm` | shape an idea by questions before planning | `grill-me` | no; grill-me is stronger (overlaps) |
-| skill `plan` [check-plan] | ordered tasks, each owning its files and its check | `plan-split-dispatch` steps 1-4, corpus briefs | no (idea 8) |
-| skill `orchestrate` [check-diff-hygiene, check-orchestration] | research, plan, build, verify, self-review; checks diff noise and that skills fan out by default | `orchestrate` + `plan-split-dispatch` | no (ideas 8, 12) |
+| skill `plan` [check-plan] | a task list where every task has its own files and a check | `plan-split-dispatch` steps 1-4, corpus briefs | no (idea 8) |
+| skill `orchestrate` [check-diff-hygiene] | one change from research to a self-review; flags noise in the diff | `orchestrate` + `plan-split-dispatch` | no (ideas 8, 12) |
 | skill `review` | fresh review whose findings are quoted, checked and challenged | `plan-split-dispatch` step 7, `brief-auditor`, `thermo-nuclear-review` (vendored) | idea 3, adopt |
-| skill `verify` [detect-stack, stop-gate] | run the project's real checks before calling work done | `verify-brief.mjs`, `stop-check` hook, `brief-auditor` | no (idea 13); library stronger |
-| skill `test` [scan-test-quality] | test design; flags tests with no assertion, skips, sleeps | house-style rule 19 (vitest lint) | part of idea 2 |
+| skill `verify` [detect-stack, stop-gate] | check work with the repo's own gate before it is called done | `verify-brief.mjs`, `stop-check` hook, `brief-auditor` | no (idea 13); library stronger |
+| skill `test` [scan-test-quality] | test design; flags empty tests, skips and sleeps | house-style rule 19 (vitest lint) | part of idea 2 |
 | skill `debug` | find a root cause | `diagnose` | overlap, see below |
 | skill `incident` | production is broken now | none | idea 6, adopt |
 | skill `explore` | orient in unfamiliar code | `codegraph` | no |
@@ -56,9 +57,9 @@ Paths in the table and below are relative to `plugins/viby-toolkit/` in the sour
 | skill `handoff` | write the next session's starting note | corpus-flow resume entry, `session-start` hook | no |
 | skill `worktrees` | parallel work in git worktrees | none, on purpose | no; one builder per repo, on main |
 | skill `extend` [check-skills, check-hooks, check-agents] | add to the toolkit without hurting routing | `check-skills.mjs`, `stocktake`, docs/writing-skills.md | idea 4, adopt |
-| skill `principles` [check-plan, check-skills] | the always-on working rules | `session-start` hook, builder prompts, `house-style` | no (idea 9) |
+| skill `principles` [check-plan, check-skills, check-orchestration] | the always-on working rules; the last checker holds the skills to fanning out by default | `session-start` hook, builder prompts, `house-style` | no (idea 9) |
 | command `ship` | the whole pipeline in one go | `orchestrate` then `plan-split-dispatch` | no |
-| command `browser`, MCP `browser` | the person's browser through an extension and a native host | none (agent-browser, Playwright) | no (idea 14) |
+| command `browser`, MCP `browser` | the person's logged-in browser, through a browser extension plus a local helper | none (agent-browser, Playwright) | no (idea 14) |
 | MCP `agentgrep` | a search tool for agents | none (grep, `codegraph`) | no; its own study found no saving |
 | agents: scout, researcher, implementer, worker, reviewer, skeptic, debugger, browser | sonnet helpers for the skills | `brief-builder`, `brief-auditor`, the finders, built-in Explore | idea 2 takes one builder rule |
 | hooks: session-start, stop-gate, format, statusline | contract text each session; opt-in gates | `session-start.mjs`, `stop-check.mjs`, `format-saved-file.mjs` | no (ideas 9, 13) |
@@ -83,15 +84,15 @@ Paths in the table and below are relative to `plugins/viby-toolkit/` in the sour
 ### 2. The test net may not shrink, and a check is never weakened to pass (adopt, brief 62)
 
 - **Idea:** compare the test files before and after a build: deleted test files, fewer test cases or assertions, new
-  skips and an early successful exit all count as a lost net unless the builder says why. Its builder agents also
-  carry a rule against special-casing a test to make it pass. The source cites a paper that measured less of that
-  with such a rule; not checked here.
+  skips and an early successful exit all count as a lost net unless the builder says why. Its builder agents are told
+  that code passes a test by being right, never by recognising the test. The source cites a paper that measured
+  fewer such shortcuts with a rule like it; not checked here.
 - **Today:** `verify-brief.mjs` runs the gates but would pass a build that deleted a failing test; the
-  `brief-builder` prompt has no such rule; house-style rule 19 catches only a committed `.only` and a test with no
-  assertion.
+  `brief-builder` prompt has no such rule; house-style rule 19 catches only a committed `.only` and an empty
+  test.
 - **Cost** one check in an existing script, two prompt lines, one review line. **Fit** high: every brief run passes
-  through verify-brief. **Conflicts** none. **First use** the next estate brief run. Limit: it counts, so it can't see
-  an assertion weakened in place.
+  through verify-brief. **Conflicts** none. **First use** the next estate brief run. Limit: it counts, so an
+  assertion made looser without being removed goes unseen.
 - **Source:** `rust/crates/viby/src/checks/check_test_drift.rs`, `agents/implementer.md`, `agents/worker.md`.
 
 ### 3. Review findings quote their line, and say what wasn't checked (adopt, brief 63)
@@ -111,9 +112,9 @@ Paths in the table and below are relative to `plugins/viby-toolkit/` in the sour
   "not for" between two skills as a routing bug: each side names the other.
 - **Today:** `check-skills.mjs` checks each skill alone; stocktake judges overlap. Claude Code's docs (read
   2026-12-04) give the listing a character budget of 1% of the context window and, past it, drop descriptions of the
-  least used skills first. The library's 25 model-visible skills list about 15,700 characters, some 5,800 tokens at
-  stocktake's 2.7 characters a token, against 2,000 tokens on a 200k window or 10,000 on a 1M one, shared with every
-  other plugin. The builder's session listed `security-audit` and `stocktake` with no description (cause inferred).
+  least used skills first. The library's 25 model-visible skills list about 15,700 characters; the docs give no count,
+  but at four characters a token (an estimate) 1% is some 8,000 characters on a 200k window and 40,000 on a 1M one,
+  shared with every plugin. The builder's session listed `security-audit` and `stocktake` with no description.
 - **Cost** a total in stocktake's measure script, two rubric lines, one writing rule. **Fit** high. **Conflicts**
   none. **First use** the next stocktake.
 - **Source:** `skills/extend/SKILL.md`, `skills/principles/SKILL.md`, `rust/crates/viby/src/checks/check_skills.rs`.
@@ -130,56 +131,25 @@ Paths in the table and below are relative to `plugins/viby-toolkit/` in the sour
 
 ### 6. Live breakage: restore service before debugging, and save the evidence (adopt, brief 66)
 
-- **Idea:** when production is broken, restore service with the most reversible step, save the evidence before that
-  step destroys it, change no code on a guess, then debug from what was saved.
+- **Idea:** when production is broken, restore service with the step easiest to undo, save the evidence before that
+  step wipes it, change no code on a guess, then debug from what was saved.
 - **Today:** `diagnose` starts by building a loop. Nothing says what to do while users can't work.
 - **Cost** one section in one skill. **Fit** good: the estate runs a VPS. **Conflicts** deploys and rollbacks are the
   owner's; the section makes them owner steps. **First use** the next outage.
 - **Source:** `skills/incident/SKILL.md`, `skills/debug/SKILL.md`.
 
-### 7. Outcome tests with a no-skill arm, and how to read a routing result (no, for now)
+### 7-14. Judged no
 
-The source runs each task with and without the skill and reports intervals, and warns that small samples can't show a
-small effect. Worth it once the library has a recorded eval run; `evals/triggering` has none yet (wiki/evals.md). The
-lessons to keep for that day: a miss counts only if the no-skill control does better, and compare two descriptions in
-one session. Source: `tests/outcome/README.md`, `tests/routing/README.md`.
-
-### 8. A plan checker for disjoint file ownership (no)
-
-It proves parallel tasks never write the same file. The estate runs one builder per repo, on main, so no two writers
-share a tree. Source: `rust/crates/viby/src/checks/check_plan.rs`, `skills/plan/SKILL.md`.
-
-### 9. An always-on session contract (no)
-
-The session-start hook injects working rules every session (when to ask, how small a change should be, when to fan
-out). Paid in every session; the builder prompts, the hooks and plan-split-dispatch's surgical-change rules (brief 20) already carry them, and fanning out
-by default fights the cap of three agents. Source: `hooks/session-start.sh`, `skills/principles/SKILL.md`.
-
-### 10. A memory audit (no)
-
-It checks memory entries for staleness and sources. The library's memory is the corpus, which `corpus/lint.sh` already
-checks; personal memory lives outside the repo. Source: `skills/brain/SKILL.md`, `rust/crates/viby/src/checks/check_memory.rs`.
-
-### 11. A research protocol and tool evaluation (no)
-
-Protocol-first research with quoted claims, and tool trials against a known answer. The pruned web-research skill went
-unused; research briefs and `codegraph`'s oracle-first trial cover it. Source: `skills/study/SKILL.md`,
-`skills/evaluate/SKILL.md`.
-
-### 12. Diff hygiene and size (no)
-
-It flags debug prints, leftover notes and oversized diffs. House-style rules 13, 14, 19 and 24, `verify-brief.mjs` and small
-briefs already do. Source: `rust/crates/viby/src/checks/check_diff_hygiene.rs`.
-
-### 13. Stack detection and a stop gate (no)
-
-It guesses the check command and blocks the stop until checks run. The library's `stop-check` hook runs the repo's
-`check:fast` itself, which is stronger. Source: `skills/verify/SKILL.md`, `rust/crates/viby/src/checks/detect_stack.rs`, `hooks/hooks.json`.
-
-### 14. Driving the person's own browser (no)
-
-An extension and native host let the agent use the logged-in browser. That reaches every account the owner has open;
-the estate uses agent-browser and Playwright with scratch accounts. Source: `skills/ui/SKILL.md`, `commands/browser.md`.
+| # | Idea | Cost | Fit today | Conflict with estate rules | First use | Source | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7 | Outcome tests: each task run with and without the skill, scored against a hidden answer, with intervals | paid runs per case, fixtures, a grader | later: `evals/triggering` has no recorded run yet ([evals.md](evals.md)) | none | the first recorded triggering run | `tests/outcome/README.md`, `tests/routing/README.md` | no, for now. Keep two lessons for that day: a miss counts only when the no-skill control does better, and two descriptions are compared in one session |
+| 8 | A plan checker proving parallel tasks never write the same file | a checker and a plan format | low | one builder per repo, on main: no two writers share a tree | none | `checks/check_plan.rs`, `skills/plan/SKILL.md` | no |
+| 9 | Working rules injected at every session start | tokens in every session | low: builder prompts, hooks and plan-split-dispatch's surgical-change rules (brief 20) hold them | its default fan-out fights the cap of three agents | none | `hooks/session-start.sh`, `skills/principles/SKILL.md` | no |
+| 10 | An audit of memory entries for staleness and sources | a skill and a checker | low: the corpus is the library's memory, and `corpus/lint.sh` checks it | personal memory lives outside the repo | none | `skills/brain/SKILL.md`, `checks/check_memory.rs` | no |
+| 11 | Research with a protocol and quoted claims; tools tried on a known answer before adoption | a skill and two checkers | low: `web-research` was pruned unused; research briefs and `codegraph`'s oracle-first trial cover it | none | none | `skills/study/SKILL.md`, `skills/evaluate/SKILL.md` | no |
+| 12 | Diff hygiene: debug prints, leftover notes, oversized diffs | a checker | covered: house-style rules 13, 14, 19 and 24, `verify-brief`, small briefs | none | none | `checks/check_diff_hygiene.rs` | no |
+| 13 | Stack detection and a stop gate that waits for checks | a checker and a hook | covered: `stop-check` runs the repo's `check:fast` itself, which is stronger | none | none | `skills/verify/SKILL.md`, `checks/detect_stack.rs` | no |
+| 14 | Driving the person's own logged-in browser | an extension, a local helper, an MCP tool | low: agent-browser and Playwright run with scratch accounts | reaches every account the owner has open | none | `skills/ui/SKILL.md`, `commands/browser.md` | no |
 
 ## Where both sides cover the same work
 
@@ -189,7 +159,7 @@ the estate uses agent-browser and Playwright with scratch accounts. Source: `ski
 - **`grill-me` and `brainstorm`:** grill-me is better: one explained question at a time, facts looked up instead of
   asked, decisions written to the corpus. Nothing to take.
 - **`security-audit` and `secure`:** security-audit goes deeper (validators per finding, a sandbox). secure orders the
-  pass better (credentials first, then supply chain) and treats skills and plugins as a supply chain. Brief 65 takes
+  pass better (leaked secrets before dependencies and CI) and treats skills and plugins as a supply chain. Brief 65 takes
   the supply-chain part.
 - **`check-skills.mjs` and stocktake versus `extend` and its checkers:** the library checks portable limits and judges
   overlap by hand; the source counts the whole listing and checks boundaries mechanically. Brief 64 takes the count.

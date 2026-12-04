@@ -11,14 +11,14 @@ prompts.
 
 Filed 2026-12-04 by task 60 ([viby-toolkit-2026-12.md](../../wiki/viby-toolkit-2026-12.md), idea 2). viby-toolkit
 compares a change's test files with the base: a deleted test file, fewer test cases or assertions, a new skip or an
-early successful exit counts as a lost net. Its builder agents also carry a rule never to special-case a test to make
-it pass, and to stop and report when the task and a test disagree. The ideas are taken, no text or code: the
+early successful exit counts as a lost net. Its builder agents are told that code passes a test by being right,
+never by recognising the test, and to halt when the task and a test pull in different directions. The ideas are taken, no text or code: the
 repository has no licence.
 
 Today `scripts/verify-brief.mjs` runs the repo's gate, the sync and format checks, a clean tree, the tracked-files and
 diff-grep checks, the untouched globs and `npm audit`, one line each. A build that deleted or skipped its failing test
 passes every one of them. `agent-sources/brief-builder.md` has no rule against weakening a check, and house-style
-rule 19 catches only a committed `.only` and a test with no assertion.
+rule 19 catches only a committed `.only` and an empty test.
 
 ## Decisions
 
@@ -29,21 +29,22 @@ All settled. None of them is open.
   `HEAD` (`git show <ref>:<path>`; a rename compares the old path at the base with the new one at HEAD).
 - **A test file** is a path matching `*.test.*`, `*.spec.*` or `*-spec.*`, or a `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`
   or `.tsx` file under a `test/`, `tests/` or `__tests__/` folder. Exported as `isTestFile(path)`.
-- **What is counted,** after string literals and comments are blanked (exported `blankCode(text)`; a regex pass is
-  enough, template literals with nested `${}` don't need to be exact): test cases (`it(` and `test(`, with any
+- **What is counted,** on the text with its strings and comments replaced by spaces (exported `blankCode(text)`; a
+  regex pass is enough, template literals with nested `${}` don't need to be exact): test cases (`it(` and `test(`, with any
   modifier but `.skip` and `.todo`), assertions (`expect(`, `assert(` and `assert.<name>(`), skips (`.skip(`,
   `.todo(`, `xit(`, `xtest(`, `xdescribe(`, and a `skip:` or `todo:` option), and early exits (`process.exit()` or
   `process.exit(0)`). Exported as `countTests(text)`.
 - **The verdict:** `0` "held" with the totals (`N files; cases a -> b, assertions c -> d`) when no test file was
   deleted and no file lost cases or assertions or gained a skip or an early exit; `1` "lost" with the first three
   losses (`x.test.ts deleted; y.test.ts cases 5 -> 3; z.test.ts +1 skip`); `skip` "no test file changed". The line
-  says nothing about strength: it counts, so an assertion weakened in place passes, and the doc says so.
+  says nothing about strength: it counts, so an assertion made looser but kept passes, and the doc says so.
 - **A loss fails the run.** A loss the brief asks for (a feature it removes) is the controller's ruling, made from the
   builder's report, which names it. No flag to silence the check.
-- **`brief-builder`, "How you work", gains one rule:** never weaken a check to make it pass. Don't delete or skip a
-  test, loosen an assertion, branch on a test's inputs, hard-code its expected output or lower a lint rule. When the
-  brief and a test or checker disagree, stop and report BLOCKED with what conflicts and what you recommend. A test
-  the brief itself removes is named in the report with the reason.
+- **`brief-builder`, "How you work", gains one rule:** a failing check is fixed in the code it checks, never in the
+  check. That rules out deleting, skipping or thinning a test, code that only works for the fixture a test uses, and
+  turning a lint rule down. If following the brief would mean changing a test the brief doesn't mention, report
+  BLOCKED, naming the test, the brief's line it collides with and the change you would make. A test the brief itself
+  removes is named in the report with the reason.
 - **`brief-auditor`, "Any kind", gains one item:** a test deleted, skipped or thinner (the `test net` line) that the
   brief doesn't ask for and the report doesn't name is unmet.
 - **`plan-split-dispatch`'s `references/review-and-verify.md`:** the `verify-brief` bullet in "Verify gate: the

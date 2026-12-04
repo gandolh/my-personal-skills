@@ -52,7 +52,8 @@ The checker files sit in `rust/crates/viby/src/checks/`.
 - Listing: `scripts/check-skills.mjs`, `skills/stocktake/` (SKILL, `references/rubric.md`, `scripts/measure.mjs`),
   `docs/writing-skills.md`. Measured with `measure.mjs --json` on 2026-12-04: the 34 skills list 17,331 characters;
   the 25 without `disable-model-invocation: true` (the only ones Claude Code lists for the model, per its docs) list
-  about 15,700 characters with their names, about 5,800 tokens at the script's 2.7 characters a token.
+  about 15,700 characters with their names. The budget's count in characters is not in the docs; the page's 8,000
+  and 40,000 assume four characters a token and are labelled estimates.
 - Claude Code's skills documentation (read 2026-12-04, "Skill descriptions are cut short"): a character budget of 1%
   of the context window with no fixed count given, each entry capped at 1,536 characters, descriptions of the least
   used skills dropped first when over; `skillListingBudgetFraction`, per-skill `"name-only"` in `skillOverrides`,
@@ -82,6 +83,6 @@ These were read in the source and not checked against their originals, so no bri
 
 ## The head on 2026-12-04
 
-The head was `3bd9c6dd6a8d` (v3.5.0) on the reading day. Seen from the commit list and changed file names only:
+The head was `3bd9c6dd6a8d` (v3.5.0) on the reading day. Seen from the compare file list and the opening lines of the two new docs:
 `docs/provenance.md` was removed, a new study reads this library at its commit `bd44283`, and a trial of agent-browser
 was added. None of it was read in full, and the judgement above is of the pinned commit.

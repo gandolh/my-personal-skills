@@ -20,20 +20,22 @@ entry is capped at 1,536 characters. `skillListingBudgetFraction` raises the bud
 
 The library checks each skill alone (`scripts/check-skills.mjs`) and stocktake judges overlap by hand (rubric item
 5). Nothing adds the listing up. On 2026-12-04 the 25 model-visible skills listed about 15,700 characters with their
-names, about 5,800 tokens at `measure.mjs`'s 2.7 characters a token, against 2,000 tokens on a 200k-token window or
-10,000 on a 1M one, shared with every other installed plugin. That day a builder's session listed `security-audit`
-and `stocktake` with no description; the overflow is the likely cause.
+names. The docs give the budget in characters but not its count; at four characters a token (a rule of thumb, not
+Claude Code's stated conversion) 1% is about 8,000 characters on a 200k-token window and 40,000 on a 1M one, shared
+with every other installed plugin. That day a builder's session listed `security-audit` and `stocktake` with no
+description; an overflow is the likely cause, not a proven one.
 
 ## Decisions
 
 All settled. None of them is open.
 
 - **`measure.mjs` prints a total** after its table: the model-visible skills (those without
-  `disable-model-invocation: true`), their listing characters (name, `description` and `when_to_use`), the estimated
-  tokens, and the share of the budget at 200k and at 1M tokens (2,000 and 10,000), with a reminder that other plugins
-  share it. Each row gains `listed: true|false`. `--json` keeps printing the rows array, now with `listed`.
-- **The total is exported** as `listingTotal(rows, cpt)` and tested in `measure.test.mjs`: a listed and an unlisted
-  skill, and the token estimate at the given ratio.
+  `disable-model-invocation: true`) and their listing characters (name, `description` and `when_to_use`), set against
+  an estimated budget of 1% of a 200k-token and a 1M-token window at four characters a token. The line says the
+  budget is an estimate, that other plugins share it, and that the Skills row of `/context` is the measured figure.
+  Each row gains `listed: true|false`. `--json` keeps printing the rows array, now with `listed`.
+- **The total is exported** as `listingTotal(rows)` and tested in `measure.test.mjs`: a listed skill counts and an
+  unlisted one doesn't.
 - **The stocktake step** that runs `measure.mjs` names the total, and the rubric's ranking puts an over-budget total
   first, before the five largest descriptions. The fix it suggests is the owner's: shorter descriptions,
   `disable-model-invocation: true` for a skill only run by name, or `"name-only"` in their own `skillOverrides`.
