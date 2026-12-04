@@ -67,7 +67,7 @@ function ToastList() {
       className={cn(
         "rounded-popup border border-line bg-raised text-ink shadow-popup",
         "translate-x-(--toast-swipe-movement-x) translate-y-(--toast-swipe-movement-y)",
-        "motion-safe:transition-[opacity,translate] motion-safe:duration-200 data-swiping:duration-0",
+        "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-normal) motion-safe:ease-out data-swiping:duration-0",
         "data-starting-style:opacity-0 data-ending-style:opacity-0 data-limited:hidden",
         "data-[type=error]:border-danger",
       )}

@@ -171,7 +171,7 @@ export function TabsList({ className, children, ...props }: WithClass<ComponentP
   return (
     <BaseTabs.List activateOnFocus {...props} className={cn("relative flex gap-1 border-b border-line", className)}>
       {children}
-      <BaseTabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) bg-accent motion-safe:transition-[translate,width] motion-safe:duration-200" />
+      <BaseTabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) bg-accent motion-safe:transition-[translate,width] motion-safe:duration-(--duration-normal) motion-safe:ease-out" />
     </BaseTabs.List>
   );
 }

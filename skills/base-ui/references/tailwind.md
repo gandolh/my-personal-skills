@@ -88,8 +88,13 @@ Rule 5. It sits at `src/styles/index.css` in each web root, or where
   --z-index-toast: 70;
   --z-index-tooltip: 80;
 
+  /* The easings (rule 7): ease-out for enters and changes, ease-in for exits. */
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
   /* Keyframes the app uses by name (rule 7). */
-  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-fade-in: fade-in var(--duration-fast) var(--ease-out);
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -98,6 +103,20 @@ Rule 5. It sits at `src/styles/index.css` in each web root, or where
 }
 
 @layer base {
+  /* The duration tokens (rule 7). Not an @theme namespace, so they live here. */
+  :root {
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --duration-slow: 260ms;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-normal: 0ms;
+      --duration-slow: 0ms;
+    }
+  }
+
   /* Light on a first visit; the switch sets data-theme (rule 14). */
   :root {
     color-scheme: light;
@@ -160,6 +179,16 @@ What each part is for:
   `h-(--size-touch)` or name it `--height-touch`), and `--z-nav` makes no
   utility at all. A closed scale (`--spacing: initial`) also drops `p-0` and
   `inset-0`: add `--spacing-0: 0px` ([conversion-traps.md](conversion-traps.md)).
+- **Where the motion tokens go.** `--ease-*` is a namespace, so the easings
+  sit in `@theme` after `--ease-*: initial` and give `ease-out` and `ease-in`.
+  Durations are not a namespace. Checked in 4.3.5 in a scratch app: an
+  unused `--duration-slow` in `@theme` is not emitted into the CSS, and a
+  class `duration-(--duration-fast)` compiles to
+  `transition-duration: var(--duration-fast)`. A token only a class names
+  would work in `@theme`, but one nothing in the CSS reads yet would vanish,
+  so the durations go in `:root` inside `@layer base`, always present, with
+  the reduced-motion block beside them. Classes write
+  `duration-(--duration-fast)`.
 - **The root font size.** `html` keeps the browser's size, because a pixel
   size there overrides the reader's font setting and shifts every `rem`
   utility. The app's size goes on `body`. An app whose old root size wasn't
@@ -389,7 +418,7 @@ highlight the same way. The class strings live once:
 /** Every floating panel: a menu, a select's list, a combobox's list, a popover. */
 export const panel = [
   "origin-(--transform-origin) rounded-popup border border-line bg-raised text-ink shadow-popup outline-none",
-  "motion-safe:transition-[opacity,scale] motion-safe:duration-100",
+  "motion-safe:transition-[opacity,scale] motion-safe:duration-(--duration-fast) motion-safe:ease-out data-ending-style:ease-in",
   "data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0",
 ].join(" ");
 

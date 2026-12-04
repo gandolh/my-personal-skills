@@ -31,7 +31,7 @@ export interface MenuProps {
 export function Menu({ trigger, children, align = "start", modal, finalFocus }: MenuProps) {
   return (
     <BaseMenu.Root modal={modal}>
-      <BaseMenu.Trigger render={trigger} />
+      <BaseMenu.Trigger render={trigger} className="data-popup-open:bg-hover" />
       <BaseMenu.Portal>
         <BaseMenu.Positioner align={align} sideOffset={4} collisionPadding={8} className="z-popup outline-none">
           <BaseMenu.Popup

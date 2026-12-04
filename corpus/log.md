@@ -557,3 +557,7 @@ budget, [65](briefs/todo/65-vendoring-checks-for-hidden-characters-and-encoded-b
 files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
 a skill. Evidence on [viby-toolkit-2026-12-sources.md](wiki/viby-toolkit-2026-12-sources.md). No skill changed; no
 version change.
+
+## [2026-12-04] build | Brief 55 done: base-ui motion tokens and the open trigger look
+
+Rule 7 gained the five timing tokens, the one-off value, the shorter exit, no `transition-all` and the reduced-motion block; rule 4 gained `data-popup-open:`. `tailwind.md` records the Tailwind 4.3.5 check (unused non-namespace `@theme` variables are not emitted, so durations live in `:root` in `@layer base`). Literal durations in seven references became token classes; Menu and Popover triggers show when open. v0.73.0, no app changed.

@@ -38,7 +38,7 @@ export function Popover({
 }: PopoverProps) {
   return (
     <BasePopover.Root>
-      <BasePopover.Trigger render={trigger} openOnHover={openOnHover} />
+      <BasePopover.Trigger render={trigger} openOnHover={openOnHover} className="data-popup-open:bg-hover" />
       <BasePopover.Portal>
         <BasePopover.Positioner side={side} align={align} sideOffset={6} collisionPadding={8} className="z-popup">
           <BasePopover.Popup

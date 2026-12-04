@@ -112,3 +112,7 @@ All settled. None of them is open.
 - Asked 2026-12-02 (owner, task 53): refresh the personal skills "for better human taste" from juxtopposed's work,
   each change as its own brief. The token names, the ranges, the placement rule and the no-sweep adoption are task
   53's calls, made from the four apps' stylesheets and briefs.
+
+## Outcome (2026-12-04)
+
+Done in v0.73.0. The Tailwind check: an unused non-namespace `@theme` variable is not emitted, so the durations live in `:root` inside `@layer base` and the easings in `@theme`; the result is in `tailwind.md`. Beyond the brief, drawer exits use `--duration-normal` against the `--duration-slow` enter so the exit is shorter, and dialogs, popups and the drawer carry `ease-out` with `data-ending-style:ease-in`. Menu and Popover triggers take `className` on the Base UI Trigger (the `render` element merges it).

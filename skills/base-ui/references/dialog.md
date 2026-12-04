@@ -71,7 +71,7 @@ export function Dialog({
     >
       {trigger && <BaseDialog.Trigger render={trigger} />}
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim motion-safe:transition-opacity motion-safe:duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <BaseDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim motion-safe:transition-opacity motion-safe:duration-(--duration-fast) motion-safe:ease-out data-ending-style:ease-in data-starting-style:opacity-0 data-ending-style:opacity-0" />
         <BaseDialog.Popup
           ref={popupRef}
           initialFocus={() =>
@@ -84,7 +84,7 @@ export function Dialog({
             "fixed inset-0 z-dialog flex flex-col bg-raised text-ink outline-none",
             "md:inset-auto md:top-1/2 md:left-1/2 md:max-h-[85dvh] md:-translate-x-1/2 md:-translate-y-1/2",
             "md:rounded-dialog md:shadow-dialog",
-            "motion-safe:transition-[opacity,scale] motion-safe:duration-150",
+            "motion-safe:transition-[opacity,scale] motion-safe:duration-(--duration-fast) motion-safe:ease-out data-ending-style:ease-in",
             "data-starting-style:opacity-0 data-ending-style:opacity-0",
             "md:data-starting-style:scale-95 md:data-ending-style:scale-95",
             SIZES[size],

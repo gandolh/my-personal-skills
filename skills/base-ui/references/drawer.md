@@ -36,9 +36,9 @@ export function NavDrawer({ open, onOpenChange, title, trigger, children }: NavD
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection="left">
       <Drawer.Trigger render={trigger} />
       <Drawer.Portal>
-        <Drawer.Backdrop className="fixed inset-0 z-overlay bg-scrim opacity-[calc(1-var(--drawer-swipe-progress))] motion-safe:transition-opacity motion-safe:duration-300 data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <Drawer.Backdrop className="fixed inset-0 z-overlay bg-scrim opacity-[calc(1-var(--drawer-swipe-progress))] motion-safe:transition-opacity motion-safe:duration-(--duration-slow) motion-safe:ease-out data-ending-style:duration-(--duration-normal) data-ending-style:ease-in data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0" />
         <Drawer.Viewport className="fixed inset-0 z-dialog">
-          <Drawer.Popup className="flex h-full w-[min(20rem,85vw)] flex-col bg-raised text-ink shadow-dialog outline-none [transform:translateX(var(--drawer-swipe-movement-x))] motion-safe:transition-transform motion-safe:duration-300 data-swiping:select-none data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)]">
+          <Drawer.Popup className="flex h-full w-[min(20rem,85vw)] flex-col bg-raised text-ink shadow-dialog outline-none [transform:translateX(var(--drawer-swipe-movement-x))] motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-out data-ending-style:duration-(--duration-normal) data-ending-style:ease-in data-swiping:select-none data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)]">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <Drawer.Title className="text-title font-semibold">{title}</Drawer.Title>
               <Drawer.Close

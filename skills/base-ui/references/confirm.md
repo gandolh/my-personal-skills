@@ -42,8 +42,8 @@ function AlertPanel({
 }) {
   return (
     <AlertDialog.Portal>
-      <AlertDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim motion-safe:transition-opacity motion-safe:duration-150 data-starting-style:opacity-0 data-ending-style:opacity-0" />
-      <AlertDialog.Popup initialFocus={cancelRef} className="fixed top-1/2 left-1/2 z-dialog w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-dialog bg-raised p-5 text-ink shadow-dialog outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
+      <AlertDialog.Backdrop className="fixed inset-0 z-overlay bg-scrim motion-safe:transition-opacity motion-safe:duration-(--duration-fast) motion-safe:ease-out data-ending-style:ease-in data-starting-style:opacity-0 data-ending-style:opacity-0" />
+      <AlertDialog.Popup initialFocus={cancelRef} className="fixed top-1/2 left-1/2 z-dialog w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-dialog bg-raised p-5 text-ink shadow-dialog outline-none motion-safe:transition-[opacity,scale] motion-safe:duration-(--duration-fast) motion-safe:ease-out data-ending-style:ease-in data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
         <AlertDialog.Title className="text-title font-semibold">{title}</AlertDialog.Title>
         {description && (
           <AlertDialog.Description render={<div />} className="mt-1 text-body text-ink-muted">
