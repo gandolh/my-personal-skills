@@ -26,8 +26,8 @@ All settled. None of them is open.
 - **A new script, `scripts/check-version.mjs`,** in the style of `scripts/check-skills.mjs`: Node built-ins only, an
   exported pure function (`checkVersions(root)` returning the exit code and the lines to print) and a CLI wrapper
   behind the same `import.meta.url` guard. It takes an optional root, defaulting to the repo root.
-- **What it compares:** `plugin.json`'s version is the reference. Each of the other four places must equal it,
-  and `docs/history.md` must hold a line that starts with `v<version> ` (a patch version counts: `v0.31.1 `).
+- **What it compares:** `plugin.json`'s version is the reference. Each of the three other version fields must equal
+  it, and `docs/history.md` must hold a line that starts with `v<version> ` (a patch version counts: `v0.31.1 `).
 - **Exit codes:** 0 when every place agrees, with one line naming the version and the five places; 1 with one line
   per place that disagrees, naming the file, the field and the version found; 2 when a file, a field or the README
   line is missing or a JSON file doesn't parse. A missing input is never a pass.

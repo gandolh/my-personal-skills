@@ -42,9 +42,10 @@ All settled. None of them is open.
   builder's report, which names it. No flag to silence the check.
 - **`brief-builder`, "How you work", gains one rule:** a failing check is fixed in the code it checks, never in the
   check. That rules out deleting, skipping or thinning a test, code that only works for the fixture a test uses, and
-  turning a lint rule down. If following the brief would mean changing a test the brief doesn't mention, report
-  BLOCKED, naming the test, the brief's line it collides with and the change you would make. A test the brief itself
-  removes is named in the report with the reason.
+  turning a lint rule down. The exception is a check the brief, or the skill it follows, changes on purpose (a test
+  for a removed feature, a rule lowered to a warning with its corpus todo, as house-style's adoption allows); name it
+  in the report with the reason. If following the brief would mean changing any other check, report BLOCKED, naming
+  the check, the brief's line it collides with and the change you would make.
 - **`brief-auditor`, "Any kind", gains one item:** a test deleted, skipped or thinner (the `test net` line) that the
   brief doesn't ask for and the report doesn't name is unmet.
 - **`plan-split-dispatch`'s `references/review-and-verify.md`:** the `verify-brief` bullet in "Verify gate: the

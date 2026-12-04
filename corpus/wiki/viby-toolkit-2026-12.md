@@ -31,34 +31,34 @@ ties to that skill, in its README, the skill or the checker's own header. "Idea 
 | skill `plan` [check-plan] | a task list where every task has its own files and a check | `plan-split-dispatch` steps 1-4, corpus briefs | no (idea 8) |
 | skill `orchestrate` [check-diff-hygiene] | one change from research to a self-review; flags noise in the diff | `orchestrate` + `plan-split-dispatch` | no (ideas 8, 12) |
 | skill `review` | fresh review whose findings are quoted, checked and challenged | `plan-split-dispatch` step 7, `brief-auditor`, `thermo-nuclear-review` (vendored) | idea 3, adopt |
-| skill `verify` [detect-stack, stop-gate] | check work with the repo's own gate before it is called done | `verify-brief.mjs`, `stop-check` hook, `brief-auditor` | no (idea 13); library stronger |
-| skill `test` [scan-test-quality] | test design; flags empty tests, skips and sleeps | house-style rule 19 (vitest lint) | part of idea 2 |
+| skill `verify` [detect-stack, stop-gate] | run the repo's own gate before any claim of done | `verify-brief.mjs`, `stop-check` hook, `brief-auditor` | no (idea 13); library stronger |
+| skill `test` [scan-test-quality] | writing and auditing tests | house-style rule 19 (vitest lint) | part of idea 2 |
 | skill `debug` | find a root cause | `diagnose` | overlap, see below |
 | skill `incident` | production is broken now | none | idea 6, adopt |
 | skill `explore` | orient in unfamiliar code | `codegraph` | no |
 | skill `refactor` | change shape, keep behaviour | `code-structure`, `house-style` | no |
 | skill `migrate` | move a codebase from one thing to another | `code-structure` (server order), `base-ui` (Tailwind method) | no |
-| skill `schema` [check-migration] | database changes that deploy beside old code | none | no; no estate brief has asked |
-| skill `api` [check-api-surface] | tell whether an interface change breaks callers | `code-structure` | no |
-| skill `release` [check-release] | pick the version, pre-release checks | corpus/CLAUDE.md "Skill changes" | idea 1, adopt |
+| skill `schema` [check-migration] | schema changes safe while the previous release still runs | none | no; no estate brief has asked |
+| skill `api` [check-api-surface] | public interfaces and breaking-change detection | `code-structure` | no |
+| skill `release` [check-release] | versioning, and what to check before a release goes out | corpus/CLAUDE.md "Skill changes" | idea 1, adopt |
 | skill `deps` | dependency upgrades | the estate's npm sweeps (by hand) | no |
-| skill `secure` [check-skill-safety] | security pass, plus skills and plugins as a supply chain | `security-audit`, docs/vendoring.md | overlap; idea 5, adopt |
+| skill `secure` [check-skill-safety] | a security review that also covers installed plugins | `security-audit`, docs/vendoring.md | overlap; idea 5, adopt |
 | skill `perf` | measure before optimizing | none (owner: light work needs no measurement) | no |
-| skill `observe` [check-logging] | logs and metrics someone can use | none | no; monitoring is off the box |
+| skill `observe` [check-logging] | logging and metrics worth having in an outage | none | no; monitoring is off the box |
 | skill `ui` | drive the person's own browser | `ui-test-plans`, `screen-capturer` | no (idea 14) |
 | skill `kpi` | define a product metric | none | no |
-| skill `analytics` [check-analytics-sql] | reconcile a metric's SQL with a second source | none | no |
-| skill `docs` [check-docs] | docs written for one reader | `readme-docs`, `writing-guidelines`, `unslop` | no |
-| skill `study` [check-study] | outside research, protocol first, claims quoted | the corpus research briefs | no (idea 11) |
-| skill `evaluate` [measure-read-cost] | adopt a tool only after measuring it on a known answer | `codegraph` (oracle first), research briefs | no (idea 11) |
-| skill `adopt` [check-test-drift] | take over code: capture behaviour, then change it | `improve` | idea 2 takes the checker |
+| skill `analytics` [check-analytics-sql] | metric queries cross-checked | none | no |
+| skill `docs` [check-docs] | READMEs, decision records and changelogs | `readme-docs`, `writing-guidelines`, `unslop` | no |
+| skill `study` [check-study] | research outside the code, planned before it starts, with sources | the corpus research briefs | no (idea 11) |
+| skill `evaluate` [measure-read-cost] | trial a tool against a case whose answer is already known | `codegraph` (oracle first), research briefs | no (idea 11) |
+| skill `adopt` [check-test-drift] | inherit someone else's code: pin what it does with tests before changing it | `improve` | idea 2 takes the checker |
 | skill `learn` | keep a lesson for later sessions | corpus-flow log and wiki | no (idea 10) |
-| skill `brain` [check-memory] | audit memory for stale or unsourced entries | none in the repo | no (idea 10) |
+| skill `brain` [check-memory] | review saved memory for out-of-date or unsourced notes | none in the repo | no (idea 10) |
 | skill `handoff` | write the next session's starting note | corpus-flow resume entry, `session-start` hook | no |
-| skill `worktrees` | parallel work in git worktrees | none, on purpose | no; one builder per repo, on main |
-| skill `extend` [check-skills, check-hooks, check-agents] | add to the toolkit without hurting routing | `check-skills.mjs`, `stocktake`, docs/writing-skills.md | idea 4, adopt |
+| skill `worktrees` | parallel builders, each in its own worktree | none, on purpose | no; one builder per repo, on main |
+| skill `extend` [check-skills, check-hooks, check-agents] | grow the plugin while keeping routing accurate | `check-skills.mjs`, `stocktake`, docs/writing-skills.md | idea 4, adopt |
 | skill `principles` [check-plan, check-skills, check-orchestration] | the always-on working rules; the last checker holds the skills to fanning out by default | `session-start` hook, builder prompts, `house-style` | no (idea 9) |
-| command `ship` | the whole pipeline in one go | `orchestrate` then `plan-split-dispatch` | no |
+| command `ship` | every stage from idea to commit in one command | `orchestrate` then `plan-split-dispatch` | no |
 | command `browser`, MCP `browser` | the person's logged-in browser, through a browser extension plus a local helper | none (agent-browser, Playwright) | no (idea 14) |
 | MCP `agentgrep` | a search tool for agents | none (grep, `codegraph`) | no; its own study found no saving |
 | agents: scout, researcher, implementer, worker, reviewer, skeptic, debugger, browser | sonnet helpers for the skills | `brief-builder`, `brief-auditor`, the finders, built-in Explore | idea 2 takes one builder rule |
