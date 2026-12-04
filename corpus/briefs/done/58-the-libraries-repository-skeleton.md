@@ -160,3 +160,77 @@ All settled. None of them is open.
   they need with a md file linking their source"; earlier the same day: "a libraries repo where we put raw-source of
   the new ones and compilled + link for ward source code". The name, the no-remote start, the workspace layout, the
   vendor and versions scripts, the README shape and the no-corpus start are task 54's calls.
+
+## Outcome (2026-12-04)
+
+Built in the new local `libraries` repository, created with `git init -b main` beside wzd_auth, wicket and
+my-personal-skills. No remote, nothing pushed; a plain `git commit` there already uses the other repos' author, so no
+local identity was set. Nine commits on its `main`: the root files with every pin, the house-style 1.6.0 harness, the
+build, the vendor script, the versions script, Ward's copy with `ward.md`, the README and `CLAUDE.md`, then a fix that
+fails the build on a warning rollup gives only while writing (an empty bundle) and `CLAUDE.md`'s rule 24 line.
+`npm run check` exits 0 with 24 tests. Ward's own vendor script wrote `ward/` (1.2.0) and left wzd_auth's
+`git status --short` empty. The acceptance grep finds only Ward's banner inside `ward/`; Ward's `LICENSE` and
+house-style's copy name the owner's account, as they do in every repo that vendors them.
+
+Where the build differs from the decisions above:
+
+- `vendorReadme(manifest, consumer)` takes the consumer as typed, so the copy's "Vendored with" line is the exact
+  command that refreshes it (`npm run vendor -- theme wicket/web`). `manifest` is what `readLibrary()` returns.
+- `projectsDir()`, `findCheckout(name, root)` and `listCheckouts(root)` live in `scripts/checkouts.mjs`, which the
+  vendor and versions scripts share. The copied `catch` comment became an `existsSync` guard (rule 24).
+- A warning fails the build before anything is written; one that comes while writing removes `dist/`.
+- An import that is neither a peer nor `node:` is bundled when node-resolve finds it, as in Ward's recipe.
+- `ward`'s file list is read from `ward/` rather than fixed at six names. The build transpiles `.ts` only, as Ward's.
+- "Four levels deep" means the `vendor` folder sits at most four folders below the checkout (`a/b/c/vendor`).
+- From the adoption reference, beyond the brief's script list: `check:conventions`, `check:fast` and
+  `scripts/conventions.json` (no roots while `packages/` is empty). Adoption steps 1 (measure) and 4 (reformat) had
+  nothing to act on in a new repository. `npm install` reported 8 moderate advisories, all in the lint tools at
+  house-style's pins.
+
+`npm run versions -- ward` on 2026-12-04:
+
+```
+almanac/server/vendor/ward: ward-auth 1.1.0
+almanac/web/vendor/ward: ward-auth 1.1.0
+atrium/apps/api/vendor/ward: ward-auth 1.1.0
+atrium/apps/web/vendor/ward: ward-auth 1.1.0
+brief-board/server/vendor/ward: ward-auth 1.1.0
+brief-board/web/vendor/ward: ward-auth 1.1.0
+comercial-website/backend/app/vendor/ward: ward-auth 0.4.0
+gatehouse/server/vendor/ward: ward-auth 1.2.0
+gazette/server/vendor/ward: ward-auth 1.1.0
+gazette/web/vendor/ward: ward-auth 1.1.0
+lantern/server/vendor/ward: ward-auth 1.1.0
+lantern/web/vendor/ward: ward-auth 1.1.0
+newspapper/api/vendor/ward: ward-auth 1.1.0
+newspapper/ui/vendor/ward: ward-auth 1.1.0
+public-resource-map/backend/vendor/ward: ward-auth 1.1.0
+public-resource-map/ui/vendor/ward: ward-auth 1.1.0
+ro-housing/api/vendor/ward: ward-auth 1.1.0
+ro-housing/web/vendor/ward: ward-auth 1.1.0
+satchel/server/vendor/ward: ward-auth 1.1.0
+satchel/web/vendor/ward: ward-auth 1.1.0
+shelfmark/server/vendor/ward: ward-auth 1.1.0
+shelfmark/web/vendor/ward: ward-auth 1.1.0
+sports-app/client/vendor/ward: ward-auth 1.1.0
+sports-app/server/vendor/ward: ward-auth 1.1.0
+wicket/server/vendor/ward: ward-auth 1.1.0
+wicket/web/vendor/ward: ward-auth 1.1.0
+```
+
+For brief 59, none of it tried here, since `packages/` held no library:
+
+- The root `tsconfig.json` already typechecks `packages/*/src` (ES2023 and DOM, Node's types, no `jsx`). The package's
+  own `tsconfig.json`, extending `../../tsconfig.base.json`, feeds the declaration build, which fails on any type
+  error. The fixture's `test/fixtures/packages/example/tsconfig.json` is a self-contained model.
+- `vitest.config.ts` includes `packages/*/src/**/*.test.{ts,tsx}` and sets no environment: jsdom needs its pin and a
+  `@vitest-environment jsdom` pragma per file (rule 24 keeps tool pragmas) or a config change.
+- knip has entries for the root workspace only; add `"packages/*": { entry: ["src/*.ts"] }` to `knip.config.js`, or
+  `src/vite.ts` reports as an unused file.
+- Set `"web": ["packages/*/src"]` in `scripts/conventions.json` once the folder exists. check-base-ui's rule 14 then
+  reads the library: the bare `theme` read must sit in a function or constant whose name contains `legacy`, or carry
+  an exception. ESLint already treats `packages/*/src` as web code (the hooks rules).
+- `npm run <script> --workspaces` works once the first workspace exists; npm refuses it with none.
+- `npm run vendor -- theme wicket/web`, from the libraries checkout, writes `web/vendor/theme/` (`theme.js`,
+  `theme.d.ts`, `theme-vite.js`, `theme-vite.d.ts`, `LICENSE`, `README.md`). `provides` becomes one line joined with
+  `; `. Add the theme's row to the README table.

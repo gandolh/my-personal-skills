@@ -116,7 +116,7 @@ code ran and nothing outside this repo changed.
 - [shared-libraries-2026-12-repo.md](../../wiki/shared-libraries-2026-12-repo.md): the libraries repository's layout,
   build, vendor flow, vendored README and upgrade path.
 - **Now: `theme`**, the Light / Dark / System store and boot script (15 store files and 16 inline scripts today).
-  Filed [58](../todo/58-the-libraries-repository-skeleton.md) (the repository skeleton, Ward's compiled copy at 1.2.0
+  Filed [58](../done/58-the-libraries-repository-skeleton.md) (the repository skeleton, Ward's compiled copy at 1.2.0
   and `ward.md`) and [59](../todo/59-a-theme-library-and-wicket-on-it.md) (the library, wicket switched, five switch
   briefs), both on the board.
 - **Later**, each with its trigger: the SQLite runner, Web Push, headless Chromium, the polling hook, image variants,

@@ -1,6 +1,6 @@
 ---
 summary: The design of the estate's `libraries` repository, planned by task 54 on 2026-12-02 - its layout (one npm workspace per library, Ward's compiled copy and its link file), how a library is built (Ward's rollup recipe, bundled ESM plus .d.ts, server and browser apart), the vendor script and the README every vendored copy carries, how a consumer upgrades, and the briefs that build it (58, 59). Which code becomes a library is on shared-libraries-2026-12.md.
-updated: 2026-12-02
+updated: 2026-12-04
 ---
 
 # The libraries repository
@@ -22,6 +22,7 @@ libraries/
     build-library.mjs  the shared build, Ward's recipe
     vendor.mjs         writes a compiled copy into a consumer
     versions.mjs       lists every vendored copy in the checkouts, read only
+    checkouts.mjs      finds a checkout by name, house-style's rule (built 2026-12-04)
   packages/
     <name>/            one workspace per library
       package.json     @libraries/<name>, its version, peer dependencies, the `library` field
@@ -30,6 +31,8 @@ libraries/
       src/  tsconfig.json  and tests beside the code
   ward/                Ward's compiled copy, written by wzd_auth's own vendor script
   ward.md              the link file: where Ward's source and vendor script live
+  test/                the scripts' tests and a fixture package (built 2026-12-04)
+  vendor/house-style/  the harness's copy
 ```
 
 The repository has no corpus of its own yet: its briefs live in this repo's corpus with board tickets, and a corpus
@@ -44,7 +47,8 @@ comes when the owner asks for one. It adopts the house-style harness like every 
   name (`<name>`, or `<name>-<part>` for a second bundle) and a one-line description for the vendored README, plus the
   list of what the consumer provides.
 - **External:** every `peerDependencies` name (and its subpaths, `react/jsx-runtime`) and every `node:` module.
-  Nothing else is bundled from outside the package.
+  An import that is neither is bundled when node-resolve finds it, as Ward's recipe does; one it can't find is a
+  rollup warning, and any warning fails the build.
 - **Server and browser code ship as separate bundles,** so a browser bundle never imports `node:` and a server bundle
   never imports React.
 - **The banner** names the library, its version and the source folder, and says not to edit a vendored copy. It carries
@@ -105,7 +109,9 @@ and the one command that refreshes `ward/`. Ward's code is edited only in wzd_au
    and the new one, adapt, run the consumer's checks, commit `vendor/<library>/` with the adaptation, and ship it with
    the consumer's deploy phase.
 3. `npm run versions [-- <library>]` lists every vendored copy across the checkouts with its version, so drift shows.
-   On 2026-12-02 Ward's copies would read 24 at 1.1.0, one at 1.2.0 and one at 0.4.0.
+   On 2026-12-02 Ward's copies would read 24 at 1.1.0, one at 1.2.0 and one at 0.4.0; on 2026-12-04 the built
+   script listed exactly those 26. It looks for `vendor/<x>/README.md` with the `vendor` folder at most four folders
+   below each checkout.
 
 A consumer never edits its vendored copy. A fix goes into the library, then out by the vendor script.
 
@@ -113,5 +119,12 @@ A consumer never edits its vendored copy. A fix goes into the library, then out 
 
 | Brief | What it builds | Depends on |
 |---|---|---|
-| [58](../briefs/todo/58-the-libraries-repository-skeleton.md) | the repository: workspaces, build, `vendor`, `versions`, Ward's copy and `ward.md`, README, CLAUDE.md, the house-style harness | none |
+| [58](../briefs/done/58-the-libraries-repository-skeleton.md) | the repository: workspaces, build, `vendor`, `versions`, Ward's copy and `ward.md`, README, CLAUDE.md, the house-style harness | none |
 | [59](../briefs/todo/59-a-theme-library-and-wicket-on-it.md) | `@libraries/theme` 1.0.0, wicket switched, the base-ui skill pointing at it, switch briefs filed for the other v1 consumers | 58 |
+
+## As built (2026-12-04)
+
+Brief 58 built the skeleton as planned, with these differences (its outcome note has the detail and the notes for
+brief 59): the copy's "Vendored with" line carries the consumer as typed (`npm run vendor -- theme wicket/web`); the
+checkout finder is its own module; `ward`'s file list is read from `ward/`; a warning rollup gives while writing (an
+empty bundle) also fails the build; and the harness adds `check:conventions` and `check:fast`.

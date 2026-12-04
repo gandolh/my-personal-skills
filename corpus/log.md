@@ -539,7 +539,7 @@ list comes from her video descriptions. No skill changed; no version change.
 and judges 29 candidate groups against the qualifying rule (two consumers or a filed second copy, a contract of a few
 lines, no app data model). One library is Now: `theme`, the Light / Dark / System store and boot script copied into 15
 apps. [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md) designs the `libraries` repository.
-Filed [58](briefs/todo/58-the-libraries-repository-skeleton.md) (the skeleton, with Ward's compiled copy and a link
+Filed [58](briefs/done/58-the-libraries-repository-skeleton.md) (the skeleton, with Ward's compiled copy and a link
 file) and [59](briefs/todo/59-a-theme-library-and-wicket-on-it.md) (the theme library, wicket first, five switch
 briefs), both on the board. The Ward sign-in move and the notes for three briefs in other repos went to the
 controller. No skill changed; no version change.
@@ -569,3 +569,12 @@ The director's directions file gained item 2, "Today's faults" (3 to 6, each see
 ## [2026-12-04] build | Brief 57 done: design-md-library checks a palette on a real screen
 
 The method gained step 4, "Check it on the product" (real screen, light and dark, fix in the token, pass mark is the building skill's Floor), and step 3 names the roles and the 3 to 5 hues. The from-scratch section checks the palette found in the code the same way. v0.75.0.
+
+## [2026-12-04] build | Brief 58 done: the libraries repository skeleton
+
+The local `libraries` repository exists (no remote): npm workspaces under `packages/`, `build-library.mjs` on Ward's
+rollup recipe, `npm run vendor -- <library> <consumer>[/<folder>]`, `npm run versions [-- <library>]`, Ward's
+compiled copy at 1.2.0 in `ward/` with `ward.md`, README, `CLAUDE.md` and the house-style 1.6.0 harness; its
+`npm run check` passes. `npm run versions -- ward` lists 26 copies: 24 at 1.1.0, gatehouse at 1.2.0,
+comercial-website at 0.4.0. [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md) records where
+the build differs from the plan. No skill changed; no version change.
