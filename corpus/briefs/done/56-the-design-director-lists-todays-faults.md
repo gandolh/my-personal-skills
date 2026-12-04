@@ -78,3 +78,7 @@ All settled. None of them is open.
 - Asked 2026-12-02 (owner, task 53): refresh the personal skills "for better human taste" from juxtopposed's work,
   each change as its own brief. Faults beside strengths, the one-line answer per direction and keeping the list from
   the critic are task 53's calls.
+
+## Outcome (2026-12-04)
+
+Built as specified. `design-director.md` has item 2, "Today's faults", and the per-direction settle line; the later items renumber 3 to 6 and the 150-line limit stands. `hand-offs.md` checks the faults in step 1 and passes them to the builder in step 6; the `SKILL.md` row names them. The critic files are untouched. v0.74.0.

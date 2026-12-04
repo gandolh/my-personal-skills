@@ -561,3 +561,7 @@ version change.
 ## [2026-12-04] build | Brief 55 done: base-ui motion tokens and the open trigger look
 
 Rule 7 gained the five timing tokens, the one-off value, the shorter exit, no `transition-all` and the reduced-motion block; rule 4 gained `data-popup-open:`. `tailwind.md` records the Tailwind 4.3.5 check (unused non-namespace `@theme` variables are not emitted, so durations live in `:root` in `@layer base`). Literal durations in seven references became token classes; Menu and Popover triggers show when open. v0.73.0, no app changed.
+
+## [2026-12-04] build | Brief 56 done: the design director lists today's faults
+
+The director's directions file gained item 2, "Today's faults" (3 to 6, each seen in a named screenshot), and each direction a line per fault saying how it settles it. `hand-offs.md` checks it at step 1 and passes it to the builder at step 6; the critic does not get the list. v0.74.0.

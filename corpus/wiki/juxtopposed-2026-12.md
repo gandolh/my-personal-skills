@@ -198,6 +198,6 @@ Postern's help, and Instagram's tabs-with-counts if Satchel ever gains a second 
 
 Hallmark, impeccable and the taste presets are vendored verbatim, so each change lands in first-party text:
 [55](../briefs/done/55-base-ui-motion-tokens-and-the-open-trigger-look.md) base-ui motion tokens and the open trigger
-(patterns 5, 6), [56](../briefs/todo/56-the-design-director-lists-todays-faults.md) the director lists today's faults
+(patterns 5, 6), [56](../briefs/done/56-the-design-director-lists-todays-faults.md) the director lists today's faults
 (11), [57](../briefs/todo/57-design-md-library-checks-a-palette-on-a-real-screen.md) a palette checked on a real
 screen (1).

@@ -94,7 +94,7 @@ All settled. None of them is open.
   [juxtopposed-2026-12-sources.md](../../wiki/juxtopposed-2026-12-sources.md).
 - Three skill changes, each a brief with a ticket and no open question:
   [55](../done/55-base-ui-motion-tokens-and-the-open-trigger-look.md) base-ui motion tokens and the open trigger
-  look, [56](../todo/56-the-design-director-lists-todays-faults.md) the design director lists today's faults,
+  look, [56](../done/56-the-design-director-lists-todays-faults.md) the design director lists today's faults,
   [57](../todo/57-design-md-library-checks-a-palette-on-a-real-screen.md) design-md-library checks a palette on a
   real screen. The other twelve patterns are already in the skills (Hallmark's Floor and dark-mode ladder, its
   texture budget, impeccable's colour strategy, the director's rule on visible structure) or don't fit.
