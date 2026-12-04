@@ -54,12 +54,26 @@ and say which you chose and why.
 3. **Adapt into the project's own tokens** — same *relationships*, project's own
    values. Write them where the project already keeps design tokens (Tailwind
    config, CSS custom properties, a tokens file). If the project has none, create
-   one file; do not scatter hex codes through components.
-4. **Name the one structural move** you are borrowing — the single thing that makes
+   one file; do not scatter hex codes through components. Name every token for
+   its role (text, background, the surfaces, primary, secondary, accent), in the
+   words the project already uses. The palette holds 3 to 5 hues, each counted
+   once with its shades.
+4. **Check it on the product.** Put the adapted tokens on one real screen of the
+   project, in light and dark: its own copy, not lorem, with a heading, a
+   paragraph, a list or table, a form field, the primary and secondary buttons
+   and a disabled control. Look at body text on the background and on each
+   surface, the primary button's label, and the accent on both grounds. Fix a
+   failing pair in the token, never on the screen. Swatches hide what a colour
+   does next to text. Use the project's running page with the new token file in
+   place when it runs; otherwise one scratch HTML page holding that screen's
+   real copy and the tokens, rendered headless in both themes, and do not commit
+   it. The pass mark is the building skill's Floor (Hallmark's contrast gates on
+   a Hallmark run, impeccable's on an impeccable one).
+5. **Name the one structural move** you are borrowing — the single thing that makes
    the reference recognisable (Vercel's mesh gradient at hero scale only; Linear's
    hairline-on-near-black; Stripe's dense tabular rhythm). Borrowing *everything*
    is how you get imitation; borrowing one move is how you get direction.
-5. **Hand off to build.** `hallmark` builds and redesigns web pages (a redesign
+6. **Hand off to build.** `hallmark` builds and redesigns web pages (a redesign
    or an audit is called by name: `/hallmark redesign <path>`); `impeccable`
    (`/impeccable craft`) covers polish and critique inside a project's own system.
    The taste presets (`minimalist-ui`, `industrial-brutalist-ui`,
@@ -88,7 +102,9 @@ Hallmark's Floor wins over both.
 Same format, derived from what the project already is rather than a brand:
 
 1. Pull the palette that is *actually* in the code today (`grep` the CSS/Tailwind
-   config), not the one someone intended.
+   config), not the one someone intended. Check it on a real screen the way
+   method step 4 says before writing it down, and list each failing pair with
+   the inconsistencies.
 2. Note what is inconsistent — that list is the real design debt, and belongs in
    `corpus/briefs/todo/` via `improve` or `corpus-flow`, not silently "fixed" here.
 3. Write `DESIGN.md` at the repo root with the frontmatter shape used in this
