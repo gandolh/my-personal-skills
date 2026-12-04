@@ -24,6 +24,8 @@ and "two directions" (or three, when the owner asked).
 Check before sketching:
 - today's strengths are specific (what is grouped, raised, easy to find, how
   much fits on the first screen), not praise;
+- today's faults are seen in a named screenshot, not inferred, and each
+  direction answers every one;
 - A keeps today's skeleton, and B's skeleton differs from A's;
 - the fixture is word for word from today's shot, with the same counts;
 - no accent family or display face another app holds;
@@ -55,7 +57,7 @@ bottom bar at 390").
 
 A sonnet builder with the hallmark skill (`/hallmark redesign`) and the
 project's rules for redesign proposals. Give it:
-- the directions file (the fixture, today's strengths, the winning direction);
+- the directions file (the fixture, today's strengths and faults, the winning direction);
 - `RESULT.md`, saying its rulings override the directions file;
 - the winning sketch folder, saying "start from it: keep its type, palette
   and character, and apply the rulings";

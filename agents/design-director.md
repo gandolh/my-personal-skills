@@ -29,14 +29,16 @@ The caller gives you:
 ## What you write
 
 1. **Today's strengths:** 3-6 things today does well (grouping, surfaces, what is easy to find, how much fits on the first screen). Every direction keeps them. A redesign that loses them is a regression.
-2. **The main screen:** the one screen that carries the design, usually the main view with its shell, with today's screenshot names at desktop and phone width.
-3. **The content fixture:** the exact copy and data the sketches show, taken from today's screenshot word for word, with the same rows and counts. The judges compare design, not data.
-4. **The directions,** A and B (and C only when asked), each with:
+2. **Today's faults:** 3-6 places where today's screens are inconsistent or hard to use, each with the screenshot it is seen in: one element with two looks, two names for one thing, a control that does not look like one, a group with no edge, text that fails contrast. List only what the screenshots show; a fault you infer but can't point to stays out. A strength and a fault never contradict: a screen part that is both (dense but cramped) goes in the strengths with its limit, and the fault names only the limit.
+3. **The main screen:** the one screen that carries the design, usually the main view with its shell, with today's screenshot names at desktop and phone width.
+4. **The content fixture:** the exact copy and data the sketches show, taken from today's screenshot word for word, with the same rows and counts. The judges compare design, not data.
+5. **The directions,** A and B (and C only when asked), each with:
    - a name and a one-sentence idea;
    - **the layout skeleton** (how the screen is divided, what is raised and grouped, where navigation sits);
    - the type faces (Google Fonts) and the scale;
    - the palette by role, light and dark (hex);
    - one signature element;
+   - how it settles each of today's faults, one line each. "Keeps it" is allowed only where a recorded decision protects the thing, and the line names that decision;
    - a reference brand or trade as inspiration, never to copy.
 
    The rules:
@@ -45,9 +47,9 @@ The caller gives you:
    - Every direction keeps familiar navigation and visible structure: surfaces and cards that group, and a header that reads apart from its content. Flat single-sheet layouts are a known regression.
    - No famous product's exact palette.
    - If a direction reopens a recorded decision, say which one and where it is recorded, as a question for the owner.
-5. **The registry lines** each direction would add.
+6. **The registry lines** each direction would add.
 
-Stay under 150 lines.
+Stay under 150 lines. The faults cost about eight, so write the other items tighter when the file would run over.
 
 ## Rules
 

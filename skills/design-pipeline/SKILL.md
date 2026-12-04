@@ -46,7 +46,7 @@ winning sketch.
 
 | # | Step | Who | Hands on |
 |---|---|---|---|
-| 1 | Directions | `design-director` | `directions/<app>.md`: today's strengths, the main screen, the content fixture, A and B, registry lines, questions for the owner |
+| 1 | Directions | `design-director` | `directions/<app>.md`: today's strengths and faults, the main screen, the content fixture, A and B, registry lines, questions for the owner |
 | 2 | Sketches, one per direction | 2 × `design-sketcher` | `sketches/<app>/<L>/`: `sketch.html`, `light-1280.png` (1280×800), `dark-390.png` (390×844), the other renders, `tokens.md` |
 | 3 | Pairs | the controller, `scripts/pairs.mjs` | `judge/<app>/{j1,j2}/pN-{A,B}.png` and `KEY.json` |
 | 4 | Two judges | 2 × `design-judge`, j2 reversed | one JSON line per pair each, saved by the controller as `verdicts.md` in the judge's folder |
