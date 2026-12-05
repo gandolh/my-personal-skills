@@ -123,7 +123,7 @@ All settled. None of them is open.
   never-weaken rule, [63](../done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) review
   findings quote their line, [64](../done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the
   listing budget, [65](../done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden text in
-  vendored files, [66](../todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`.
+  vendored files, [66](../done/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`.
   The other eight are judged no (one builder per repo, the cap of three agents, privacy, or the library already
   stronger); outcome tests wait for the first recorded eval run.
 - Not read: the source's `CHANGELOG.md`, `docs/plans`, most decisions, reviews and studies past their titles, four

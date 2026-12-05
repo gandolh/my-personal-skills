@@ -554,7 +554,7 @@ licence, nothing run) to the library's nearest one and judges 14 ideas. Six are 
 [63](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
 [64](briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
 budget, [65](briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
-files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
+files and [66](briefs/done/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
 a skill. Evidence on [viby-toolkit-2026-12-sources.md](wiki/viby-toolkit-2026-12-sources.md). No skill changed; no
 version change.
 
@@ -626,3 +626,11 @@ base64 runs of 200 or more; the vendoring script's `FLAGGED` list adds those and
 planted file was caught and a ZWJ emoji was not. The library's sweep found only the BOM literal in
 `drawio_extract.py`, as expected. No version change. See
 [briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md](briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md).
+
+## [2026-12-05] build | Brief 66 done: diagnose restores service before the root cause
+
+`diagnose` gains "When users can't work now" before phase 1: save the evidence first, read only; propose the step
+easiest to undo that restores service, for the owner to run; change no code while it is down; then phase 1 with the
+saved input as a replay loop. Its `incident` entry gains the timeline and the restoring step, and the description
+"the site is down". v0.80.0. This closes the viby-toolkit briefs 61 to 66. See
+[briefs/done/66-diagnose-restores-service-before-the-root-cause.md](briefs/done/66-diagnose-restores-service-before-the-root-cause.md).
