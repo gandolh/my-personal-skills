@@ -330,7 +330,9 @@ Adopted as method into first-party skills, with no code copied:
   one shared budget and of overlapping skills naming each other, behind `stocktake`'s
   listing total and rubric; its skill-safety search for invisible characters, long
   encoded runs and a decode that runs its output, behind `docs/vendoring.md`'s checks and
-  the vendoring script's `FLAGGED` list.
+  the vendoring script's `FLAGGED` list; its `incident` skill (restore service with the
+  step easiest to undo, save the evidence first, change no code on a guess), behind
+  `diagnose`'s "When users can't work now".
 
 ## History
 

@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Debug a bug or a flaky failure by building a fast, deterministic pass/fail loop first, then testing one hypothesis at a time, then fixing and keeping the loop as a regression test. Use when the user says "debug this", "diagnose", "it's broken", "this test fails sometimes", "why does this fail", "find the root cause", "it works on my machine" or reports an error, a wrong result or a regression. Stops and asks when no loop can be built. Not for a failing chunk inside a plan-split-dispatch run (its bounded fix loop covers that) and not for new features.
+description: Debug a bug or a flaky failure by building a fast, deterministic pass/fail loop first, then testing one hypothesis at a time, then fixing and keeping the loop as a regression test. Use when the user says "debug this", "diagnose", "it's broken", "this test fails sometimes", "why does this fail", "find the root cause", "it works on my machine", "the site is down" or reports an error, a wrong result or a regression. Stops and asks when no loop can be built. Not for a failing chunk inside a plan-split-dispatch run (its bounded fix loop covers that) and not for new features.
 ---
 
 # Diagnose: the feedback loop is the skill
@@ -8,6 +8,27 @@ description: Debug a bug or a flaky failure by building a fast, deterministic pa
 A bug is fixed when a signal that was red goes green and stays green. Without
 that signal every fix is a guess. So the work has three phases, in order, and
 no fix is proposed before phase 1 is done.
+
+## When users can't work now
+
+Read this before phase 1 when the deployed app is down, fails for everyone,
+or is writing wrong data. Getting users working again comes first, the root
+cause second; restoring service is not the fix, so it doesn't wait for the
+loop. Deploys, rollbacks and restarts are the owner's: you may read the
+deployed app's status, logs and version, and change nothing there.
+
+1. **Save the evidence first,** read only: the deployed version, the time
+   the error was first seen, the log lines around it, and the failing
+   request or input. Put them in a scratch folder, redacted the way phase 1
+   says. A rollback or restart can wipe them.
+2. **Propose the step that restores service and is easiest to undo:** go
+   back to the last good version, turn the feature off, or stop the job
+   that writes bad data. Write the exact command and what it changes, and
+   leave running it to the owner.
+3. **Change no code while it is down** unless the cause is already proven.
+   A fix waits for the loop.
+4. **Then phase 1,** with the saved request or input as the first loop to
+   try (kind 5, replay a captured trace).
 
 ## Phase 1: build the loop
 
@@ -83,7 +104,9 @@ Done when: the root cause is named, with the run that showed it.
 ## Phase 4: the finding goes in the corpus
 
 - A `log.md` entry of kind `incident`: the symptom, the root cause, the
-  fix's commit, and the loop that proves it.
+  fix's commit, and the loop that proves it. When users couldn't work, it
+  also gives the timeline (first seen, service restored, fixed) and the step
+  that restored service.
 - The wiki page for the area gets the lesson if it changes how the code
   should be read or changed (`corpus-flow` §4 says how).
 
@@ -91,4 +114,7 @@ Done when: the root cause is named, with the run that showed it.
 
 The loop-first method follows mattpocock/skills' `diagnosing-bugs` and
 obra/superpowers' `systematic-debugging` (root cause before any fix, one
-hypothesis at a time). Written fresh, no text copied; see `ATTRIBUTION.md`.
+hypothesis at a time). "When users can't work now" takes the idea of
+CrySteRz/viby-toolkit's `incident` skill (restore service first, save the
+evidence before that step wipes it); ideas only, as that repository has no
+licence. Written fresh, no text copied; see `ATTRIBUTION.md`.
