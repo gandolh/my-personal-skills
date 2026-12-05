@@ -552,7 +552,7 @@ licence, nothing run) to the library's nearest one and judges 14 ideas. Six are 
 [62](briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
 `verify-brief` and the never-weaken rule for builders,
 [63](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
-[64](briefs/todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
+[64](briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
 budget, [65](briefs/todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
 files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
 a skill. Evidence on [viby-toolkit-2026-12-sources.md](wiki/viby-toolkit-2026-12-sources.md). No skill changed; no
@@ -610,3 +610,11 @@ didn't. The controller checks each quote with `grep -nF` within 3 lines before a
 once, and snapshots the tree around the finders, putting back only what a finder changed. The delivery gains
 `Review coverage` and `Not checked`. v0.78.0. See
 [briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md).
+
+## [2026-12-05] build | Brief 64 done: stocktake counts the whole listing, v0.79.0
+
+`measure.mjs` totals the model-visible skill listing against an estimated budget: 25 skills, 15,736 characters, over
+the 8,000 estimate for a 200k window and under 40,000 for 1M. The rubric ranks an over-budget total first, flags a
+description that retells its steps, and asks overlapping skills to name each other in "Not for"; writing rule 1 says
+both. No description changed. v0.79.0. See
+[briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md](briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md).

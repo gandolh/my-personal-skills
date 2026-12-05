@@ -92,3 +92,27 @@ All settled. None of them is open.
 
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   The total, the two budgets shown, and no description change here are task 60's calls.
+
+## Outcome (2026-12-05)
+
+Built as decided (`10a2f6e`, v0.79.0). Not on brief-board: no board is reachable from this session.
+
+- `measure.mjs`: `parseSkill` reads `disable-model-invocation`; each row carries `listed`; `listingTotal(rows)`
+  (exported) sums the name, `description` and `when_to_use` of the listed rows; `budgetLine` (exported) prints the
+  total after the table, with a `(not listed)` mark on the table's rows that aren't. `--json` is still the rows array.
+- **The total on the repo, 2026-12-05:** `listing: 25 model-visible skills, 15,736 characters (name, description,
+  when_to_use). Estimated budget, 1% of the window at 4 characters a token: 8,000 on a 200k window, 40,000 on a 1M
+  window, shared with every other installed plugin; over on 200k. An estimate: the Skills row of /context is the
+  measured figure.`
+- `measure.test.mjs`: a listed skill counts and an unlisted one doesn't; the budget line names both budgets and says
+  when it is over; `--json` rows carry `listed` (6 tests).
+- `SKILL.md`'s two measure steps keep the total and the report names it. The rubric: item 1's steps-retold finding,
+  item 5's both-sides "Not for" rule, and the ranking with the over-budget total first and the owner's three fixes.
+  `docs/writing-skills.md` rule 1 says both in a sentence each.
+- **Checks run.** `node --test skills/stocktake/scripts/measure.test.mjs` 6 of 6; `node --test scripts/*.test.mjs`
+  with it, 56 of 56; no `description`, `when_to_use`, `name` or `disable-model-invocation` line changed;
+  `node scripts/check-skills.mjs` exit 0; `node scripts/check-version.mjs` exit 0 at 0.79.0; `bash corpus/lint.sh`
+  exit 0.
+- **Checks skipped.** `/context` in a live session: not available here.
+- **Owner steps.** Update the plugin to 0.79.0. Optional: the Skills row of `/context`. The next stocktake run
+  reports which descriptions need trimming, each its own brief.
