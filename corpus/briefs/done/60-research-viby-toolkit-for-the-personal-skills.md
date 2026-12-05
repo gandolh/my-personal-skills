@@ -119,7 +119,7 @@ All settled. None of them is open.
   not read, the figures the source cites and the moved head: [viby-toolkit-2026-12-sources.md](../../wiki/viby-toolkit-2026-12-sources.md).
 - Six ideas adopted, each a brief with a ticket and no open question, none adding a skill:
   [61](../done/61-the-corpus-lint-checks-the-version-lines-agree.md) the version lines agree,
-  [62](../todo/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net and the
+  [62](../done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net and the
   never-weaken rule, [63](../todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) review
   findings quote their line, [64](../todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the
   listing budget, [65](../todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden text in
