@@ -551,7 +551,7 @@ licence, nothing run) to the library's nearest one and judges 14 ideas. Six are 
 [61](briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
 [62](briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
 `verify-brief` and the never-weaken rule for builders,
-[63](briefs/todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
+[63](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
 [64](briefs/todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
 budget, [65](briefs/todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
 files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
@@ -602,3 +602,11 @@ fewer cases or assertions, a new skip or a new early `process.exit(0)`. `brief-b
 code, never in the check, and stops BLOCKED when the brief would need another check changed; `brief-auditor` marks an
 unnamed lost test unmet; `review-and-verify.md` names the check and its limit. v0.77.0. See
 [briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md](briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md).
+
+## [2026-12-05] build | Brief 63 done: review findings quote their line, v0.78.0
+
+`plan-split-dispatch` step 7's finders return the line they mean as `quote`, plus what they checked and what they
+didn't. The controller checks each quote with `grep -nF` within 3 lines before acting on it, re-asks a silent finder
+once, and snapshots the tree around the finders, putting back only what a finder changed. The delivery gains
+`Review coverage` and `Not checked`. v0.78.0. See
+[briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md).
