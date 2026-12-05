@@ -91,8 +91,11 @@ Wave mode in full, the configuration and the failure modes are in
    what is next), and one when a wait has nothing new. Never echo a subagent's diff or re-narrate the plan.
 7. **Review gate (mandatory for any multi-file run).** Review the cumulative diff.
    For a substantial build dispatch 2–3 focused finders in parallel, scoped by
-   area or risk, each returning `{file, line, summary, failure_scenario}`. Every
-   finder runs on **opus**: review is never routed down.
+   area or risk, each returning `{file, line, quote, summary, failure_scenario}`
+   (`quote` is the line copied exactly) plus what it checked and what it didn't. Every
+   finder runs on **opus**: review is never routed down. Check each quote with
+   `grep -nF` before acting on its finding; a miss, the coverage and the tree
+   snapshot are in the reference.
    The gate also checks **scope** (a file outside the chunk's declared files is
    a finding unless the hand-back justifies it) and **proportion** (a diff much
    larger than the plan's estimate gets a second look). Reviewers report gaps

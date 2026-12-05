@@ -324,7 +324,9 @@ Adopted as method into first-party skills, with no code copied:
   `scripts/check-version.mjs` and its call in the corpus lint; its comparison of a
   change's test files with the base and its builders' rule that code passes a test by
   being right, behind `verify-brief`'s `test net` line and the never-weaken rule in
-  `brief-builder`.
+  `brief-builder`; its review findings that carry their exact line, its reviewers'
+  report of what they checked and did not, and its tree comparison around read-only
+  reviewers, behind `plan-split-dispatch`'s step 7.
 
 ## History
 

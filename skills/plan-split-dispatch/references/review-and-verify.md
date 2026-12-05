@@ -11,7 +11,9 @@ If the run was non-trivial (or the user asks), review the cumulative diff
 multi-file build, **don't rely on one broad review agent** — dispatch **2–3 focused
 finder agents in parallel, scoped by area/risk** (e.g. one on cross-file integration +
 wiring correctness, one on the new module's own logic, one on reuse/cleanup/conventions),
-each returning concrete `{file, line, summary, failure_scenario}` findings. **Every
+each returning concrete `{file, line, quote, summary, failure_scenario}` findings, where
+`quote` is the line copied exactly from the file, plus `checked` and `not_checked` (the
+template is in `templates.md`, "Step 7: what a finder returns"). **Every
 finder runs on opus**, and so does an agent that adversarially verifies an uncertain
 finding before you act on it. Review is the one seat that is never routed down (the
 owner's rule, 2026-11-17). It is also cheap: in a month of the owner's runs, 17 review
@@ -23,6 +25,28 @@ generalist pass routinely misses (it has, every time). A repo review skill/comma
 stand in for a finder. In a TypeScript repo, give the conventions finder the `house-style`
 skill's review checklist (`${CLAUDE_PLUGIN_ROOT}/skills/house-style/references/review-checklist.md`)
 and tell it to skip style the linter and formatter already enforce.
+
+**Quotes, coverage and the tree.** Four rules around the finders:
+
+1. **Snapshot the tree before dispatch.** Save `git status --porcelain` and `git diff HEAD`
+   to your scratch folder.
+2. **Check each quote before acting on its finding.** Run `grep -nF -- '<quote>' <file>`
+   with the quote's leading and trailing whitespace trimmed and the quote passed as one
+   shell argument (escape any `'` in it). The quote holds when a match
+   is within 3 lines of the named line. On a miss, send the finding back to its finder once,
+   with what the grep found (or that it found nothing). On a second miss, drop the finding
+   and add a ledger line (`[finding N] dropped: quote not in <file> near line <L>, twice`).
+   The adversarial check runs only on findings whose quote held.
+3. **Read the coverage.** Each finder returns `checked` (what it read and found clean:
+   files, call sites, cases) and `not_checked` (what in its area it did not get to, and
+   why). Re-ask a finder once if it returns no findings and no `checked` list. Done when
+   every finder has findings or a `checked` list; the delivery merges them into
+   `**Review coverage:**` and `**Not checked:**`.
+4. **Compare the tree after the last finder returns.** Save the two outputs again and
+   compare them with the first pair. If they match, go on. If they differ, a finder wrote
+   to the tree: hold that round's findings, read the difference, put back only what the
+   finder changed (the saved `git diff HEAD` is the build's own work, so anything outside
+   it is the finder's), add a ruling, then act on the findings.
 
 **For a brief-backed run** (Backlog / wave mode), the review gate is `brief-auditor` on
 each brief, plus the built-in `/security-review` on briefs flagged auth, tokens,
