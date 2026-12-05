@@ -548,7 +548,7 @@ controller. No skill changed; no version change.
 
 [viby-toolkit-2026-12.md](wiki/viby-toolkit-2026-12.md) maps every piece of viby-toolkit (read at `15362dba75a0`, no
 licence, nothing run) to the library's nearest one and judges 14 ideas. Six are adopted as briefs with tickets:
-[61](briefs/todo/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
+[61](briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
 [62](briefs/todo/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
 `verify-brief` and the never-weaken rule for builders,
 [63](briefs/todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
@@ -587,3 +587,10 @@ key off unless asked; its `npm run check` passes. Wicket vendors it in `web/vend
 lines and its `index.html` has no script; its check, theme e2e spec and build pass. base-ui's `theme.md` gains "The
 theme library" and rule 14 names it, v0.76.0. Switch briefs filed with tickets: brief-board 31, gazette 24, lantern
 30, ro-housing 47, shelfmark 29. See [briefs/done/59-a-theme-library-and-wicket-on-it.md](briefs/done/59-a-theme-library-and-wicket-on-it.md).
+
+## [2026-12-05] build | Brief 61 done: the corpus lint checks the version lines agree
+
+`scripts/check-version.mjs` compares the plugin version's five places (plugin.json, the marketplace's metadata and
+plugin entry, the README's Status line, a `docs/history.md` paragraph) and exits 0, 1 or 2; the corpus lint runs it
+after `check-skills.mjs`. Seven tests on scratch trees. viby-toolkit credited for the idea. No version change. See
+[briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md](briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md).
