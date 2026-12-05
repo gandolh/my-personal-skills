@@ -318,6 +318,10 @@ Adopted as method into first-party skills, with no code copied:
   levels of prompt strictness, scored by compliance) behind its scenario files; and
   `mcp-dependency-review` (a static check for unpinned MCP package references) behind
   `check-mcp-pins.mjs`.
+- **[CrySteRz/viby-toolkit](https://github.com/CrySteRz/viby-toolkit)** (read at
+  `15362dba75a0`, 2026-12-04; no license file, so ideas only, no text or code copied) —
+  its release checker failing when two manifests name different versions, behind
+  `scripts/check-version.mjs` and its call in the corpus lint.
 
 ## History
 
