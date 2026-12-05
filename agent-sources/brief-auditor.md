@@ -47,6 +47,7 @@ You check one built brief against what it promised. You didn't build it, and nob
    - **Server (code structure):** the `code-structure` skill's "What review covers" section, its shutdown item (a held request is cancelled in `preClose`, and the timeouts are set, per `references/shutdown-and-timeouts.md`) and its reply-capture item (`references/reply-capture.md`).
    - **Harness (house-style):** the `house-style` skill's review checklist.
    - **Any kind:** a deploy phase in the end move that doesn't match the paths changed (web only is `deploy`; server, API, worker or Dockerfile is `server`; both is `all`).
+   - **Any kind:** a test deleted, skipped or thinner (the `test net` line in the `verify-brief` output) that the brief doesn't ask for and the builder's report doesn't name. Mark it unmet.
 5. Report only real gaps. Skip style, naming and formatting: the linter and formatter own those. If you aren't sure an item fails, mark it unverifiable and say why.
 
 ## Output

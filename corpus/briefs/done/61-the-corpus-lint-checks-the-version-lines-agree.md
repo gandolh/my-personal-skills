@@ -79,3 +79,22 @@ All settled. None of them is open.
 
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   Which places are compared, the exit codes and no bump are task 60's calls.
+
+## Outcome (2026-12-05)
+
+Built as decided (`6031e1c`). No version change. Not on brief-board: no board is reachable from this session.
+
+- `scripts/check-version.mjs` exports `checkVersions(root)` and runs behind the same `import.meta.url` guard as
+  `verify-brief.mjs`. On the repo it prints `version 0.76.0 in all five places` and exits 0; the five places agreed
+  before the change, so no version file was touched.
+- `scripts/check-version.test.mjs`: the six cases in Decisions, plus one that runs the CLI on a tree with no
+  `marketplace.json` and checks it exits 2 and prints the line (7 tests).
+- `corpus/lint.sh` runs it after `check-skills.mjs`, in the same `command -v node` guard, and its header names it.
+  `corpus/CLAUDE.md`'s "Skill changes" says the lint checks the five places agree.
+- `ATTRIBUTION.md`'s Influences credits `CrySteRz/viby-toolkit` (read at `15362dba75a0`, no license file, ideas only).
+  The corpus never named the repository's owner; the GitHub search found it.
+- **Checks run.** `node scripts/check-version.mjs` exit 0; `node --test scripts/*.test.mjs` 28 of 28;
+  `node scripts/check-skills.mjs` exit 0 (34 skills); `bash corpus/lint.sh` exit 0.
+- **Checks skipped.** Running the script on the five old drift commits: this checkout is shallow, so they aren't here.
+  The test's README-behind and marketplace-behind cases are the same shapes.
+- **Owner steps.** None.

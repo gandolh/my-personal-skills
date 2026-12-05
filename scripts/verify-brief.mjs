@@ -82,6 +82,69 @@ export function failingTestFiles(output) {
   return [...files];
 }
 
+const TEST_NAME = /(?:\.(?:test|spec)|-spec)\.[^/]+$/;
+const TEST_DIR = /(?:^|\/)(?:test|tests|__tests__)\/(?:.*\/)?[^/]+\.(?:js|mjs|cjs|jsx|ts|tsx)$/;
+
+export function isTestFile(path) {
+  return TEST_NAME.test(basename(path)) || TEST_DIR.test(path);
+}
+
+export function blankCode(text) {
+  return text.replace(
+    /\/\*[\s\S]*?\*\/|\/\/[^\n]*|`(?:[^`\\]|\\[\s\S])*`|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,
+    (m) => m.replace(/[^\n]/g, " "),
+  );
+}
+
+const count = (text, re) => (text.match(re) ?? []).length;
+
+export function countTests(text) {
+  const code = blankCode(text);
+  return {
+    cases: count(code, /(?<![\w.$])(?:it|test)(?:\.(?!skip\b|todo\b)\w+)*\s*\(/g),
+    assertions: count(code, /(?<![\w.$])(?:expect|assert)(?:\.\w+)*\s*\(/g),
+    skips: count(code, /\.(?:skip|todo)\s*\(|(?<![\w.$])x(?:it|test|describe)\s*\(|(?<![\w.$])(?:skip|todo)\s*:(?!\s*false\b)/g),
+    exits: count(code, /(?<![\w.$])process\.exit\s*\(\s*0?\s*\)/g),
+  };
+}
+
+export function testNet(entries, show) {
+  const losses = [];
+  const total = { files: 0, before: { cases: 0, assertions: 0 }, after: { cases: 0, assertions: 0 } };
+  const none = { cases: 0, assertions: 0, skips: 0, exits: 0 };
+  for (const e of entries) {
+    const [status, ...paths] = e.split("\t");
+    const from = paths[0];
+    const to = paths[paths.length - 1];
+    if (!from || !(isTestFile(from) || isTestFile(to))) continue;
+    total.files++;
+    const kind = status[0];
+    const before = kind === "A" ? none : countTests(show("base", from));
+    const after = kind === "D" ? none : countTests(show("head", to));
+    total.before.cases += before.cases;
+    total.before.assertions += before.assertions;
+    total.after.cases += after.cases;
+    total.after.assertions += after.assertions;
+    if (kind === "D") {
+      losses.push(`${from} deleted`);
+      continue;
+    }
+    if (after.cases < before.cases) losses.push(`${to} cases ${before.cases} -> ${after.cases}`);
+    if (after.assertions < before.assertions) losses.push(`${to} assertions ${before.assertions} -> ${after.assertions}`);
+    if (after.skips > before.skips) losses.push(`${to} +${after.skips - before.skips} skip`);
+    if (after.exits > before.exits) losses.push(`${to} +${after.exits - before.exits} early exit`);
+  }
+  if (!total.files) return { status: "skip", note: "no test file changed" };
+  if (losses.length) {
+    return { status: 1, note: `lost: ${losses.slice(0, 3).join("; ")}${losses.length > 3 ? "; ..." : ""}` };
+  }
+  const { before: b, after: a } = total;
+  return {
+    status: 0,
+    note: `held: ${total.files} file${total.files === 1 ? "" : "s"}; cases ${b.cases} -> ${a.cases}, assertions ${b.assertions} -> ${a.assertions}`,
+  };
+}
+
 export function readFlakyList(file) {
   if (!file || !existsSync(file)) return [];
   return readFileSync(file, "utf8")
@@ -218,6 +281,11 @@ function main() {
     const touched = changed.filter((f) => res.some((re) => re.test(f)));
     line(touched.length ? 1 : 0, "untouched", touched.length ? `touched: ${touched.slice(0, 3).join(", ")}` : `${opts.untouched.join(" ")} untouched`);
   } else line("skip", "untouched", "no --untouched globs");
+
+  const entries = git(["diff", "--name-status", "-M", `${base}..HEAD`]).out.split("\n").filter(Boolean);
+  const show = (side, path) => git(["show", `${side === "base" ? base : "HEAD"}:${path}`]).out;
+  const net = testNet(entries, show);
+  line(net.status, "test net", net.note);
 
   if (!opts.audit) line("skip", "npm audit", "--no-audit");
   else if (!existsSync(join(repo, "package-lock.json"))) line("skip", "npm audit", "no package-lock.json");

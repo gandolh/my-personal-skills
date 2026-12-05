@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { failingTestFiles, globToRegExp } from "./verify-brief.mjs";
+import { blankCode, countTests, failingTestFiles, globToRegExp, isTestFile } from "./verify-brief.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "verify-brief.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "verify-brief-test-"));
@@ -31,6 +31,38 @@ function repo(files = {}) {
   git(dir, "commit", "-q", "-m", "work");
   return dir;
 }
+
+function change(before, after) {
+  const dir = mkdtempSync(join(scratch, "repo-"));
+  git(dir, "init", "-q", "-b", "main");
+  const write = (files) => {
+    for (const [name, text] of Object.entries(files)) {
+      if (text === null) rmSync(join(dir, name));
+      else {
+        mkdirSync(dirname(join(dir, name)), { recursive: true });
+        writeFileSync(join(dir, name), text);
+      }
+    }
+  };
+  write({ "README.md": "base\n", ...before });
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "base");
+  write(after);
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "work");
+  return dir;
+}
+
+const twoCases = [
+  'import { expect, it } from "vitest";',
+  'it("adds", () => {',
+  "  expect(1 + 1).toBe(2);",
+  "});",
+  'it("subtracts", () => {',
+  "  expect(2 - 1).toBe(1);",
+  "});",
+  "",
+].join("\n");
 
 const verify = (dir, args = [], env = {}) => {
   const r = spawnSync(process.execPath, [script, dir, "HEAD~1", "--no-audit", "--log", join(dir, "..", `log-${Math.random()}`), ...args], {
@@ -116,6 +148,70 @@ describe("verify-brief", () => {
     assert.match(lineOf(other.out, "gate"), /failing: .*other\.test\.ts/);
   });
 
+  describe("test net", () => {
+    const net = (before, after) => {
+      const r = verify(change(before, after), ["--gate", "true"]);
+      return { code: r.code, line: lineOf(r.out, "test net"), out: r.out };
+    };
+
+    it("fails a deleted test file", () => {
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": null });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /^\s+1\s+test net\s+lost: src\/a\.test\.ts deleted/);
+    });
+
+    it("fails a test case removed", () => {
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": twoCases.split("it(\"subtracts\"")[0] });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /src\/a\.test\.ts cases 2 -> 1/);
+    });
+
+    it("fails an assertion removed", () => {
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": twoCases.replace("  expect(2 - 1).toBe(1);\n", "") });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /assertions 2 -> 1/);
+      assert.doesNotMatch(r.line, /cases/);
+    });
+
+    it("fails an added skip", () => {
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": twoCases.replace('it("adds"', 'it.skip("adds"') });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /\+1 skip/);
+    });
+
+    it("fails an added early exit", () => {
+      const r = net({ "test/run.mjs": twoCases }, { "test/run.mjs": `process.exit(0);\n${twoCases}` });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /test\/run\.mjs \+1 early exit/);
+    });
+
+    it("holds a renamed test file with the same cases", () => {
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": null, "src/sum.test.ts": twoCases });
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.line, /held: 1 file; cases 2 -> 2, assertions 2 -> 2/);
+    });
+
+    it("holds a test file that grew", () => {
+      const grown = `${twoCases}it("multiplies", () => {\n  expect(2 * 3).toBe(6);\n});\n`;
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": grown });
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.line, /cases 2 -> 3, assertions 2 -> 3/);
+    });
+
+    it("skips when no test file changed", () => {
+      const r = net({ "src/a.test.ts": twoCases, "src/a.ts": "export const a = 1;\n" }, { "src/a.ts": "export const a = 2;\n" });
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.line, /skip\s+test net\s+no test file changed/);
+    });
+
+    it("does not count an expect( inside a string", () => {
+      const swapped = twoCases.replace("  expect(2 - 1).toBe(1);", '  const note = "expect(2 - 1).toBe(1)";');
+      const r = net({ "src/a.test.ts": twoCases }, { "src/a.test.ts": swapped });
+      assert.equal(r.code, 1, r.out);
+      assert.match(r.line, /assertions 2 -> 1/);
+    });
+  });
+
   it("refuses an unknown base", () => {
     const r = spawnSync(process.execPath, [script, repo(), "no-such-ref"], { encoding: "utf8" });
     assert.equal(r.status, 2);
@@ -130,6 +226,34 @@ describe("helpers", () => {
     assert.ok(globToRegExp("**/package.json").test("package.json"));
     assert.ok(globToRegExp("**/package.json").test("a/b/package.json"));
     assert.ok(globToRegExp("skills/").test("skills/x/SKILL.md"));
+  });
+
+  it("isTestFile", () => {
+    for (const p of ["a.test.ts", "web/b.spec.tsx", "e2e/flow-spec.js", "tests/helper.ts", "src/test/a.mjs", "__tests__/c.jsx"]) {
+      assert.ok(isTestFile(p), p);
+    }
+    for (const p of ["src/latest.ts", "tests/data.json", "src/testing.ts", "docs/test.md"]) assert.ok(!isTestFile(p), p);
+  });
+
+  it("blankCode keeps the layout and blanks strings and comments", () => {
+    const text = 'a("x") // expect(\n/* it( */ `t ${b}` \'y\'';
+    const blank = blankCode(text);
+    assert.equal(blank.length, text.length);
+    assert.equal(blank.split("\n").length, 2);
+    assert.doesNotMatch(blank, /expect|it\(|x|y/);
+    assert.match(blank, /^a\(/);
+  });
+
+  it("countTests counts cases, assertions, skips and early exits", () => {
+    const text = [
+      'it("a", () => { expect(1).toBe(1); assert.strict.equal(1, 1); assert(true); });',
+      'test.only("b", () => {});',
+      'it.skip("c"); xit("d"); describe.skip("e"); test.todo("f");',
+      'test("g", { skip: true }, () => {}); test("h", { skip: false }, () => {});',
+      'const s = "expect(x)"; // assert(y)',
+      "process.exit(0); process.exit(); process.exit(1); latest(); t.test();",
+    ].join("\n");
+    assert.deepEqual(countTests(text), { cases: 4, assertions: 3, skips: 5, exits: 2 });
   });
 
   it("failingTestFiles reads vitest, jest and node --test output", () => {

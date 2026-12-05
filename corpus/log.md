@@ -548,13 +548,13 @@ controller. No skill changed; no version change.
 
 [viby-toolkit-2026-12.md](wiki/viby-toolkit-2026-12.md) maps every piece of viby-toolkit (read at `15362dba75a0`, no
 licence, nothing run) to the library's nearest one and judges 14 ideas. Six are adopted as briefs with tickets:
-[61](briefs/todo/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
-[62](briefs/todo/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
+[61](briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md) a version check in the lint,
+[62](briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md) the test net in
 `verify-brief` and the never-weaken rule for builders,
-[63](briefs/todo/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
-[64](briefs/todo/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
-budget, [65](briefs/todo/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
-files and [66](briefs/todo/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
+[63](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md) quote-checked review findings,
+[64](briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md) the whole listing against its
+budget, [65](briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md) hidden characters in vendored
+files and [66](briefs/done/66-diagnose-restores-service-before-the-root-cause.md) live breakage in `diagnose`. None adds
 a skill. Evidence on [viby-toolkit-2026-12-sources.md](wiki/viby-toolkit-2026-12-sources.md). No skill changed; no
 version change.
 
@@ -587,3 +587,50 @@ key off unless asked; its `npm run check` passes. Wicket vendors it in `web/vend
 lines and its `index.html` has no script; its check, theme e2e spec and build pass. base-ui's `theme.md` gains "The
 theme library" and rule 14 names it, v0.76.0. Switch briefs filed with tickets: brief-board 31, gazette 24, lantern
 30, ro-housing 47, shelfmark 29. See [briefs/done/59-a-theme-library-and-wicket-on-it.md](briefs/done/59-a-theme-library-and-wicket-on-it.md).
+
+## [2026-12-05] build | Brief 61 done: the corpus lint checks the version lines agree
+
+`scripts/check-version.mjs` compares the plugin version's five places (plugin.json, the marketplace's metadata and
+plugin entry, the README's Status line, a `docs/history.md` paragraph) and exits 0, 1 or 2; the corpus lint runs it
+after `check-skills.mjs`. Seven tests on scratch trees. viby-toolkit credited for the idea. No version change. See
+[briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md](briefs/done/61-the-corpus-lint-checks-the-version-lines-agree.md).
+
+## [2026-12-05] build | Brief 62 done: verify-brief checks the test net, v0.77.0
+
+`verify-brief` prints a `test net` line: each changed test file against the base, failing on a deleted test file,
+fewer cases or assertions, a new skip or a new early `process.exit(0)`. `brief-builder` fixes a failing check in the
+code, never in the check, and stops BLOCKED when the brief would need another check changed; `brief-auditor` marks an
+unnamed lost test unmet; `review-and-verify.md` names the check and its limit. v0.77.0. See
+[briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md](briefs/done/62-verify-brief-checks-the-test-net-and-builders-never-weaken-a-check.md).
+
+## [2026-12-05] build | Brief 63 done: review findings quote their line, v0.78.0
+
+`plan-split-dispatch` step 7's finders return the line they mean as `quote`, plus what they checked and what they
+didn't. The controller checks each quote with `grep -nF` within 3 lines before acting on it, re-asks a silent finder
+once, and snapshots the tree around the finders, putting back only what a finder changed. The delivery gains
+`Review coverage` and `Not checked`. v0.78.0. See
+[briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md](briefs/done/63-review-findings-quote-their-line-and-say-what-was-not-checked.md).
+
+## [2026-12-05] build | Brief 64 done: stocktake counts the whole listing, v0.79.0
+
+`measure.mjs` totals the model-visible skill listing against an estimated budget: 25 skills, 15,736 characters, over
+the 8,000 estimate for a 200k window and under 40,000 for 1M. The rubric ranks an over-budget total first, flags a
+description that retells its steps, and asks overlapping skills to name each other in "Not for"; writing rule 1 says
+both. No description changed. v0.79.0. See
+[briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md](briefs/done/64-stocktake-counts-the-whole-skill-listing-against-its-budget.md).
+
+## [2026-12-05] build | Brief 65 done: vendoring checks for hidden characters and encoded blobs
+
+`docs/vendoring.md` greps a vendored path, and a new pin's added lines, for zero-width and text-direction marks and
+base64 runs of 200 or more; the vendoring script's `FLAGGED` list adds those and a decode that runs its output. A
+planted file was caught and a ZWJ emoji was not. The library's sweep found only the BOM literal in
+`drawio_extract.py`, as expected. No version change. See
+[briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md](briefs/done/65-vendoring-checks-for-hidden-characters-and-encoded-blobs.md).
+
+## [2026-12-05] build | Brief 66 done: diagnose restores service before the root cause
+
+`diagnose` gains "When users can't work now" before phase 1: save the evidence first, read only; propose the step
+easiest to undo that restores service, for the owner to run; change no code while it is down; then phase 1 with the
+saved input as a replay loop. Its `incident` entry gains the timeline and the restoring step, and the description
+"the site is down". v0.80.0. This closes the viby-toolkit briefs 61 to 66. See
+[briefs/done/66-diagnose-restores-service-before-the-root-cause.md](briefs/done/66-diagnose-restores-service-before-the-root-cause.md).

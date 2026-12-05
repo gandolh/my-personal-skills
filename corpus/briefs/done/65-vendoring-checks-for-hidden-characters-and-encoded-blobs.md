@@ -86,3 +86,27 @@ All settled. None of them is open.
 
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   The character list, the 200-character threshold and leaving the BOM literal alone are task 60's calls.
+
+## Outcome (2026-12-05)
+
+Built as decided (`0078568`). No version change. Not on brief-board: no board is reachable from this session.
+
+- `docs/vendoring.md` Part 1 rule 2 names the characters (U+200B, U+200C, U+200E, U+200F, U+202A to U+202E, U+2060
+  to U+2064, U+2066 to U+2069, U+FEFF; U+200D left out for emoji) and long base64 runs, and its check gains
+  `LC_ALL=C.UTF-8 grep -rnIP '<the class in \x{...} form>|[A-Za-z0-9+/]{200,}' <vendored path>`. The `-I` is an
+  addition: without it grep reports "binary file matches" on the hallmark theme JPEGs. Part 2 rule 4 says why and
+  greps the diff's added lines for the same.
+- `FLAGGED` gains "an invisible character", "a long base64 run" and "a decode that runs its output" (`base64 -d` or
+  `--decode` piped into `sh` or `bash`, with or without `sudo`; `eval(` or `exec(` around `atob(` or
+  `Buffer.from(`). The script and its test hold the characters as escapes, not literals.
+- **Step 2, the planted file** (in the session's scratch folder, outside the repo): all nineteen characters on their
+  own lines and a 200-character run were printed by the Part 1 command; a 199-character run and the ZWJ emoji
+  sequence U+1F469 U+200D U+1F4BB were not.
+- **The sweep** over `skills/`, `agents/` and `house-style/` (without `node_modules`) matches the Context: one hit,
+  `skills/diagram-design/scripts/drawio_extract.py` line 176, the BOM literal the code strips. It is the kind rule 2
+  calls explained, and the file is unchanged. No decode-then-run line. No new hit, so no todo.
+- **Checks run.** `node --test scripts/vendor-modern-web-guidance.test.mjs` 9 of 9, its check that no rewritten
+  guide matches `FLAGGED` included; `node --test scripts/*.test.mjs` 44 of 44; `node scripts/check-skills.mjs`
+  exit 0; `bash corpus/lint.sh` exit 0.
+- **Checks skipped.** None of the brief's.
+- **Owner steps.** None.

@@ -95,6 +95,25 @@ public API surface, open design questions), STOP and report BLOCKED — do not
 stretch your scope.
 ```
 
+## Step 7: what a finder returns
+
+Append to each finder's prompt, after its scope:
+
+```
+## What I need back
+For each finding:
+- file: <path from the repo root>
+- line: <line number>
+- quote: <that line, copied exactly from the file>
+- summary: <one sentence: what is wrong>
+- failure_scenario: <the input or state, and the wrong result or crash>
+
+checked: <what you read and found clean: files, call sites, cases>
+not_checked: <what in your area you did not get to, and why; or "nothing">
+
+You are read-only. Change no file, not even to try a fix.
+```
+
 ## Step 8: the delivery
 
 ```
@@ -103,6 +122,8 @@ stretch your scope.
 **Chunks:** N senior + M junior, all DONE
 **Files changed:** <count / list>
 **Review verdict:** ship | fix-required | needs-discussion | skipped (small run)
+**Review coverage:** <the areas the finders checked and found clean, in one line>
+**Not checked:** <merged from the finders, or "nothing">
 **Fix rounds:** <n> (escalated: yes/no)
 **Accepted, not fixed:** <minor findings logged but left>
 **Suggested next:** <commit / open a PR / run the repo's PR skill>

@@ -90,3 +90,23 @@ All settled. None of them is open.
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   The quote field and its tolerance, the coverage lines and the snapshot are task 60's calls. Review stays on opus
   (the owner's rule, 2026-11-17).
+
+## Outcome (2026-12-05)
+
+Built as decided (`65558b6`, v0.78.0). Not on brief-board: no board is reachable from this session.
+
+- `SKILL.md` step 7: the return shape with `quote`, what each finder checked and didn't, and one sentence that the
+  controller checks each quote with `grep -nF` first. The description and the other steps are unchanged.
+- `references/review-and-verify.md`, "Step 7: the finder fan-out": the shape, then "Quotes, coverage and the tree" as
+  four numbered rules: the snapshot before dispatch; the quote check (trimmed, passed as one shell argument, within 3
+  lines; one re-ask, then a drop with a ledger line; the adversarial check only on quotes that held); `checked` and
+  `not_checked` with the one re-ask; the comparison after the last finder, with the put-back rule. "Verify gate: the
+  passes" was not touched by this brief.
+- `references/templates.md`: "Step 7: what a finder returns" after the dispatch prompt, and `**Review coverage:**` and
+  `**Not checked:**` after `**Review verdict:**` in the delivery.
+- Finders and the adversarial check stay on opus. `ATTRIBUTION.md`'s viby-toolkit entry lists this idea.
+- **Checks run.** `node scripts/check-skills.mjs` exit 0; `node scripts/check-version.mjs` exit 0 at 0.78.0;
+  `bash corpus/lint.sh` exit 0. Step 7 read once more as a controller.
+- **Checks skipped.** The paid evals for `plan-split-dispatch` (a front-door skill whose rules changed): an owner step,
+  by hand, so the minor bump went ahead without them.
+- **Owner steps.** Update the plugin to 0.78.0. The `plan-split-dispatch` evals, recorded in `wiki/evals.md`.

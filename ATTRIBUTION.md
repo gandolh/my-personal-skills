@@ -318,6 +318,21 @@ Adopted as method into first-party skills, with no code copied:
   levels of prompt strictness, scored by compliance) behind its scenario files; and
   `mcp-dependency-review` (a static check for unpinned MCP package references) behind
   `check-mcp-pins.mjs`.
+- **[CrySteRz/viby-toolkit](https://github.com/CrySteRz/viby-toolkit)** (read at
+  `15362dba75a0`, 2026-12-04; no license file, so ideas only, no text or code copied) —
+  its release checker failing when two manifests name different versions, behind
+  `scripts/check-version.mjs` and its call in the corpus lint; its comparison of a
+  change's test files with the base and its builders' rule that code passes a test by
+  being right, behind `verify-brief`'s `test net` line and the never-weaken rule in
+  `brief-builder`; its review findings that carry their exact line, its reviewers'
+  report of what they checked and did not, and its tree comparison around read-only
+  reviewers, behind `plan-split-dispatch`'s step 7; its treatment of the skill listing as
+  one shared budget and of overlapping skills naming each other, behind `stocktake`'s
+  listing total and rubric; its skill-safety search for invisible characters, long
+  encoded runs and a decode that runs its output, behind `docs/vendoring.md`'s checks and
+  the vendoring script's `FLAGGED` list; its `incident` skill (restore service with the
+  step easiest to undo, save the evidence first, change no code on a guess), behind
+  `diagnose`'s "When users can't work now".
 
 ## History
 

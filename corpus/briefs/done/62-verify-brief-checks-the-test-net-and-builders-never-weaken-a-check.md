@@ -102,3 +102,28 @@ All settled. None of them is open.
 
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   What is counted, that a loss fails the run with no override flag, and the BLOCKED stop are task 60's calls.
+
+## Outcome (2026-12-05)
+
+Built as decided (`cf425f8`, v0.77.0). Not on brief-board: no board is reachable from this session.
+
+- `verify-brief` exports `isTestFile`, `blankCode`, `countTests` and `testNet(entries, show)`, and prints the
+  `test net` line after `untouched`. On this repo's own last two commits it reads `held: 1 file; cases 0 -> 7,
+  assertions 0 -> 15` (brief 61's new test file).
+- Two refinements inside the decisions: a `skip:` or `todo:` option followed by `false` isn't a skip, and a rename or
+  a type change compares the old path at the base with the new one at HEAD whichever side is the test file. A deleted
+  test file is a loss even when it held no case, as decided (a helper under `tests/` included).
+- Tests: the nine `verify-brief` cases in step 2 (deleted file, case removed, assertion removed, `.skip`,
+  `process.exit(0)`, rename, growth, no test file changed, `expect(` inside a string), each in a scratch repo built by a
+  new `change(before, after)` helper, plus unit tests for `isTestFile`, `blankCode` and `countTests`.
+- `brief-builder` "How you work" holds the never-weaken rule with its exception and the BLOCKED stop;
+  `brief-auditor` "Any kind" holds the test-net item; `review-and-verify.md`'s `verify-brief` bullet names the test
+  net, its limit (it counts, so a looser assertion passes) and the ruling.
+- `ATTRIBUTION.md`'s viby-toolkit entry (written by brief 61) lists this idea too.
+- **Checks run.** `node --test scripts/verify-brief.test.mjs` 23 of 23; `node --test scripts/*.test.mjs` 40 of 40;
+  `node scripts/check-skills.mjs` exit 0; `node scripts/check-version.mjs` exit 0 at 0.77.0; `bash corpus/lint.sh`
+  exit 0.
+- **Checks skipped.** The paid evals for `plan-split-dispatch`: they are an owner step, by hand.
+- **Owner steps.** Update the plugin to 0.77.0, then re-run `node scripts/install-agents.mjs` so the user-level
+  `brief-builder` and `brief-auditor` get the rules. The `plan-split-dispatch` evals, recorded in `wiki/evals.md`. At
+  the next estate run, copy the never-weaken rule into the run's common build file.

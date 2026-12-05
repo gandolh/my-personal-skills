@@ -7,7 +7,8 @@
 # FAIL checks: wiki frontmatter (summary, updated), body length, relative
 # links, orphan wiki pages, the blocked/ rules (every file in a blocked/
 # folder has its condition, no file outside has one, no brief number twice
-# across the four folders), and scripts/check-skills.mjs over skills/.
+# across the four folders), scripts/check-skills.mjs over skills/, and
+# scripts/check-version.mjs on the plugin version's five places.
 set -uo pipefail
 
 CORPUS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -97,8 +98,9 @@ for n in $dups; do problem "brief number $n appears more than once across todo/,
 # Skill frontmatter: first-party failures fail the lint, vendored ones warn.
 if command -v node >/dev/null 2>&1; then
   node "$ROOT/scripts/check-skills.mjs" || fail=1
+  node "$ROOT/scripts/check-version.mjs" || fail=1
 else
-  problem "node is not installed, so scripts/check-skills.mjs could not run"
+  problem "node is not installed, so scripts/check-skills.mjs and check-version.mjs could not run"
 fi
 
 echo

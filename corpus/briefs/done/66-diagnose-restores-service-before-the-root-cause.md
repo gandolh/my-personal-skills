@@ -76,3 +76,25 @@ All settled. None of them is open.
 
 - Asked 2026-12-03 (owner, task 60): "maybe we can borrow some ideas for our personal skills" from viby-toolkit.
   The section's place in `diagnose`, the owner-step rule and the one trigger are task 60's calls.
+
+## Outcome (2026-12-05)
+
+Built as decided (`b58aae3`), v0.80.0. Not on brief-board: no board is reachable from this session.
+
+- `diagnose` gains "When users can't work now" between its opening and phase 1, with the four steps in order: save the
+  evidence first, read only, redacted the way phase 1 says; propose the step easiest to undo that restores service, as
+  an exact command and what it changes, left to the owner, since deploys, rollbacks and restarts are owner steps;
+  change no code while it is down unless the cause is proven; then phase 1 with the saved request or input as the
+  first loop (kind 5). One sentence the brief did not name: "restoring service is not the fix, so it doesn't wait for
+  the loop", because the opening says no fix is proposed before phase 1 is done, and a reader could take a rollback
+  for one.
+- Phase 4's `incident` entry gives the timeline (first seen, service restored, fixed) and the restoring step when users
+  couldn't work. The description gains "the site is down" and nothing else (576 characters). The Credit section names
+  viby-toolkit's `incident` skill, ideas only; `ATTRIBUTION.md`'s viby-toolkit entry adds the idea.
+- **Step 3, read as an agent on "the site is down".** The new section is the first thing after the opening; its first
+  step saves the evidence, and every step that changes the deployed app is written for the owner to run. Phases 1 to 3
+  are unchanged.
+- **Checks run.** `node scripts/check-skills.mjs` exit 0; `node scripts/check-version.mjs` 0.80.0 in all five places;
+  `bash corpus/lint.sh` exit 0.
+- **Checks skipped.** None.
+- **Owner steps.** Update the plugin.
