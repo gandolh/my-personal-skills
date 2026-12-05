@@ -326,7 +326,9 @@ Adopted as method into first-party skills, with no code copied:
   being right, behind `verify-brief`'s `test net` line and the never-weaken rule in
   `brief-builder`; its review findings that carry their exact line, its reviewers'
   report of what they checked and did not, and its tree comparison around read-only
-  reviewers, behind `plan-split-dispatch`'s step 7.
+  reviewers, behind `plan-split-dispatch`'s step 7; its treatment of the skill listing as
+  one shared budget and of overlapping skills naming each other, behind `stocktake`'s
+  listing total and rubric.
 
 ## History
 

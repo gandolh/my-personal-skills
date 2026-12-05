@@ -13,7 +13,10 @@ fresh here.
 1. **The description is written for the agent deciding whether to load.**
    Say what the skill does, then when to use it with the phrases a user
    actually types, then what it is not for. Under 1,024 characters, and
-   description plus `when_to_use` under 1,536. Check: `node scripts/check-skills.mjs`.
+   description plus `when_to_use` under 1,536. Don't retell the skill's steps: they
+   belong in the body. When another skill could fire on the same request, each names
+   the other in its "Not for" clause, by its name and job, not its trigger phrases.
+   Check: `node scripts/check-skills.mjs`.
 2. **Hold the load-bearing rules in the first 5,000 tokens.** After
    auto-compaction a re-attached skill keeps only that much. Check:
    `node skills/stocktake/scripts/measure.mjs`, which prints where the cut falls.

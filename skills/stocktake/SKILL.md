@@ -21,7 +21,7 @@ The measuring facts it relies on, and the rubric itself, are in
 1. `git diff --name-only <ref> -- skills agents commands hooks`, mapped to skill
    names.
 2. `node ${CLAUDE_PLUGIN_ROOT}/skills/stocktake/scripts/measure.mjs`, and keep the
-   rows of those skills.
+   rows of those skills and its listing total.
 3. Score only those skills against the rubric. Print the findings in the reply;
    write no wiki page unless asked.
 
@@ -30,7 +30,8 @@ The measuring facts it relies on, and the rubric itself, are in
 1. Run the mechanical half once, yourself:
    - `node ${CLAUDE_PLUGIN_ROOT}/skills/stocktake/scripts/measure.mjs` (description,
      `when_to_use` and listing length, lines, estimated tokens, where the 5,000-token
-     cut falls);
+     cut falls, and the total of the model-visible listing against its estimated
+     budget, which the report names);
    - `node ${CLAUDE_PLUGIN_ROOT}/scripts/check-skills.mjs` (the portable limits);
    - `claude plugin details personal-skills` (Claude Code's own always-on and
      on-invoke figures, which the estimate is calibrated against);

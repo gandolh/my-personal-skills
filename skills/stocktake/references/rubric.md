@@ -27,6 +27,8 @@ Two facts from Claude Code's skills documentation set the limits:
 - `description` is at most 1,024 characters, and `description` plus `when_to_use`
   at most 1,536.
 - It is specific. A description that would also fit three other skills is a finding.
+- It says what the skill does and when to use it. A description that retells the
+  skill's steps is a finding: the steps belong in the body.
 - It has no emphasis words. Always-on cost counts: report the five largest, with
   what trimming a third of each would save.
 
@@ -61,6 +63,10 @@ Two facts from Claude Code's skills documentation set the limits:
 - Two skills whose descriptions would both fire on the same prompt, or whose bodies
   teach the same method. A deliberate pointer (one skill linking to the other as the
   owner of a method) is not overlap. Overlap is two copies of the method.
+- Of two skills that could fire on the same request, each names the other in its
+  "Not for" clause ("Not for X: use Y"). A clause only one side states is a finding.
+  The clause names the other skill and its job, not that skill's trigger phrases,
+  which can pull a request to the wrong skill.
 
 ## 6. Last seen used
 
@@ -84,11 +90,16 @@ Two facts from Claude Code's skills documentation set the limits:
 
 ## Ranking
 
-1. Tokens paid in every session (descriptions), largest saving first.
-2. A load-bearing rule past the 5,000-token cut of a skill that runs long.
-3. Text that is wrong or contradicts a decision.
-4. Overlap and unused skills.
-5. Tidiness (a long body that loses nothing at the cut).
+1. The whole listing over its estimated budget (`measure.mjs`'s total line), before
+   any single description. Past the budget Claude Code drops the descriptions of the
+   skills used least. The fixes are the owner's: shorter descriptions,
+   `disable-model-invocation: true` for a skill only run by name, or `"name-only"` in
+   their own `skillOverrides`.
+2. Tokens paid in every session (descriptions), largest saving first.
+3. A load-bearing rule past the 5,000-token cut of a skill that runs long.
+4. Text that is wrong or contradicts a decision.
+5. Overlap and unused skills.
+6. Tidiness (a long body that loses nothing at the cut).
 
 A vendored skill (named in `ATTRIBUTION.md`) is reported but its fixes are the
 owner's call: the upstream is pinned and changed there.
