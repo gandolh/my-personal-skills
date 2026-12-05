@@ -328,7 +328,9 @@ Adopted as method into first-party skills, with no code copied:
   report of what they checked and did not, and its tree comparison around read-only
   reviewers, behind `plan-split-dispatch`'s step 7; its treatment of the skill listing as
   one shared budget and of overlapping skills naming each other, behind `stocktake`'s
-  listing total and rubric.
+  listing total and rubric; its skill-safety search for invisible characters, long
+  encoded runs and a decode that runs its output, behind `docs/vendoring.md`'s checks and
+  the vendoring script's `FLAGGED` list.
 
 ## History
 

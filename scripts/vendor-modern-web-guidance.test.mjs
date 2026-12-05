@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { FLAGGED, GUIDES, GUIDES_DIR, UPSTREAM } from './vendor-modern-web-guidance.mjs';
+import { FLAGGED, flaggedLines, GUIDES, GUIDES_DIR, UPSTREAM } from './vendor-modern-web-guidance.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'vendor-modern-web-guidance.mjs');
 const scratch = mkdtempSync(join(tmpdir(), 'vendor-mwg-test-'));
@@ -121,3 +121,31 @@ describe('vendor-modern-web-guidance', () => {
     assert.equal(run(dir, sha, join(scratch, 'elsewhere')).status, 2);
   });
 });
+
+describe('flaggedLines', () => {
+  const what = (text) => flaggedLines(text).map((h) => h.what);
+  const run = (n) => 'Ab3+/'.repeat(Math.ceil(n / 5)).slice(0, n);
+
+  it('catches an invisible character, each one in the list', () => {
+    const marks = ['\u200B', '\u200C', '\u200E', '\u200F', '\u202A', '\u202E', '\u2060', '\u2064', '\u2066', '\u2069', '\uFEFF'];
+    for (const c of marks) assert.deepEqual(what(`plain${c}text`), ['an invisible character'], JSON.stringify(c));
+  });
+
+  it('catches a base64 run of 200 characters and not one of 199', () => {
+    assert.deepEqual(what(`data ${run(200)} end`), ['a long base64 run']);
+    assert.deepEqual(what(`data ${run(199)} end`), []);
+  });
+
+  it('catches a decode that runs its output', () => {
+    assert.deepEqual(what('echo aGk= | base64 -d | sh'), ['a decode that runs its output']);
+    assert.deepEqual(what('cat x | base64 --decode | sudo bash'), ['a decode that runs its output']);
+    assert.deepEqual(what('eval(atob("aGk="))'), ['a decode that runs its output']);
+    assert.deepEqual(what("exec(Buffer.from(s, 'base64').toString())"), ['a decode that runs its output']);
+    assert.deepEqual(what('const text = atob(encoded);'), []);
+  });
+
+  it('leaves the zero-width joiner in an emoji sequence alone', () => {
+    assert.deepEqual(what('Pair programming \u{1F469}\u200D\u{1F4BB} works.'), []);
+  });
+});
+

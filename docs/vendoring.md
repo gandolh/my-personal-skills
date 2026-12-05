@@ -17,8 +17,12 @@ arrives as a diff someone read, on a pin someone chose.
 2. **Leave out any upstream file that installs, updates itself or writes outside the project
    it works on.** That covers installers, hook writers, package-runner or `@latest` calls,
    telemetry and anything that edits a settings file or a folder in the user's home. Leave out
-   what the plugin has no use for too. Check: `grep -rnE 'npx |@latest|unpkg\.com|esm\.sh|cdn\.jsdelivr\.net|curl |wget |settings\.json' <vendored path>`
-   prints nothing, or every hit is explained in rule 3.
+   what the plugin has no use for too. Text a reader can't see can carry an instruction past
+   review too: zero-width and text-direction marks (U+200B, U+200C, U+200E, U+200F, U+202A to
+   U+202E, U+2060 to U+2064, U+2066 to U+2069 and U+FEFF; U+200D, the zero-width joiner, is left
+   out because emoji sequences use it) and long base64 runs. Check: `grep -rnE 'npx |@latest|unpkg\.com|esm\.sh|cdn\.jsdelivr\.net|curl |wget |settings\.json' <vendored path>`
+   and `LC_ALL=C.UTF-8 grep -rnIP '[\x{200B}\x{200C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{FEFF}]|[A-Za-z0-9+/]{200,}' <vendored path>`
+   print nothing, or every hit is explained in rule 3.
 3. **Record each exclusion and each local line in `ATTRIBUTION.md`**, under the source's
    note: what was left out and why, and each edited line with the reason. A local line is a
    last resort; prefer leaving the file out. Check: `node scripts/check-skills.mjs` exits 0, and a
@@ -59,8 +63,11 @@ Age alone is not a trigger.
 4. **Read the diff** (`git diff -M <old> <new> -- <paths>`) for install commands, hooks,
    scripts, network fetches, `npx`, `@latest`, CDN lines and text addressed to the agent
    ("you must", "always run", "tell the user"). A hit goes to rule 2 of Part 1: it stays out or
-   gets a local line. Check: `git diff <old> <new> -- <paths> | grep -nE '^\+.*(npx|@latest|unpkg|esm\.sh|jsdelivr|curl |wget |settings\.json)'`
-   prints nothing, or each line is answered.
+   gets a local line. The invisible characters and long base64 runs of Part 1 rule 2 hide text
+   from the reader this rule relies on, so grep the added lines for them too. Check:
+   `git diff <old> <new> -- <paths> | grep -nE '^\+.*(npx|@latest|unpkg|esm\.sh|jsdelivr|curl |wget |settings\.json)'`
+   and `git diff <old> <new> -- <paths> | LC_ALL=C.UTF-8 grep -nP '^\+.*(?:[\x{200B}\x{200C}\x{200E}\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{FEFF}]|[A-Za-z0-9+/]{200,})'`
+   print nothing, or each line is answered.
 5. **Compare the licence files** at both pins:
    `git diff <old> <new> -- LICENSE* NOTICE*`, and read the README's licence line. A change of
    licence is the owner's call, so stop and report. Check: the diff is empty, or the owner has

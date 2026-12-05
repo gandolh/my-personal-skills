@@ -43,6 +43,9 @@ export const FLAGGED = [
   [/esm\.sh/, 'esm.sh'],
   [/cdn\.jsdelivr\.net/, 'cdn.jsdelivr.net'],
   [/\(via `|\bretrieve\s+["'`]/, 'a guide pointer of another shape'],
+  [/[\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/, 'an invisible character'],
+  [/[A-Za-z0-9+/]{200,}/, 'a long base64 run'],
+  [/\bbase64\s+(?:-d|--decode)\b[^\n]*\|\s*(?:sudo\s+)?(?:ba)?sh\b|\b(?:eval|exec)\s*\([^\n]*?\b(?:atob|Buffer\.from)\s*\(/, 'a decode that runs its output'],
 ];
 
 export function header(path, sha) {
