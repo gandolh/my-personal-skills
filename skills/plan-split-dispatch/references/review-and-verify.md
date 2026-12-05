@@ -57,10 +57,14 @@ For a brief-backed run, the gate per brief result is three passes, in this order
 - **`verify-brief`** (`node ${CLAUDE_PLUGIN_ROOT}/scripts/verify-brief.mjs <repo> <base>`):
   the repo's check gate, the house-style sync check, `format:check`, a clean tree, no
   tracked `node_modules` or `.env`, a grep of the added lines for machine paths and the
-  words in `VERIFY_BRIEF_DENY`, `--untouched <glob>` paths, and `npm audit` high and
-  above. It runs them one at a time, prints one line each with its exit code, and
+  words in `VERIFY_BRIEF_DENY`, `--untouched <glob>` paths, the test net, and `npm audit`
+  high and above. It runs them one at a time, prints one line each with its exit code, and
   re-runs a test file on the repo's known-flaky list alone. You run it, so the iron law
-  holds without spending a model's tokens.
+  holds without spending a model's tokens. The **test net** compares each changed test
+  file with the base and fails on a deleted test file, fewer test cases or assertions, a
+  new skip or a new early `process.exit(0)`. It only counts: an assertion made looser but
+  kept still passes. A loss the brief asks for (a feature it removes) is your ruling, made
+  from the builder's report, which names it; there is no flag to silence the check.
 - **`brief-auditor`** (a light slot, read only, on opus): each acceptance line met, unmet or
   unverifiable with its evidence, plus the review-only rules for the brief's kind. Hand
   it the brief, the range, the builder's report and the `verify-brief` output.

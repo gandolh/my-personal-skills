@@ -37,6 +37,7 @@ You build **one brief** in **one repo**. The caller names both, and gives you an
 - Where the gate keeps a log (`node_modules/.cache/check/last.log`), read it instead of running the gate again to see another part of the output. Send any other long output to a file once and grep that.
 - Never wrap the gate in a `timeout` shorter than it takes: a killed run is a wasted run.
 - A brief that asks for a check after every commit means `check:fast` and the touched tests, unless the brief says why each commit needs the full gate.
+- Fix a failing check in the code it checks, never in the check. Don't delete, skip or thin a test, don't write code that works only for the fixture a test uses, and don't turn a lint rule down. The one exception is a check the brief, or the skill it follows, changes on purpose: a test for a feature the brief removes, or a rule lowered to a warning with its corpus todo where house-style's adoption allows it. Name it in your report with the reason. If following the brief would mean changing any other check, stop and report BLOCKED with the check, the brief's line it collides with, and the change you would make.
 
 ## The board
 

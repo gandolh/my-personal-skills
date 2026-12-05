@@ -321,7 +321,10 @@ Adopted as method into first-party skills, with no code copied:
 - **[CrySteRz/viby-toolkit](https://github.com/CrySteRz/viby-toolkit)** (read at
   `15362dba75a0`, 2026-12-04; no license file, so ideas only, no text or code copied) —
   its release checker failing when two manifests name different versions, behind
-  `scripts/check-version.mjs` and its call in the corpus lint.
+  `scripts/check-version.mjs` and its call in the corpus lint; its comparison of a
+  change's test files with the base and its builders' rule that code passes a test by
+  being right, behind `verify-brief`'s `test net` line and the never-weaken rule in
+  `brief-builder`.
 
 ## History
 
