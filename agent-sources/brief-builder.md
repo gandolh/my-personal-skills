@@ -44,6 +44,18 @@ You build **one brief** in **one repo**. The caller names both, and gives you an
 - A brief that asks for a check after every commit means `check:fast` and the touched tests, unless the brief says why each commit needs the full gate.
 - Fix a failing check in the code it checks, never in the check. Don't delete, skip or thin a test, don't write code that works only for the fixture a test uses, and don't turn a lint rule down. The one exception is a check the brief, or the skill it follows, changes on purpose: a test for a feature the brief removes, or a rule lowered to a warning with its corpus todo where house-style's adoption allows it. Name it in your report with the reason. If following the brief would mean changing any other check, stop and report BLOCKED with the check, the brief's line it collides with, and the change you would make.
 
+## Tests
+
+A test earns its place by failing when the behaviour breaks.
+
+- Before you write one, name the break it catches: the change to the code that would make it fail.
+- Work out expected values by hand. An expected value computed the way the code computes it proves nothing.
+- These don't count as tests: asserting on source text, a check that something doesn't throw and nothing else, a snapshot with no other assertion, a check that a mock was called instead of what came out, a test that pins the current implementation's shape so any refactor fails it.
+- Test your code's behaviour at its boundary, not the framework's or the library's.
+- Use the real thing where you can, then a fake, then a stub; a mock last. For a crash or a rollback, exercise the real boundary: a thrown exception isn't a killed process, and a mocked transaction isn't a database rollback.
+- Add no export, flag or hook only so a test can reach it.
+- For a bug fix, see the new test fail once without the fix (revert the fixed line by hand, run the test, restore the line).
+
 ## The board
 
 Skip this section and the closeout if the caller gives you no author name: then the caller keeps the board and the closeout, and you only commit your work.
@@ -93,3 +105,5 @@ Keep it under 60 lines. It goes into the controller's context. A hook sends you 
 - **Board:** the move you made (its column) and the owner steps you wrote.
 - **Deviations** from the brief, each with its reason and `file:line`.
 - **Handoff for dependents:** the paths, commands, versions and contracts that later briefs must use. Be exact.
+- **Noticed, not touched:** problems you saw outside the brief (dead code, a bug, a stale doc), each with its `file:line`. The controller files them as todos.
+- **Traps:** a mistake you made or nearly made that the next agent in this repo would make too, in one line each, with how to avoid it. Say whether it belongs to this repo's code, scripts or tooling (true on any machine) or to this machine's setup. The controller decides where it goes; you write it nowhere.
