@@ -679,13 +679,20 @@ export function stopRule(event) {
   const missing = REPORT_KEYS.filter((k) => !new RegExp(`\\b${k}\\**\\s*:`, "i").test(report));
   if (missing.length)
     return `your report has no ${missing.join(", ")} line; end with the fixed shape from "Your report" (Status, Commits, Checks, Board, Deviations, Handoff for dependents)`;
-  const status = /\bstatus\**\s*:\**\s*`?([A-Z_]+)/i.exec(report)?.[1]?.toUpperCase();
-  if (status === "BLOCKED" || status === "NEEDS_CONTEXT") return null;
+  const statuses = [...report.matchAll(/\bstatus\**\s*:\**\s*`?([A-Z_]+)/gi)].map((m) => m[1].toUpperCase());
+  if (statuses.some((s) => s === "BLOCKED" || s === "NEEDS_CONTEXT")) return null;
   const onBoard = commands.some((c) => /\bbrief-board\b[^\n]*\bstart\b/.test(c));
   const aPart = /\bpart \d+ of \d+\b/i.test(report);
-  const closed = commands.some((c) => /briefs\/done\//.test(c));
-  if (onBoard && !aPart && !closed)
-    return "the closeout is missing: move the brief to done/ with its outcome note, add the log.md entry, make the closeout commit, then report";
+  if (!onBoard || aPart) return null;
+  const numbers = (c, re) => [...c.matchAll(re)].map((m) => Number(m[1]));
+  const started = new Set(commands.flatMap((c) => numbers(c, /\bbrief-board\b[^\n;&|]*?\bstart\s+(\d+)/g)));
+  const doneMoves = commands.filter((c) => /briefs\/done\//.test(c));
+  const closed = new Set(
+    doneMoves.flatMap((c) => [...numbers(c, /briefs\/done\/(\d+)-/g), ...numbers(c, /briefs\/todo\/(\d+)-/g)]),
+  );
+  const open = [...started].filter((n) => !closed.has(n));
+  if (started.size ? open.length : !doneMoves.length)
+    return `the closeout is missing${open.length ? ` for brief ${open.join(", ")}` : ""}: move the brief to done/ with its outcome note, add the log.md entry, make the closeout commit, then report`;
   return null;
 }
 

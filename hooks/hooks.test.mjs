@@ -538,6 +538,14 @@ describe("agent guard", () => {
     assert.equal(stop({ last_assistant_message: "", agent_transcript_path: "/no/such/file" }), null);
     assert.equal(decide("audit", { hook_event_name: "SubagentStop", last_assistant_message: "x" }), null);
 
+    const start = (n) => `cd /r && brief-board start ${n} --author b`;
+    const done = (n) => `cd /r && git mv corpus/briefs/todo/${n}-a.md corpus/briefs/done/${n}-a.md`;
+    const halfBatch = transcript([start(7), done("07"), start(8), "cd /r && git commit -m y"]);
+    assert.match(stop({ last_assistant_message: `${report}${report}`, agent_transcript_path: halfBatch }), /closeout is missing for brief 8/);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript([start(7), done("07"), start(8), done("08")]) }), null);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript([start(9), "cd /r && git mv corpus/briefs/todo/09-a.md corpus/briefs/done/"]) }), null);
+    assert.equal(stop({ last_assistant_message: `${report}${report.replace("DONE", "BLOCKED")}`, agent_transcript_path: halfBatch }), null);
+
     const handback = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
     writeFileSync(handback, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "SubagentHandback", input: { message: report } }] } })}\n`);
     assert.equal(stop({ last_assistant_message: "Report sent.", agent_transcript_path: handback }), null);

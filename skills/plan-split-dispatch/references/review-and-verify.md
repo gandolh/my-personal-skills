@@ -76,7 +76,7 @@ A builder's "Noticed, not touched" items are filed the same way, as todos.
 Count the changed production lines (tests, lockfiles and generated files left out):
 
 - **Under 100:** review it yourself, inline. That is still the gate, not a skip.
-- **100 to 300:** two or three finders matched to the risks the diff carries (auth,
+- **100 and more:** two or three finders matched to the risks the diff carries (auth,
   persisted data, concurrency, the seam between modules), as above.
 - **Past 200:** one of them is cross-cutting: it reads the whole diff for the seams
   the area finders each see only half of.

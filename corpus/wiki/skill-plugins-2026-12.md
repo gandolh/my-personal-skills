@@ -8,7 +8,7 @@ updated: 2026-12-06
 **We learned** that the best ideas in these twelve plugins are checks and hooks around a
 build, not new prose: what they ask agents to remember, the library can now enforce in
 `verify-brief`, `agent-guard` and a stop hook on `brief-builder`. **You should** update the
-plugin to 0.91.0 and re-run `node scripts/install-agents.mjs`, because the guard rules and
+plugin to 0.91.1 and re-run `node scripts/install-agents.mjs`, because the guard rules and
 the stop hook run only from the user-level agent copies.
 
 The owner asked on 2026-12-06 which of twelve skill plugins the library should adopt, as
@@ -107,7 +107,7 @@ Not to be offered again unless the ground changes:
 
 ## Owner steps
 
-1. Update the plugin to 0.91.0.
+1. Update the plugin to 0.91.1.
 2. Run `node scripts/install-agents.mjs`: the new guard rules and the stop hook run only from
    the user-level copies.
 3. The stop hook is unit-tested, not yet seen in a live run; watch the first brief run for a

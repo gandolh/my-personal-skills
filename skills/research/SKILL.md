@@ -101,4 +101,5 @@ run folder, the claims ledger and the choose shape from bmad-code-org/bmad-metho
 "explain the number" and the opening sentences from garrytan/gstack; honest fetch
 reports and the stop rules from Panniantong/agent-reach; primary sources only from
 mattpocock/skills; the source order and the UNVERIFIED label from
-addyosmani/agent-skills.
+addyosmani/agent-skills; "a search of part of a source that found nothing" from
+affaan-m/ecc.
