@@ -1,6 +1,6 @@
 ---
 name: code-structure
-description: The estate's code structure for its Fastify 5 servers and the React apps beside them, as 11 numbered rules, each with its reason, its source and what enforces it (house-style's check-structure, its dependency-cruiser preset, or review), with copy-ready skeletons and the order a server's migration follows.
+description: The estate's code structure for its Fastify 5 servers and the React apps beside them, as 12 numbered rules, each with its reason, its source and what enforces it (house-style's check-structure, its dependency-cruiser preset, or review), with copy-ready skeletons and the order a server's migration follows.
 when_to_use: Use when the user says "code structure", "where does this go", "add a route", "add an endpoint", "structure the server", "why does check-structure flag this", or a repo's server brief says to follow the code-structure skill. Not for NestJS, the web app's components (base-ui), lint and formatting (house-style) or the deploy (bootstrap-vps-deploy).
 ---
 
@@ -77,10 +77,11 @@ scope (`@almanac/shared`, `@wicket/shared`).
 | 9 | Each feature has `inject()` tests through `testing/buildTestApp.ts`: the whole app on a fresh temporary data folder, fakes passed in the context, closed after each test, with a schema-failure case. vitest, except atrium on `node:test` (Q27); Shelfmark tests handlers and plugins without `inject()` (Q26). Every server has a `pretest` that builds what its tests import | `inject()` runs the whole request path (hooks, validation, serialisation) with no socket | Fastify's Testing guide; the demo's test helper; Collina | review |
 | 10 | Web: a feature is a folder, `web/src/features/<name>/`, holding one domain's pages, components, hooks and API calls, used through its `index.ts`. Base UI wrappers live in `components/ui/`, the API client and pure helpers in `lib/` | The client changes with its feature, as the server does | Rule 5 applied to the client; base-ui rule 3 | dependency-cruiser `feature-through-index` and `no-circular`, which match any `features/` path; `check-base-ui` for `ui/`; the rest is review |
 | 11 | A file past about 400 lines is a warning: split it by sub-domain before adding to it | A file that long holds more than one idea, and the next change touches all of them | The demo's `routes` README (a growing file becomes a folder) | `check-structure` rule 11, a warning, in every root |
+| 12 | A delete, move or overwrite on a path the code builds (from a request, a record, a job's argument) checks the resolved target first: symlinks resolved, under an allowed root, at least one level below it, and owned by what asks (a record or marker read before the call). A refusal logs the target and stops; it never falls back to a broader path | Trust follows who wrote the value, not the channel that brought it, and a shape check proves a path is well formed, not that this caller may delete it | addyosmani/agent-skills' `security-and-hardening` (MIT, idea only) | review |
 
 Rules 1, 2, 3, 6 and 11 are `check-structure`'s, 5, 7 and 10 lean on
-dependency-cruiser, and 4, 8 and 9 are review's. The skeletons in the
-references meet all eleven: the checker and dependency-cruiser report
+dependency-cruiser, and 4, 8, 9 and 12 are review's. The skeletons in the
+references meet all twelve: the checker and dependency-cruiser report
 nothing on them.
 
 ## How the rules are checked
@@ -197,6 +198,9 @@ A reviewer works through these, skipping what the tools report:
 - **Rule 10.** A page belongs to the feature that owns its route; a
   component two features use moves to `components/` rather than living in
   one of them.
+- **Rule 12.** Every `rm`, `unlink`, `rename`, `rmdir` or overwrite whose path
+  comes from input or a stored value resolves it, checks the root, the depth
+  and the owner before the call, and has a test for a refused path.
 
 ## The pins
 
