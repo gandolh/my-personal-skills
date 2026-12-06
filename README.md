@@ -8,7 +8,7 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 
 `/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.88.0, 34 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.89.0, 36 skills.
 
 ## What it does
 
@@ -83,7 +83,14 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `design-md-library` | 74 real-brand `DESIGN.md` references and the method for adapting one into your own tokens, plus palettes and type dealt by trade and a copy layer for Hallmark runs |
 | `base-ui` | React UI on Base UI with Tailwind: 17 numbered rules, each with its `check-base-ui` id or review, copy-ready wrappers compiled against Base UI 1.9.0, the Light / Dark / System switch, and the method for moving an app from plain CSS to Tailwind |
 | `web-platform` | The estate's browser policy (Chrome on Android first; Safari on iPhone, Firefox and desktop Safari kept working) and 20 web platform guides from GoogleChrome/modern-web-guidance, copied at a pinned commit, each with the feature's browser support and its fallback; upstream's CLI is never run (CC BY 4.0) |
-| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines, fetched fresh each run (MIT) |
+| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines, the rules bundled at a pinned commit (MIT) |
+
+**Research and look-backs** (run by name)
+
+| Skill | What it does |
+|---|---|
+| `/research` | A question answered from primary sources: a run folder with a digest per source and a claims ledger, fetch reports that say what wasn't read, a wiki page that opens with what was learned and what to do, and the choose-between shape (requirements first, a matrix you can re-weight, the runner-up and when it wins) |
+| `/post-mortem` | One or more sessions read back from their transcripts: seven read-only lenses, each finding cited to a transcript line and each number computed (tokens counted once per message, advisor tokens included), cost per thing finished, fixes ranked by where they land |
 
 **Shipping**
 
