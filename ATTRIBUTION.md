@@ -159,8 +159,8 @@ frontmatter `name`.
 
 **security-audit** (MIT, Cloudflare) - the skill that seeded Cloudflare's vulnerability
 discovery harness, read at `c1c8a8c` (2026-09-14, "Clarify guidance and full audit modes") and
-vendored verbatim from `skills/security-audit/` at `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`: 20 files, byte for byte, including
-its two zero-dependency validators and their tests. Its folder name already matches its
+vendored verbatim from `skills/security-audit/` at `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`: 20 files, byte for byte but
+for one local line, including its two zero-dependency validators and their tests. Its folder name already matches its
 frontmatter `name`. The skill has two modes: guidance (the default, no files written) and a
 six-phase full audit (reconnaissance and a coverage ledger, coverage-led hunting, candidate
 validation by a fresh verifier, `findings.json` checked against `report-schema.json`,
@@ -174,8 +174,12 @@ for an audit or a report.
   only to a temporary folder and spawn `node` and `mkfifo`. Run them with
   `node --test skills/security-audit/*.test.cjs` (Node 24 reads a bare folder as one
   file; use the glob).
-- **Routing:** `improve` points to it for a dedicated security audit, and `orchestrate` has a
-  security audit intent. Nothing inside the vendored folder is edited.
+- **Local line:** `disable-model-invocation: true` in `SKILL.md`'s frontmatter (v0.91.0,
+  2026-12-06), the one-line precedent the taste-skill note sets. A full audit spends a lot of
+  tokens and a guidance answer rarely needs it, so it runs only when the owner types
+  `/security-audit`. Nothing else inside the vendored folder is edited.
+- **Routing:** `improve` and `orchestrate`'s security audit intent tell the owner to type
+  `/security-audit`; neither can start it.
 
 **diagram-design** (MIT) — 39 editorial diagram types rendering to self-contained
 HTML+SVG. PNG export needs Playwright + Chromium; some scripts need Python 3. It

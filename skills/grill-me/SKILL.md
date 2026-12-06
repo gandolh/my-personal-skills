@@ -44,10 +44,17 @@ These rules hold for every question (review checks them):
 3. **Keep it short.** If the user has to scroll to reach the options, cut it.
 4. **Never ask a question whose answer depends on one still open.** It collects a
    guess. Ask the one it depends on first.
+5. **Ask only what changes what gets built.** If every answer leads to the same
+   build, it isn't a question. And if the user hasn't said why they want the thing,
+   the first question asks why, in the same shape: the goals you can see as the
+   options, your best guess recommended. The goal decides which branches matter.
 
 Each answer reshapes the tree: a settled decision pushes the frontier outward and
 unblocks what depended on it. Recompute the frontier after every answer. The
-session is done when the frontier is empty.
+session is done when the frontier is empty, or sooner, when you can predict the
+user's next three answers: say so, name the questions still open, and put your
+three predicted answers to the user to confirm or correct in one reply. They are
+settled only once confirmed.
 
 ### Why one at a time
 
@@ -96,6 +103,18 @@ Half of what makes a design vague is language, not logic. As you interview:
 Capture as you go, not in a batch at the end: a term settled by the third answer
 gets written then.
 
+**The session file** holds the grill itself, so a compaction or a restart loses
+nothing. Keep it in a scratch folder outside the repo (or where the user names),
+and update it as each answer lands, under four headings:
+
+- **Locked:** each settled decision, in the user's words where they matter.
+- **Rejected:** each option turned down, with the reason.
+- **Weak points:** where the plan is thin, as you find them.
+- **Open:** the frontier still to ask, in order.
+
+On a resume, read it before asking anything. It is working state, not the record:
+what passes the tests below still goes to the glossary and `decisions.md`.
+
 **Glossary term** → `corpus/wiki/glossary.md` whenever a term is defined, split, or
 renamed. Definitions only; no implementation detail — and record the synonyms it
 displaces under `_Avoid_`, which is the half that actually stops the drift.
@@ -138,6 +157,11 @@ off to `corpus-flow` §2 to write the briefs, and `plan-split-dispatch` to build
 
 An answer like "later, once X" is not an open question. Hand it to `corpus-flow` §2b
 as a blocked todo or brief, with X as the condition.
+
+**Killed** is a valid end. When the answers show the plan shouldn't go ahead (the
+goal is met another way, the cost outruns the gain, a hard constraint rules it out),
+say so plainly with the reason, write it under Locked in the session file (and in
+`decisions.md` if it passes the three-part test), and stop: no briefs.
 
 ## Failure modes
 

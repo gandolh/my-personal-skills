@@ -175,7 +175,8 @@ The briefs already are the chunks: order, dispatch, verify and integrate them.
   **wave boundary** (never mid-wave) and write a resume point to `corpus/log.md`:
   briefs done with their contracts, in-flight or next, branch and last commit, open
   decisions. When deploys are left for the owner, dispatch `owner-steps` for the
-  list and put it in the resume point. Then stop; this is a first-class action.
+  list and put it in the resume point. The message's first and last line say what
+  happened and what the owner does next. Then stop; this is a first-class action.
 
 ## Configuration, at a glance
 

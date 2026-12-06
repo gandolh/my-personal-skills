@@ -51,6 +51,11 @@ of `blocked/` without the owner (`corpus-flow` §2b).
    run read 38.5M cached tokens, split runs 40k to 91k a call). A fresh part re-reads before
    its first edit (6 to 9 calls in the trial), so don't split a brief that must read a large
    codebase before it can edit unless it is also long. Hand each part the last one's note.
+3c. **Batch small briefs of one shape.** Several small briefs in one repo with the same
+   shape (the same rule added to each app, one rename across packages) go to one builder
+   in one dispatch, built one after the other, each with its own commits, end move and
+   closeout. Every dispatch re-reads the repo and the prompt files; a batch pays that once.
+   Batch only briefs that are each expected well under the split size in 3b.
 4. **Verify gate + checkpoint between waves.** After each wave, run the **Verify gate**.
    Then, if the user asked for per-brief / per-wave commits, commit each completed brief
    separately where `routing.md`'s `Branching` line says (absent: on the current
@@ -75,6 +80,11 @@ of `blocked/` without the owner (`corpus-flow` §2b).
    stack, each phase checked against the paths its tickets changed), and put its list
    in the resume point. Do the same at the end of a session. Confirm what was written and stop — do not start
    another wave. This is a first-class action, not a failure mode.
+   The resume point follows `corpus-flow`'s shape (`references/workflow-steps.md`, §4):
+   dated from the clock with "claims below may have moved on", the working tree
+   (`git status --short` in each repo touched) and each check command with its result.
+   Before you send the pause message, read only its first and last line: together they
+   must say what just happened and what the owner does next. If not, rewrite it.
 
 Each brief is dispatched with the Step-4 template and must return a **Handoff for
 dependents** section.

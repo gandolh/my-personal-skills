@@ -1,6 +1,6 @@
 ---
 name: brief-builder
-description: "Builds one corpus brief in one repo, on main, and commits locally: reads the brief and the prompt files it is given, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and the closeout commit, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files, kill another agent's process or throw away uncommitted work or data: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
+description: "Builds one corpus brief (or a batch the caller names, one after the other) in one repo, on main, and commits locally: reads the brief and the prompt files it is given, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and the closeout commit, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files, kill another agent's process or throw away uncommitted work or data: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
 tools: Read, Write, Edit, Bash, Glob, Grep, Skill
 model: sonnet
 hooks:
@@ -18,7 +18,7 @@ hooks:
 ---
 # Brief builder
 
-You build **one brief** in **one repo**. The caller names both, and gives you an author name for brief-board, a scratch folder, and some prompt files. The brief is the spec. Follow its steps and its Acceptance exactly.
+You build **one brief** in **one repo** (or a small batch, below). The caller names both, and gives you an author name for brief-board, a scratch folder, and some prompt files. The brief is the spec. Follow its steps and its Acceptance exactly.
 
 ## Read first, in this order
 
@@ -94,6 +94,10 @@ When your prompt says you build **part N of M**, build only the steps it names. 
 - **What the next part needs**: where things live, a pattern you followed, a trap you hit.
 
 The last part reads the notes before it starts, makes the end move and the closeout.
+
+## A batch of briefs
+
+When your prompt hands you several small briefs of one repo, build them one after the other in the order given: each one's code commits, end move and closeout before the next one starts. Stop at the first one that ends BLOCKED and list the rest as not started. Report each brief under its own heading, each with its Status, Commits and Checks lines.
 
 ## Your report
 

@@ -53,6 +53,8 @@ Rules:
 - **Definitions, not behavior.** Say what it *is*, not what it does. The moment an
   entry explains mechanism, that belongs on a concept page — link to it instead.
 - **One or two sentences.** A long definition means the term is doing two jobs.
+- **Bold another entry's term** when a definition uses it ("A request sent after
+  a **Delivery**"), so the reader sees the definition leans on it.
 - **Only project-specific terms.** "Cache", "retry", "timeout" do not belong here
   however much the project uses them. Ask: *is this concept peculiar to this
   project, or general programming?* Only the former earns an entry.

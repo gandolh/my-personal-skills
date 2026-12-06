@@ -71,6 +71,61 @@ checks), not by instruction.
 
 A builder's "Noticed, not touched" items are filed the same way, as todos.
 
+### Size the review by the diff
+
+Count the changed production lines (tests, lockfiles and generated files left out):
+
+- **Under 100:** review it yourself, inline. That is still the gate, not a skip.
+- **100 to 300:** two or three finders matched to the risks the diff carries (auth,
+  persisted data, concurrency, the seam between modules), as above.
+- **Past 200:** one of them is cross-cutting: it reads the whole diff for the seams
+  the area finders each see only half of.
+
+### What blocks
+
+Ignore the severity a reviewer puts on a finding; set it yourself. A finding is
+**Critical** or **Important**, and so gates the run, only when it has all four:
+
+1. **`path:line`**, and
+2. **the line quoted exactly** (the quote check above), and
+3. **a trigger that can happen**, traced from an entry point to the line, and
+4. **the callers and guards checked:** nothing upstream already stops it.
+
+Never blocking, whatever the label: "consider adding", "what if" with no trigger
+traced, a null no caller can pass. Those go to the ledger as known-and-accepted
+and never enter the fix loop.
+
+### Triage, in order
+
+1. **Verify each claim** against the code before anything else (Correct, above).
+2. **A finding that comes from the brief** (a requirement missing, a contract the
+   brief got wrong): fix the brief, then rebuild the part it changes. Patching the
+   code around a wrong brief leaves the brief wrong for the next reader.
+3. **For each finding that turned out wrong, ask:** would one more line in the
+   brief or the prompt have stopped it? If yes, add that line to the next prompt
+   and write a ruling.
+4. **Doubt theater:** two or more rounds whose findings sound substantive but none
+   is actionable means the review is now validating, not finding. Stop the rounds,
+   write a ruling, and deliver.
+
+### The fix loop, in detail
+
+Within SKILL.md's bound (five rounds, tier rules, then `needs-discussion`):
+
+- **Rounds 1 to 3 resume the builder that wrote the work** (`SendMessage` to its
+  agent), when the fix is in its own work and its tier fits the fix: it still
+  holds the context a fresh agent would re-read. Send the findings it must answer
+  and tell it to run only the tests that cover the fix. Otherwise a fresh fix agent
+  at the fix's tier.
+- **A small fix you make yourself:** a one-line change you have already verified
+  isn't worth a dispatch. Make it, run its check, and write a ruling.
+- **Re-review only the fix.** The reviewer gets the fix diff and the findings it
+  answers, and marks each one ADDRESSED or NOT ADDRESSED. It doesn't review the
+  rest again.
+- **Attack the premise.** After two failed rounds that rest on the same belief
+  about the code, write the belief as one sentence that could be false and run the
+  cheapest observation that tests it, before a third round.
+
 **This gate is mandatory for any multi-file run.** Skip it only on a genuinely small
 run (1–2 files, one chunk), and say so explicitly rather than silently dropping it.
 
@@ -89,6 +144,14 @@ For a brief-backed run, the gate per brief result is three passes, in this order
   new skip or a new early `process.exit(0)`. It only counts: an assertion made looser but
   kept still passes. A loss the brief asks for (a feature it removes) is your ruling, made
   from the builder's report, which names it; there is no flag to silence the check.
+  The **gate scan** catches the softer moves the net can't count, as a `note` line that
+  never fails the run: `gate scan  N to read`, with the full list in `gate-scan.log` in
+  the log folder. It lists added lines in code files that add a suppression pragma (lint,
+  type, coverage or security ignores), an empty `catch`, a placeholder (`not implemented`,
+  `todo!()`) or test-environment sniffing in product code; in test files, a looser
+  assertion or a raised timeout; a snapshot changed without its test; a brief's
+  Acceptance edited; and a gate that passed with zero tests run. Read every hit: each is
+  a question for the builder's report, not a verdict.
 - **`brief-auditor`** (a light slot, read only, on opus): each acceptance line met, unmet or
   unverifiable with its evidence, plus the review-only rules for the brief's kind. Hand
   it the brief, the range, the builder's report and the `verify-brief` output.

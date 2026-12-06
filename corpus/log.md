@@ -634,3 +634,14 @@ easiest to undo that restores service, for the owner to run; change no code whil
 saved input as a replay loop. Its `incident` entry gains the timeline and the restoring step, and the description
 "the site is down". v0.80.0. This closes the viby-toolkit briefs 61 to 66. See
 [briefs/done/66-diagnose-restores-service-before-the-root-cause.md](briefs/done/66-diagnose-restores-service-before-the-root-cause.md).
+
+## [2026-12-06] maintenance | Front-door rules from the skill-plugins research, evals skipped, v0.91.0
+
+`grill-me`, `corpus-flow` and `plan-split-dispatch` changed rules (see `docs/history.md` v0.91.0). `corpus/CLAUDE.md`
+asks for the evals before such a bump; the owner chose to skip them on 2026-12-06. The reason: the triggering eval tests
+descriptions, which did not change, and no scenario exercises a session file, a resume entry's shape, trap filing,
+review sizing or the fix loop. Two `grill-me` scenarios do touch new lines: scenario 1 (no goal given) meets "ask why
+first", and scenario 3 (the user pushes to stop) meets the predict-three stop. Both lines keep those scenarios'
+compliance as written: the why question carries options and a recommendation, and predicted answers are put to the
+user, with the open questions named, never settled silently. Those two scenarios are the ones to run if a check is
+wanted. `wiki/evals.md` has no new row.
