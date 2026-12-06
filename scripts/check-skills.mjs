@@ -135,6 +135,37 @@ for (const dir of dirs) {
   for (const n of notes) lines.push(`        note: ${n}`);
 }
 
+const GUARD = '${CLAUDE_PLUGIN_ROOT}/hooks/agent-guard.mjs';
+const hookProblems = [];
+let hookPaths = 0;
+const scriptPaths = (text) => [...text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([^\s"'`]+)/g)].map((m) => m[1]);
+const hooksJson = join(root, 'hooks', 'hooks.json');
+if (existsSync(hooksJson)) {
+  for (const rel of scriptPaths(readFileSync(hooksJson, 'utf8'))) {
+    hookPaths++;
+    if (!existsSync(join(root, rel))) hookProblems.push(`hooks/hooks.json names ${rel}, which does not exist`);
+  }
+}
+for (const folder of ['agent-sources', 'agents']) {
+  const dir = join(root, folder);
+  if (!existsSync(dir)) continue;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
+    const text = readFileSync(join(dir, f), 'utf8');
+    const fm = text.startsWith('---\n') ? text.slice(4, text.indexOf('\n---', 4)) : '';
+    for (const rel of scriptPaths(fm)) {
+      hookPaths++;
+      if (!existsSync(join(root, rel))) hookProblems.push(`${folder}/${f} names ${rel}, which does not exist`);
+      else if (folder === 'agent-sources' && `\${CLAUDE_PLUGIN_ROOT}/${rel}` !== GUARD)
+        hookProblems.push(`${folder}/${f} names ${rel}; install-agents rewrites only ${GUARD}, so the user-level copy would not find it`);
+    }
+  }
+}
+if (hookProblems.length) {
+  failed++;
+  lines.push('FAIL  hook scripts');
+  for (const p of hookProblems) lines.push(`        ${p}`);
+} else lines.push(`ok    hook scripts (${hookPaths} paths, all present)`);
+
 console.log(lines.join('\n'));
 console.log(`\n${dirs.length} skills checked: ${failed} failing, ${warned} vendored warnings`);
 process.exit(failed ? 1 : 0);
