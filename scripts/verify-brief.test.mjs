@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { blankCode, countTests, failingTestFiles, globToRegExp, isTestFile } from "./verify-brief.mjs";
+import { acceptanceOf, blankCode, countTests, failingTestFiles, gateScan, globToRegExp, isTestFile, ranZeroTests } from "./verify-brief.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "verify-brief.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "verify-brief-test-"));
@@ -265,5 +265,71 @@ describe("helpers", () => {
       " ✓ src/ok.test.ts",
     ].join("\n");
     assert.deepEqual(failingTestFiles(out).sort(), ["hooks/hooks.test.mjs", "src/a.test.ts", "web/src/b.test.tsx"]);
+  });
+});
+
+describe("gate scan", () => {
+  const diff = (file, removed, added, start = 1) =>
+    [`diff --git a/${file} b/${file}`, `--- a/${file}`, `+++ b/${file}`, `@@ -${start} +${start} @@`, ...removed.map((l) => `-${l}`), ...added.map((l) => `+${l}`)].join("\n");
+  const scan = (d, entries = [], show = () => "") => gateScan(d, entries, show);
+
+  it("names each kind of added line a builder uses to get past a check", () => {
+    const d = [
+      diff("src/a.ts", [], ["// eslint-disable-next-line no-console", "try { f(); } catch {}", 'throw new Error("not implemented");']),
+      diff("src/b.ts", [], ['if (process.env.NODE_ENV === "test") return;', "/* istanbul ignore next */"], 10),
+    ].join("\n");
+    assert.deepEqual(scan(d), ["src/a.ts:1 suppression", "src/a.ts:2 empty catch", "src/a.ts:3 placeholder", "src/b.ts:10 env sniffing", "src/b.ts:11 suppression"]);
+  });
+
+  it("leaves markdown, test-file env reads and config files alone", () => {
+    const d = [
+      diff("corpus/todos/x.md", [], ["TODO: write this up", "eslint-disable is banned"]),
+      diff("src/a.test.ts", [], ["process.env.CI = '1';"]),
+      diff("playwright.config.ts", [], ["retries: process.env.CI ? 2 : 0,"]),
+    ].join("\n");
+    assert.deepEqual(scan(d), []);
+  });
+
+  it("flags a strict assertion swapped for a loose one, and a raised timeout", () => {
+    const d = [
+      diff("src/a.test.ts", ["  expect(total).toBe(3);"], ["  expect(total).toBeGreaterThan(0);"], 5),
+      diff("vitest.config.ts", ["  testTimeout: 5_000,"], ["  testTimeout: 60_000,"], 7),
+    ].join("\n");
+    assert.deepEqual(scan(d), ["src/a.test.ts:5 looser assertion", "vitest.config.ts:7 timeout raised"]);
+    assert.deepEqual(scan(diff("src/a.test.ts", ["  expect(a).toBe(1);"], ["  expect(a).toBe(2);"])), []);
+  });
+
+  it("flags a snapshot changed without its test, and an edited Acceptance", () => {
+    assert.deepEqual(scan("", ["M\tsrc/__snapshots__/view.test.ts.snap"]), ["src/__snapshots__/view.test.ts.snap snapshot changed, src/view.test.ts not"]);
+    assert.deepEqual(scan("", ["M\tsrc/__snapshots__/view.test.ts.snap", "M\tsrc/view.test.ts"]), []);
+    const brief = (acc) => `# 07 A brief\n\n## Acceptance\n\n${acc}\n\n## Outcome\n\ndone\n`;
+    const show = (side) => (side === "base" ? brief("- [ ] the page loads in 1 s") : brief("- [x] the page loads in 3 s"));
+    assert.deepEqual(scan("", ["R100\tcorpus/briefs/todo/07-a.md\tcorpus/briefs/done/07-a.md"], show), ["corpus/briefs/done/07-a.md Acceptance edited"]);
+    const ticked = (side) => (side === "base" ? brief("- [ ] the page loads in 1 s") : brief("- [x] the page loads in 1 s"));
+    assert.deepEqual(scan("", ["R100\tcorpus/briefs/todo/07-a.md\tcorpus/briefs/done/07-a.md"], ticked), []);
+  });
+
+  it("reads the Acceptance section up to the next heading", () => {
+    assert.equal(acceptanceOf("## Acceptance\n\n- a\n- b\n\n### detail\n\nc\n## Next\n\nz\n"), "- a - b ### detail c");
+    assert.equal(acceptanceOf("# No section\n"), "");
+  });
+
+  it("spots a green run that ran no tests", () => {
+    assert.ok(ranZeroTests("No test files found, exiting with code 0"));
+    assert.ok(ranZeroTests("# tests 0\n# pass 0"));
+    assert.ok(ranZeroTests("Tests:       0 total"));
+    assert.ok(!ranZeroTests("# tests 12\n# pass 12"));
+    assert.ok(!ranZeroTests(" Tests  10 passed (10)"));
+  });
+
+  it("prints a note line that does not fail the run", () => {
+    const r = verify(repo({ "src/a.ts": "// eslint-disable-next-line\nexport const a = 1;\n" }), ["--gate", "true"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(lineOf(r.out, "gate scan"), /^note\s+gate scan\s+1 to read: src\/a\.ts:1 suppression/);
+    const clean = verify(repo({ "src/a.ts": "export const a = 1;\n" }), ["--gate", "true"]);
+    assert.match(lineOf(clean.out, "gate scan"), /nothing to read/);
+    const zero = verify(repo({ "a.txt": "x\n" }), ["--gate", "echo '# tests 0'"]);
+    assert.equal(zero.code, 0, zero.out);
+    assert.match(lineOf(zero.out, "gate scan"), /gate passed with zero tests run/);
   });
 });

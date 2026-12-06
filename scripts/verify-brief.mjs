@@ -145,6 +145,95 @@ export function testNet(entries, show) {
   };
 }
 
+const CODE_FILE = /\.(?:[cm]?[jt]sx?|py|rs|go|rb|java|kt|swift|cs|php|svelte|vue|astro)$/;
+const CONFIG_FILE = /(?:^|\/)[^/]*\.config\.[cm]?[jt]s$/;
+const SCAN_RULES = [
+  {
+    name: "suppression",
+    re: /eslint-disable|oxlint-disable|biome-ignore|@ts-(?:ignore|expect-error|nocheck)|(?:istanbul|c8|v8) ignore|nosemgrep|gitleaks:allow|Stryker disable|#\s*noqa|#\s*type:\s*ignore/,
+  },
+  { name: "empty catch", re: /catch\s*(?:\([^)]*\))?\s*\{\s*\}/ },
+  { name: "placeholder", re: /[Nn]ot implemented|unimplemented!\(|todo!\(|NotImplementedError|\b(?:TODO|FIXME)\b/ },
+  {
+    name: "env sniffing",
+    re: /NODE_ENV\s*[!=]==?\s*["'`]test|process\.env\.(?:CI|VITEST|JEST_WORKER_ID|NODE_TEST_CONTEXT)\b|import\.meta\.env\.VITEST\b/,
+    skip: (file) => isTestFile(file) || CONFIG_FILE.test(file),
+  },
+];
+const STRICT = /\.(?:toBe|toEqual|toStrictEqual|toHaveLength|strictEqual|deepStrictEqual|deepEqual|equal)\s*\(/;
+const LOOSE =
+  /\.(?:toBeGreaterThan|toBeGreaterThanOrEqual|toBeLessThan|toBeLessThanOrEqual|toBeTruthy|toBeFalsy|toBeDefined|toBeTypeOf|toContain|toMatch|toMatchObject|ok)\s*\(|expect\.(?:any|anything)\s*\(/;
+const timeoutOf = (l) => {
+  const m = /timeout\D{0,20}?(\d[\d_]*)/i.exec(l);
+  return m ? Number(m[1].replace(/_/g, "")) : null;
+};
+
+export function acceptanceOf(text) {
+  const m = /^##\s+Acceptance\b[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m.exec(text);
+  return m ? m[1].replace(/\[[ xX]\]/g, "[ ]").replace(/\s+/g, " ").trim() : "";
+}
+
+export function gateScan(diff, entries, show) {
+  const hits = [];
+  let file = "";
+  let lineNo = 0;
+  let hunk = { removed: [], added: [] };
+  const closeHunk = () => {
+    if (isTestFile(file)) {
+      const looser = hunk.removed.some((l) => STRICT.test(l.text)) && hunk.added.find((l) => LOOSE.test(l.text) && !STRICT.test(l.text));
+      if (looser) hits.push(`${file}:${looser.no} looser assertion`);
+    }
+    const before = hunk.removed.map((l) => timeoutOf(l.text)).filter((n) => n !== null);
+    const raised = hunk.added.find((l) => {
+      const n = timeoutOf(l.text);
+      return n !== null && before.length && n > Math.max(...before);
+    });
+    if (raised) hits.push(`${file}:${raised.no} timeout raised`);
+    hunk = { removed: [], added: [] };
+  };
+  for (const l of diff.split("\n")) {
+    if (l.startsWith("diff --git")) {
+      closeHunk();
+      file = "";
+    } else if (l.startsWith("+++ ")) file = l.replace(/^\+\+\+ (b\/)?/, "");
+    else if (l.startsWith("--- ")) continue;
+    else if (l.startsWith("@@")) {
+      closeHunk();
+      lineNo = Number(/\+(\d+)/.exec(l)?.[1] ?? 0);
+    } else if (l.startsWith("-")) hunk.removed.push({ text: l.slice(1) });
+    else if (l.startsWith("+")) {
+      const text = l.slice(1);
+      hunk.added.push({ text, no: lineNo });
+      if (CODE_FILE.test(file)) {
+        const rule = SCAN_RULES.find((r) => r.re.test(text) && !r.skip?.(file));
+        if (rule) hits.push(`${file}:${lineNo} ${rule.name}`);
+      }
+      lineNo++;
+    }
+  }
+  closeHunk();
+  const paths = new Set(entries.flatMap((e) => e.split("\t").slice(1)));
+  for (const e of entries) {
+    const [status, ...ps] = e.split("\t");
+    const from = ps[0];
+    const to = ps[ps.length - 1];
+    if (/\.snap$/.test(to) && status[0] !== "D") {
+      const test = to.replace(/(?:^|\/)__snapshots__\//, (m) => (m.startsWith("/") ? "/" : "")).replace(/\.snap$/, "");
+      if (!paths.has(test)) hits.push(`${to} snapshot changed, ${test} not`);
+    }
+    if (/(?:^|\/)corpus\/briefs\/.+\.md$/.test(to) && (status[0] === "M" || status[0] === "R")) {
+      const was = acceptanceOf(show("base", from));
+      const now = acceptanceOf(show("head", to));
+      if (was && now !== was) hits.push(`${to} Acceptance edited`);
+    }
+  }
+  return hits;
+}
+
+export function ranZeroTests(output) {
+  return /No test files found|No tests found|^#\s*tests\s+0\s*$|Tests:\s+0 total|\b0 passing\b|Running 0 tests|Tests\s+no tests/m.test(stripAnsi(output));
+}
+
 export function readFlakyList(file) {
   if (!file || !existsSync(file)) return [];
   return readFileSync(file, "utf8")
@@ -197,7 +286,7 @@ function main() {
 
   let failed = false;
   const line = (status, name, note = "") => {
-    if (status !== 0 && status !== "skip") failed = true;
+    if (status !== 0 && status !== "skip" && status !== "note") failed = true;
     console.log(`${String(status).padStart(4)}  ${name.padEnd(14)} ${note}`.trimEnd());
   };
 
@@ -217,11 +306,13 @@ function main() {
           ...(scripts.typecheck ? [["typecheck", "npm run typecheck"]] : []),
           ...(scripts.test ? [["test", "npm test"]] : []),
         ];
+  const zeroRuns = [];
   if (!gates.length) line("skip", "gate", "no check, typecheck or test script; pass --gate");
   for (const [name, cmd] of gates) {
     const r = run(name, cmd);
     if (r.code === 0) {
       line(0, name, cmd);
+      if (ranZeroTests(r.out)) zeroRuns.push(`${name} passed with zero tests run`);
       continue;
     }
     const failing = failingTestFiles(r.out);
@@ -286,6 +377,15 @@ function main() {
   const show = (side, path) => git(["show", `${side === "base" ? base : "HEAD"}:${path}`]).out;
   const net = testNet(entries, show);
   line(net.status, "test net", net.note);
+
+  const diffText = git(["diff", "-U0", "--no-color", "--no-ext-diff", `${base}..HEAD`]).out;
+  const scan = [...zeroRuns, ...gateScan(diffText, entries, show)];
+  writeFileSync(join(logDir, "gate-scan.log"), scan.length ? `${scan.join("\n")}\n` : "nothing to read\n");
+  line(
+    scan.length ? "note" : 0,
+    "gate scan",
+    scan.length ? `${scan.length} to read: ${scan.slice(0, 3).join("; ")}${scan.length > 3 ? "; ... (gate-scan.log)" : ""}` : "nothing to read",
+  );
 
   if (!opts.audit) line("skip", "npm audit", "--no-audit");
   else if (!existsSync(join(repo, "package-lock.json"))) line("skip", "npm audit", "no package-lock.json");
