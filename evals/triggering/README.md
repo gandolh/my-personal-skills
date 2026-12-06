@@ -1,7 +1,7 @@
 # triggering
 
 Measures whether the right skill loads for each of the 14 prompts in
-`skills/stocktake/references/scenarios/`. Each case passes when a `Skill` call
+`evals/scenarios/`. Each case passes when a `Skill` call
 names an accepted skill (a front door may route, so an implicit capture prompt
 accepts `orchestrate` or `corpus-flow`). The `plan-split-dispatch` adversarial case
 also requires no `Agent` call. The `grill-me` adversarial scenario is left out: it

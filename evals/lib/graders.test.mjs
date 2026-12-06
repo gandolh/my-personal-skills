@@ -70,7 +70,7 @@ test('the committed case files are what build-cases.mjs generates', () => {
 });
 
 test('every scenario prompt has a triggering case, with the one documented exception', () => {
-  const scenarios = join(evalsDir, '..', 'skills', 'stocktake', 'references', 'scenarios');
+  const scenarios = join(evalsDir, 'scenarios');
   assert.ok(existsSync(scenarios));
   const { cases } = JSON.parse(readFileSync(join(evalsDir, 'triggering', 'cases.json'), 'utf8'));
   const prompts = new Set(cases.map((c) => c.prompt));

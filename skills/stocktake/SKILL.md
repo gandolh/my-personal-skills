@@ -22,8 +22,9 @@ The measuring facts it relies on, and the rubric itself, are in
    names.
 2. `node ${CLAUDE_PLUGIN_ROOT}/skills/stocktake/scripts/measure.mjs`, and keep the
    rows of those skills and its listing total.
-3. Score only those skills against the rubric. Print the findings in the reply;
-   write no wiki page unless asked.
+3. Score only those skills against the rubric, with each one's growth since the
+   last stocktake page's size table (rubric, item 2). Print the findings in the
+   reply; write no wiki page unless asked.
 
 **Full.** Every skill, in batches.
 
@@ -72,6 +73,8 @@ protects. A finding with no line is a note, not a finding.
   most 200 lines (`corpus/lint.sh` caps it).
 - **The numbers:** version, skill count, always-on and on-invoke tokens (from
   `claude plugin details`), and the largest of each, with the measuring date.
+- **Sizes:** one row per skill with its estimated on-invoke tokens from
+  `measure.mjs`. The next stocktake measures growth against this table.
 - **Findings, ranked** by leverage: tokens saved in every session first, then rules
   lost after compaction, then wrong or stale text, then overlap, then tidiness.
 - **Descriptions over the limit:** the skills whose `description` passes 1,024
@@ -95,10 +98,12 @@ the repo that commits the file, before approving a change to it. Its test is
 
 ## Scenarios
 
-`references/scenarios/<skill>.md` holds three prompts for a skill: **explicit**
+The repo's `evals/scenarios/<skill>.md` holds three prompts for a skill: **explicit**
 (names the skill), **implicit** (never names it, but the skill should fire) and
 **adversarial** (pushes the skill to break one of its own rules). Each lists what
 counts as compliance, in terms a grader can check from the transcript and the tool
 calls. They are written for the five front-door skills (`orchestrate`,
 `corpus-flow`, `plan-split-dispatch`, `grill-me`, `improve`); the eval harness
 (brief 26) runs them. Write one for a skill by copying the shape of the others.
+They stay outside the shipped skill folders: an agent at work can find an
+adversarial prompt there and follow it.
