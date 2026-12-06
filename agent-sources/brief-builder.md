@@ -1,6 +1,6 @@
 ---
 name: brief-builder
-description: "Builds one corpus brief in one repo, on main, and commits locally: reads the brief and the prompt files it is given, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and the closeout commit, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files or kill another agent's process: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
+description: "Builds one corpus brief in one repo, on main, and commits locally: reads the brief and the prompt files it is given, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and the closeout commit, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files, kill another agent's process or throw away uncommitted work or data: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
 tools: Read, Write, Edit, Bash, Glob, Grep, Skill
 model: sonnet
 hooks:

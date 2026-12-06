@@ -342,6 +342,58 @@ describe("agent guard", () => {
     ]);
   });
 
+  it("blocks commands that throw away work or data", () => {
+    blocks("builder", [
+      "git reset --hard",
+      "git reset --hard HEAD~1",
+      "git checkout -- src/a.ts",
+      "git checkout .",
+      "git checkout HEAD -- .",
+      "git restore src/a.ts",
+      "git restore --worktree --staged a.ts",
+      "git clean -fd",
+      "git clean --force",
+      "git stash drop",
+      "git stash clear",
+      "rm -rf /",
+      "rm -rf ~",
+      "rm -rf ~/projects",
+      "rm -rf .",
+      "rm -rf ../other-repo",
+      "rm -r /home/someone",
+      "rm -rf /tmp",
+      `rm -rf "$HOME"`,
+      "docker system prune -af",
+      "docker volume prune",
+      "docker rm -f dev-1",
+      "docker volume rm data",
+      "docker compose down -v",
+      `sqlite3 app.db "DROP TABLE users;"`,
+      `psql -c "TRUNCATE orders"`,
+      `sqlite3 app.db "DELETE FROM sessions;"`,
+    ]);
+  });
+
+  it("lets the forms builders really use through", () => {
+    passes("builder", [
+      "S=/srv/scratch/apps11; rm -rf $S/report-run1; mkdir -p $S/report-run1",
+      "rm -rf dist node_modules/.vite",
+      "rm -rf /tmp/verify-brief-x/out",
+      "rm -rf /tmp/verify-brief-abc",
+      "git checkout .claude-plugin/marketplace.json",
+      "git restore --staged a.ts",
+      "git clean -n",
+      "git stash list",
+      "git reset --soft HEAD~1",
+      "docker ps -a",
+      "docker compose down",
+      "docker rm dev-old",
+      `sqlite3 app.db "DELETE FROM sessions WHERE id = 3;"`,
+      `sqlite3 app.db "SELECT count(*) FROM users"`,
+      `git commit -m "never DROP TABLE or git reset --hard from a builder"`,
+    ]);
+  });
+
   const hasProc = existsSync("/proc/self/cwd");
 
   it("lets kill reach only processes under folders the agent worked in", { skip: !hasProc && "no /proc" }, () => {
