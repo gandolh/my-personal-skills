@@ -95,6 +95,11 @@ Done when: the root cause is named, with the run that showed it.
 
 1. Make the smallest change that fixes the root cause (not the symptom).
    Run the loop: green. Run the repo's checks: still green.
+   A fix that leaves the loop red is reverted before the next one. After
+   two failed fixes that rest on the same premise (the same belief about
+   where the fault is), stop fixing: write the premise as one sentence that
+   could be false, and run the cheapest observation that would show it
+   false before a third fix.
 2. **Keep the loop as a regression test** where the repo's test decisions
    allow it. Some repos decide against it (Shelfmark's "nothing boots the
    app" is one); there, keep the loop's assertion as a unit test of the
@@ -117,4 +122,5 @@ obra/superpowers' `systematic-debugging` (root cause before any fix, one
 hypothesis at a time). "When users can't work now" takes the idea of
 CrySteRz/viby-toolkit's `incident` skill (restore service first, save the
 evidence before that step wipes it); ideas only, as that repository has no
-licence. Written fresh, no text copied; see `ATTRIBUTION.md`.
+licence. Testing the premise after two failed fixes is
+garrytan/gstack's (MIT), idea only. Written fresh, no text copied; see `ATTRIBUTION.md`.
