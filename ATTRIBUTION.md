@@ -28,9 +28,9 @@ credited in [Influences](#influences) at the bottom.
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | `648c2a5` (2026-08-22) |
 | `design-md-library/references/design-md/` (74 `DESIGN.md` files) | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | MIT | `8147538` (2026-07-31) |
 | `web-platform/references/mwg/` (20 guides) | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | CC BY 4.0 | `2b4aa13` (2026-11-23, v1.0.2) |
-| `web-design-guidelines`, `writing-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT | `dd089a8` (2026-08-21) |
-| `web-design-guidelines`' fetch | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) `command.md` | MIT | `434b7f9` (2026-11-24) |
-| `writing-guidelines`' fetch | [vercel-labs/writing-guidelines](https://github.com/vercel-labs/writing-guidelines) `command.md` | MIT | `83e2316` (2026-11-24) |
+| `web-design-guidelines`, `writing-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT | `5a37a63` (2026-11-20) |
+| `web-design-guidelines`' bundled rules | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) `command.md` | MIT | `434b7f9` (2026-10-05) |
+| `writing-guidelines`' fetch | [vercel-labs/writing-guidelines](https://github.com/vercel-labs/writing-guidelines) `command.md` | MIT | `83e2316` (2026-06-01) |
 
 License texts: [LICENSE-hallmark](LICENSE-hallmark) (also kept as `skills/hallmark/LICENSE`), [LICENSE-taste-skill](LICENSE-taste-skill), [LICENSE-cursor](LICENSE-cursor),
 [LICENSE-diagram-design](LICENSE-diagram-design), [LICENSE-cloudflare](LICENSE-cloudflare), [LICENSE-awesome-design-md](LICENSE-awesome-design-md),
@@ -234,13 +234,17 @@ and upstream's `LICENSE` are in [LICENSE-modern-web-guidance](LICENSE-modern-web
   the commit into an empty scratch folder, read the change on the kept paths, rerun the script.
 
 **vercel-labs/agent-skills** (MIT) — two of the nine skills vendored: `web-design-guidelines` and
-`writing-guidelines`. Neither carries its rules: each is a ~39-line shim that fetches them from
-[web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) and
-[writing-guidelines](https://github.com/vercel-labs/writing-guidelines) on every run, so they
-need network access. Since v0.68.0 each fetch reads `command.md` at a pinned commit, not `main`
-(the two pins are the last rows of the table; `git ls-remote` gave the commits on 2026-11-24, so
-the dates are the day they were read). **Local line:** the fetch URL in each `SKILL.md` has the
-commit where upstream's shim has `main`. The fetched rules move only through
+`writing-guidelines`. Since `5a37a63` (taken in v0.88.0, 2026-12-06) upstream's
+`web-design-guidelines` 1.1.0 bundles its rules as `references/command.md`, the
+[web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) file at
+`434b7f9` with its SHA-256, and fetches nothing. That is the commit this library's pinned fetch
+already read, and the copied file was checked byte for byte against it. **Local line:** its
+"Updating the Guidelines" section (a `gh api` and a `curl` that rewrite the file in place) is
+replaced by one line pointing to [docs/vendoring.md](docs/vendoring.md), Part 2.
+`writing-guidelines` is unchanged upstream between `dd089a8` and `5a37a63` and still a ~39-line
+shim that fetches [writing-guidelines](https://github.com/vercel-labs/writing-guidelines)
+`command.md` on every run, so it needs network access. **Local line:** its fetch URL has the
+commit (since v0.68.0) where upstream's shim has `main`. The fetched rules move only through
 [docs/vendoring.md](docs/vendoring.md), Part 2. v0.62.0 removed the four self-contained React skills
 (`composition-patterns`, `react-best-practices`, `react-native-skills`, `react-view-transitions`):
 no session called them. They can be vendored again from upstream.
