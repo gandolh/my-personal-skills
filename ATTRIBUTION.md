@@ -31,10 +31,11 @@ credited in [Influences](#influences) at the bottom.
 | `web-design-guidelines`, `writing-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT | `5a37a63` (2026-11-20) |
 | `web-design-guidelines`' bundled rules | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) `command.md` | MIT | `434b7f9` (2026-10-05) |
 | `writing-guidelines`' fetch | [vercel-labs/writing-guidelines](https://github.com/vercel-labs/writing-guidelines) `command.md` | MIT | `83e2316` (2026-06-01) |
+| `wait-what`, `to-questionnaire` | [mattpocock/skills](https://github.com/mattpocock/skills) `skills/productivity/` | MIT | `c31e169` (2026-12-06, 1.3.2) |
 
 License texts: [LICENSE-hallmark](LICENSE-hallmark) (also kept as `skills/hallmark/LICENSE`), [LICENSE-taste-skill](LICENSE-taste-skill), [LICENSE-cursor](LICENSE-cursor),
 [LICENSE-diagram-design](LICENSE-diagram-design), [LICENSE-cloudflare](LICENSE-cloudflare), [LICENSE-awesome-design-md](LICENSE-awesome-design-md),
-[LICENSE-modern-web-guidance](LICENSE-modern-web-guidance) (the CC BY 4.0 notice and upstream's Apache-2.0 text), and `skills/impeccable/LICENSE` + `skills/impeccable/NOTICE.md` (Apache-2.0 requires both be retained).
+[LICENSE-modern-web-guidance](LICENSE-modern-web-guidance) (the CC BY 4.0 notice and upstream's Apache-2.0 text), [LICENSE-pocock](LICENSE-pocock), and `skills/impeccable/LICENSE` + `skills/impeccable/NOTICE.md` (Apache-2.0 requires both be retained).
 
 ### Notes per source
 
@@ -256,6 +257,23 @@ stricter reading, the two guidelines skills are trivially replaceable.
 Not vendored: `deploy-to-vercel`, `vercel-cli-with-tokens` and `vercel-optimize` target
 Vercel's platform, which this plugin does not deploy to — `bootstrap-vps-deploy` (Caddy +
 pm2 on a VPS) covers shipping here.
+
+**mattpocock/skills: wait-what and to-questionnaire** (MIT, Matt Pocock; the license text is
+[LICENSE-pocock](LICENSE-pocock)) - taken in v0.90.0 (2026-12-06) from the skill-plugins research. `wait-what` asks for the last
+message again, with context, in ASD-STE100 Simplified Technical English and the repo's own
+terms. `to-questionnaire` turns a decision the owner can't answer alone into a Markdown
+questionnaire for the person who can: it asks only who it goes to and what must come back.
+Copied from `skills/productivity/` at `c31e1691f9d22911b0819d8bf8e4624fdf190a9f`; each folder
+name already matches its frontmatter `name`.
+
+- **Cost:** both carry upstream's `disable-model-invocation: true`, so they load only when
+  called by name and add nothing to the skill list.
+- **Local line:** `wait-what`'s glossary pointer, `GLOSSARY.md` with a `GLOSSARY-MAP.md`
+  fallback for repos with several, is `corpus/wiki/glossary.md`, where `corpus-flow` keeps the
+  one glossary per repo. `to-questionnaire` is unchanged.
+- **Left out:** each skill's `agents/openai.yaml` (display names for another agent harness),
+  and the rest of the repo. Its other skills were read and credited as ideas (see
+  [Influences](#influences)); `grill-me`, `diagnose` and `corpus-flow` already cover them.
 
 ## Influences
 

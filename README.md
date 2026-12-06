@@ -8,7 +8,7 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 
 `/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.89.0, 36 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.90.0, 38 skills.
 
 ## What it does
 
@@ -58,6 +58,8 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `diagram-design` | 39 editorial diagram types as self-contained HTML+SVG (MIT) |
 | `writing-guidelines` | Prose review against Vercel's Writing Guidelines, fetched fresh each run (MIT) |
 | `unslop` | Cuts AI tells from writing (MIT) |
+| `/wait-what` | The last message didn't land: re-pitched with context, in Simplified Technical English and the repo's glossary terms (MIT, mattpocock/skills) |
+| `/to-questionnaire` | A decision you can't answer alone, turned into a questionnaire for the person who can; it asks you only who it goes to and what must come back (MIT, mattpocock/skills) |
 
 **Code understanding, style and review**
 
