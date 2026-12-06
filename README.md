@@ -134,13 +134,15 @@ Four agents for the `design-pipeline` skill. They carry no hooks, so the plugin'
 | `design-judge` | opus | Picks the better of each blind pair, hard gates (structure, legibility) first, then a weighted rubric; read only |
 | `design-critic` | opus | Reviews the winner's full build against today, first-screen density and regressions first; edits nothing |
 
+The plugin also ships agents that skills start themselves: `comment-sicko` for `no-comments`, and four for impeccable (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer` and `impeccable-manual-edit-applier`).
+
 ### Other agents
 
 The skills follow the Agent Skills format (`SKILL.md` with `name` and `description`), so another agent that reads it can use them. In opencode and similar agents, copy or link `skills/` into `~/.agents/skills/` (or a project's `.agents/skills/`). The slash commands, the plugin's agents and its hooks are Claude Code only. A few skills use Claude Code frontmatter keys (`when_to_use` and others), which other agents ignore. `node scripts/check-skills.mjs` checks every skill against the portable limits.
 
 ## Docs
 
-- [docs/](docs/README.md): the library's history, version by version
+- [docs/](docs/README.md): the library's history version by version, the rules for writing skills, how vendoring works, and the pstack adapter for Claude Code
 - [ATTRIBUTION.md](ATTRIBUTION.md): every vendored skill with its upstream, license and pinned commit, and the work that influenced the first-party skills
 - Each skill's own `skills/<name>/SKILL.md`
 
