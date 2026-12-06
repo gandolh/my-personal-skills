@@ -47,6 +47,22 @@ fresh here.
     licence file are credited in `ATTRIBUTION.md` and written fresh. Review.
 14. **A skill change bumps the version in both plugin files, the README line
     and `docs/history.md`.** Check: `corpus/CLAUDE.md`, "Skill changes".
+15. **Fix it below the skill first.** When an agent gets something wrong, ask
+    whether a clearer error, a flag, a check or a hook would stop it; text is
+    the last resort. When text it is, edit the rule that should have held
+    rather than appending a new one, and write the rule, not the story: the
+    incident goes in the commit message. Check: `stocktake` flags a skill more
+    than 10% larger than at the last stocktake.
+16. **Write the procedure, not the workaround.** A step that can't be justified
+    without naming a model, a model version or one agent's private tool name
+    belongs in an issue or a memory note, not in a skill: it costs every other
+    model turns. Name the capability ("run the focused test"), not one runtime's
+    tool. Review.
+17. **A skill that tells an agent to run a CLI says how to run it unattended.**
+    Name the non-interactive and machine-readable flags, the exit code for an
+    empty result as distinct from an error, and a read-only or dry-run form for
+    a first look. A tool that lacks those is optional: check for it and give a
+    fallback. Review.
 
 ## Before you commit a skill
 
