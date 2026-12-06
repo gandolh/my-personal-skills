@@ -1,6 +1,6 @@
 ---
-summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, and a table for the dated pass rates the owner records after each run.
-updated: 2026-11-13
+summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, a table for the dated pass rates the owner records after each run, and three lessons from other projects' evals for writing a new case.
+updated: 2026-12-06
 ---
 
 # Model evals
@@ -63,3 +63,21 @@ check these on the first run and fix the generated files through `evals/build-ca
 - `input_match` is a regular expression (the numbering case uses a lookahead).
 - A `Skill` call's input holds the skill name, so the substring match fires.
 - `evals/lib/transcript.mjs` reads the stream-json shape; check it against a run's `--json` output.
+
+## Lessons from other projects' evals
+
+From the skill-plugins research of 2026-12-06 ([skill-plugins-2026-12.md](skill-plugins-2026-12.md)).
+affaan-m/ecc's GateGuard write-up is the source: a 72-session pilot measured nothing, and
+these are the reasons it gives.
+
+- **Hide the deciding fact outside the repo.** When the trap's answer is in the files, every
+  arm reads it and passes. Put it with a simulated user, or in a place only the behaviour
+  under test would look.
+- **Pass criteria must not reuse the tool's own words.** A grader that looks for the
+  vocabulary the skill teaches scores the vocabulary, not the behaviour.
+- **Write the decision rule down before the run:** the threshold, the test and the number of
+  trials. Size the trials for the effect you hope to see; GateGuard's confirmatory run had
+  about a quarter of the pairs it needed.
+- **Front-door changes skipped on 2026-12-06** (v0.91.0): no case covers the changed rules;
+  `corpus/log.md` says why, and which two `grill-me` scenarios to run by hand.
+
