@@ -639,8 +639,59 @@ function captureWriteRule(file, cwd) {
 
 const MODES = new Set(["builder", "capturer", "audit", "owner-steps"]);
 
+const STOP_EVENTS = new Set(["SubagentStop", "Stop"]);
+const REPORT_KEYS = ["Status", "Commits", "Checks"];
+
+function transcriptOf(path) {
+  const commands = [];
+  let handback = "";
+  if (typeof path !== "string" || !path) return { commands, handback };
+  let text = "";
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return { commands, handback };
+  }
+  for (const line of text.split("\n")) {
+    if (!line.includes('"tool_use"')) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const content = entry?.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const part of content) {
+      if (part?.type !== "tool_use") continue;
+      if (part.name === "Bash" && typeof part.input?.command === "string") commands.push(part.input.command);
+      if (part.name === "SubagentHandback") handback = String(part.input?.message ?? "");
+    }
+  }
+  return { commands, handback };
+}
+
+export function stopRule(event) {
+  if (event.stop_hook_active) return null;
+  const { commands, handback } = transcriptOf(event.agent_transcript_path ?? event.transcript_path);
+  const report = `${handback}\n${event.last_assistant_message ?? ""}`;
+  if (!report.trim()) return null;
+  const missing = REPORT_KEYS.filter((k) => !new RegExp(`\\b${k}\\**\\s*:`, "i").test(report));
+  if (missing.length)
+    return `your report has no ${missing.join(", ")} line; end with the fixed shape from "Your report" (Status, Commits, Checks, Board, Deviations, Handoff for dependents)`;
+  const status = /\bstatus\**\s*:\**\s*`?([A-Z_]+)/i.exec(report)?.[1]?.toUpperCase();
+  if (status === "BLOCKED" || status === "NEEDS_CONTEXT") return null;
+  const onBoard = commands.some((c) => /\bbrief-board\b[^\n]*\bstart\b/.test(c));
+  const aPart = /\bpart \d+ of \d+\b/i.test(report);
+  const closed = commands.some((c) => /briefs\/done\//.test(c));
+  if (onBoard && !aPart && !closed)
+    return "the closeout is missing: move the brief to done/ with its outcome note, add the log.md entry, make the closeout commit, then report";
+  return null;
+}
+
 export function decide(mode, event) {
   if (!MODES.has(mode)) return null;
+  if (STOP_EVENTS.has(event.hook_event_name)) return mode === "builder" ? stopRule(event) : null;
   const tool = event.tool_name;
   const input = event.tool_input ?? {};
   const writer = mode === "builder" || mode === "capturer";
@@ -694,7 +745,8 @@ async function main() {
   if (!event || typeof event !== "object") return 0;
   const why = decide(mode, event);
   if (!why) return 0;
-  process.stderr.write(`agent-guard (${mode}): blocked. ${why}.\n`);
+  const verb = STOP_EVENTS.has(event.hook_event_name) ? "not finished" : "blocked";
+  process.stderr.write(`agent-guard (${mode}): ${verb}. ${why}.\n`);
   return 2;
 }
 

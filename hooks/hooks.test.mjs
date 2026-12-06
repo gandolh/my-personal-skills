@@ -514,6 +514,35 @@ describe("agent guard", () => {
     ]);
   });
 
+  it("asks a builder once for a missing report line or closeout, never a blocked one", () => {
+    const transcript = (commands) => {
+      const file = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
+      const lines = commands.map((command) =>
+        JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "Bash", input: { command } }] } }),
+      );
+      writeFileSync(file, `${lines.join("\n")}\n`);
+      return file;
+    };
+    const report = "- **Status:** DONE\n- **Commits:** abc123 feat: x\n- **Checks:** npm run check, exit 0\n";
+    const stop = (extra) => decide("builder", { hook_event_name: "SubagentStop", cwd: scratch, ...extra });
+    const boarded = transcript(["cd /r && brief-board start 7 --author b", "cd /r && git commit -m x"]);
+    const closed = transcript(["cd /r && brief-board start 7 --author b", "cd /r && git mv corpus/briefs/todo/07-a.md corpus/briefs/done/07-a.md"]);
+
+    assert.match(stop({ last_assistant_message: "All done, looks good." }), /no Status, Commits, Checks line/);
+    assert.match(stop({ last_assistant_message: report, agent_transcript_path: boarded }), /closeout is missing/);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: closed }), null);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript(["cd /r && git commit -m x"]) }), null);
+    assert.equal(stop({ last_assistant_message: report.replace("DONE", "BLOCKED"), agent_transcript_path: boarded }), null);
+    assert.equal(stop({ last_assistant_message: `${report}Built part 1 of 3.\n`, agent_transcript_path: boarded }), null);
+    assert.equal(stop({ last_assistant_message: "All done.", stop_hook_active: true }), null);
+    assert.equal(stop({ last_assistant_message: "", agent_transcript_path: "/no/such/file" }), null);
+    assert.equal(decide("audit", { hook_event_name: "SubagentStop", last_assistant_message: "x" }), null);
+
+    const handback = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
+    writeFileSync(handback, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "SubagentHandback", input: { message: report } }] } })}\n`);
+    assert.equal(stop({ last_assistant_message: "Report sent.", agent_transcript_path: handback }), null);
+  });
+
   it("speaks the hook protocol: exit 2 with the reason on stderr", () => {
     const run = (mode, event) => {
       const r = spawnSync(process.execPath, [join(here, "agent-guard.mjs"), mode], {
@@ -530,6 +559,9 @@ describe("agent guard", () => {
     assert.equal(run("builder", { ...push, tool_input: { command: "git status" } }).code, 0);
     assert.equal(run("no-such-mode", push).code, 0);
     assert.equal(run("builder", "not json").code, 0);
+    const unfinished = run("builder", { hook_event_name: "SubagentStop", last_assistant_message: "done" });
+    assert.equal(unfinished.code, 2);
+    assert.match(unfinished.stderr, /agent-guard \(builder\): not finished\. your report has no Status/);
   });
 });
 

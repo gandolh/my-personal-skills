@@ -10,6 +10,11 @@ hooks:
         - type: command
           command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/agent-guard.mjs" builder'
           timeout: 10
+  Stop:
+    - hooks:
+        - type: command
+          command: 'node "${CLAUDE_PLUGIN_ROOT}/hooks/agent-guard.mjs" builder'
+          timeout: 10
 ---
 # Brief builder
 
@@ -80,7 +85,7 @@ The last part reads the notes before it starts, makes the end move and the close
 
 ## Your report
 
-Keep it under 60 lines. It goes into the controller's context. Put long findings in `<scratch folder>/findings.md` under the headings the common file names, with a summary of five lines at most here.
+Keep it under 60 lines. It goes into the controller's context. A hook sends you back once if the report lacks its Status, Commits or Checks line, or if you started the brief on the board, report DONE and never moved it to `done/`. Put long findings in `<scratch folder>/findings.md` under the headings the common file names, with a summary of five lines at most here.
 
 - **Status:** DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT.
 - **Commits:** hashes and subjects, in order, and `git diff --stat <first>^..HEAD | tail -3`.
