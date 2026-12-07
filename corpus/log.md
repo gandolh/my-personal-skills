@@ -634,3 +634,27 @@ easiest to undo that restores service, for the owner to run; change no code whil
 saved input as a replay loop. Its `incident` entry gains the timeline and the restoring step, and the description
 "the site is down". v0.80.0. This closes the viby-toolkit briefs 61 to 66. See
 [briefs/done/66-diagnose-restores-service-before-the-root-cause.md](briefs/done/66-diagnose-restores-service-before-the-root-cause.md).
+
+## [2026-12-06] maintenance | Front-door rules from the skill-plugins research, evals skipped, v0.91.0
+
+`grill-me`, `corpus-flow` and `plan-split-dispatch` changed rules, and `orchestrate` (two route rows in its references)
+and `improve` (one line) now tell the owner to type `/security-audit` (see `docs/history.md` v0.91.0). No front-door
+description changed. `corpus/CLAUDE.md` asks for the evals before such a bump; the owner chose to skip them on
+2026-12-06. The reason: the triggering eval tests descriptions, and no case in `evals/` names `security-audit` or
+`research` (grep). All five scenario files were read: none exercises a session file, a resume entry's shape, review
+sizing or the fix loop; `corpus-flow` scenario 2 (a closeout) now meets the trap step, but its compliance doesn't
+depend on it. Two `grill-me` scenarios do touch new lines: scenario 1 (no goal given) meets "ask why
+first", and scenario 3 (the user pushes to stop) meets the predict-three stop. Both lines keep those scenarios'
+compliance as written: the why question carries options and a recommendation, and predicted answers are put to the
+user, with the open questions named, never settled silently. Those two scenarios are the ones to run if a check is
+wanted. `wiki/evals.md` has no new row.
+
+## [2026-12-06] ingest | Twelve skill plugins read and filed, brief 67
+
+bmad-method, superpowers, gstack, mattpocock/skills, Understand-Anything, agent-reach, claude-mem, i-have-adhd,
+addyosmani/agent-skills, ecc, the Karpathy skills and Vercel's agent-skills, each read at one commit with nothing run.
+What came in landed as v0.81.0 to v0.91.0 and two script commits; the map, the order and what was left out for good
+are on [wiki/skill-plugins-2026-12.md](wiki/skill-plugins-2026-12.md), the files read on its sources page. Four
+calls went to [wiki/decisions-agent-workflow.md](wiki/decisions-agent-workflow.md), split from `decisions.md`, which
+had passed 200 lines; three eval lessons to `wiki/evals.md`. ATTRIBUTION's Influences name each source. Filed: brief
+67, which estate dependencies run install scripts; a perimeter smoke brief goes to vps-deploy.

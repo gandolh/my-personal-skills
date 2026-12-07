@@ -89,7 +89,9 @@ When the user is ready to actually build a todo (or files a brief directly).
    ## Acceptance
    <Observable "done" — tests pass, behavior X, typecheck clean, etc. Ask for
    the full gate once, at the end; a per-commit check is the fast check and the
-   touched tests, unless the brief says why a commit needs more.>
+   touched tests, unless the brief says why a commit needs more. At least one
+   line the builder can't meet with a test it writes itself: a screenshot, a
+   real run, an outside tool's output.>
    ```
 
 3. If promoting from a todo, mark the source todo `status: promoted` (add a line
@@ -250,7 +252,22 @@ When the work is done and verified.
    commit, and any open decisions. `plan-split-dispatch` wave-mode writes one at a
    wave boundary; keep it at the bottom of `log.md` (or a dedicated
    `corpus/resume-<YYYY-MM-DD>.md` when the state is large) so the next session
-   reads it first.
+   reads it first. Its shape:
+
+   - **First line:** the date and time (from the clock), what just happened, and
+     "claims below may have moved on: check them before acting".
+   - **The working tree:** `git status --short` (clean, or what is uncommitted
+     and why) and the last commit.
+   - **The checks:** each command exactly as run, with its result.
+   - **Last line:** what the owner does next.
+
+   Before sending a pause or end-of-run message, read only its first and last
+   line: together they must say what just happened and what the owner does next.
+   If they don't, rewrite it.
+
+   **Resuming from one:** run `git status` first and compare it with the entry;
+   re-run the checks when the entry records no result; and infer no approval the
+   corpus doesn't record in writing (a plan, a brief, a decision, a log line).
 3. **Fold durable findings into `wiki/`** (this is the step that makes it a
    wiki, not a task tracker). If the work changed how the system behaves or
    revealed something reusable, update the affected synthesis page(s) —
@@ -260,5 +277,19 @@ When the work is done and verified.
    by the next reader; the wiki is where standing knowledge belongs.
 4. **Update navigation** if a new wiki page was added: cross-link it from
    `index.md`.
-5. Confirm: report the moved path, the log entry, and which wiki pages changed.
-   Commit only if asked.
+5. **File the traps.** A trap is a mistake an agent made that the next one would
+   make too (a command that hangs, a file that looks dead but isn't, a check that
+   lies). Sort each by where it is true:
+   - **This repo** (its own code, scripts or tooling, true on any machine): a
+     check if one can catch it, else one line in the repo's `CLAUDE.md`. Only
+     when the line leaks nothing personal: no machine paths, usernames, hosts,
+     domains, emails or setup details. A line that can't be written that way
+     is not a repo trap.
+   - **Every repo that uses a skill:** the skill it belongs to.
+   - **One machine or setup** (a shell, a container runtime, a file watcher):
+     the agent's own memory, never the repo.
+
+   Remove a trap line only when it is stale, a check now enforces it, another
+   line contradicts it, or the owner agrees.
+6. Confirm: report the moved path, the log entry, which wiki pages changed and
+   where each trap went. Commit only if asked.

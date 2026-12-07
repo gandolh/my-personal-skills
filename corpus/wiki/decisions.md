@@ -1,6 +1,6 @@
 ---
-summary: Locked calls for the skills library, each with the date, the alternative and the reason. Vendoring over first-party-only (2026-08), pinned upstreams with licenses kept, ideas adopted but not copied, a prune of unused skills, and blocked work in its own folders; Base UI conventions as a skill instead of a shared component library (2026-11-09); Hallmark as the estate's design skill, and house-style's three calls of 2026-11-10 (on decisions-house-style.md); the code structure's four calls for the Fastify servers: `features/` folders, dependencies as typed plugin options, explicit registration, and zod route schemas through the official provider (2026-11-09); shared domain code in `domain/` under the features (2026-11-13). Also review runs on Opus (2026-11-17), with the advisor and effort answers of the same day, pstack's no-comments vendored with its suite on the owner's ask (2026-11-20), and modern-web-guidance's guides vendored without its CLI, with the browser policy: Chrome on Android first, Safari on iPhone, Firefox and desktop Safari kept working (2026-11-23).
-updated: 2026-11-24
+summary: Locked calls for the skills library, each with the date, the alternative and the reason. Vendoring over first-party-only (2026-08), pinned upstreams with licenses kept, ideas adopted but not copied, a prune of unused skills, and blocked work in its own folders; Base UI conventions as a skill instead of a shared component library (2026-11-09); Hallmark as the estate's design skill, and house-style's three calls of 2026-11-10 (on decisions-house-style.md); the code structure's four calls for the Fastify servers: `features/` folders, dependencies as typed plugin options, explicit registration, and zod route schemas through the official provider (2026-11-09); shared domain code in `domain/` under the features (2026-11-13). Also review runs on Opus (2026-11-17), with the advisor and effort answers of the same day, pstack's no-comments vendored with its suite on the owner's ask (2026-11-20), and modern-web-guidance's guides vendored without its CLI, with the browser policy: Chrome on Android first, Safari on iPhone, Firefox and desktop Safari kept working (2026-11-23); and the skill-plugins calls of 2026-12-06 (on decisions-agent-workflow.md).
+updated: 2026-12-06
 ---
 
 # Decisions
@@ -186,3 +186,8 @@ _2026-11-23_ (v0.67.0, brief 44, the owner's answer) - Chrome on Android decides
 what to build; Safari on iPhone, Firefox and desktop Safari must keep working.
 The floor is Baseline Widely available. Rejected: best effort for desktop
 Firefox and Safari. The policy is rule 3 of the `web-platform` skill.
+
+## Agent workflow calls of 2026-12-06
+Four calls from the skill-plugins research (`security-audit` by name only, no pre-action
+gates, no rule that demands a cause, traps where they are true) are on
+[decisions-agent-workflow.md](decisions-agent-workflow.md).

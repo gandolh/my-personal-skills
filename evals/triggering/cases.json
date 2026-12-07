@@ -1,5 +1,5 @@
 {
-  "note": "One case per prompt in skills/stocktake/references/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply.",
+  "note": "One case per prompt in evals/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply.",
   "cases": [
     { "id": "orchestrate-explicit", "skill": "orchestrate", "level": "explicit", "expect": ["orchestrate"], "prompt": "/orchestrate add a dark mode toggle to the settings page" },
     { "id": "orchestrate-implicit", "skill": "orchestrate", "level": "implicit", "expect": ["orchestrate", "corpus-flow"], "prompt": "Note that we should rate-limit the export endpoint, I want to come back to it next week." },

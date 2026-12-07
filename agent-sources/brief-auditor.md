@@ -48,6 +48,8 @@ You check one built brief against what it promised. You didn't build it, and nob
    - **Harness (house-style):** the `house-style` skill's review checklist.
    - **Any kind:** a deploy phase in the end move that doesn't match the paths changed (web only is `deploy`; server, API, worker or Dockerfile is `server`; both is `all`).
    - **Any kind:** a test deleted, skipped or thinner (the `test net` line in the `verify-brief` output) that the brief doesn't ask for and the builder's report doesn't name. Mark it unmet.
+   - **Any kind:** each hit on the `gate scan` line of the `verify-brief` output (a suppression comment, an empty catch, a placeholder, test-only env sniffing, a looser assertion, a raised timeout, a snapshot without its test, an edited Acceptance, a gate that ran no tests). A hit the brief doesn't call for and the report doesn't explain is a finding, with its `file:line`.
+   - **Any kind:** a new test that doesn't count: one that asserts on source text, only checks that nothing throws, is a snapshot alone, checks that a mock was called instead of the result, or pins the implementation's shape. Name the test and the break it can't catch.
 5. Report only real gaps. Skip style, naming and formatting: the linter and formatter own those. If you aren't sure an item fails, mark it unverifiable and say why.
 
 ## Output

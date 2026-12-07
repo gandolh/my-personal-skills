@@ -8,6 +8,11 @@ style's rules 20-25 (SKILL.md). `plan-split-dispatch`'s review gate points its f
 1-19 are the linter's and the formatter's. A finding about them is noise. A
 reviewer asked to find problems will always find something; report only what
 a reader would want changed, each with its file, line and reason.
+A finding about structure names the move, not only the problem: a typed model or
+a dispatcher for a chain of conditionals, one flow for duplicate branches, the
+pass-through wrapper deleted, the existing helper reused instead of a near-copy,
+the feature's logic moved to the module that owns it. Prefer the move that
+removes moving parts over one that spreads them around.
 
 ## Comments
 
@@ -53,6 +58,13 @@ the diff; this list is what it holds a comment to.
       on private state or class names.
 - [ ] A test that only passes against a built sibling package has a `pretest`
       that builds it.
+- [ ] **Each new test catches a named break**, and its expected values were
+      worked out by hand, not computed the way the code computes them.
+- [ ] **No test that doesn't count**: an assert on source text, a bare
+      no-throw check, a snapshot alone, a check that a mock was called instead
+      of the result, a test that pins the implementation's shape.
+- [ ] **A crash or rollback test uses the real boundary** (a killed process, a
+      real transaction), and no export, flag or hook exists only for a test.
 
 ## Dependencies
 

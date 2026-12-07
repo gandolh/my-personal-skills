@@ -24,9 +24,9 @@ says nothing, ask the user once.
 | Park work until something outside happens / unblock / what's blocked | capture | corpus-flow §2b: block and unblock |
 | Ready to build, ≥3 chunks | build | brief → plan-split-dispatch |
 | Ready to build, 1–2 files | build (small) | brief → implement inline |
-| Research a topic / compare options / sourced report | research | inline web search (gated — see below) |
+| Research a topic / compare options / sourced report | research | inline web search (gated — see below); for a filed answer the owner types `/research` |
 | "what should we work on" / audit the repo / find the debt | audit | improve (gated — returns a ranked list) |
-| Security audit / find vulnerabilities / audit auth | security audit | security-audit (full audit only on an explicit audit request; findings go to the owner as options, never an auto-fix) |
+| Security audit / find vulnerabilities / audit auth | security audit | the owner types `/security-audit` (run by name only; full audit only on an explicit audit request; findings go to the owner as options, never an auto-fix) |
 | Redesign an existing web UI / audit one by path | redesign | hallmark, called by name: `/hallmark redesign <path>` or `/hallmark audit <path>`; in the estate, through the repo's redesign brief and the estate redesign board (the skills library's brief 28) |
 | Design a new frontend / UI polish | design | impeccable (+ design-md-library for direction) |
 | Accessibility / UI-compliance check on code | design (check) | web-design-guidelines |

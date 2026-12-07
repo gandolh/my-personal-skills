@@ -300,6 +300,59 @@ function commitSkipsHooks(rest) {
   return false;
 }
 
+const KEEPS_WORK = "throws away uncommitted work that may not be yours; undo your own edit with Edit, or leave the file and report it";
+const SQL_WIPE = /\b(?:DROP\s+(?:TABLE|DATABASE|SCHEMA|VIEW|INDEX)|TRUNCATE\b)|\bDELETE\s+FROM\s+[\w."`[\]]+\s*(?:;|$)/i;
+const SQL_CLIENTS = new Set(["sqlite3", "psql", "mysql", "mariadb", "duckdb"]);
+
+function broadTarget(t) {
+  const p = t.replace(/\/+$/, "") || "/";
+  if (["/", "/*", "~", "~/*", ".", "..", "*", "$HOME", "${HOME}"].includes(p)) return true;
+  if (p.startsWith("../")) return true;
+  if (/^\/tmp\/[^/]/.test(p)) return false;
+  if (p.startsWith("/")) return p.split("/").filter(Boolean).length <= 2;
+  if (p.startsWith("~/")) return p.slice(2).split("/").filter(Boolean).length <= 1;
+  return false;
+}
+
+function destructiveRule(c) {
+  const { prog, argv, dyn } = c;
+  const args = argv.slice(1);
+  if (prog === "git") {
+    const { sub, rest } = gitSub(argv);
+    if (sub === "reset" && rest.includes("--hard")) return `git reset --hard ${KEEPS_WORK}`;
+    if (sub === "checkout" && (rest.includes("--") || rest.includes(".") || rest.includes("./")))
+      return `git checkout of paths ${KEEPS_WORK}`;
+    if (sub === "restore" && (!rest.some((a) => a === "--staged" || /^-[a-zA-Z]*S/.test(a)) || rest.some((a) => a === "--worktree" || /^-[a-zA-Z]*W/.test(a))))
+      return `git restore ${KEEPS_WORK}`;
+    if (sub === "clean" && rest.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a))) return `git clean -f ${KEEPS_WORK}`;
+    if (sub === "stash" && ["drop", "clear"].includes(rest[0])) return `git stash ${rest[0]} ${KEEPS_WORK}`;
+  }
+  if (prog === "rm" && args.some((a) => a === "--recursive" || /^-[a-zA-Z]*[rR]/.test(a))) {
+    let flags = true;
+    for (let k = 1; k < argv.length; k++) {
+      const a = argv[k];
+      if (flags && a === "--") {
+        flags = false;
+        continue;
+      }
+      if (flags && a.startsWith("-")) continue;
+      if (dyn[k] ? ["$HOME", "${HOME}"].includes(a) : broadTarget(a))
+        return `rm -r ${a} is too broad; remove only the folders you made, inside the repo or your scratch folder`;
+    }
+  }
+  if (["docker", "docker-compose", "podman", "podman-compose"].includes(prog)) {
+    const has = (w) => args.includes(w);
+    const force = args.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a));
+    if (has("prune")) return `${prog} ... prune deletes containers, images or volumes that other work needs`;
+    if ((has("rm") || has("rmi")) && force) return `${prog} rm -f deletes containers that other work may need; stop only what you started`;
+    if (has("volume") && has("rm")) return `${prog} volume rm deletes data; leave volumes to the owner`;
+    if (has("down") && args.some((a) => a === "-v" || a === "--volumes")) return `${prog} down -v deletes volumes; leave volumes to the owner`;
+  }
+  if (SQL_CLIENTS.has(prog) && args.some((a) => SQL_WIPE.test(a)))
+    return "a DROP, TRUNCATE or DELETE without WHERE wipes data; change data only through the app's migrations or with a WHERE";
+  return null;
+}
+
 function builderRule(c, ctx) {
   const { prog, argv } = c;
   if (argv.includes("--no-verify")) return "--no-verify skips the repo's hooks; fix what the hook reports instead";
@@ -321,6 +374,8 @@ function builderRule(c, ctx) {
       return "no docker builds on this machine (local Docker fails with an I/O error, and builds load the machine)";
   }
   if (prog === "buildah") return "no container builds on this machine";
+  const wipe = destructiveRule(c);
+  if (wipe) return wipe;
   if (prog === "kill") return killRule(c, ctx);
   return null;
 }
@@ -584,8 +639,66 @@ function captureWriteRule(file, cwd) {
 
 const MODES = new Set(["builder", "capturer", "audit", "owner-steps"]);
 
+const STOP_EVENTS = new Set(["SubagentStop", "Stop"]);
+const REPORT_KEYS = ["Status", "Commits", "Checks"];
+
+function transcriptOf(path) {
+  const commands = [];
+  let handback = "";
+  if (typeof path !== "string" || !path) return { commands, handback };
+  let text = "";
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    return { commands, handback };
+  }
+  for (const line of text.split("\n")) {
+    if (!line.includes('"tool_use"')) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const content = entry?.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const part of content) {
+      if (part?.type !== "tool_use") continue;
+      if (part.name === "Bash" && typeof part.input?.command === "string") commands.push(part.input.command);
+      if (part.name === "SubagentHandback") handback = String(part.input?.message ?? "");
+    }
+  }
+  return { commands, handback };
+}
+
+export function stopRule(event) {
+  if (event.stop_hook_active) return null;
+  const { commands, handback } = transcriptOf(event.agent_transcript_path ?? event.transcript_path);
+  const report = `${handback}\n${event.last_assistant_message ?? ""}`;
+  if (!report.trim()) return null;
+  const missing = REPORT_KEYS.filter((k) => !new RegExp(`\\b${k}\\**\\s*:`, "i").test(report));
+  if (missing.length)
+    return `your report has no ${missing.join(", ")} line; end with the fixed shape from "Your report" (Status, Commits, Checks, Board, Deviations, Handoff for dependents)`;
+  const statuses = [...report.matchAll(/\bstatus\**\s*:\**\s*`?([A-Z_]+)/gi)].map((m) => m[1].toUpperCase());
+  if (statuses.some((s) => s === "BLOCKED" || s === "NEEDS_CONTEXT")) return null;
+  const onBoard = commands.some((c) => /\bbrief-board\b[^\n]*\bstart\b/.test(c));
+  const aPart = /\bpart \d+ of \d+\b/i.test(report);
+  if (!onBoard || aPart) return null;
+  const numbers = (c, re) => [...c.matchAll(re)].map((m) => Number(m[1]));
+  const started = new Set(commands.flatMap((c) => numbers(c, /\bbrief-board\b[^\n;&|]*?\bstart\s+(\d+)/g)));
+  const doneMoves = commands.filter((c) => /briefs\/done\//.test(c));
+  const closed = new Set(
+    doneMoves.flatMap((c) => [...numbers(c, /briefs\/done\/(\d+)-/g), ...numbers(c, /briefs\/todo\/(\d+)-/g)]),
+  );
+  const open = [...started].filter((n) => !closed.has(n));
+  if (started.size ? open.length : !doneMoves.length)
+    return `the closeout is missing${open.length ? ` for brief ${open.join(", ")}` : ""}: move the brief to done/ with its outcome note, add the log.md entry, make the closeout commit, then report`;
+  return null;
+}
+
 export function decide(mode, event) {
   if (!MODES.has(mode)) return null;
+  if (STOP_EVENTS.has(event.hook_event_name)) return mode === "builder" ? stopRule(event) : null;
   const tool = event.tool_name;
   const input = event.tool_input ?? {};
   const writer = mode === "builder" || mode === "capturer";
@@ -639,7 +752,8 @@ async function main() {
   if (!event || typeof event !== "object") return 0;
   const why = decide(mode, event);
   if (!why) return 0;
-  process.stderr.write(`agent-guard (${mode}): blocked. ${why}.\n`);
+  const verb = STOP_EVENTS.has(event.hook_event_name) ? "not finished" : "blocked";
+  process.stderr.write(`agent-guard (${mode}): ${verb}. ${why}.\n`);
   return 2;
 }
 

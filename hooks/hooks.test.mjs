@@ -342,6 +342,58 @@ describe("agent guard", () => {
     ]);
   });
 
+  it("blocks commands that throw away work or data", () => {
+    blocks("builder", [
+      "git reset --hard",
+      "git reset --hard HEAD~1",
+      "git checkout -- src/a.ts",
+      "git checkout .",
+      "git checkout HEAD -- .",
+      "git restore src/a.ts",
+      "git restore --worktree --staged a.ts",
+      "git clean -fd",
+      "git clean --force",
+      "git stash drop",
+      "git stash clear",
+      "rm -rf /",
+      "rm -rf ~",
+      "rm -rf ~/projects",
+      "rm -rf .",
+      "rm -rf ../other-repo",
+      "rm -r /home/someone",
+      "rm -rf /tmp",
+      `rm -rf "$HOME"`,
+      "docker system prune -af",
+      "docker volume prune",
+      "docker rm -f dev-1",
+      "docker volume rm data",
+      "docker compose down -v",
+      `sqlite3 app.db "DROP TABLE users;"`,
+      `psql -c "TRUNCATE orders"`,
+      `sqlite3 app.db "DELETE FROM sessions;"`,
+    ]);
+  });
+
+  it("lets the forms builders really use through", () => {
+    passes("builder", [
+      "S=/srv/scratch/apps11; rm -rf $S/report-run1; mkdir -p $S/report-run1",
+      "rm -rf dist node_modules/.vite",
+      "rm -rf /tmp/verify-brief-x/out",
+      "rm -rf /tmp/verify-brief-abc",
+      "git checkout .claude-plugin/marketplace.json",
+      "git restore --staged a.ts",
+      "git clean -n",
+      "git stash list",
+      "git reset --soft HEAD~1",
+      "docker ps -a",
+      "docker compose down",
+      "docker rm dev-old",
+      `sqlite3 app.db "DELETE FROM sessions WHERE id = 3;"`,
+      `sqlite3 app.db "SELECT count(*) FROM users"`,
+      `git commit -m "never DROP TABLE or git reset --hard from a builder"`,
+    ]);
+  });
+
   const hasProc = existsSync("/proc/self/cwd");
 
   it("lets kill reach only processes under folders the agent worked in", { skip: !hasProc && "no /proc" }, () => {
@@ -462,6 +514,43 @@ describe("agent guard", () => {
     ]);
   });
 
+  it("asks a builder once for a missing report line or closeout, never a blocked one", () => {
+    const transcript = (commands) => {
+      const file = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
+      const lines = commands.map((command) =>
+        JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "Bash", input: { command } }] } }),
+      );
+      writeFileSync(file, `${lines.join("\n")}\n`);
+      return file;
+    };
+    const report = "- **Status:** DONE\n- **Commits:** abc123 feat: x\n- **Checks:** npm run check, exit 0\n";
+    const stop = (extra) => decide("builder", { hook_event_name: "SubagentStop", cwd: scratch, ...extra });
+    const boarded = transcript(["cd /r && brief-board start 7 --author b", "cd /r && git commit -m x"]);
+    const closed = transcript(["cd /r && brief-board start 7 --author b", "cd /r && git mv corpus/briefs/todo/07-a.md corpus/briefs/done/07-a.md"]);
+
+    assert.match(stop({ last_assistant_message: "All done, looks good." }), /no Status, Commits, Checks line/);
+    assert.match(stop({ last_assistant_message: report, agent_transcript_path: boarded }), /closeout is missing/);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: closed }), null);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript(["cd /r && git commit -m x"]) }), null);
+    assert.equal(stop({ last_assistant_message: report.replace("DONE", "BLOCKED"), agent_transcript_path: boarded }), null);
+    assert.equal(stop({ last_assistant_message: `${report}Built part 1 of 3.\n`, agent_transcript_path: boarded }), null);
+    assert.equal(stop({ last_assistant_message: "All done.", stop_hook_active: true }), null);
+    assert.equal(stop({ last_assistant_message: "", agent_transcript_path: "/no/such/file" }), null);
+    assert.equal(decide("audit", { hook_event_name: "SubagentStop", last_assistant_message: "x" }), null);
+
+    const start = (n) => `cd /r && brief-board start ${n} --author b`;
+    const done = (n) => `cd /r && git mv corpus/briefs/todo/${n}-a.md corpus/briefs/done/${n}-a.md`;
+    const halfBatch = transcript([start(7), done("07"), start(8), "cd /r && git commit -m y"]);
+    assert.match(stop({ last_assistant_message: `${report}${report}`, agent_transcript_path: halfBatch }), /closeout is missing for brief 8/);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript([start(7), done("07"), start(8), done("08")]) }), null);
+    assert.equal(stop({ last_assistant_message: report, agent_transcript_path: transcript([start(9), "cd /r && git mv corpus/briefs/todo/09-a.md corpus/briefs/done/"]) }), null);
+    assert.equal(stop({ last_assistant_message: `${report}${report.replace("DONE", "BLOCKED")}`, agent_transcript_path: halfBatch }), null);
+
+    const handback = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
+    writeFileSync(handback, `${JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "SubagentHandback", input: { message: report } }] } })}\n`);
+    assert.equal(stop({ last_assistant_message: "Report sent.", agent_transcript_path: handback }), null);
+  });
+
   it("speaks the hook protocol: exit 2 with the reason on stderr", () => {
     const run = (mode, event) => {
       const r = spawnSync(process.execPath, [join(here, "agent-guard.mjs"), mode], {
@@ -478,6 +567,9 @@ describe("agent guard", () => {
     assert.equal(run("builder", { ...push, tool_input: { command: "git status" } }).code, 0);
     assert.equal(run("no-such-mode", push).code, 0);
     assert.equal(run("builder", "not json").code, 0);
+    const unfinished = run("builder", { hook_event_name: "SubagentStop", last_assistant_message: "done" });
+    assert.equal(unfinished.code, 2);
+    assert.match(unfinished.stderr, /agent-guard \(builder\): not finished\. your report has no Status/);
   });
 });
 

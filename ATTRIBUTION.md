@@ -4,7 +4,7 @@ This plugin vendors third-party skills. Each retains its original license.
 
 **Original to this plugin** (no third-party code): `orchestrate`, `corpus-flow`,
 `corpus-docs-site`, `readme-docs`, `plan-split-dispatch`, `improve`, `grill-me`, `codegraph`,
-`ui-test-plans`, `bootstrap-vps-deploy`, `design-md-library` (the *skill*; its data is
+`ui-test-plans`, `bootstrap-vps-deploy`, `research`, `post-mortem`, `design-md-library` (the *skill*; its data is
 vendored — see below), and `web-platform` (the *skill* and its browser policy; its 20 guides
 are vendored — see below).
 
@@ -28,13 +28,14 @@ credited in [Influences](#influences) at the bottom.
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | `648c2a5` (2026-08-22) |
 | `design-md-library/references/design-md/` (74 `DESIGN.md` files) | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | MIT | `8147538` (2026-07-31) |
 | `web-platform/references/mwg/` (20 guides) | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | CC BY 4.0 | `2b4aa13` (2026-11-23, v1.0.2) |
-| `web-design-guidelines`, `writing-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT | `dd089a8` (2026-08-21) |
-| `web-design-guidelines`' fetch | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) `command.md` | MIT | `434b7f9` (2026-11-24) |
-| `writing-guidelines`' fetch | [vercel-labs/writing-guidelines](https://github.com/vercel-labs/writing-guidelines) `command.md` | MIT | `83e2316` (2026-11-24) |
+| `web-design-guidelines`, `writing-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT | `5a37a63` (2026-11-20) |
+| `web-design-guidelines`' bundled rules | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) `command.md` | MIT | `434b7f9` (2026-10-05) |
+| `writing-guidelines`' fetch | [vercel-labs/writing-guidelines](https://github.com/vercel-labs/writing-guidelines) `command.md` | MIT | `83e2316` (2026-06-01) |
+| `wait-what`, `to-questionnaire` | [mattpocock/skills](https://github.com/mattpocock/skills) `skills/productivity/` | MIT | `c31e169` (2026-12-06, 1.3.2) |
 
 License texts: [LICENSE-hallmark](LICENSE-hallmark) (also kept as `skills/hallmark/LICENSE`), [LICENSE-taste-skill](LICENSE-taste-skill), [LICENSE-cursor](LICENSE-cursor),
 [LICENSE-diagram-design](LICENSE-diagram-design), [LICENSE-cloudflare](LICENSE-cloudflare), [LICENSE-awesome-design-md](LICENSE-awesome-design-md),
-[LICENSE-modern-web-guidance](LICENSE-modern-web-guidance) (the CC BY 4.0 notice and upstream's Apache-2.0 text), and `skills/impeccable/LICENSE` + `skills/impeccable/NOTICE.md` (Apache-2.0 requires both be retained).
+[LICENSE-modern-web-guidance](LICENSE-modern-web-guidance) (the CC BY 4.0 notice and upstream's Apache-2.0 text), [LICENSE-pocock](LICENSE-pocock), and `skills/impeccable/LICENSE` + `skills/impeccable/NOTICE.md` (Apache-2.0 requires both be retained).
 
 ### Notes per source
 
@@ -158,8 +159,8 @@ frontmatter `name`.
 
 **security-audit** (MIT, Cloudflare) - the skill that seeded Cloudflare's vulnerability
 discovery harness, read at `c1c8a8c` (2026-09-14, "Clarify guidance and full audit modes") and
-vendored verbatim from `skills/security-audit/` at `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`: 20 files, byte for byte, including
-its two zero-dependency validators and their tests. Its folder name already matches its
+vendored verbatim from `skills/security-audit/` at `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8`: 20 files, byte for byte but
+for one local line, including its two zero-dependency validators and their tests. Its folder name already matches its
 frontmatter `name`. The skill has two modes: guidance (the default, no files written) and a
 six-phase full audit (reconnaissance and a coverage ledger, coverage-led hunting, candidate
 validation by a fresh verifier, `findings.json` checked against `report-schema.json`,
@@ -173,8 +174,12 @@ for an audit or a report.
   only to a temporary folder and spawn `node` and `mkfifo`. Run them with
   `node --test skills/security-audit/*.test.cjs` (Node 24 reads a bare folder as one
   file; use the glob).
-- **Routing:** `improve` points to it for a dedicated security audit, and `orchestrate` has a
-  security audit intent. Nothing inside the vendored folder is edited.
+- **Local line:** `disable-model-invocation: true` in `SKILL.md`'s frontmatter (v0.91.0,
+  2026-12-06), the one-line precedent the taste-skill note sets. A full audit spends a lot of
+  tokens and a guidance answer rarely needs it, so it runs only when the owner types
+  `/security-audit`. Nothing else inside the vendored folder is edited.
+- **Routing:** `improve` and `orchestrate`'s security audit intent tell the owner to type
+  `/security-audit`; neither can start it.
 
 **diagram-design** (MIT) — 39 editorial diagram types rendering to self-contained
 HTML+SVG. PNG export needs Playwright + Chromium; some scripts need Python 3. It
@@ -234,13 +239,17 @@ and upstream's `LICENSE` are in [LICENSE-modern-web-guidance](LICENSE-modern-web
   the commit into an empty scratch folder, read the change on the kept paths, rerun the script.
 
 **vercel-labs/agent-skills** (MIT) — two of the nine skills vendored: `web-design-guidelines` and
-`writing-guidelines`. Neither carries its rules: each is a ~39-line shim that fetches them from
-[web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) and
-[writing-guidelines](https://github.com/vercel-labs/writing-guidelines) on every run, so they
-need network access. Since v0.68.0 each fetch reads `command.md` at a pinned commit, not `main`
-(the two pins are the last rows of the table; `git ls-remote` gave the commits on 2026-11-24, so
-the dates are the day they were read). **Local line:** the fetch URL in each `SKILL.md` has the
-commit where upstream's shim has `main`. The fetched rules move only through
+`writing-guidelines`. Since `5a37a63` (taken in v0.88.0, 2026-12-06) upstream's
+`web-design-guidelines` 1.1.0 bundles its rules as `references/command.md`, the
+[web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) file at
+`434b7f9` with its SHA-256, and fetches nothing. That is the commit this library's pinned fetch
+already read, and the copied file was checked byte for byte against it. **Local line:** its
+"Updating the Guidelines" section (a `gh api` and a `curl` that rewrite the file in place) is
+replaced by one line pointing to [docs/vendoring.md](docs/vendoring.md), Part 2.
+`writing-guidelines` is unchanged upstream between `dd089a8` and `5a37a63` and still a ~39-line
+shim that fetches [writing-guidelines](https://github.com/vercel-labs/writing-guidelines)
+`command.md` on every run, so it needs network access. **Local line:** its fetch URL has the
+commit (since v0.68.0) where upstream's shim has `main`. The fetched rules move only through
 [docs/vendoring.md](docs/vendoring.md), Part 2. v0.62.0 removed the four self-contained React skills
 (`composition-patterns`, `react-best-practices`, `react-native-skills`, `react-view-transitions`):
 no session called them. They can be vendored again from upstream.
@@ -253,6 +262,23 @@ Not vendored: `deploy-to-vercel`, `vercel-cli-with-tokens` and `vercel-optimize`
 Vercel's platform, which this plugin does not deploy to — `bootstrap-vps-deploy` (Caddy +
 pm2 on a VPS) covers shipping here.
 
+**mattpocock/skills: wait-what and to-questionnaire** (MIT, Matt Pocock; the license text is
+[LICENSE-pocock](LICENSE-pocock)) - taken in v0.90.0 (2026-12-06) from the skill-plugins research. `wait-what` asks for the last
+message again, with context, in ASD-STE100 Simplified Technical English and the repo's own
+terms. `to-questionnaire` turns a decision the owner can't answer alone into a Markdown
+questionnaire for the person who can: it asks only who it goes to and what must come back.
+Copied from `skills/productivity/` at `c31e1691f9d22911b0819d8bf8e4624fdf190a9f`; each folder
+name already matches its frontmatter `name`.
+
+- **Cost:** both carry upstream's `disable-model-invocation: true`, so they load only when
+  called by name and add nothing to the skill list.
+- **Local line:** `wait-what`'s glossary pointer, `GLOSSARY.md` with a `GLOSSARY-MAP.md`
+  fallback for repos with several, is `corpus/wiki/glossary.md`, where `corpus-flow` keeps the
+  one glossary per repo. `to-questionnaire` is unchanged.
+- **Left out:** each skill's `agents/openai.yaml` (display names for another agent harness),
+  and the rest of the repo. Its other skills were read and credited as ideas (see
+  [Influences](#influences)); `grill-me`, `diagnose` and `corpus-flow` already cover them.
+
 ## Influences
 
 Adopted as method into first-party skills, with no code copied:
@@ -262,9 +288,16 @@ Adopted as method into first-party skills, with no code copied:
 - **[obra/superpowers](https://github.com/obra/superpowers)** — the mandatory review
   gate, bounded escalating fix loop, and ruling ledger in `plan-split-dispatch`; the
   "evidence before claims" iron law on its verify gate; and the approval gate in
-  `orchestrate` that scales ceremony but never the gate itself.
+  `orchestrate` that scales ceremony but never the gate itself. Read again on 2026-12-06
+  at `22f0b46` (2026-11-03, v7.0.2, the same commit as before; ideas only): its rules for good tests (name the break first, expected
+  values worked out by hand, no change detectors) in `brief-builder` and house-style's
+  review checklist; its fix loop's detail (resume the same implementer, re-review only the
+  fix, minors to the ledger) and batching small same-shape work in `plan-split-dispatch`;
+  "ask why first" in `grill-me`; adversarial scenarios kept out of shipped skill folders
+  (`evals/scenarios/`); and the intake and separate analysts behind `post-mortem`.
 - **[multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)**
-  (read at `2c60614`, 2026-04-20; no license file, so ideas only, no text copied) — the
+  (read at `2c60614`, 2026-04-20, unchanged at the 2026-12-06 read; its README states MIT but
+  the repo has no LICENSE file, so ideas only, no text copied) — the
   "surgical changes" and "simplicity first" principles from Andrej Karpathy's post on LLM
   coding pitfalls, behind the scope-discipline block, the "Noticed, not touched" list and
   the scope and proportion checks in `plan-split-dispatch`.
@@ -273,7 +306,10 @@ Adopted as method into first-party skills, with no code copied:
   first, ten ways to build one, stop and ask when none can be built, redaction) behind
   `diagnose`, and its guidance on writing for agents behind `docs/writing-skills.md`. The
   `diagnose` skill also follows obra/superpowers' `systematic-debugging` (root cause before
-  any fix, one hypothesis at a time).
+  any fix, one hypothesis at a time). Read again at `c31e169` (2026-12-06): "primary
+  sources only" in `research`; a glossary definition that bolds the other entries it uses,
+  and a resume entry that opens with its date and "claims may have moved on", in
+  `corpus-flow`. Two of its skills are vendored (see the pins table).
 - **[pingdotgg/t3code](https://github.com/pingdotgg/t3code)** (MIT, read at `077fd622`,
   2026-11-09; ideas only, no text or code copied) - the shape of `evals/`: one folder per
   eval with a README (what it measures, how to run it, how to add a case, what a run
@@ -284,7 +320,9 @@ Adopted as method into first-party skills, with no code copied:
 - **[thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)** (Apache-2.0, read at
   `ffab839`, 2026-11-09) — the progressive-disclosure index: a session starts with a compact
   index and fetches detail on demand. Idea only; `hooks/session-start.mjs` injects the
-  corpus catalog, not automatic observations.
+  corpus catalog, not automatic observations. Read again at `b1887292f` (2026-12-04,
+  v17.2.4): cost per finished outcome as the unit, waste named by kind and the count of
+  forbidden actions tried, in `post-mortem`'s cost lens.
 - **[mattpocock/skills](https://github.com/mattpocock/skills)** — the frontier-round
   interview method and "find facts yourself, ask only for decisions" rule in `grill-me`,
   plus the glossary/ADR discipline (`domain-modeling`, `grill-with-docs`) now expressed
@@ -317,7 +355,10 @@ Adopted as method into first-party skills, with no code copied:
   full pass in batches) behind the `stocktake` skill; `skill-comply` (scenarios at three
   levels of prompt strictness, scored by compliance) behind its scenario files; and
   `mcp-dependency-review` (a static check for unpinned MCP package references) behind
-  `check-mcp-pins.mjs`.
+  `check-mcp-pins.mjs`. Read again at `4adeee67` (2026-11-19): its hook wiring audit behind
+  `check-skills`' hook-path check; "zero in a subset is not absence" in `research`; and
+  GateGuard's own evaluation, behind the "no pre-action gates" call and the eval lessons in
+  `corpus/wiki/evals.md`.
 - **[CrySteRz/viby-toolkit](https://github.com/CrySteRz/viby-toolkit)** (read at
   `15362dba75a0`, 2026-12-04; no license file, so ideas only, no text or code copied) —
   its release checker failing when two manifests name different versions, behind
@@ -333,6 +374,42 @@ Adopted as method into first-party skills, with no code copied:
   the vendoring script's `FLAGGED` list; its `incident` skill (restore service with the
   step easiest to undo, save the evidence first, change no code on a guess), behind
   `diagnose`'s "When users can't work now".
+
+From the skill-plugins research of 2026-12-06 (ideas only, no text or code copied; what was
+read and left is in `corpus/wiki/skill-plugins-2026-12-sources.md`):
+
+- **[bmad-code-org/bmad-method](https://github.com/bmad-code-org/bmad-method)** (MIT, read at
+  `c978bf8`, 2026-12-03, v7.2.0) — helpers asked facts and never the goal, a run folder with
+  digests and a claims ledger, and the choose-between shape, behind `research`; the session
+  file and the killed exit in `grill-me`; filing traps in the repo in `corpus-flow` §4; review
+  triage (severity set by the controller, a wrong brief fixed and rebuilt) in
+  `plan-split-dispatch`; and the list of tests that don't count in `brief-builder`,
+  `brief-auditor` and house-style's review checklist.
+- **[garrytan/gstack](https://github.com/garrytan/gstack)** (MIT, read at `fedbb82`,
+  2026-12-06) — gate-integrity scans behind `verify-brief`'s gate scan; its destructive
+  command list behind `agent-guard`'s builder rules; skill contracts behind
+  `brief-builder`'s stop hook; review sized by the diff and the four-part blocking finding
+  in `plan-split-dispatch`; the edit ladder in `docs/writing-skills.md` and the growth flag
+  in `stocktake`; "attack the premise" in `diagnose` and the fix loop; "explain the number"
+  and the opening sentences in `research`; its test value bar in `brief-builder`; and its
+  cut-skill measurements, behind `security-audit` running by name.
+- **[Panniantong/agent-reach](https://github.com/Panniantong/agent-reach)** (MIT, read at
+  `8d9ecc1`, 2026-11-24) — honest fetch reports, the stop rules, the politeness limits and
+  captions-only video reads, in `research`.
+- **[ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd)** (MIT, read at `cac5dd3`,
+  2026-12-05) — the pre-send check (a pause message's first and last line alone say what
+  happened and what comes next) in `corpus-flow` and `plan-split-dispatch`; its eval's
+  "cause, then fix" regression, behind the "no rule may demand a cause" call.
+- **[addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** (MIT, read at
+  `57d90c8`, 2026-12-02) — the predict-three stop in `grill-me`; the restartable resume
+  entry (the working tree, the check commands, `git status` first, no approval inferred) and
+  an Acceptance line no builder-written test can meet, in `corpus-flow`; the noise question
+  and doubt theater in `plan-split-dispatch`; the source order and the UNVERIFIED label in
+  `research`; the coverage and security ignores in `verify-brief`'s gate scan;
+  `code-structure` rule 12 (destructive operations on derived paths); rules 16 and 17 of
+  `docs/writing-skills.md`; "Noticed, not touched" in `brief-builder`'s report; a
+  structural finding that names its move, and crash tests on the real boundary, in
+  house-style's review checklist.
 
 ## History
 

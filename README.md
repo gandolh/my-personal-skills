@@ -8,7 +8,7 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 
 `/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.80.0, 34 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.91.1, 38 skills.
 
 ## What it does
 
@@ -58,6 +58,8 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `diagram-design` | 39 editorial diagram types as self-contained HTML+SVG (MIT) |
 | `writing-guidelines` | Prose review against Vercel's Writing Guidelines, fetched fresh each run (MIT) |
 | `unslop` | Cuts AI tells from writing (MIT) |
+| `/wait-what` | The last message didn't land: re-pitched with context, in Simplified Technical English and the repo's glossary terms (MIT, mattpocock/skills) |
+| `/to-questionnaire` | A decision you can't answer alone, turned into a questionnaire for the person who can; it asks you only who it goes to and what must come back (MIT, mattpocock/skills) |
 
 **Code understanding, style and review**
 
@@ -69,13 +71,13 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `diagnose` | Debug by building a fast, deterministic pass/fail loop first, then one hypothesis at a time, then a fix that keeps the loop as a regression test; stops and asks when no loop can be built |
 | `stocktake` | Audits the library's own skills for token cost, rules past the compaction cut and stale text, and ranks what is worth fixing; also a static check that MCP servers are pinned |
 | `house-style` | The house TypeScript style as numbered rules, each with its lint rule or a review check, and how a repo adopts the harness: configs vendored from `house-style/`, one reformat commit, `npm run check` and `check:fast` |
-| `code-structure` | One structure for the Fastify servers and React apps: 11 numbered rules, each with its source and its `check-structure` id, dependency-cruiser rule or review; skeletons compiled and tested against Fastify 5.12.8 with the zod type provider; the order every server's migration follows |
+| `code-structure` | One structure for the Fastify servers and React apps: 12 numbered rules, each with its source and its `check-structure` id, dependency-cruiser rule or review; skeletons compiled and tested against Fastify 5.12.8 with the zod type provider; the order every server's migration follows |
 
 **Design and build**
 
 | Skill | What it does |
 |---|---|
-| `security-audit` | A security review in six phases with isolated agents: reconnaissance and a coverage ledger, coverage-led hunting, a fresh verifier that tries to disprove each candidate, structured `findings.json`, independent record verification, and a target-neutral report; zero-dependency validators with tests; guidance mode by default, the full audit only when asked (MIT, Cloudflare) |
+| `/security-audit` | Run by name only. A security review in six phases with isolated agents: reconnaissance and a coverage ledger, coverage-led hunting, a fresh verifier that tries to disprove each candidate, structured `findings.json`, independent record verification, and a target-neutral report; zero-dependency validators with tests; guidance mode by default, the full audit only when asked (MIT, Cloudflare) |
 | `hallmark` | The design skill every web UI's redesign uses: a Floor of 16 rules no page ships without, a tiered browser lint, themes dealt per page, credited Wikimedia photographs; `/hallmark redesign <path>` or `audit <path>` (MIT) |
 | `impeccable` | The design build engine: 23 sub-commands, an anti-pattern detector, live browser iteration (Apache-2.0) |
 | `design-taste-frontend` + `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design` | Anti-slop frontend direction and presets, held at their 2026-08 pin and run only when called by name; each defers to impeccable on conflict (MIT) |
@@ -83,7 +85,14 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `design-md-library` | 74 real-brand `DESIGN.md` references and the method for adapting one into your own tokens, plus palettes and type dealt by trade and a copy layer for Hallmark runs |
 | `base-ui` | React UI on Base UI with Tailwind: 17 numbered rules, each with its `check-base-ui` id or review, copy-ready wrappers compiled against Base UI 1.9.0, the Light / Dark / System switch, and the method for moving an app from plain CSS to Tailwind |
 | `web-platform` | The estate's browser policy (Chrome on Android first; Safari on iPhone, Firefox and desktop Safari kept working) and 20 web platform guides from GoogleChrome/modern-web-guidance, copied at a pinned commit, each with the feature's browser support and its fallback; upstream's CLI is never run (CC BY 4.0) |
-| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines, fetched fresh each run (MIT) |
+| `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines, the rules bundled at a pinned commit (MIT) |
+
+**Research and look-backs** (run by name)
+
+| Skill | What it does |
+|---|---|
+| `/research` | A question answered from primary sources: a run folder with a digest per source and a claims ledger, fetch reports that say what wasn't read, a wiki page that opens with what was learned and what to do, and the choose-between shape (requirements first, a matrix you can re-weight, the runner-up and when it wins) |
+| `/post-mortem` | One or more sessions read back from their transcripts: seven read-only lenses, each finding cited to a transcript line and each number computed (tokens counted once per message, advisor tokens included), cost per thing finished, fixes ranked by where they land |
 
 **Shipping**
 
