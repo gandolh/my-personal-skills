@@ -17,14 +17,15 @@ has the count and the reasons.
 To move a repo from 1.6.0:
 
 1. `npm run house-style:sync -- house-style-v1.7.0`.
-2. Add `strict-allow-scripts=true` to the repo's `.npmrc`.
+2. Add `strict-allow-scripts=true` to the `.npmrc` beside each `package-lock.json`: npm reads it from the folder of
+   the nearest `package.json` only, so a subfolder project needs its own line.
 3. `npm ci --ignore-scripts`, then `npm install-scripts ls`: the packages with an install script.
 4. `npm install-scripts approve <name>` for each one that needs its script (the house-style skill's adoption reference
    lists them), then `npm install-scripts deny --all`. Both write `allowScripts` in the root `package.json`.
 5. `npm ci`, then `npm run check`. Commit `.npmrc` and `package.json` together.
 
-An approval is pinned to the version (`better-sqlite3@12.11.1`), so a bump fails the next `npm ci` until
-`npm install-scripts approve <name>` runs again; that is the review.
+An approval is pinned to the version (`better-sqlite3@12.11.1`), so a bump fails the next `npm ci` until it is
+reviewed: install the new version with `--ignore-scripts`, run `npm install-scripts approve <name>`, then `npm ci`.
 
 ## 1.6.0 (2026-12-01)
 

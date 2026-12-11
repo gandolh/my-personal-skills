@@ -25,7 +25,10 @@ prints a warning.
 - **Left for each repo, in a brief of its own:** the five steps of house-style 1.7.0's CHANGELOG note. These approve
   something: SocialEvents, atrium, comercial-website (backend), mini-projects (literally-a-todo-app's backend,
   pw-manager), newspapper, public-resource-map, ro-housing (api) and imbatranimOS. Every other repo with a hit only
-  denies. Six lockfiles have no hit (the list at the end).
+  denies. A project in a subfolder with its own lockfile gets its own `.npmrc` line and `allowScripts`: npm reads
+  `.npmrc` from the folder of the nearest `package.json` only (a child folder printed `false` for
+  `npm config get strict-allow-scripts` under a parent set to `true`). Six lockfiles have no hit (the list at the
+  end).
 
 ## The packages
 
@@ -47,7 +50,7 @@ estate. `electron`, `fsevents` and `esbuild` 0.28.0 were installed nowhere, so t
 | `bufferutil` | 4.1.0 | imbatranimOS | no | `install: node-gyp-build`, the same | no: ships a linux-x64 prebuild |
 | `node-pty` | 1.1.0 | imbatranimOS | yes | `install: node scripts/prebuild.js \|\| node-gyp rebuild`; prebuilds for macOS and Windows only | **yes** |
 | `electron` | 41.7.0 | mini-projects (pw-manager) | yes (dev) | `postinstall: node install.js` downloads the Electron binary | **yes**, to run the app |
-| `onnxruntime-node` | 1.30.0 | shelfmark | no | `postinstall` downloads what the package doesn't bundle: the CUDA binaries | no: the CPU binaries are bundled |
+| `onnxruntime-node` | 1.30.0 | shelfmark | no | `postinstall` downloads what the package doesn't bundle: on linux/x64 the CUDA, TensorRT and shared provider libraries | no: the CPU binaries are bundled |
 | `tesseract.js` | 7.0.0 | shelfmark | yes | `postinstall: opencollective-postinstall \|\| true`, a funding message | no |
 | `es5-ext` | 0.10.64 | atrium | no | `postinstall` prints an anti-war message in Russian time zones | no |
 | `vue-demi` | 0.14.10 | imbatranim-apps | no | `postinstall` switches its build to the installed Vue's major | no: the shipped build is Vue 3's; the repo is on Vue 3.5.44 |
@@ -144,6 +147,11 @@ npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
 npm ci (default, no policy) exit 0
 esbuild bin: ELF 64-bit LSB executable, x86-64
 ```
+
+A stale pin fails too: with `"better-sqlite3@12.11.0": true` and 12.11.1 locked, SocialEvents' `npm ci` stopped with
+`ESTRICTALLOWSCRIPTS ... better-sqlite3@12.11.1` and left `node_modules` in place; `npm install-scripts approve
+better-sqlite3` printed `removed-stale better-sqlite3@12.11.0` and `added better-sqlite3@12.11.1`, and the next
+`npm ci` exited 0.
 
 SocialEvents' first check failed only at `check:conventions`, because `depcruise --cache` needs a git repository and
 `git archive` leaves none. After `git init` in the copy that step passed alone, and the full check passed again.

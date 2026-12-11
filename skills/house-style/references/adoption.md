@@ -67,7 +67,11 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
   `false`. The repo's own `prepare`, `pretest` and root `postinstall` still
   run. Don't use `ignore-scripts=true` instead: it also drops every `pre` and
   `post` script of `npm run`, and 13 estate repos build before their tests in
-  a `pretest`. Done when `npm ci` and `npm run check` pass with the line in:
+  a `pretest`. npm reads `.npmrc` from the folder of the nearest
+  `package.json` only, so a project in a subfolder with its own
+  `package-lock.json` gets its own `.npmrc` line and its own `allowScripts`.
+  Done when `npm config get strict-allow-scripts` prints `true` in each folder
+  that holds a `package-lock.json`, and `npm ci` and `npm run check` pass there:
   1. `npm ci --ignore-scripts`, then `npm install-scripts ls`. It prints the
      packages with an install script not yet approved or denied, and exits 0
      whether it lists any or not.
@@ -86,15 +90,17 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
   `@swc/core`, `unrs-resolver` and `@parcel/watcher` take their binary from an
   optional dependency. `bcrypt`, `argon2` and `bufferutil` ship prebuilds.
   `core-js`, `es5-ext`, `tesseract.js` and `protobufjs` only print a message.
-  `onnxruntime-node` downloads only the CUDA binaries, and `ssh2` and
+  `onnxruntime-node` downloads only its CUDA and TensorRT providers, and `ssh2` and
   `cpu-features` build optional speed-ups. `vue-demi` switches its build for
   Vue 2 (the shipped one is Vue 3). `@mercuryworkshop/scramjet` runs `npx
   only-allow pnpm`. `fsevents` is macOS-only and never listed on Linux. A
   package not named here gets the same question: does it work after
   `npm ci --ignore-scripts`? Approvals are pinned (`better-sqlite3@12.11.1`),
-  so a bump fails the next `npm ci` until `npm install-scripts approve <name>`
-  runs again. A Dockerfile that runs `npm ci` copies `.npmrc` before it, or the
-  image skips the strict check.
+  so a bump fails the next `npm ci` with `ESTRICTALLOWSCRIPTS`. Install the new
+  version with `--ignore-scripts`, run `npm install-scripts approve <name>`
+  (it reads the installed tree and rewrites the pin), then `npm ci`. A
+  Dockerfile that runs `npm ci` copies `.npmrc` before it, or the image skips
+  the strict check.
 - **What the sync can't see.** `sync --check` doesn't read a hand-kept base
   tsconfig (below), so the CHANGELOG names every base-flag change: read it on
   each move. The sync lists a `^` range in a workspace's `package.json` but
