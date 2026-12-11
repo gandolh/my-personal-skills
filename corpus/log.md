@@ -658,3 +658,12 @@ are on [wiki/skill-plugins-2026-12.md](wiki/skill-plugins-2026-12.md), the files
 calls went to [wiki/decisions-agent-workflow.md](wiki/decisions-agent-workflow.md), split from `decisions.md`, which
 had passed 200 lines; three eval lessons to `wiki/evals.md`. ATTRIBUTION's Influences name each source. Filed: brief
 67, which estate dependencies run install scripts; a perimeter smoke brief goes to vps-deploy.
+
+## [2026-12-11] build | Brief 67: install scripts counted, blocked by default, house-style 1.7.0, v0.92.1
+
+`scripts/list-install-scripts.mjs` read 44 lockfiles in 32 repos: 20 packages with an install script, three needing
+theirs on Linux (`better-sqlite3` up to 12.x, `node-pty`, `electron`). That passes the brief's test, so house-style
+1.7.0 sets `strict-allow-scripts=true` and its adoption step has each repo approve the three and deny the rest with
+`npm install-scripts`. Checked on scratch copies of SocialEvents and oriel with npm 11.19.1. No estate repo changed.
+See [wiki/install-scripts-2026-12.md](wiki/install-scripts-2026-12.md) and
+[briefs/done/67-which-dependencies-run-install-scripts.md](briefs/done/67-which-dependencies-run-install-scripts.md).

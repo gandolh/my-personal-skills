@@ -71,3 +71,27 @@ All settled. None of them is open.
   in for this.
 - No other repo has a changed file (`git status --short` in each is as before).
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-11)
+
+Built on the board as my-personal-skills-67, moved to Done. Commits `ea272ec` (the lister and its test), `3aa8c28`
+(house-style 1.7.0, v0.92.0), `c0f1f68` (the wiki page), `c808ce4` (two corrections, v0.92.1). The verdict is
+**block by default**; [install-scripts-2026-12.md](../../wiki/install-scripts-2026-12.md) has the numbers.
+
+- `scripts/list-install-scripts.mjs` prints one line per flagged package: lockfile, name, version, `direct`,
+  `transitive` or `workspace`, and the `dev`, `optional`, `dev-optional` and `os:` flags (more than the brief asked,
+  so `fsevents` and devDependencies read at a glance). The test saw all six cases fail before the script existed.
+- 44 lockfiles in 32 repos, 124 rows, 20 packages. Three need their script on Linux: `better-sqlite3` 11.x and 12.x,
+  `node-pty` 1.1.0 and `electron` 41.7.0. 13.0.3 of `better-sqlite3` ships prebuilds and doesn't.
+- npm 11.19.1 has the mechanism: `strict-allow-scripts=true` in `.npmrc` and `allowScripts` in the root
+  `package.json`, written by `npm install-scripts approve` and `deny`. `ignore-scripts=true` was turned down: it also
+  drops the `pre` and `post` scripts of `npm run`, and 13 repos build in a `pretest`.
+- house-style 1.7.0: its `.npmrc`, CHANGELOG, README and `package.json`, tagged `house-style-v1.7.0` (local; moved
+  once in this run to the corrections commit). The adoption reference gains the step and the table.
+- Checked on scratch copies of SocialEvents (`better-sqlite3` approved, `bcrypt` and `esbuild` denied) and oriel
+  (`esbuild` denied): `npm ci` and `npm run check` exit 0 with the setting on, the approved binding was built, and
+  the denied esbuild kept its JS shim.
+- Beyond the files the brief owned: `ATTRIBUTION.md` (the credit to addyosmani/agent-skills), house-style's README,
+  CHANGELOG, `package.json` and lockfile version, and the five version places.
+- Left: each repo takes 1.7.0 in a brief of its own. A subfolder project with its own lockfile needs its own `.npmrc`
+  line. Owner step: the plugin update to 0.92.1.
