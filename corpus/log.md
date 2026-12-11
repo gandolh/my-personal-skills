@@ -667,3 +667,7 @@ theirs on Linux (`better-sqlite3` up to 12.x, `node-pty`, `electron`). That pass
 `npm install-scripts`. Checked on scratch copies of SocialEvents and oriel with npm 11.19.1. No estate repo changed.
 See [wiki/install-scripts-2026-12.md](wiki/install-scripts-2026-12.md) and
 [briefs/done/67-which-dependencies-run-install-scripts.md](briefs/done/67-which-dependencies-run-install-scripts.md).
+
+## [2026-12-11] build | Brief 68: house-style 1.7.0 in libraries and uni-master's DWH project
+
+libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script nobody reviewed. The DWH project denies its four; its build and test had no tsconfig and no tests to begin with. See [the brief](briefs/done/68-house-style-1-7-0-in-the-two-projects-without-a-corpus.md).

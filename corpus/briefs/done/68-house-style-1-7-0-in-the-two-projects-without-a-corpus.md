@@ -49,3 +49,16 @@ files there.
 - [ ] libraries: `npm run check` passes and `vendor/house-style/` is at 1.7.0.
 - [ ] The DWH project: `npm run build` and `npm test` pass as they did before.
 - [ ] uni-master's commit holds only the two files; the owner's other changes there are untouched.
+
+## Outcome (2026-12-11)
+
+libraries: e289953. Its `vendor/house-style/` is at 1.7.0 and `.npmrc` has the setting. No dependency has an install
+script, so npm writes no `allowScripts` list. `npm ci` and `npm run check` exit 0.
+
+The DWH project: 39960f4 in uni-master, only its `.npmrc` and `package.json`. All four packages are denied and `npm ci` exits 0;
+`testcontainers`, `ssh2` (its plain JavaScript) and `protobufjs` load. `npm run build` and `npm test` fail as they did
+before the change: the folder has no `tsconfig.json` and no test files.
+
+The same setting went into every repo with its own brief on the same day. Moving from 1.3.0 also brought in 1.5.0's rule
+14, which caught three apps the 1.5.0 note had not listed as done: Satchel, Ward and the todo app in mini-projects. Each
+now keeps its theme under its own key.
