@@ -60,6 +60,41 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
 
   The ESLint config imports every plugin, so a repo without React or Tailwind
   pins them too, and dependency-cruiser, which `check:conventions` runs.
+- **Install scripts (house-style 1.7.0).** Add `strict-allow-scripts=true` to
+  `.npmrc`. With it, npm 11.19.1 fails `npm ci` with `ESTRICTALLOWSCRIPTS` on
+  any dependency with an install script that `allowScripts` in the root
+  `package.json` doesn't name, and skips the scripts of the ones it names
+  `false`. The repo's own `prepare`, `pretest` and root `postinstall` still
+  run. Don't use `ignore-scripts=true` instead: it also drops every `pre` and
+  `post` script of `npm run`, and 13 estate repos build before their tests in
+  a `pretest`. Done when `npm ci` and `npm run check` pass with the line in:
+  1. `npm ci --ignore-scripts`, then `npm install-scripts ls`. It prints the
+     packages with an install script not yet approved or denied, and exits 0
+     whether it lists any or not.
+  2. `npm install-scripts approve <name>` for each package below that needs
+     its script, then `npm install-scripts deny --all` for the rest. Both
+     write the root `package.json`, and neither asks anything.
+  3. `npm ci`, then `npm run check`. Commit `.npmrc` and `package.json` together.
+
+  | Needs its script on Linux | Why |
+  |---|---|
+  | `better-sqlite3` 11.x and 12.x | downloads or compiles its native binding (13.x ships prebuilds: deny it) |
+  | `node-pty` 1.1.0 | ships no Linux prebuild, so it compiles with node-gyp |
+  | `electron` | downloads the Electron binary |
+
+  The rest of the estate's packages work with the script denied. `esbuild`,
+  `@swc/core`, `unrs-resolver` and `@parcel/watcher` take their binary from an
+  optional dependency. `bcrypt`, `argon2` and `bufferutil` ship prebuilds.
+  `core-js`, `es5-ext`, `tesseract.js` and `protobufjs` only print a message.
+  `onnxruntime-node` downloads only the CUDA binaries, and `ssh2` and
+  `cpu-features` build optional speed-ups. `vue-demi` switches its build for
+  Vue 2 (the shipped one is Vue 3). `@mercuryworkshop/scramjet` runs `npx
+  only-allow pnpm`. `fsevents` is macOS-only and never listed on Linux. A
+  package not named here gets the same question: does it work after
+  `npm ci --ignore-scripts`? Approvals are pinned (`better-sqlite3@12.11.1`),
+  so a bump fails the next `npm ci` until `npm install-scripts approve <name>`
+  runs again. A Dockerfile that runs `npm ci` copies `.npmrc` before it, or the
+  image skips the strict check.
 - **What the sync can't see.** `sync --check` doesn't read a hand-kept base
   tsconfig (below), so the CHANGELOG names every base-flag change: read it on
   each move. The sync lists a `^` range in a workspace's `package.json` but

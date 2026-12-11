@@ -329,6 +329,11 @@ and its paths are from the repo root wherever it sits.
    `src/uploads/`.
 4. A Tailwind repo adds `@source not` for `vendor/` to its stylesheet:
    Tailwind 4 scans every committed file for class names.
+5. `.npmrc` holds `save-exact=true` and `strict-allow-scripts=true`, and the
+   root `package.json` an `allowScripts` map: `true` for a dependency that
+   needs its install script, `false` for the rest. `npm ci` fails on a
+   dependency with an install script that the map doesn't name. The skill's
+   adoption reference has the steps and the estate's list.
 
 Two orders matter. The knip preset's config goes in before the first
 measurement, or the count is of unconfigured knip. The dependency-cruiser

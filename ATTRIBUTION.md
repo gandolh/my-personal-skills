@@ -409,7 +409,8 @@ read and left is in `corpus/wiki/skill-plugins-2026-12-sources.md`):
   `code-structure` rule 12 (destructive operations on derived paths); rules 16 and 17 of
   `docs/writing-skills.md`; "Noticed, not touched" in `brief-builder`'s report; a
   structural finding that names its move, and crash tests on the real boundary, in
-  house-style's review checklist.
+  house-style's review checklist; dependency install scripts blocked by default, with an
+  allowlist checked by a frozen install, in house-style 1.7.0's adoption step.
 
 ## History
 
