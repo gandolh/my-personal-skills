@@ -679,3 +679,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 ## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
 
 The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/todo/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/todo/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
+
+## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
+
+The owner asked to move every repo to Node 26, and npm with it. [Task 73](briefs/todo/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md) covers this repo and the two projects without a corpus, after Task 72. No code or version changed here.
