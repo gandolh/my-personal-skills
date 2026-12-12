@@ -675,3 +675,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 ## [2026-12-12] todo | Task 69 filed: check-base-ui catches a focus ring that can't show
 
 `outline-none` beside `focus-visible:outline-2` draws no ring in Tailwind 4, and `outline-hidden` doesn't help. It is in 33 places in four apps, whose own briefs fix them. [69](briefs/todo/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md) makes it rule 18 of base-ui and a check in house-style 1.8.0.
+
+## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/todo/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/todo/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
