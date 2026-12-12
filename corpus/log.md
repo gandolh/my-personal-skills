@@ -671,3 +671,7 @@ See [wiki/install-scripts-2026-12.md](wiki/install-scripts-2026-12.md) and
 ## [2026-12-11] build | Brief 68: house-style 1.7.0 in libraries and uni-master's DWH project
 
 libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script nobody reviewed. The DWH project denies its four; its build and test had no tsconfig and no tests to begin with. See [the brief](briefs/done/68-house-style-1-7-0-in-the-two-projects-without-a-corpus.md).
+
+## [2026-12-12] todo | Task 69 filed: check-base-ui catches a focus ring that can't show
+
+`outline-none` beside `focus-visible:outline-2` draws no ring in Tailwind 4, and `outline-hidden` doesn't help. It is in 33 places in four apps, whose own briefs fix them. [69](briefs/todo/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md) makes it rule 18 of base-ui and a check in house-style 1.8.0.
