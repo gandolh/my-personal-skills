@@ -20,7 +20,8 @@ the effort, the bundle and the parity, then decide on the estate.
 The owner started a trial before the condition held: Lectern (brief 27), Oriel (task 24) and Orangery (brief 01,
 which now starts the web on ui-sdk) use `0.1.0-beta.25`, with the agent bridge in all three on the owner's call. Each
 app records the same measurements on its own `corpus/wiki/ui-sdk-trial.md`. Measured first: about twice Base UI's
-gzipped JS for the same parts (Lectern's six: 71 KB against 34; Oriel's three: 28 against 14), the parts typecheck
+gzipped JS for the same parts, beyond React (Lectern's six: 71 KB against 34; Oriel's three: 28 against 14), with
+about 21 KB more for the agent bridge; the parts typecheck
 and pass knip and dependency-cruiser, `check-base-ui` can't see ui-sdk imports (each app adds a
 `no-restricted-imports` block), and a bare `<meta property="csp-nonce">` keeps Lectern's strict CSP unchanged. When
 the three are built, the verdicts go to the owner; this todo stays blocked until the estate is decided.
