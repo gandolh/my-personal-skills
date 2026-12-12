@@ -683,3 +683,7 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 ## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
 
 The owner asked to move every repo to Node 26, and npm with it. [Task 73](briefs/todo/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md) covers this repo and the two projects without a corpus, after Task 72. No code or version changed here.
+
+## [2026-12-12] todo | The ui-sdk trial starts in three apps
+
+The owner asked for ui-sdk briefs in Lectern, Oriel and Orangery, to learn whether it helps before the rest of the estate is decided, and chose to include its agent bridge in all three. The [parked todo](todos/blocked/revisit-ui-sdk-once-it-settles.md) records the trial and what was measured first; the base-ui skill and `check-base-ui` stay as they are, and each app holds its ui-sdk imports with a lint rule of its own.
