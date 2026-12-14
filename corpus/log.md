@@ -674,7 +674,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 
 ## [2026-12-12] todo | Task 69 filed: check-base-ui catches a focus ring that can't show
 
-`outline-none` beside `focus-visible:outline-2` draws no ring in Tailwind 4, and `outline-hidden` doesn't help. It is in 33 places in four apps, whose own briefs fix them. [69](briefs/todo/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md) makes it rule 18 of base-ui and a check in house-style 1.8.0.
+`outline-none` beside `focus-visible:outline-2` draws no ring in Tailwind 4, and `outline-hidden` doesn't help. It is in 33 places in four apps, whose own briefs fix them. [69](briefs/done/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md) makes it rule 18 of base-ui and a check in house-style 1.8.0.
 
 ## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
 
@@ -687,3 +687,10 @@ The owner asked to move every repo to Node 26, and npm with it. [Task 73](briefs
 ## [2026-12-12] todo | The ui-sdk trial starts in three apps
 
 The owner asked for ui-sdk briefs in Lectern, Oriel and Orangery, to learn whether it helps before the rest of the estate is decided, and chose to include its agent bridge in all three. The [parked todo](todos/blocked/revisit-ui-sdk-once-it-settles.md) records the trial and what was measured first; the base-ui skill and `check-base-ui` stay as they are, and each app holds its ui-sdk imports with a lint rule of its own.
+
+## [2026-12-14] build | Brief 69: check-base-ui rule 18, a focus ring that can't show, house-style 1.8.0, v0.93.0
+
+`outline-none` or `outline-hidden` beside `focus-visible:outline-2` (or any focus variant of an outline width) with no
+outline style of that variant is now a `check-base-ui` error and base-ui's rule 18. Run over every app it found the 33
+places the four apps' briefs list and two more in 3D-sandbox, and no false alarm. See
+[the brief](briefs/done/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md).

@@ -50,3 +50,33 @@ All settled. None is open.
 - The new tests fail without the rule and pass with it; the library's own checks pass.
 - Step 3's list has no false alarm.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+491acfa, v0.93.0, house-style 1.8.0 tagged `house-style-v1.8.0`. `check-base-ui` reports rule 18 as an error: a reset
+(`outline-none`, `outline-hidden`) and a focus variant of an outline width with no outline style of that variant, in
+one string literal or across the strings of one `cn(…)`, `clsx(…)`, `cva(…)` or `className={…}`. The skill has rule 18,
+its count is 18 in the description and the README, and `conversion-traps.md` has the paragraph. The CSS was compiled
+again with Tailwind 4.3.3: `--tw-outline-style` is registered with `inherits: false` and starts as `solid`, which is why
+a width on a pseudo-element is left alone. The house-style README's table has the row too.
+
+Tests: six failing cases (one string, split over a `cn`, `outline-hidden` with a bare `focus-visible:outline`,
+`clsx` with `focus:outline-[3px]`, `cva` with the width in a variant, `className={[…].join(" ")}` with
+`focus-within:`) and a passing file with every "leaves alone" case plus a width with `outline-solid` and one with
+`outline-dashed`, two strings that are not one expression, a comment and a regex. The four new tests failed before
+the rule; 272 house-style tests pass with it.
+
+Step 3, the rule run read-only over the 24 repos with a `conventions.json` (each exited 0 and named its web roots):
+
+| Repo | Places | Against its brief |
+|---|---|---|
+| educational-platform | 26 | the 26 of brief 24, line for line; the three it keeps (`App.tsx:88`, `PracticeTestPage.tsx:113`, `SideDrawer.tsx:22`) have no width and aren't reported |
+| atrium | 3 | the 3 of brief 44 |
+| shelfmark | 1 | the 1 of brief 33 |
+| 3D-sandbox | 5 | the 3 of brief 36, and two new findings: `RadioGroup.tsx:43` and `ToggleToolbar.tsx:47`, the pair split over one `cn`. Commented on the 3D-sandbox-36 ticket |
+| postern | 0 | the brief expected 1 |
+| the other 19 | 0 | |
+
+No false alarm. Postern's expected place is a line-grep match: `ConversationView.tsx:542` has `focus:outline-none`
+beside `focus-visible:outline-offset-(--focus-offset)`, but its ring is `focus-visible:[outline:var(--focus-ring)]`, a
+shorthand that sets `2px solid`. Compiled, that rule comes after the reset at the same specificity, so the ring shows.
