@@ -726,3 +726,9 @@ a5d23d7, v0.94.0: `scripts/audit-dependencies.mjs`, house-style's dependency-aud
 open security briefs list, with npm's counts unchanged since 2026-12-12; with the network off it exits 2 and names
 each source. No workspace, root or linked name left the machine in a recording-server run. See
 [the brief](briefs/done/71-a-script-that-audits-every-kind-of-dependency.md).
+
+## [2026-12-14] maintenance | libraries is public on GitHub
+
+The owner created the libraries repository's remote, a public GitHub repository named `libs`. Its whole history was
+checked for personal and machine details before the first push. Its `CLAUDE.md` rule 7 now names `origin`, and a
+new rule 9 keeps personal data out. See [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md).

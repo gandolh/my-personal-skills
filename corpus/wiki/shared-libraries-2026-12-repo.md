@@ -1,14 +1,15 @@
 ---
 summary: The design of the estate's `libraries` repository, planned by task 54 on 2026-12-02 - its layout (one npm workspace per library, Ward's compiled copy and its link file), how a library is built (Ward's rollup recipe, bundled ESM plus .d.ts, server and browser apart), the vendor script and the README every vendored copy carries, how a consumer upgrades, and the briefs that build it (58, 59). Which code becomes a library is on shared-libraries-2026-12.md.
-updated: 2026-12-04
+updated: 2026-12-14
 ---
 
 # The libraries repository
 
 Task 54 planned it; the survey behind it is on [shared-libraries-2026-12.md](shared-libraries-2026-12.md). The
 decisions below are the brief's, settled before the survey: the name is the owner's word, `libraries`; it is a local
-repository with no remote until the owner creates one; nothing is pushed, there is no CI and no package registry;
-consumers get the compiled copy, never the source; Ward's source stays in wzd_auth.
+repository with no remote until the owner creates one (the owner did on 2026-12-14: a public GitHub repository,
+`libs`); there is no CI and no package registry; consumers get the compiled copy, never the source; Ward's source
+stays in wzd_auth.
 
 ## Layout
 
