@@ -410,6 +410,11 @@ Notes that come with the rules:
   still flagged: write an assertion helper as a plain function. After syncing
   1.2.0, delete every `vitest/no-standalone-expect` disable comment ESLint
   reports as unused.
+- A Vitest config whose tests run in happy-dom or jsdom needs
+  `execArgv: ["--no-experimental-webstorage"]` under `test` from Node 25 on.
+  Node has its own `localStorage` there, undefined unless it is given a file,
+  and it hides theirs: a test fails with `Cannot read properties of undefined
+  (reading 'clear')`. Node 24 accepts the flag too.
 - `valid-expect` and `no-unnecessary-type-assertion` have autofixes that
   break code; run `tsc` after any `eslint --fix` (the
   [adoption reference](../skills/house-style/references/adoption.md) lists how).
