@@ -55,3 +55,32 @@ All settled. None is open.
 - Step 3's five repos are listed with their count of new lint findings, zero included.
 - `grep -rn '10\.9\.1\|8\.72\.2' house-style skills` finds only the changelog's history.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+918e804, v0.93.1, house-style 1.9.0 tagged `house-style-v1.9.0`. `eslint` 10.17.0 and `typescript-eslint` 8.75.0 in
+both `peerDependencies` and `devDependencies`; `npm update minimatch cross-spawn` gave `minimatch` 11.0.13 (one patch
+past the brief's 11.0.12) and `cross-spawn` 7.1.2. `npm audit` in `house-style/` went from 10 (1 critical, 9 moderate)
+to 0, `npm ci` passes with install scripts blocked, and the 272 tests pass. The README's pins table, its TypeScript
+line (8.75.0 still supports TypeScript below 6.1, as 8.72.2 did), the adoption reference's table and the sync test's
+demo pin say the new versions; the old ones are left only in the changelog's history.
+
+Step 1, the release notes (read from GitHub's releases): four rules of `js.configs.recommended` catch a case more
+(`no-unexpected-multiline`, `no-unsafe-finally`, `no-obj-calls`, `no-unsafe-optional-chaining`); typescript-eslint's
+`recommended` reports nothing new. The changelog lists them.
+
+Step 3, scratch copies without `.git`, each linted as it is, then synced to 1.9.0 with the two pins, `npm install`,
+`npm update minimatch cross-spawn`, and linted again (JSON output compared by file, line and rule):
+
+| Repo | Findings before | After | New |
+|---|---|---|---|
+| newspapper | 296 warnings | 296 | 0 |
+| atrium | 321 warnings | 321 | 0 |
+| game-engine | 0 | 0 | 0 |
+| 3D-sandbox | 451 warnings | 451 | 0 |
+| imbatranimOS | 429 warnings | 429 | 0 |
+
+One thing the brief didn't expect: where another package keeps `minimatch` 10.2.6 at the top of `node_modules`
+(`glob` 13 under `@fastify/static`, `typedoc`), `eslint-plugin-import-x` 4.18.1 (range `^9.0.3 || ^10.1.2 ||
+^11.0.1`) shares that copy, so the repo's audit still lists `minimatch` after the sync. Seen in newspapper, atrium and
+imbatranimOS; each repo's own security brief has the override that moves it. The changelog's upgrade note says so.

@@ -678,7 +678,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 
 ## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
 
-The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/todo/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/todo/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/todo/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
 
 ## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
 
@@ -694,3 +694,10 @@ The owner asked for ui-sdk briefs in Lectern, Oriel and Orangery, to learn wheth
 outline style of that variant is now a `check-base-ui` error and base-ui's rule 18. Run over every app it found the 33
 places the four apps' briefs list and two more in 3D-sandbox, and no false alarm. See
 [the brief](briefs/done/69-check-base-ui-catches-a-focus-ring-that-cannot-show.md).
+
+## [2026-12-14] build | Brief 70: house-style 1.9.0, the lint tools without known faults, v0.93.1
+
+`eslint` 10.17.0 and `typescript-eslint` 8.75.0 bring `minimatch` 11, and `cross-spawn` 7.1.2 goes into the lockfile:
+`npm audit` in `house-style/` from 10 to 0. Newspapper, atrium, game-engine, 3D-sandbox and imbatranimOS, synced on
+scratch copies, lint with no new finding. See
+[the brief](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md).
