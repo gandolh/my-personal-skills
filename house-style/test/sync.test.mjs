@@ -76,7 +76,7 @@ before(() => {
   mkdirSync(join(app, "packages", "web"), { recursive: true });
   writeFileSync(
     join(app, "package.json"),
-    `${JSON.stringify({ name: "demo", private: true, workspaces: ["packages/*"], devDependencies: { eslint: "10.9.1", prettier: "3.8.1" } }, null, 2)}\n`,
+    `${JSON.stringify({ name: "demo", private: true, workspaces: ["packages/*"], devDependencies: { eslint: "10.17.0", prettier: "3.8.1" } }, null, 2)}\n`,
   );
   writeFileSync(
     join(app, "packages", "web", "package.json"),

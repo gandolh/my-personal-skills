@@ -486,7 +486,7 @@ reads; the tests run on the same versions.
 | `@eslint/js` | `10.0.1` |
 | `@vitest/eslint-plugin` | `1.6.28` |
 | `dependency-cruiser` | `18.7.2` |
-| `eslint` | `10.9.1` |
+| `eslint` | `10.17.0` |
 | `eslint-plugin-better-tailwindcss` | `4.10.0` |
 | `eslint-plugin-import-x` | `4.18.1` |
 | `eslint-plugin-n` | `18.5.0` |
@@ -494,12 +494,12 @@ reads; the tests run on the same versions.
 | `knip` | `6.44.2` |
 | `prettier` | `3.9.10` |
 | `typescript` | `6.0.3` |
-| `typescript-eslint` | `8.72.2` |
+| `typescript-eslint` | `8.75.0` |
 <!-- pins:end -->
 
 - `@vitest/eslint-plugin` 1.6.28 wants TypeScript 6 as an optional peer, so
   npm refuses it next to TypeScript 5.x: bump TypeScript first.
-- `typescript-eslint` 8.72.2 supports TypeScript below 6.1.
+- `typescript-eslint` 8.75.0 supports TypeScript below 6.1.
 - The pins cost an image where a Docker image keeps devDependencies: just-a-bot's
   `node_modules` went from 87 to 197 MB. Install with `npm ci --omit=dev` in
   the image's runtime stage.

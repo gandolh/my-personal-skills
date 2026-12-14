@@ -41,14 +41,14 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
   workspace or (without workspaces) a first-level subfolder's `package.json`,
   without changing anything or the exit code. The sync reports a missing
   `save-exact=true` in `.npmrc`; it doesn't write it, so add the line by hand.
-  At 1.2.0 the list (unchanged since 1.0.0) is:
+  At 1.9.0 the list (ESLint and `typescript-eslint` moved in 1.9.0) is:
 
   | Package | Version |
   |---|---|
   | `@eslint/js` | `10.0.1` |
   | `@vitest/eslint-plugin` | `1.6.28` |
   | `dependency-cruiser` | `18.7.2` |
-  | `eslint` | `10.9.1` |
+  | `eslint` | `10.17.0` |
   | `eslint-plugin-better-tailwindcss` | `4.10.0` |
   | `eslint-plugin-import-x` | `4.18.1` |
   | `eslint-plugin-n` | `18.5.0` |
@@ -56,7 +56,7 @@ Measure on a scratch copy (`git clone --local`), never in the checkout.
   | `knip` | `6.44.2` |
   | `prettier` | `3.9.10` |
   | `typescript` | `6.0.3` |
-  | `typescript-eslint` | `8.72.2` |
+  | `typescript-eslint` | `8.75.0` |
 
   The ESLint config imports every plugin, so a repo without React or Tailwind
   pins them too, and dependency-cruiser, which `check:conventions` runs.
