@@ -164,6 +164,7 @@ node vendor/house-style/bin/check-structure.mjs [--warn-only] [repo-root]
 | | 10 | A `<Select.Root>` without `items` (a warning) |
 | | 11 | `window.confirm`, `alert` or `prompt`, or the bare call |
 | | 14 | A bare `"theme"` storage key: `localStorage.getItem` or `setItem` with the literal, or a `…KEY` constant set to it, which every app on a shared domain would share. The key is `<app>.theme`. A function or constant whose name contains `legacy` may read the bare key for the one-time carry-over; tests are skipped |
+| | 18 | `outline-none` or `outline-hidden` beside a focus variant of an outline width (`focus-visible:outline-2`, `focus:outline-[3px]`, `focus-visible:outline`) with no style of that variant (`focus-visible:outline-solid`, `-dashed`, `-dotted`, `-double`): the ring takes the reset's style, none, and never shows. Read in one string, or across the strings of one `cn(…)`, `clsx(…)`, `cva(…)` or `className={…}`. A width on a pseudo-element, `ring-*` and tests are left alone |
 | `check-structure` | 1 | `listen(` in a server root outside `server.ts` (tests excepted) |
 | | 2 | A server root whose `app.ts` exports no `buildApp`, or that has no `app.ts` |
 | | 3 | `process.env` outside the env reader (the `config.ts` at the top of each server or shared root, or the files `"env"` names in `conventions.json`), and any read of `NODE_ENV` (the name in code, or a string that is the name alone, `process.env["NODE_ENV"]`), in server and shared roots (tests excepted). A `config.ts` further down gets its own message |

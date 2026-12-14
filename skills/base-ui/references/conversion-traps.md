@@ -88,6 +88,21 @@ up as a visible difference after step 2:
 - **`[font:inherit]` plus `font-semibold` is order-dependent;** the shorthand
   resets the weight. Preflight already makes buttons and inputs
   `font: inherit`, so drop the shorthand (Postern).
+- **`outline-none` hides a focus ring drawn with an outline.** `outline-none`
+  is `--tw-outline-style: none; outline-style: none`, and
+  `focus-visible:outline-2` is `outline-style: var(--tw-outline-style);
+  outline-width: 2px`, so under `:focus-visible` the ring is 2 px wide,
+  coloured, and its style is `none`. `outline-hidden` sets the same variable
+  (it adds a transparent outline in forced-colours mode only), so it is no
+  fix. Delete the reset: a browser draws no outline without `:focus-visible`,
+  so a mouse click still shows none. Where the reset must stay, add
+  `focus-visible:outline-solid` beside the width. `ring-*` is a shadow and
+  isn't affected, and neither is a width on a pseudo-element
+  (`focus-visible:after:outline-2`): the variable is registered with
+  `inherits: false`. Lectern lost every ring this way (26 places), and Atrium,
+  3D-sandbox and Shelfmark had the same pair; it was found by eye.
+  `check-base-ui` rule 18 reports it since house-style 1.8.0. Compiled on
+  2026-12-12 and again on 2026-12-14.
 - **Breakpoints that aren't Tailwind's.** `max-sm:` is 640 px; the-board's
   600 and 1100 px, ward-auth's 60rem console and Satchel's 900 px are not
   within a few pixels. Declare the edge (`@custom-variant phone`,

@@ -4,6 +4,28 @@ house-style's versions, newest first. Each section is the upgrade note for a
 repo moving to that version: what changed, and what to fix before syncing it.
 Tags are `house-style-v<version>`.
 
+## 1.8.0 (2026-12-14)
+
+One new error. No pin, `houseStyle()` default, preset rule or `tsconfig.base.json` flag changed.
+
+- **`check-base-ui` rule 18, as an error.** `outline-none` or `outline-hidden` beside a focus variant of an outline
+  width (`focus-visible:outline-2`, `focus:outline-[3px]`, `focus-visible:outline`) with no outline style of that
+  variant. Tailwind 4's reset sets `--tw-outline-style: none` and the width draws in that style, so the ring is never
+  shown. Lectern lost every focus ring this way. The checker reads one string literal, or all the strings inside one
+  `cn(…)`, `clsx(…)`, `cva(…)` or `className={…}`. It leaves alone a reset with no width, a width on a pseudo-element
+  (`focus-visible:after:outline-2`), `ring-*` and test files. The message is `rule 18: outline-none hides the
+  focus-visible:outline-2 ring, which takes its outline style, none: delete outline-none`.
+- **The base-ui skill's rule 18 and `references/conversion-traps.md`** have the compiled CSS.
+
+To move a repo from 1.7.0:
+
+1. `npm run house-style:sync -- house-style-v1.8.0`.
+2. `npm run check`. For each rule 18 error, delete `outline-none` (or `outline-hidden`) from that class list: a browser
+   draws no outline without `:focus-visible`, so a mouse click still shows none. Keep the reset only on an element
+   that takes focus from a script and shows no ring (a `main`, a dialog's panel); it has no width beside it and isn't
+   reported. On 2026-12-14 the rule found 26 places in educational-platform, 5 in 3D-sandbox, 3 in atrium and 1 in
+   shelfmark, and none in any other repo.
+
 ## 1.7.0 (2026-12-11)
 
 No rule, pin, `houseStyle()` default or `tsconfig.base.json` flag changed. A dependency's install script now runs only

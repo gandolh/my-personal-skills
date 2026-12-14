@@ -1,6 +1,6 @@
 ---
 name: base-ui
-description: The estate's conventions for React UI built on Base UI (@base-ui/react, pinned at 1.9.0) and styled with Tailwind 4, as 17 numbered rules, each with its reason and what enforces it (the house-style check-base-ui script, or review). Copy-ready Tailwind wrappers for dialogs, menus, popovers, selects, tabs, toasts, forms and the rest, the Light / Dark / System theme switch, the one stylesheet and its token names, and the method for moving an app from plain CSS to Tailwind.
+description: The estate's conventions for React UI built on Base UI (@base-ui/react, pinned at 1.9.0) and styled with Tailwind 4, as 18 numbered rules, each with its reason and what enforces it (the house-style check-base-ui script, or review). Copy-ready Tailwind wrappers for dialogs, menus, popovers, selects, tabs, toasts, forms and the rest, the Light / Dark / System theme switch, the one stylesheet and its token names, and the method for moving an app from plain CSS to Tailwind.
 when_to_use: Use when the user says "Base UI", "add a dialog", "style a Base UI component", "why does check-base-ui flag this", "move this app to Tailwind", or a repo brief says to follow the base-ui skill. Not for the visual direction of a redesign (the design skills) or for server code.
 paths: ["**/*.tsx", "**/web/src/**", "**/ui/src/**", "**/src/components/**"]
 ---
@@ -37,8 +37,8 @@ node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version 1.9.0] [r
 
 - `check:conventions` runs it, with `--warn-only` from the repo's harness
   brief until its own Base UI brief is done.
-- What it counts: errors are rules 1, 2, 3, 5, 6 (arbitrary colours only) and
-  11; warnings are 9 and 10. Rules 4 and 7, inline `style` under 5, and
+- What it counts: errors are rules 1, 2, 3, 5, 6 (arbitrary colours only),
+  11, 14 (the key only) and 18; warnings are 9 and 10. Rules 4 and 7, inline `style` under 5, and
   radius, shadow and z literals under 6 are review only. A repo brief's
   "record the counts for rules 4-7" means counts found in review, not checker
   output.
@@ -56,7 +56,7 @@ node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version 1.9.0] [r
   rule's case (Ward's dark-only console under rule 14), so a reviewer finds
   it.
 - Tests (`*.test.*`, `*.spec.*`, files under `test`, `tests`, `__tests__`,
-  `testing` or `e2e`) are exempt from rules 3, 6, 9, 10 and 11.
+  `testing` or `e2e`) are exempt from rules 3, 6, 9, 10, 11, 14 and 18.
 - `ui` and `stylesheet` are per web root, one value each. A kit package whose
   components folder isn't `components/ui` (imbatranimOS: 18 findings), a
   token sheet shared by several roots, a lazy route's vendor sheet and a
@@ -91,8 +91,9 @@ The house-style package README has the full format.
 | 15 | A phone navigation panel is a `Drawer`, closed by a swipe, a tap outside, the X or Esc, and it has a `Drawer.Title` (Q40) | A swipe is how a phone closes a side panel; the title names it for a screen reader | review |
 | 16 | One of several. A filter that always has one chosen, and a setting kept only on the device (theme, language, a view mode), is a `RadioGroup` (`Tabs` with `activateOnFocus` when it switches panels). A picker that saves to the server on each choice is a `ToggleGroup` with the guard. A filter that can be empty, where a second press clears it, is a `ToggleGroup` without the guard (Q41, Q57) | Arrow keys may try out a filter or a device setting, which cost nothing; they must never write to the server. A radio can't be cleared | review |
 | 17 | jsdom tests only for wrappers that hold logic; flows in Playwright. Tests select by role and name, with `data-testid` only where no role fits (Q60, Q62) | A test of a thin wrapper tests Base UI; a role query tests what a user and a screen reader get | review |
+| 18 | A focus ring drawn with an outline has no `outline-none` or `outline-hidden` beside it: delete the reset, since a browser draws no outline without `:focus-visible`. Where the reset must stay, the ring's variant also sets the style (`focus-visible:outline-solid`) | In Tailwind 4 both resets set `--tw-outline-style: none`, and `focus-visible:outline-2` draws in that style, so the ring is 2 px wide, coloured and never shown. Lectern lost every ring this way, found by eye; Atrium, 3D-sandbox and Shelfmark had the same pair | `check-base-ui` rule 18: a reset and a focus variant of an outline width with no style of that variant, in one string or across the strings of one `cn()`, `clsx()`, `cva()` or `className={…}`. A width on a pseudo-element and `ring-*` are left alone; [conversion-traps.md](references/conversion-traps.md) has the compiled CSS |
 
-`check-base-ui` reports rules 1, 2, 3, 5, 6, 11 and 14 (the key only) as errors and 9 and 10
+`check-base-ui` reports rules 1, 2, 3, 5, 6, 11, 14 (the key only) and 18 as errors and 9 and 10
 as warnings. The rest, and the parts of 5 and 6 the script can't see, are
 review's.
 
