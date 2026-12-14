@@ -678,7 +678,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 
 ## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
 
-The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/done/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/done/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/done/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
 
 ## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
 
@@ -718,3 +718,11 @@ verbatim to [status-2026-11-12-and-13.md](wiki/status-2026-11-12-and-13.md), wit
 Every check passes on 26.15.0 as it did on 24. libraries needed the one cure the trial found, Vitest's
 `--no-experimental-webstorage`; the DWH project's build and tests still lack a `tsconfig.json` and tests. See
 [the brief](briefs/done/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md).
+
+## [2026-12-14] build | Brief 71: a script that audits every kind of dependency
+
+a5d23d7, v0.94.0: `scripts/audit-dependencies.mjs`, house-style's dependency-audit reference and
+[wiki/dependency-audit-2026-12.md](wiki/dependency-audit-2026-12.md). Over 29 checkouts it found every finding the
+open security briefs list, with npm's counts unchanged since 2026-12-12; with the network off it exits 2 and names
+each source. No workspace, root or linked name left the machine in a recording-server run. See
+[the brief](briefs/done/71-a-script-that-audits-every-kind-of-dependency.md).
