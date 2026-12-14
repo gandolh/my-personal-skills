@@ -682,7 +682,7 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 
 ## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
 
-The owner asked to move every repo to Node 26, and npm with it. [Task 73](briefs/todo/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md) covers this repo and the two projects without a corpus, after Task 72. No code or version changed here.
+The owner asked to move every repo to Node 26, and npm with it. [Task 73](briefs/done/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md) covers this repo and the two projects without a corpus, after Task 72. No code or version changed here.
 
 ## [2026-12-12] todo | The ui-sdk trial starts in three apps
 
@@ -712,3 +712,9 @@ blocked. libraries' check passes; the DWH project's build and tests fail as they
 
 `wiki/status.md` passed 200 body lines with brief 72's entry. Its seven entries of 2026-11-12 and 2026-11-13 moved
 verbatim to [status-2026-11-12-and-13.md](wiki/status-2026-11-12-and-13.md), with a pointer left behind.
+
+## [2026-12-14] build | Brief 73: Node 26.15.0 and npm 11.21.3 here, in libraries and in the DWH project
+
+Every check passes on 26.15.0 as it did on 24. libraries needed the one cure the trial found, Vitest's
+`--no-experimental-webstorage`; the DWH project's build and tests still lack a `tsconfig.json` and tests. See
+[the brief](briefs/done/73-node-26-15-0-and-npm-11-21-3-in-this-repo-libraries-and-uni-masters-dwh-project.md).

@@ -63,3 +63,27 @@ All settled. None is open.
 - The checks of steps 2 to 4 exit 0 on 26.15.0.
 - libraries runs the same number of tests as before.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Node 26.15.0 installed with nvm beside 24.22.1, which stays the default. Every check below ran through
+`nvm exec 26.15.0`.
+
+This repo, 3d9ea48: `.nvmrc`, `@types/node` 26.6.12 in `house-style/`, and the README's line on
+`--no-experimental-webstorage`. On 26.15.0: house-style's `npm ci` and its 272 tests; `node --test` on the evals (11),
+`skills/security-audit` (65), `scripts/` (57), `hooks/` (32) and the skills' scripts (29 pass, 11 skipped: Hallmark's
+real-browser tests, skipped on 24 too). The README and `package.json` are among the files the sync copies, so the line
+reaches the repos with house-style's next release, not 1.9.0.
+
+libraries, ad54fdb (no remote): `.nvmrc`, `engines` `>=26` and npm `>=11.21.3`, `@types/node` 26.6.12, the README.
+`npm run check` on 26.15.0 failed as the trial said it would, 94 tests in the theme package's `boot.test.ts` and
+`store.test.ts` with `Cannot read properties of undefined (reading 'clear')`: Node 26 has a `localStorage` property
+of its own, undefined without `--localstorage-file`. With `execArgv: ["--no-experimental-webstorage"]` in
+`vitest.config.ts` the check passes with the same 5 files and 123 tests as before; they pass on Node 24 with it too.
+
+uni-master, 6695984: the DWH project's `.nvmrc` and `@types/node` `^26.6.12` (a caret, as the rest of that manifest
+writes its ranges; it installs 26.6.12). `npm ci` passes on 26.15.0 with install scripts blocked, the packages load,
+and the stand-in typecheck from brief 72 gives the same 58 errors.
+
+**Unmet, as in brief 72:** the DWH project's `npm run build` and `npm test -- --run` exit 1 on 26.15.0, as they did on
+24: no `tsconfig.json`, no test files.
