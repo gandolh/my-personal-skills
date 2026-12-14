@@ -1,0 +1,4 @@
+# solver for the lab
+PuLP==3.3.0
+pandas>=2.0
+-r other-requirements.txt

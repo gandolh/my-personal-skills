@@ -166,6 +166,15 @@ folder on `recommendedTypeChecked`, `react-refresh`, and an Astro repo.
 8. **The Claude Code layer.** The root `CLAUDE.md`, the two rules files, the
    `.gitignore` line.
 
+## Auditing dependencies
+
+The library's `scripts/audit-dependencies.mjs <repo>...` audits a repo's npm,
+Rust and Python lockfiles, its Node and base-image releases, Electron and
+Playwright's Chromium, read-only.
+[references/dependency-audit.md](references/dependency-audit.md) says when a
+package moves, the order of the commands, overrides, accepted findings and the
+checklist of what the script can't see.
+
 ## The hooks
 
 This plugin ships them in `hooks/hooks.json`; a repo opts in by having the

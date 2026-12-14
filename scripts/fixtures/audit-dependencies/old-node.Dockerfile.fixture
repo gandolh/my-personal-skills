@@ -1,0 +1,7 @@
+ARG NODE_VERSION=24.22.1
+FROM node:${NODE_VERSION}-bookworm-slim AS deps
+RUN npm ci
+FROM deps AS build
+FROM node:24.22.1-bookworm-slim AS prod
+FROM node:24-slim AS tools
+FROM scratch AS empty
