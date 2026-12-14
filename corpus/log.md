@@ -678,7 +678,7 @@ libraries e289953, uni-master 39960f4. Both fail `npm ci` on an install script n
 
 ## [2026-12-12] todo | Tasks 70 to 72 filed: the dependency audit
 
-The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/todo/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. [70](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md): house-style 1.9.0, the lint tools without known faults. [71](briefs/todo/71-a-script-that-audits-every-kind-of-dependency.md): a script that audits every kind of dependency. [72](briefs/done/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md): security updates in the two projects without a corpus: libraries and uni-master's DWH project. Nothing was installed or changed here.
 
 ## [2026-12-12] todo | Task 73 filed: Node 26.15.0 and npm 11.21.3 in this repo, libraries and uni-master's DWH project
 
@@ -701,3 +701,9 @@ places the four apps' briefs list and two more in 3D-sandbox, and no false alarm
 `npm audit` in `house-style/` from 10 to 0. Newspapper, atrium, game-engine, 3D-sandbox and imbatranimOS, synced on
 scratch copies, lint with no new finding. See
 [the brief](briefs/done/70-house-style-1-9-0-the-lint-tools-without-known-faults.md).
+
+## [2026-12-14] build | Brief 72: security updates in libraries and uni-master's DWH project
+
+libraries a608fb0 and uni-master 3710b08: `npm audit` reports 0 in both, and `npm ci` passes with install scripts
+blocked. libraries' check passes; the DWH project's build and tests fail as they did before, for want of a
+`tsconfig.json` and tests. See [the brief](briefs/done/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md).

@@ -59,3 +59,24 @@ All settled. None is open.
 - `npm audit` reports 0 in both, and `npm ci` passes with install scripts still blocked.
 - `npm run check` in libraries exits 0. In the DWH project the build and the tests do.
 - `bash corpus/lint.sh` is clean here.
+
+## Outcome (2026-12-14)
+
+libraries a608fb0 (it has no remote, so it stays local): house-style synced to 1.9.0, `eslint` 10.17.0 and
+`typescript-eslint` 8.75.0. `npm audit` went from 8 to 0, `npm ci` passes with install scripts blocked, and
+`npm run check` passes with the same 5 test files and 123 tests as before. The sync also brought 1.8.0's rule 18,
+which finds nothing in `packages/theme`.
+
+uni-master 3710b08, only the DWH project's `package.json` and `package-lock.json`: `zod` `^4.6.7` and the override
+`"glob": "^14.0.9"`, then the updates. Installed: `mongodb` 7.9.1, `mongoose` 9.13.4, `zod` 4.6.7, `hono` 4.13.27 and
+`@hono/node-server` 2.1.12 (one patch past the brief's table each), `glob` 14.0.9. `npm audit` went from 14 (3
+critical, 2 high, 9 moderate) to 0, and `npm ci` passes with install scripts blocked. The override also moves
+`archiver-utils`' `glob` 10 (under testcontainers) to 14; it calls `glob.sync`, which 14.0.9 still has, and
+`archiver` loads.
+
+**Unmet:** the DWH project's `npm run build` and `npm test -- --run` exit 1, as they did before any change: the
+folder has no `tsconfig.json` (so `tsc` prints its help) and no test files (vitest: "No test files found"). Brief 68
+recorded the same. The brief keeps the code as handed in, so neither was added. In their place: a typecheck with
+explicit flags (`tsc --noEmit --skipLibCheck --module nodenext --target es2022` over `src/`) gives the same 58 errors
+before and after, and `mongoose`, `mongodb`, `zod`, `hono`, `@hono/node-server`, the MCP SDK, `testcontainers` and
+`@fastify/static` all import.
