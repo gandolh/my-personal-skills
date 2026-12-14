@@ -707,3 +707,8 @@ scratch copies, lint with no new finding. See
 libraries a608fb0 and uni-master 3710b08: `npm audit` reports 0 in both, and `npm ci` passes with install scripts
 blocked. libraries' check passes; the DWH project's build and tests fail as they did before, for want of a
 `tsconfig.json` and tests. See [the brief](briefs/done/72-security-updates-in-the-two-projects-without-a-corpus-libraries-and-uni-masters-dwh-project.md).
+
+## [2026-12-14] maintenance | status.md split at the page cap again
+
+`wiki/status.md` passed 200 body lines with brief 72's entry. Its seven entries of 2026-11-12 and 2026-11-13 moved
+verbatim to [status-2026-11-12-and-13.md](wiki/status-2026-11-12-and-13.md), with a pointer left behind.

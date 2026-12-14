@@ -57,77 +57,11 @@ The six entries of these two days (the grilling and the trackers, and the
 releases v0.36.0 to v0.40.0) are in
 [status-2026-11-10-and-11.md](status-2026-11-10-and-11.md).
 
-## 2026-11-12: brief 16 done, the server wave folded into code-structure, v0.43.0
+## 2026-11-12 and 2026-11-13
 
-The library is at v0.43.0, with 29 skills. Brief 16, the tracker for the 17
-Fastify servers, is done: every server moved to the structure, and the
-brief's outcome note holds the table of before and after. `code-structure`
-now carries what the moves found: two new references
-(`shutdown-and-timeouts.md`, `reply-capture.md`), corrections where the
-builds disproved the skill, and an answer to 3D-sandbox's headers claim,
-which did not hold on Fastify 5.12.7 or 5.12.8. The house-style findings are
-one todo for a release brief. Owner step: update the plugin to 0.43.0.
-
-## 2026-11-12: the UI wave folded into base-ui, brief 15 done, v0.44.0
-
-The library is at v0.44.0, with 29 skills. Every web repo's Base UI and
-Tailwind brief is done, and `base-ui` took what they found: rule 16 as the
-builds settled it, a new `conversion-traps.md` reference, the dry run's
-steps in `migrating-from-plain-css.md`, and lessons in the theme, toast,
-drawer, dialog, confirm, select, switch, menu and tabs pages, each with its
-source repo. Where a claim is about Base UI it was re-run on 1.9.0 in a
-scratch folder. Brief 15, the tracker for the harness, Base UI, Tailwind and
-server briefs of 23 repos, is done: its outcome note has the table, and two
-flags (Shelfmark's `--warn-only` on `check-structure`, and imbatranimOS not
-running it). Brief 04 stays open: every table row is pinned at 1.9.0, but
-websites/trips, which the table missed, declares `^1.6.0` and resolves 1.8.0.
-The UI wave's house-style findings joined the server wave's todo. Owner step:
-update the plugin to 0.44.0.
-
-## 2026-11-12: brief 29, workflow agents and verify-brief, v0.46.0
-
-The library is at v0.46.0, with 29 skills and 12 agents. Brief 29 is done:
-`verify-brief.mjs`, the `agent-guard` hook, and the `brief-builder`,
-`screen-capturer`, `brief-auditor` (draft) and `owner-steps` agents, which
-`plan-split-dispatch` now uses. Owner steps: run
-`node scripts/install-agents.mjs`, smoke-test a bare `brief-builder` in a new
-session, and update the plugin to 0.46.0.
-
-## 2026-11-12: brief 30, the design team and design-pipeline, v0.47.0
-
-The library is at v0.47.0, with 30 skills and 12 agents. Brief 30 is done:
-the four design agents left draft with the redesign pilot's lessons, and the
-new `design-pipeline` skill runs them in order, director to publish, with a
-tested pair maker. Owner step: update the plugin to 0.47.0. Open: re-run the
-judge's calibration case after the G3 wording change.
-
-## 2026-11-13: brief 19, the stocktake skill and the 5,000-token cut, v0.48.0
-
-The library is at v0.48.0, with 31 skills and 12 agents. Brief 19 is done:
-the new `stocktake` skill audits the library (quick and full modes, a six-item
-rubric, `measure.mjs`), `check-mcp-pins.mjs` fails on unpinned MCP package
-references, and the five front-door skills have scenario files for brief 26.
-Q30 is done: `corpus-flow` and `plan-split-dispatch` keep their rules inside
-their first 5,000 tokens. The first stocktake,
-[stocktake-2026-11-13.md](stocktake-2026-11-13.md), has 13 ranked findings
-for the owner to pick from: the always-on cost is about 6.9k tokens, and no
-description is over the limit. Owner step: update the plugin to 0.48.0.
-
-## 2026-11-13: brief 26, model evals, v0.52.0
-
-The library is at v0.52.0, with 32 skills. Brief 26 is done: `evals/` holds three
-evals (triggering, numbering, injection) run by `claude plugin eval`, their case
-data, graders and grader tests. No model was called while building it. Owner step:
-run each eval once and fill the results table in [evals.md](evals.md).
-
-## 2026-11-13: brief 31, house-style 1.3.0, v0.53.0
-
-The library is at v0.53.0, with 32 skills. Brief 31 is done: house-style 1.3.0
-adds the `domain/` root and two preset rules, and fixes the waves' checker
-defects. Its CHANGELOG says what a re-sync fires and what each repo can delete.
-The tag `house-style-v1.3.0` is local. Owner steps: push main with the tag,
-update the plugin to 0.53.0, and re-sync the estate after imbatranimOS 89. Open
-on the board: whether the preset takes sports-app's plugin rule.
+The 7 entries of these two days (the server and UI waves folded into the skills, the workflow agents,
+the design team, the stocktake, the evals and house-style 1.3.0; v0.43.0 to v0.53.0) are in
+[status-2026-11-12-and-13.md](status-2026-11-12-and-13.md).
 
 ## 2026-11-17: briefs 32-35 from the session history, v0.58.0
 
