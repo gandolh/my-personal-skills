@@ -1,6 +1,6 @@
 ---
 summary: The design of the estate's `libraries` repository, planned by task 54 on 2026-12-02 - its layout (one npm workspace per library, Ward's compiled copy and its link file), how a library is built (Ward's rollup recipe, bundled ESM plus .d.ts, server and browser apart), the vendor script and the README every vendored copy carries, how a consumer upgrades, and the briefs that build it (58, 59). Which code becomes a library is on shared-libraries-2026-12.md.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 # The libraries repository
@@ -122,6 +122,8 @@ A consumer never edits its vendored copy. A fix goes into the library, then out 
 |---|---|---|
 | [58](../briefs/done/58-the-libraries-repository-skeleton.md) | the repository: workspaces, build, `vendor`, `versions`, Ward's copy and `ward.md`, README, CLAUDE.md, the house-style harness | none |
 | [59](../briefs/done/59-a-theme-library-and-wicket-on-it.md) | `@libraries/theme` 1.0.0, wicket switched, the base-ui skill pointing at it, switch briefs filed for the other v1 consumers | 58 |
+| [74](../briefs/todo/74-a-push-library-for-the-three-apps-with-web-push.md) | `@libraries/push` 1.0.0, filed 2026-12-18; almanac, satchel and orangery switch in their own briefs | none |
+| [75](../briefs/todo/75-theme-1-1-0-sets-the-color-scheme-meta.md) | `theme` 1.1.0, the `colorSchemeMeta` option; almanac and satchel switch in their own briefs | none |
 
 ## As built (2026-12-04)
 

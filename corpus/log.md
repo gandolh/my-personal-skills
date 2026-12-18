@@ -732,3 +732,13 @@ each source. No workspace, root or linked name left the machine in a recording-s
 The owner created the libraries repository's remote, a public GitHub repository named `libs`. Its whole history was
 checked for personal and machine details before the first push. Its `CLAUDE.md` rule 7 now names `origin`, and a
 new rule 9 keeps personal data out. See [shared-libraries-2026-12-repo.md](wiki/shared-libraries-2026-12-repo.md).
+
+## [2026-12-18] research | The estate's shared code, looked at again; briefs 74 and 75 filed
+
+The owner asked for more libraries, research and briefs first.
+[shared-libraries-2026-12-18.md](wiki/shared-libraries-2026-12-18.md) re-checks the "Later" rows of 2026-12-02 and
+reads what is new since (orangery, Lectern, oriel). One trigger fired: orangery is the third app with Web Push.
+Filed [74](briefs/todo/74-a-push-library-for-the-three-apps-with-web-push.md) (`@libraries/push` 1.0.0) and
+[75](briefs/todo/75-theme-1-1-0-sets-the-color-scheme-meta.md) (`theme` 1.1.0, the `color-scheme` meta), with switch
+briefs in almanac, satchel and orangery. The Ward sign-in move is still open; its brief waits on the owner because it
+changes the words users read. Nothing was built.
