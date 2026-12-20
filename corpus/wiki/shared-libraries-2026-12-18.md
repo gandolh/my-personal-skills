@@ -127,8 +127,8 @@ is today: **Later**, with that trigger.
 
 | Brief | Repo | What |
 |---|---|---|
-| [74](../briefs/todo/74-a-push-library-for-the-three-apps-with-web-push.md) | my-personal-skills (builds in libraries) | `@libraries/push` 1.0.0 |
-| [75](../briefs/todo/75-theme-1-1-0-sets-the-color-scheme-meta.md) | my-personal-skills (builds in libraries) | `theme` 1.1.0, `colorSchemeMeta` |
+| [74](../briefs/done/74-a-push-library-for-the-three-apps-with-web-push.md) | my-personal-skills (builds in libraries) | `@libraries/push` 1.0.0 |
+| [75](../briefs/done/75-theme-1-1-0-sets-the-color-scheme-meta.md) | my-personal-skills (builds in libraries) | `theme` 1.1.0, `colorSchemeMeta` |
 | 24, 25 | almanac | the push helpers from the library (`all`); the theme store from the library (`deploy`) |
 | 20, 21 | satchel | the same two (`all`; `deploy`) |
 | 07 | orangery | the push helpers from the library (`all`) |

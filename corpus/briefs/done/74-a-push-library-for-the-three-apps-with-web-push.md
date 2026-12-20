@@ -199,3 +199,35 @@ the board ticket goes to `done` after the closeout commit.
 
 - Asked 2026-12-18 (owner): "extract some more libs if possible", research and briefs first. The library's scope,
   its API and the passed-in `sendNotification` are this brief's technical calls; no user sees a change.
+
+## Outcome (2026-12-20)
+
+Built as written in the libraries repository (`9b616a4`, "Add the push library, 1.0.0"), on a branch for the owner's
+review, from a cloud session on Node 26.15.0 where brief-board was not installed.
+
+- **The package:** `packages/push/`, `@libraries/push` 1.0.0, MIT, with no dependencies of any kind. The `library`
+  field, the README (the API above, the behaviour, a "Using it" pair and the "Not in 1.0.0" section) and the 1.0.0
+  changelog entry are as decided. The repository README's table has the `push` row; the lockfile gained the
+  workspace's 9 lines. `knip.config.js` and `scripts/conventions.json` needed nothing: `packages/*` already covers it.
+- **The code:** each browser function's body is almanac's text, the doc comments say "the app". `pushRegistration`
+  takes the scope, registers `registerUrl` only when no registration exists, and races `ready` against `waitMs`
+  (4000). `deliverPush` calls `send` with a third argument only when it got `ttlSeconds`, so a fake send asserted
+  with two arguments still matches.
+- **Added after the first commit** (`push 1.0.0: deliverPush takes a send that needs its TTL`, same branch, still
+  1.0.0): a `SendPushWithTtl` type and a `deliverPush` overload that takes it with a TTL. Orangery's send always names
+  its TTL; re-exporting the optional-TTL `SendPush` broke its test server's types, and its send didn't fit
+  `deliverPush`. Almanac and Satchel were vendored again (only the declarations and a doc comment changed).
+- **Tests:** 32 in `src/index.test.ts` and `src/server.test.ts` (31, plus the overload's), Node with `vi.stubGlobal`, covering every case in
+  step 2: the six `pushSupport` situations and the iPad-or-Mac pair, `readEnvironment` over stubbed globals,
+  `base64UrlToBytes`, `sameKey`, `subscriptionBody`, `subscribeWith`'s three paths, `pushRegistration`'s five plus
+  the timeout and `waitMs` on fake timers, the sender's exact four keys, a send's TTL, the extra `vapid` fields, the
+  rejection passed through, `deliverPush` for a resolve, 404, 410, 500, no status, a string status and a thrown
+  string, and `pushServiceOf`.
+- **The build:** `push.js`, `push.d.ts`, `push-server.js` and `push-server.d.ts`, with no `import` in any of them and
+  no DOM type in `push-server.d.ts`.
+- **Checks:** `npm run check` in libraries passed (typecheck, lint, format, conventions, tests); `bash corpus/lint.sh`
+  here. The assignability of `webpush.sendNotification` is proven by the switches' typechecks: almanac 24, satchel
+  20 and orangery 07 were built in the same session, each with `npm run check` passing and no push test changed.
+
+**Owner steps:** review and merge the libraries branch, then the three app branches. The switches ship with their own
+briefs.

@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). Then the model-routing review of the same day: review runs on Opus (brief 39, v0.59.0), with the follow-up briefs listed in the last section.
-updated: 2026-12-14
+updated: 2026-12-20
 ---
 
 # Status
@@ -139,3 +139,5 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-14: brief 72 done, security updates in libraries (a608fb0, house-style 1.9.0, `npm audit` 8 to 0, check passes) and uni-master's DWH project (3710b08, `mongodb` 7.9.1 and the rest, `npm audit` 14 to 0). The DWH build and tests still fail as before: no `tsconfig.json`, no tests. No version change. Owner steps: none.
 - 2026-12-14: brief 73 done, Node 26.15.0 and npm 11.21.3 in this repo (3d9ea48), libraries (ad54fdb; Vitest runs with `--no-experimental-webstorage`, 123 tests as before) and the DWH project (6695984). No version change. Owner steps: none; the laptop's default Node moves last, with vps-deploy 66.
 - 2026-12-14: brief 71 done, `scripts/audit-dependencies.mjs` audits npm, Rust and Python lockfiles, the Node and base-image releases, Electron and Playwright's Chromium in a repo's tracked files, with house-style's dependency-audit reference, v0.94.0. Its run over 29 checkouts matched every npm count of 2026-12-12 in the lockfiles not yet updated ([dependency-audit-2026-12.md](dependency-audit-2026-12.md)). Owner steps: the plugin update to 0.94.0.
+- 2026-12-20: brief 74 done, `@libraries/push` 1.0.0 in the libraries repository (`9b616a4`), the browser and server Web Push code of almanac, satchel and orangery as two bundles with no imports. No version change.
+- 2026-12-20: brief 75 done, `theme` 1.1.0 with `colorSchemeMeta` (`2fc056b`), and the base-ui theme reference follows, v0.95.0. Owner steps: the plugin update to 0.95.0. The switches (almanac 24 and 25, satchel 20 and 21, orangery 07) are built in their own repos the same day.

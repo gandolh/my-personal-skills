@@ -98,3 +98,28 @@ the board ticket goes to `done` after the closeout commit.
 
 - Asked 2026-12-18 (owner): "extract some more libs if possible", research and briefs first. Extending `theme` for the
   two stores left is this brief's technical call; no user sees a change.
+
+## Outcome (2026-12-20)
+
+Built as written: the library in the libraries repository (`2fc056b`, "theme 1.1.0: the color-scheme meta follows the
+theme"), the skill here (`96a72d4`, v0.95.0), both on branches for the owner's review, from a cloud session on Node
+26.15.0 where brief-board was not installed.
+
+- **The option:** `colorSchemeMeta?: boolean` on `ThemeOptions` with its doc comment, `COLOR_SCHEME_META` beside the
+  theme-color selector. The store sets the meta in `apply()`, so on creation and on every `setTheme`; a system change
+  re-runs `apply()` only when `themeColor` is set, and the value stays `light dark`. The boot script adds two ES5
+  lines after `data-theme`, only with the option.
+- **1.0.0's script kept:** before touching `boot.ts`, a snapshot of `themeBootScript` for the four option sets 1.0.0's
+  tests use was recorded from 1.0.0's code (`src/__snapshots__/boot.test.ts.snap`); it still matches.
+- **Tests:** 142 in the theme package. The store sets the meta on creation for each
+  saved choice and on each pick; it stays `light dark` under a system change, with and without `themeColor`; it is
+  untouched without the option; a page without the meta raises nothing. The boot parity test now also runs with
+  `colorSchemeMeta` alone and with every option, and compares the color-scheme meta too.
+- **Docs:** version 1.1.0, the README's API block, Options bullet and boot-script paragraph, "Not covered by the
+  library" without the meta, the changelog entry with the switch steps, the repository README's row. The skill's
+  section names 1.1.0 and `colorSchemeMeta?`, has the bullet, and lists the meta no more; `node
+  scripts/check-skills.mjs` and `check-version.mjs` pass.
+- **Checks:** `npm run check` in libraries passed; `bash corpus/lint.sh` here. Almanac 25 and Satchel 21, built in
+  the same session on 1.1.0, pass their gates and their theme e2e specs unchanged.
+
+**Owner steps:** update the plugin to 0.95.0.

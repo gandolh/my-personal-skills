@@ -738,7 +738,24 @@ new rule 9 keeps personal data out. See [shared-libraries-2026-12-repo.md](wiki/
 The owner asked for more libraries, research and briefs first.
 [shared-libraries-2026-12-18.md](wiki/shared-libraries-2026-12-18.md) re-checks the "Later" rows of 2026-12-02 and
 reads what is new since (orangery, Lectern, oriel). One trigger fired: orangery is the third app with Web Push.
-Filed [74](briefs/todo/74-a-push-library-for-the-three-apps-with-web-push.md) (`@libraries/push` 1.0.0) and
-[75](briefs/todo/75-theme-1-1-0-sets-the-color-scheme-meta.md) (`theme` 1.1.0, the `color-scheme` meta), with switch
+Filed [74](briefs/done/74-a-push-library-for-the-three-apps-with-web-push.md) (`@libraries/push` 1.0.0) and
+[75](briefs/done/75-theme-1-1-0-sets-the-color-scheme-meta.md) (`theme` 1.1.0, the `color-scheme` meta), with switch
 briefs in almanac, satchel and orangery. The Ward sign-in move is still open; its brief waits on the owner because it
 changes the words users read. Nothing was built.
+
+## [2026-12-20] build | Brief 74: the push library, 1.0.0
+
+`@libraries/push` 1.0.0 in the libraries repository (`9b616a4`): `push.js` with the browser helpers almanac, satchel
+and orangery each carried and `pushRegistration(scope, { registerUrl?, waitMs? })`, and `push-server.js` with
+`webPushSender` (the app passes web-push's `sendNotification` in), `deliverPush` (sent, gone or failed, never throws)
+and `pushServiceOf`. No dependencies, no imports in either bundle, the libraries check passes. A `deliverPush`
+overload for a send that needs its TTL followed the same day, for orangery's send; 32 tests. Built from a
+cloud session; brief-board was not installed there. No version change. See
+[the brief](briefs/done/74-a-push-library-for-the-three-apps-with-web-push.md).
+
+## [2026-12-20] build | Brief 75: theme 1.1.0 sets the color-scheme meta
+
+`theme` 1.1.0 in the libraries repository (`2fc056b`): `colorSchemeMeta` sets the first color-scheme meta to `light
+dark` for System and to the choice otherwise, in the store and the boot script; without it the script is 1.0.0's byte
+for byte, held by a snapshot recorded from 1.0.0. The base-ui skill's theme reference follows, v0.95.0 (`96a72d4`).
+Owner step: the plugin update to 0.95.0. See [the brief](briefs/done/75-theme-1-1-0-sets-the-color-scheme-meta.md).
