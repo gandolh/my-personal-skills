@@ -1,9 +1,12 @@
 ---
 summary: The second look at shared code across the estate, read-only on 2026-12-18 - what changed since the survey of 2026-12-02 (the theme switches, orangery, Lectern, oriel), each "Later" row re-checked against its trigger, the new candidates with repos, files, drift, size and verdict, the styled-library blocker, the Ward findings' state, and the briefs it filed (74 push, 75 theme 1.1.0 and their switches in almanac, satchel and orangery).
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Shared code across the estate: the second look, 2026-12-18
+
+Looked at again on 2026-12-21: [shared-libraries-2026-12-21.md](shared-libraries-2026-12-21.md) has the owner's answer on the
+sign-in words, ward-auth 1.3.0 and its ten switches, and house-style's fast check.
 
 The owner asked on 2026-12-18 for more libraries, research and briefs only. This page starts from
 [the survey of 2026-12-02](shared-libraries-2026-12.md) and the repository's design on

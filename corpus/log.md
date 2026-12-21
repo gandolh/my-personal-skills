@@ -759,3 +759,14 @@ cloud session; brief-board was not installed there. No version change. See
 dark` for System and to the choice otherwise, in the store and the boot script; without it the script is 1.0.0's byte
 for byte, held by a snapshot recorded from 1.0.0. The base-ui skill's theme reference follows, v0.95.0 (`96a72d4`).
 Owner step: the plugin update to 0.95.0. See [the brief](briefs/done/75-theme-1-1-0-sets-the-color-scheme-meta.md).
+
+## [2026-12-21] research | Shared code, a third look; ward-auth 1.3.0 and task 76 filed
+
+The owner asked to see what else could become a library, research and briefs only.
+[shared-libraries-2026-12-21.md](wiki/shared-libraries-2026-12-21.md) scanned every checkout for exact and near
+copies and re-checked the "Later" rows. Contrast moves from Later to No: five scripts read four stylesheet forms. The
+owner answered the Ward question: one set of sign-in words for every app, and "Sign-in cancelled." for a sign-in
+cancelled at Ward. Filed wzd_auth's brief 15 (ward-auth 1.3.0: `authMessages`, `useSignInForm`, `sameOrigin`
+exported), switch briefs in almanac, orangery, shelfmark, brief-board, lantern, wicket, satchel, gazette, atrium and
+newspapper, and [76](briefs/todo/76-house-style-1-10-0-ships-the-fast-check.md) (house-style 1.10.0 ships
+`bin/check-fast.mjs`). Nothing was built.

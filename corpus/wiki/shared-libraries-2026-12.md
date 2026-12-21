@@ -1,11 +1,11 @@
 ---
 summary: Which code the estate's repos duplicate and which of it should become a vendored library, surveyed read-only on 2026-12-02 (task 54) - the three sharing patterns that exist, every candidate group with its repos and files, drift, size, extraction cost and verdict (Now, Later with its trigger, No with its reason), the notes for briefs filed in other repos, and the Ward findings. The libraries repository's design is on shared-libraries-2026-12-repo.md.
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 # Shared code across the estate: the survey of 2026-12-02
 
-Re-checked on 2026-12-18: [shared-libraries-2026-12-18.md](shared-libraries-2026-12-18.md) has each "Later" row's
+Looked at again on 2026-12-21: [shared-libraries-2026-12-21.md](shared-libraries-2026-12-21.md) (ward-auth 1.3.0 and house-style's fast check). Re-checked on 2026-12-18: [shared-libraries-2026-12-18.md](shared-libraries-2026-12-18.md) has each "Later" row's
 trigger as it stands, the new candidates and the briefs filed then (74 `push`, 75 `theme` 1.1.0).
 
 The owner asked on 2026-12-02 for a look at shared functionality and for more libraries, gathered in one repository
