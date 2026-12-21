@@ -1,0 +1,6 @@
+{
+  // The shared contract: plain NodeNext as the house base has it, `.js` suffixes in imports.
+  "extends": "../../house-style/tsconfig.base.json",
+  "compilerOptions": { "noEmit": true, "types": [] },
+  "include": ["build/code-structure/shared/src"]
+}

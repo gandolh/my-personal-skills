@@ -1,0 +1,14 @@
+{
+  // The web client: suffix-free imports (references/web-skeleton.md) need Bundler resolution; it calls
+  // fetch, so the DOM lib. `@app/shared` maps to the extracted shared source, as in tsconfig.server.json.
+  "extends": "../../house-style/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": [],
+    "paths": { "@app/shared": ["./build/code-structure/shared/src/index.ts"] }
+  },
+  "include": ["build/code-structure/web/src"]
+}

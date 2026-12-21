@@ -1,3 +1,5 @@
 house-style/node_modules/
 evals/runs/
 evals/results/
+test/skill-code/node_modules/
+test/skill-code/build/
