@@ -150,4 +150,6 @@ stays under $50.
 
 ## Changes after registration
 
-None yet.
+- 2026-12-21: `npm run check:fast` warns instead of failing on a Node other than `.nvmrc`'s, since it runs no tests
+  and the Stop hook runs it on whatever Node a machine has; the full check still fails. The bases were built from
+  6333d2e before this, and every run puts Node 26.15.0 first on its path, so the change never fires in a run.

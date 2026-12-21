@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
-import { nodeProblem, testFiles } from "./check.mjs";
+import { nodeProblem, nodeStep, testFiles } from "./check.mjs";
 
 describe("check", () => {
   it("accepts the pinned Node and a later one on the same major", () => {
@@ -13,6 +13,15 @@ describe("check", () => {
     assert.match(nodeProblem("22.23.5", "26.15.0"), /Node 22\.23\.5 runs here; \.nvmrc pins 26\.15\.0.*nvm use/);
     assert.match(nodeProblem("26.14.9", "26.15.0"), /pins 26\.15\.0/);
     assert.match(nodeProblem("27.0.0", "26.15.0"), /pins 26\.15\.0/);
+  });
+
+  it("fails the full check on another Node, and only warns in the fast one, which runs no tests", () => {
+    assert.equal(nodeStep("22.23.5", "26.15.0", false).ok, false);
+    const fast = nodeStep("22.23.5", "26.15.0", true);
+    assert.equal(fast.ok, true);
+    assert.equal(fast.warn, true);
+    assert.match(fast.out, /pins 26\.15\.0/);
+    assert.deepEqual(nodeStep("26.15.0", "26.15.0", true), { ok: true, out: "" });
   });
 
   it("runs every first-party test file, and none that is vendored, house-style's or a fixture", () => {

@@ -2,7 +2,8 @@
 // The repo's one gate.
 //   npm run check        every step below, tests included
 //   npm run check:fast   the static steps only (Node, corpus lint, repo checks); the
-//                        plugin's Stop hook runs it before a turn ends, and never runs tests
+//                        plugin's Stop hook runs it before a turn ends, and never runs tests,
+//                        so a Node other than .nvmrc's is a warning there
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -23,6 +24,13 @@ export function nodeProblem(running, pinned) {
   );
 }
 
+/** The fast path runs no tests, so another Node is only a warning there; the full check fails on it. */
+export function nodeStep(running, pinned, fast) {
+  const p = nodeProblem(running, pinned);
+  if (!p) return { ok: true, out: "" };
+  return fast ? { ok: true, warn: true, out: `${p} The fast check runs no tests, so it goes on.` } : { ok: false, out: p };
+}
+
 export function testFiles(rootDir, ls) {
   const vendored = vendoredPrefixes(existsSync(join(rootDir, "ATTRIBUTION.md")) ? readFileSync(join(rootDir, "ATTRIBUTION.md"), "utf8") : "");
   return ls
@@ -39,11 +47,7 @@ function sh(cmd, args, cwd = root) {
 
 function steps(fast) {
   const list = [
-    ["node version", () => {
-      const pinned = readFileSync(join(root, ".nvmrc"), "utf8").trim();
-      const p = nodeProblem(process.versions.node, pinned);
-      return { ok: !p, out: p ?? "", s: 0 };
-    }],
+    ["node version", () => nodeStep(process.versions.node, readFileSync(join(root, ".nvmrc"), "utf8").trim(), fast)],
     ["corpus lint", () => sh("bash", ["corpus/lint.sh"])],
     ["repo checks", () => sh(process.execPath, ["scripts/check-repo.mjs"])],
   ];
@@ -67,7 +71,8 @@ function main(argv) {
   let failed = 0;
   for (const [name, fn] of steps(fast)) {
     const r = fn();
-    console.log(`${r.ok ? "ok  " : "FAIL"}  ${name}${r.s ? ` (${r.s.toFixed(1)} s)` : ""}`);
+    console.log(`${r.warn ? "WARN" : r.ok ? "ok  " : "FAIL"}  ${name}${r.s ? ` (${r.s.toFixed(1)} s)` : ""}`);
+    if (r.warn) console.log(`      ${r.out}`);
     if (!r.ok) {
       failed++;
       const lines = r.out.trimEnd().split("\n");
