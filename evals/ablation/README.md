@@ -1,0 +1,25 @@
+# The text ablation
+
+A blinded test of whether this repo's agent-facing text earns its context: the
+same model does the same finished task several times, each run with a different
+set of instruction text, and a grader that can't see which set scores the work.
+The design, the prune rule and the budget are pre-registered in
+[brief 78](../../corpus/briefs/todo/78-a-blinded-ablation-of-this-repos-agent-facing-text.md).
+Nothing here runs in `npm run check` except the harness's own unit tests:
+a run costs money.
+
+| File | What it does |
+|---|---|
+| `tasks.mjs` | The two replay tasks: how each base undoes the work and scrubs its traces, the brief's edits, the leak patterns, the reference solution |
+| `arms.mjs` | The arms and the text each one has |
+| `prepare.mjs` | Builds a task's base repo (one commit, leak-checked), a replicate per arm, and the reference tree |
+| `run.mjs` | Runs replicates, three at a time, each in its own mount namespace with this checkout hidden |
+| `probes/` | The hidden behaviour tests, one file per task |
+| `grade.mjs` | The automated 14 points and the blinded diff |
+| `judge.mjs` | The judged 6 points |
+| `audit.mjs` | What each run opened, used and saw, and anything that looks like a leak |
+| `report.mjs` | The scorecard and the prune rule |
+
+It needs root (for the mounts), the Node in `.nvmrc` on `ABLATION_NODE_BIN`,
+and `npm ci` in `house-style/` and `test/skill-code/`. Output goes wherever
+`--out` points; keep it out of the repo.
