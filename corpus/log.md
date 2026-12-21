@@ -770,3 +770,12 @@ cancelled at Ward. Filed wzd_auth's brief 15 (ward-auth 1.3.0: `authMessages`, `
 exported), switch briefs in almanac, orangery, shelfmark, brief-board, lantern, wicket, satchel, gazette, atrium and
 newspapper, and [76](briefs/todo/76-house-style-1-10-0-ships-the-fast-check.md) (house-style 1.10.0 ships
 `bin/check-fast.mjs`). Nothing was built.
+
+## [2026-12-21] grill | Ward 1.3.0's switches settled; Mercatus and the house-style rollout filed
+
+The owner asked for every brief written and the open calls grilled. Answers: satchel, atrium and newspapper move to
+the shared sign-in form, and each app's brief says which of Ward's three exports it takes; the Romanian apps show a
+quiet line for `cancelled`. Filed comercial-website 55 (Ward
+0.4.0 to 1.3.0) and the house-style 1.10.0 rollout, one brief per repo, with
+[77](briefs/todo/77-house-style-1-10-0-the-vendored-fast-check.md) here for the libraries repository. See
+[shared-libraries-2026-12-21.md](wiki/shared-libraries-2026-12-21.md). Nothing was built.

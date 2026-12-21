@@ -46,8 +46,11 @@ All settled. None is open.
   4. knip: a repo whose `entry` lists `scripts/*.{js,mjs,ts}` only to keep `check-fast.mjs` used can drop that
      line when the folder has nothing else.
   5. `npm run check`, then `npm run check:fast` with one file changed.
-- **No rollout briefs.** Twenty one-line switches cost more as briefs than the copies cost as files. The next
-  estate-wide house-style brief in each repo carries steps 2 and 3, as the 2026-12-12 security briefs carried 1.9.0.
+- **The rollout is one brief per repo**, filed with this one on the owner's word (2026-12-21): almanac 27, atrium 50,
+  brief-board 37, comercial-website 56, gazette 30, lantern 36, newspapper 36, orangery 09, satchel 23, shelfmark 37,
+  3D-sandbox 40, game-engine 71, imbatranim-apps 27, imbatranimOS 179, just-a-bot 30, wicket 32, wzd_auth 16,
+  gatehouse 22, and 77 here for the libraries repository. Each depends on this brief. Oriel, presentation-sites and
+  Lectern are left out: two have work in flight, and Lectern's fast check is its own.
 - **The docs follow:** `house-style/README.md`'s table gains the row, and the `check:fast` lines in the README,
   `skills/house-style/SKILL.md` and `skills/house-style/references/adoption.md` name the vendored script.
 
@@ -86,5 +89,5 @@ All settled. None is open.
 
 ## Owner decisions
 
-- Asked 2026-12-21 (owner): see if shared code can become libraries. The tool and its rollout through the next
-  sync are this corpus's technical calls; no user sees a change.
+- Asked 2026-12-21 (owner): see if shared code can become libraries; then "write all the briefs", so the rollout
+  is filed now rather than left to the next sync. No user sees a change.
