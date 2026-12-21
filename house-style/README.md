@@ -29,6 +29,7 @@ here.
 | `bin/conventions.mjs` | What the two checkers share: reading `conventions.json`, walking the roots, the report |
 | `conventions.schema.json` | The JSON Schema of `conventions.json`, for editors |
 | `bin/check.mjs` | The one-pass gate runner: every step of `npm run check` runs, with a log to read |
+| `bin/check-fast.mjs` | The ESLint half of `check:fast`: the changed and untracked JS and TS files, from the repo root or a folder inside it |
 | `bin/sync.mjs` | The sync, run as `npm run house-style:sync` |
 | `CHANGELOG.md` | The upgrade notes |
 | `LICENSE` | MIT |
@@ -279,7 +280,8 @@ and its paths are from the repo root wherever it sits.
    The preset sets no `entry` of its own: knip drops a preset's top-level
    `entry` as soon as the repo sets `workspaces`, and a repo that sets its own
    `entry` replaces it anyway. So the repo lists `scripts/*.{js,mjs,ts}` itself
-   (as above), or `scripts/check-fast.mjs` is reported as an unused file.
+   (as above), or a repo's own `scripts/check-fast.mjs` is reported as an unused file. A repo that calls the vendored
+   `bin/check-fast.mjs` has no such file, so it needs no line for it.
    In a root without `"type": "module"`, knip reads `knip.config.js` and
    ignores `.cjs` and `.mjs` (ESLint and Prettier configs can be `.mjs` there).
    The `.js` file may be either form; the CommonJS one, checked with knip

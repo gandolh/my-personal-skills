@@ -476,7 +476,7 @@ Traps the repo briefs hit:
 ```json
 "check": "node vendor/house-style/bin/check.mjs typecheck lint format:check check:conventions test",
 "format:check": "prettier --check . --cache --cache-location node_modules/.cache/prettier-check/.prettier-cache",
-"check:fast": "npm run typecheck && node scripts/check-fast.mjs",
+"check:fast": "npm run typecheck && node vendor/house-style/bin/check-fast.mjs",
 "check:conventions": "knip && depcruise server/src web/src shared/src --cache node_modules/.cache/dependency-cruiser && node vendor/house-style/bin/check-base-ui.mjs --warn-only && node vendor/house-style/bin/check-structure.mjs --warn-only"
 ```
 
@@ -514,7 +514,7 @@ runs it (atrium).
   isn't a workspace (a docs site with its own lockfile) goes in `ignore`. The
   preset can't carry the `scripts/` entry itself (knip drops a preset's
   top-level `entry` once `workspaces` is set), so every repo lists it, or
-  `scripts/check-fast.mjs` is reported as unused.
+  a repo with its own `scripts/check-fast.mjs` is reported as unused.
 
   In a root without `"type": "module"`, knip reads `knip.config.js` and
   ignores `.cjs` (it reported `knip.config.cjs` as an unused file and left its
@@ -628,21 +628,12 @@ runs it (atrium).
   with its `"stylesheet": "styles.css"`). A
   malformed `conventions.json` fails the run even with `--warn-only`.
 
-`scripts/check-fast.mjs` lints the files changed against `HEAD` and the
-untracked ones, and nothing else. `git diff --name-only --relative HEAD` makes
-a project in a subfolder see its own paths, and `git ls-files --others
---exclude-standard` is already relative:
-
-```js
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
-const files = [...new Set([...git("diff", "--name-only", "--relative", "HEAD"), ...git("ls-files", "--others", "--exclude-standard")])]
-  .filter((file) => /\.[cm]?[jt]sx?$/.test(file) && existsSync(file));
-if (files.length === 0) process.exit(0);
-const run = spawnSync("npx", ["eslint", "--no-warn-ignored", ...files], { stdio: "inherit", shell: process.platform === "win32" });
-process.exit(run.status ?? 1);
-```
+`vendor/house-style/bin/check-fast.mjs` (since 1.10.0) lints the files changed against `HEAD` and the
+untracked ones, and nothing else. It uses `git diff --name-only --relative HEAD`, so a project in a subfolder sees its
+own paths, and `git ls-files --others --exclude-standard`, which is already relative. It keeps the `.js`, `.jsx`,
+`.ts`, `.tsx` files and their `c`/`m` variants that still exist, exits 0 when there are none, and otherwise runs
+`npx eslint --no-warn-ignored <files>` and exits with its code. A repo whose fast check does more (imbatranimOS,
+presentation-sites, Lectern) keeps a `scripts/check-fast.mjs` of its own.
 
 - After a sync the changed files include `vendor/house-style/`. ESLint skips
   them, because the house config ignores `vendor/` and the copy's own
