@@ -768,7 +768,7 @@ copies and re-checked the "Later" rows. Contrast moves from Later to No: five sc
 owner answered the Ward question: one set of sign-in words for every app, and "Sign-in cancelled." for a sign-in
 cancelled at Ward. Filed wzd_auth's brief 15 (ward-auth 1.3.0: `authMessages`, `useSignInForm`, `sameOrigin`
 exported), switch briefs in almanac, orangery, shelfmark, brief-board, lantern, wicket, satchel, gazette, atrium and
-newspapper, and [76](briefs/todo/76-house-style-1-10-0-ships-the-fast-check.md) (house-style 1.10.0 ships
+newspapper, and [76](briefs/done/76-house-style-1-10-0-ships-the-fast-check.md) (house-style 1.10.0 ships
 `bin/check-fast.mjs`). Nothing was built.
 
 ## [2026-12-21] grill | Ward 1.3.0's switches settled; Mercatus and the house-style rollout filed
@@ -779,3 +779,7 @@ quiet line for `cancelled`. Filed comercial-website 55 (Ward
 0.4.0 to 1.3.0) and the house-style 1.10.0 rollout, one brief per repo, with
 [77](briefs/todo/77-house-style-1-10-0-the-vendored-fast-check.md) here for the libraries repository. See
 [shared-libraries-2026-12-21.md](wiki/shared-libraries-2026-12-21.md). Nothing was built.
+
+## [2026-12-21] done | Brief 76 - house-style 1.10.0 ships the fast check
+
+`house-style/bin/check-fast.mjs` (the `--relative` form), its four tests, the 1.10.0 changelog with the five switch steps and the docs lines; plugin v0.96.0, tag `house-style-v1.10.0`. Verified by `npm test` in `house-style/` (276 pass) and the corpus lint. See [the brief](briefs/done/76-house-style-1-10-0-ships-the-fast-check.md).

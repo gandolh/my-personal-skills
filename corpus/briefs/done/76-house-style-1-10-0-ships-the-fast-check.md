@@ -91,3 +91,13 @@ All settled. None is open.
 
 - Asked 2026-12-21 (owner): see if shared code can become libraries; then "write all the briefs", so the rollout
   is filed now rather than left to the next sync. No user sees a change.
+
+## Outcome (2026-12-21)
+
+Built in `8cfc8f9`: `house-style/bin/check-fast.mjs` (the `--relative` form, copied as it was), four tests in
+`test/check-fast.test.mjs` (changed + untracked code files, nothing for a deleted file or a `.md`; exit 0 with no ESLint
+start; ESLint's exit code passed on; a run from a sub-folder), version 1.10.0 with the changelog's five switch steps, the
+README row, the skill's and adoption reference's `check:fast` lines, plugin v0.96.0, tag `house-style-v1.10.0` (local).
+One addition the brief didn't list: `bin/sync.mjs` gained a description line for the new file, because `sync.test.mjs`
+requires one for every shipped file. Tests 272 before, 276 after. The adoption reference no longer carries the script's
+source, only what it does.

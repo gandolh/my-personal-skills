@@ -125,5 +125,5 @@ with a corpus, and the libraries repository's in this corpus (77). Oriel, presen
 | 15 | wzd_auth | ward-auth 1.3.0: `authMessages`, `useSignInForm`, `sameOrigin` exported |
 | 26, 08, 36, 36, 35, 31, 22, 29, 49, 35 | almanac, orangery, shelfmark, brief-board, lantern, wicket, satchel, gazette, atrium, newspapper | each app on 1.3.0, as the table above says |
 | 55 | comercial-website | Mercatus on ward-auth 1.3.0, with its Romanian `cancelled` line |
-| [76](../briefs/todo/76-house-style-1-10-0-ships-the-fast-check.md) | my-personal-skills | house-style 1.10.0, `bin/check-fast.mjs` |
+| [76](../briefs/done/76-house-style-1-10-0-ships-the-fast-check.md) | my-personal-skills | house-style 1.10.0, `bin/check-fast.mjs` |
 | 27, 50, 37, 56, 30, 36, 36, 09, 23, 37, 40, 71, 27, 179, 30, 32, 16, 22, [77](../briefs/todo/77-house-style-1-10-0-the-vendored-fast-check.md) | almanac, atrium, brief-board, comercial-website, gazette, lantern, newspapper, orangery, satchel, shelfmark, 3D-sandbox, game-engine, imbatranim-apps, imbatranimOS, just-a-bot, wicket, wzd_auth, gatehouse, libraries | each repo on house-style 1.10.0's check and fast check |
