@@ -85,7 +85,7 @@ All settled. None is open.
 
 ## Owner steps
 
-- None: the harness ships with each repo's next sync.
+- None: each repo takes it through its own switch brief, and nothing deploys.
 
 ## Owner decisions
 
