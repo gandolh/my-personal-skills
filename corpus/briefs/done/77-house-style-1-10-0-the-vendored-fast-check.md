@@ -65,3 +65,10 @@ All settled. None is open.
 ## Owner decisions
 
 - 2026-12-21, owner: write all the briefs. A brief per repo replaces the plan to let the next sweep carry the switch.
+
+## Outcome
+
+2026-12-21: libraries synced to house-style 1.10.0 (`house-style-v1.10.0`), `check:fast` now runs the typecheck then
+`node vendor/house-style/bin/check-fast.mjs`, and `scripts/check-fast.mjs` is deleted. No other file named it, so
+knip's `entry` and the depcruise `scripts` path stay (`scripts/` keeps five files). Libraries commit `fbd973c`.
+`npm run check` exit 0, all five steps ok; `npm run check:fast` with one changed file exit 0, change undone.

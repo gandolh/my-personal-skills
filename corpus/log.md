@@ -777,9 +777,13 @@ The owner asked for every brief written and the open calls grilled. Answers: sat
 the shared sign-in form, and each app's brief says which of Ward's three exports it takes; the Romanian apps show a
 quiet line for `cancelled`. Filed comercial-website 55 (Ward
 0.4.0 to 1.3.0) and the house-style 1.10.0 rollout, one brief per repo, with
-[77](briefs/todo/77-house-style-1-10-0-the-vendored-fast-check.md) here for the libraries repository. See
+[77](briefs/done/77-house-style-1-10-0-the-vendored-fast-check.md) here for the libraries repository. See
 [shared-libraries-2026-12-21.md](wiki/shared-libraries-2026-12-21.md). Nothing was built.
 
 ## [2026-12-21] done | Brief 76 - house-style 1.10.0 ships the fast check
 
 `house-style/bin/check-fast.mjs` (the `--relative` form), its four tests, the 1.10.0 changelog with the five switch steps and the docs lines; plugin v0.96.0, tag `house-style-v1.10.0`. Verified by `npm test` in `house-style/` (276 pass) and the corpus lint. See [the brief](briefs/done/76-house-style-1-10-0-ships-the-fast-check.md).
+
+## [2026-12-21] done | Brief 77 - house-style 1.10.0, the vendored fast check
+
+libraries synced to house-style 1.10.0; `check:fast` calls `vendor/house-style/bin/check-fast.mjs` and its own `scripts/check-fast.mjs` is deleted (libraries commit `fbd973c`). `npm run check` and a one-file `npm run check:fast` pass. See [the brief](briefs/done/77-house-style-1-10-0-the-vendored-fast-check.md).
