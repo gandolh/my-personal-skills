@@ -14,9 +14,11 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 const wiki = (summary, updated = "2026-12-01") => `---\nsummary: ${summary}\nupdated: ${updated}\n---\n\n# Page\n`;
 const BASE = {
   ".claude-plugin/plugin.json": JSON.stringify({ name: "personal-skills", version: "1.0.0" }),
-  "README.md": "# Lib\n\n**Status:** Personal library. Version 1.0.0, 1 skills.\n",
+  "README.md": "# Lib\n\n**Status:** Personal library. Version 1.0.0, 2 skills.\n",
   "skills/alpha/SKILL.md": "---\nname: alpha\ndescription: Does alpha.\n---\n\n# Alpha\n\nSee [the guide](references/guide.md) and `references/guide.md`.\n",
   "skills/alpha/references/guide.md": "# Guide\n",
+  "skills/upstream/SKILL.md": "---\nname: upstream\ndescription: Vendored.\n---\n\n# Upstream\n",
+  "ATTRIBUTION.md": "# Attribution\n\n## Vendored, with upstream pins\n\n| Skill(s) | Upstream |\n|---|---|\n| `upstream` | x |\n\n## Influences\n",
   "house-style/package.json": JSON.stringify({ name: "house-style", version: "1.0.0", files: ["bin/", "eslint.config.js", "CHANGELOG.md"] }),
   "house-style/CHANGELOG.md": "# Changelog\n\n## 1.0.0 (2026-12-01)\n\nFirst.\n",
   "house-style/bin/check.mjs": "export {};\n",
@@ -186,7 +188,7 @@ describe("check-repo", () => {
       const dir = repo({
         ...BASE,
         "skills/beta/SKILL.md": "---\nname: beta\ndescription: b\n---\n\nThe alpha skill's `references/guide.md`.\n\n```md\n[x](nowhere.md)\n```\n",
-        "README.md": "# Lib\n\n**Status:** Personal library. Version 1.0.0, 2 skills.\n",
+        "README.md": "# Lib\n\n**Status:** Personal library. Version 1.0.0, 3 skills.\n",
       });
       assert.deepEqual(problems(run(dir)), []);
     });
@@ -195,8 +197,8 @@ describe("check-repo", () => {
   describe("drift", () => {
     it("fails a wrong skill count, a wrong eval count and an unindexed docs page", () => {
       const dir = repo();
-      put(dir, "README.md", "# Lib\n\n**Status:** Personal library. Version 1.0.0, 2 skills.\n");
-      fails(dir, /Status line says 2 skills; skills\/ has 1/);
+      put(dir, "README.md", "# Lib\n\n**Status:** Personal library. Version 1.0.0, 3 skills.\n");
+      fails(dir, /Status line says 3 skills; skills\/ has 2/);
       const ev = repo();
       put(ev, "evals/numbering/cases.json", JSON.stringify({ cases: [{ id: "a" }] }));
       fails(ev, /numbering row says 2 cases; .* has 1/);
@@ -204,6 +206,21 @@ describe("check-repo", () => {
       put(docs, "docs/extra.md", "# Extra\n");
       fails(docs, /docs\/extra\.md is not in the index table/);
     });
+  });
+
+  it("fails a vendored file edited without ATTRIBUTION.md, and passes with it", () => {
+    const dir = repo();
+    put(dir, "skills/upstream/SKILL.md", BASE["skills/upstream/SKILL.md"] + "A local line.\n");
+    put(dir, ".claude-plugin/plugin.json", JSON.stringify({ name: "personal-skills", version: "1.0.1" }));
+    fails(dir, /vendored: skills\/upstream\/SKILL\.md: vendored, and changed without ATTRIBUTION\.md/);
+    put(dir, "ATTRIBUTION.md", BASE["ATTRIBUTION.md"] + "\nLocal line in upstream/SKILL.md: why.\n");
+    assert.deepEqual(problems(run(dir)), []);
+  });
+
+  it("fails a CI workflow", () => {
+    const dir = repo();
+    put(dir, ".github/workflows/ci.yml", "on: push\n");
+    fails(dir, /policy: \.github\/workflows\/: this repo has no CI/);
   });
 
   it("the CLI exits 1 with FAIL lines, and 2 on a bad --base", () => {

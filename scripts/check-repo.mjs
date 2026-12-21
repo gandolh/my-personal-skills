@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { denyPatterns } from "./verify-brief.mjs";
-import { inventory } from "./inventory-text.mjs";
+import { inventory, vendoredPrefixes } from "./inventory-text.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BRIEF_FOLDERS = ["todo", "blocked", "done", "superseded"];
@@ -312,6 +312,28 @@ export function checkDrift(root) {
   return out;
 }
 
+// 6. A vendored file changes only with its record in ATTRIBUTION.md (a pin move or a local line).
+export function checkVendored(root, changed) {
+  if (!exists(root, "ATTRIBUTION.md") || changed.includes("ATTRIBUTION.md")) return [];
+  const prefixes = vendoredPrefixes(read(root, "ATTRIBUTION.md"));
+  const hit = changed.filter((f) => prefixes.some((p) => f.startsWith(p)));
+  if (!hit.length) return [];
+  return [
+    `${hit[0]}${hit.length > 1 ? ` and ${hit.length - 1} more` : ""}: vendored, and changed without ATTRIBUTION.md. ` +
+      `Move the pin with the procedure in docs/vendoring.md, or record each edited line under the source's note.`,
+  ];
+}
+
+// 7. The owner's hard rules that a file can show.
+export function checkPolicy(root) {
+  const dir = join(root, ".github", "workflows");
+  if (!existsSync(dir) || !readdirSync(dir).length) return [];
+  return [
+    ".github/workflows/: this repo has no CI, by the owner's rule: no GitHub Actions, runners or other GitHub automation. " +
+      "Run npm run check locally; the plugin's Stop hook runs check:fast.",
+  ];
+}
+
 function walk(dir, from) {
   const out = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -337,6 +359,8 @@ export function checkRepo(root, { base: explicit, env = process.env, today } = {
     ["hygiene", checkHygiene(root, base, changed, env)],
     ["links", checkLinks(root)],
     ["drift", checkDrift(root)],
+    ["vendored", checkVendored(root, changed)],
+    ["policy", checkPolicy(root)],
   ];
   return { code: sections.some(([, p]) => p.length) ? 1 : 0, base, sections };
 }

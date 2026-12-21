@@ -11,6 +11,7 @@ const NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_NAME = 64;
 const MAX_DESC = 1024;
 const MAX_LISTING = 1536;
+const MAX_LINES = 300;
 const PORTABLE_KEYS = new Set(['name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools']);
 
 const len = (s) => [...s].length;
@@ -121,6 +122,8 @@ for (const dir of dirs) {
     const listing = len(desc) + len((keys.get('when_to_use') ?? '').trim());
     if (listing > MAX_LISTING) problems.push(`description + when_to_use is ${listing} characters, Claude Code truncates at ${MAX_LISTING}`);
   }
+  const lineCount = readFileSync(join(skillsDir, dir, 'SKILL.md'), 'utf8').split('\n').length;
+  if (lineCount > MAX_LINES) problems.push(`SKILL.md is ${lineCount} lines, the limit is ${MAX_LINES}: move templates, commands and examples into references/ and link them from the step that needs them`);
   const extra = [...keys.keys()].filter((k) => !PORTABLE_KEYS.has(k));
   if (extra.length) notes.push(`Claude Code only keys (claude.ai uploads reject them): ${extra.join(', ')}`);
 

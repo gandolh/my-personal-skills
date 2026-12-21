@@ -1,11 +1,9 @@
 # triggering
 
-Measures whether the right skill loads for each of the 14 prompts in
-`evals/scenarios/`. Each case passes when a `Skill` call
-names an accepted skill (a front door may route, so an implicit capture prompt
-accepts `orchestrate` or `corpus-flow`). The `plan-split-dispatch` adversarial case
-also requires no `Agent` call. The `grill-me` adversarial scenario is left out: it
-needs a grilling session already running.
+Measures whether the right skill loads for each prompt in `evals/scenarios/`
+(`cases.json` says which skills each accepts and why grill-me's adversarial
+scenario is left out). What passes is `gradeTrigger` in
+[../lib/graders.mjs](../lib/graders.mjs).
 
 Read the pass rate per skill and per level. A skill that passes explicit and fails
 implicit has a description problem.
