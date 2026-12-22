@@ -159,3 +159,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-22: brief 91 done, v0.100.2: a builder reads its agent, `~/.claude/brief-run.md` and a short prompt, and nothing else. Owner steps: the plugin update to 0.100.2 and `node scripts/install-agents.mjs`.
 - 2026-12-22: brief 82 done: push 1.1.0 in the libraries repository ([the outcome](../briefs/done/82-push-1-1-0-turns-notifications-on-and-off.md)). Next are the three apps' own tasks. Brief 99's note was seen by live builders, but no long brief has been stopped by it yet.
 - 2026-12-22: still in `todo/`: 81 waits for brief-board 42; 92, 93 and 97 wait for the paid "before" run of brief 89.
+- 2026-12-22: brief 97 done, v0.100.3: `diagnose` loads on a fault told in plain words, in 6 of 6 fresh sessions ([the outcome](../briefs/done/97-diagnose-hears-a-fault-in-plain-words.md)).

@@ -230,3 +230,5 @@ v0.100.0 builds 18 briefs from the transcript review and the stocktake (83 to 90
 v0.100.1 edits the descriptions of the vendored `hallmark` and `impeccable` (2026-12-22, the owner's yes). Each now says which jobs belong to the other and to `design-pipeline`, and `impeccable`'s is 726 characters, from 895. `ATTRIBUTION.md` records both lines.
 
 v0.100.2 closes brief 91 (2026-12-22): `brief-builder` takes the last three rules from the two files that used to travel with every run. The corpus lint passes before the closeout commit, a check that lands in the background is waited for, and a step only the owner can take is named and handed back. What is true on one machine only lives in `~/.claude/brief-run.md`, which the agent reads when it is there.
+
+v0.100.3 closes brief 97 (2026-12-22): `diagnose` hears a fault told in plain words. Its description carries "it stopped by itself", "it doesn't show up", "what can be the issue", "can you check what happened" and "connection refused", and is 572 characters, from 576.

@@ -43,6 +43,29 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `diagnose` loads in at least 4 of the 6 sessions. If not, say what loaded instead and leave the brief open.
-- [ ] A fresh session asked "add a search box to the list" doesn't load it.
-- [ ] The description is no longer than before. `npm run check` exits 0.
+- [x] `diagnose` loads in at least 4 of the 6 sessions. If not, say what loaded instead and leave the brief open.
+- [x] A fresh session asked "add a search box to the list" doesn't load it.
+- [x] The description is no longer than before. `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+The description has the five new phrases and lost the three the brief names. It is 572 characters, from 576 (`measure.mjs`).
+To pay for the phrases, the first sentence and two later ones are worded shorter. The "Not for" clauses and the body are as
+they were. Released as v0.100.3, in the commit ending `(brief 97)`.
+
+Seven fresh sessions with `claude -p` and `--plugin-dir` on the checkout, Opus 5.6, `--max-turns 3`, in a scratch app
+whose list drops the newest item, about $1.13 in all:
+
+| Prompt | `diagnose` loaded | Before (0.99.0) |
+|---|---|---|
+| `fault-missing` | 3 of 3 | 0 of 3 |
+| `fault-stopped` | 3 of 3 | 3 of 3 |
+| "add a search box to the list" | 0 of 1 | not run |
+
+The three `fault-stopped` sessions ended on the turn limit, after the skill had loaded. The scratch app has no server log,
+so these sessions show what loads and nothing about how the skill then works.
+
+A first set of seven sessions, on a wording with a colon in it, gave the same results. `check-skills` refuses an unquoted
+colon, so the sentence changed and all seven ran again. The table is the second set.
+
+`npm run check` exits 0. No `claude plugin eval` was run.

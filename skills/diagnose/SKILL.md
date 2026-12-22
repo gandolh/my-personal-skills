@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Debug a bug or a flaky failure by building a fast, deterministic pass/fail loop first, then testing one hypothesis at a time, then fixing and keeping the loop as a regression test. Use when the user says "debug this", "diagnose", "it's broken", "this test fails sometimes", "why does this fail", "find the root cause", "it works on my machine", "the site is down" or reports an error, a wrong result or a regression. Stops and asks when no loop can be built. Not for a failing chunk inside a plan-split-dispatch run (its bounded fix loop covers that) and not for new features.
+description: Debug a bug or flaky failure. Deterministic pass/fail loop first, one hypothesis at a time, then fix and regression test. Use when the user says "debug this", "it's broken", "can you check what happened", "it stopped by itself", "it doesn't show up", "what can be the issue", "connection refused", "find the root cause", "it works on my machine", "the site is down" or reports an error, wrong result or regression. Stops and asks if no loop can be built. Not for a failing chunk inside a plan-split-dispatch run (its bounded fix loop covers that) and not for new features.
 ---
 
 # Diagnose: the feedback loop is the skill

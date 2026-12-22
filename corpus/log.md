@@ -864,7 +864,7 @@ built.
   write a file that Claude Code refuses.
 - [Task 96](briefs/done/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
   `rm` inside a container for the removal of the container.
-- [Task 97](briefs/todo/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
+- [Task 97](briefs/done/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
   loaded for a person in two months.
 - [Task 98](briefs/done/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
   hand.
@@ -1033,3 +1033,8 @@ The "before" for briefs 92, 93 and 97, on the commit of brief 89: people's own w
 "wrap it up" and "it doesn't show up in the list". `orchestrate` loads only when it is named ([todo](todos/orchestrate-does-not-load-by-itself.md)). Four cases
 can't pass as written, which is brief 106. All 21 cases cost $9.69, and one session to check a typed command $0.28. The first
 part went $0.87 over the $5 cap, and the owner lifted the cap for the rest. The rows are in [the evals page](wiki/evals.md).
+
+## [2026-12-22] done | Brief 97 — `diagnose` hears a fault in plain words
+
+Its description carries the words people use for a fault, v0.100.3. In fresh sessions it loaded in 6 of 6 on the two fault
+prompts and not on a feature request. See [the brief](briefs/done/97-diagnose-hears-a-fault-in-plain-words.md).
