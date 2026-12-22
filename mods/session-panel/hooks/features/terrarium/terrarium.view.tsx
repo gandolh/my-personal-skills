@@ -5,18 +5,19 @@ import { cellSize, isWindowBlurred, sessionStatus } from "../../common/session";
 import type { PaneView } from "../../pane/pane.service";
 import { settings } from "../../settings";
 import type { Kit } from "../../ui/components";
+import { foldMark } from "../../ui/components";
 import { flatten } from "../agents/agent-tree";
 import { loadAgentTree } from "../agents/agents.service";
 import { readUses } from "../capture/capture.service";
 import { castOf } from "./cast";
 import type { SceneWish } from "./show";
 import { canShowPictures, playOn, stopPlaying, viewScene } from "./show";
+import { pressFold } from "./terrarium.actions";
+import { isSceneFolded } from "./terrarium.service";
 import type { Member } from "./world/actors";
 import { SCENE_ROWS } from "./world/tank";
 
 const MIN_COLUMNS = 40;
-
-const MIN_ROWS = 30;
 
 const CAPTION_MARGIN = 2;
 
@@ -30,9 +31,13 @@ export async function drawTerrarium(
   isWanted: boolean,
 ): Promise<RenderElement | null> {
   const { kit, now, requestId } = view;
-  if (!isWanted || !hasRoom(view)) {
+  if (!isWanted || !hasRoom(kit)) {
     stopPlaying();
     return null;
+  }
+  if (await isSceneFolded($)) {
+    stopPlaying();
+    return foldedScene($, kit);
   }
   const members = castOf(
     {
@@ -44,7 +49,7 @@ export async function drawTerrarium(
     kit.bodyColumns,
   );
   if (!canShowPictures()) {
-    return blockScene(kit, now, members);
+    return framedScene($, kit, blockScene(kit, now, members));
   }
   const scene = pictureScene(kit, {
     members,
@@ -54,12 +59,41 @@ export async function drawTerrarium(
     isAway: await isWindowBlurred($),
   });
   playOn($, requestId);
-  return scene;
+  return framedScene($, kit, scene);
 }
 
-function hasRoom({ kit }: PaneView): boolean {
-  const isLarge = kit.bodyColumns >= MIN_COLUMNS && kit.bodyRows >= MIN_ROWS;
-  return settings().isTerrariumOn && kit.isTerminal && isLarge;
+function hasRoom(kit: Kit): boolean {
+  return settings().isTerrariumOn && kit.isTerminal && kit.bodyColumns >= MIN_COLUMNS;
+}
+
+function foldedScene($: EngineInterface, kit: Kit): RenderElement {
+  const { Button, Text } = kit.els;
+  return (
+    <Button key="scene:fold" plain onPress={pressFold($)}>
+      <Text dimColor>{`${foldMark(true)} Terrarium`}</Text>
+    </Button>
+  );
+}
+
+/** The scene with its fold button in the top right corner, where it takes no row of its own. */
+function framedScene($: EngineInterface, kit: Kit, scene: RenderElement | null): RenderElement | null {
+  if (scene === null) {
+    return null;
+  }
+  const { Box, Button, Text } = kit.els;
+  const mark = ` ${foldMark(false)} `;
+  return (
+    <Box width={kit.bodyColumns} height={SCENE_ROWS} flexShrink={0}>
+      {scene}
+      <Box position="absolute" top={0} left={kit.bodyColumns - mark.length}>
+        <Button key="scene:fold" plain onPress={pressFold($)}>
+          <Text color={CAPTION_INK} backgroundColor={CAPTION_PAPER}>
+            {mark}
+          </Text>
+        </Button>
+      </Box>
+    </Box>
+  );
 }
 
 function pictureScene(kit: Kit, wish: SceneWish): RenderElement | null {

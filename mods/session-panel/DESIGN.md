@@ -134,6 +134,8 @@ How it is painted is in [docs/architecture.md](docs/architecture.md#the-terrariu
 
 The stumps stand in two rows, one behind the other. One drops in when a worker needs it, and goes when nobody sits there. The ground stays darker than every tint, so a green agent shows on the moss. The terrarium uses its own fixed colors, because it is a picture: the rule against raw colors is for the rest of the pane. A frame is drawn only when a cell changed.
 
+It shows at every height, because a scene that leaves by itself reads as broken: the person decides when the lists need its 12 rows. `▾` lies on the picture in its top right corner, so it takes no row, and leaves one dim `▸ Terrarium` when it is folded. The name is there because a lone `▸` says nothing.
+
 Network keeps its three views (activity, writes, diff), as tabs under the main ones. Writes shows each write under its host, and a write a hook or the person denied with `⊘`. Its summary line colors the writes count only when there is one, and counts denied calls apart from the reads it hides. Pressing a write opens the diff of a read whose path holds the write's path, sits under it, or names an action on the same thing: `POST …/merge_requests/5/approve` opens `GET …/merge_requests/5/approvals`. The diff then lists only the writes to that path. A write sent in the same command before the read counts between the two answers. An aws call pairs by the resource it names: a bucket, table, queue, parameter, log group, service or metric. The pair buttons in the terminal stop at the newest and the oldest pair; elsewhere the pair picker lists the newest 64 pairs, the most a `Select` takes. A diff needs two kept answers from one endpoint, from calls the pane still lists. A failed call, a secret read and a call run in the background keep none, and the empty diff says so. A JSON answer cut at 64 KB is laid out one field per line. The other answer of its pair is laid out the same way, so the two still diff field by field. A call keeps 300 characters of its target and of its endpoint. A cut target ends in `…`, so its row name shows the cut, and a cut endpoint ends in a hash of the whole. A long URL or a command body sent as an argument then cannot push the calls past the CLI's state limit. Whether a call keeps its answer is decided on the whole target, before the cut.
 
 ## Elevation & Depth
@@ -142,7 +144,7 @@ Flat, with two exceptions: outside the terminal an agent has a round border, and
 
 ## Shapes
 
-One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group. `×n` is a repeat count.
+One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group, or the terrarium. `×n` is a repeat count.
 
 ## Components
 
@@ -161,7 +163,7 @@ Keys of pressable elements, which tests find them by:
 
 - `tab:<name>` and `net:<name>` for `Choice` tabs.
 - `question:<number>` for an open question.
-- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium.
+- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium and `scene:fold` for the button that folds it.
 - The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent` and `agent:children` in an agent's details.
 - `file:<path>` for a row of the Files tab, and `preview:close`, `preview:previous` and `preview:next`.
 - `row:<endpoint>` and `write:<id>` for a network row in the terminal; `diff:newer`, `diff:older`, `diff:raw`.

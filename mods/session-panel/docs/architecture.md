@@ -92,7 +92,7 @@ Measured as the share of one core, against a session without the mod: nothing at
 
 - `redrawPane` draws only the pane. `$.ui.invalidate("ui.render")` would draw every message again.
 - The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.
-- The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, and while another file or tab needs its room.
+- The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, while it is folded, and while an open file needs its room.
 - The two message hooks match on the text first, so a short message never reaches the mod.
 - The Preview tab holds one file in memory, never in the session's state.
 

@@ -34,7 +34,9 @@ Each character is a conversation. The terracotta one is the main conversation, a
 - The light follows the clock: a butterfly by day, fireflies from six in the evening.
 - Point at a character to read its name. Click it to open its agent.
 
-The terrarium rests to save the processor: when nobody has worked for a minute, and while the terminal window is not focused. A click on a character, or new work, wakes it. It also stands still when the system asks for less motion. It needs a pane of at least 40 columns and 30 rows, in the terminal.
+The terrarium rests to save the processor: when nobody has worked for a minute, and while the terminal window is not focused. A click on a character, or new work, wakes it. It also stands still when the system asks for less motion. It needs a pane of at least 40 columns, in the terminal.
+
+Press `▾` in its corner to fold it to one row, and `▸ Terrarium` to open it again. A new session starts the way you left it last; the sessions already open keep theirs.
 
 ### Real pictures in Rex
 
@@ -79,7 +81,7 @@ Change them with `/plugin`, on the mod's own page:
 | ---------------- | ------- | --------------------------------------------------------------- |
 | Readable replies | on      | The section above                                               |
 | Reply width      | 90      | The longest line of text in a reply, in characters. 60 at least |
-| Terrarium        | on      | The scene under the tabs                                        |
+| Terrarium        | on      | The scene under the tabs. Off leaves out its folded row too     |
 
 ## Use
 

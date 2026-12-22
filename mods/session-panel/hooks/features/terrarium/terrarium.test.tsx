@@ -112,6 +112,16 @@ async function startPane($: Engine, on: On, agents = [listed("a1")]) {
   return { ui: await $.ui.mount(PANE), clock };
 }
 
+/** The mod's own file on disk, which every session of the computer shares. */
+function sharedStore(on: On, kept: Record<string, unknown> = {}): Record<string, unknown> {
+  on("store.get", (_$, e) => ({ value: kept[e.key] }));
+  on("store.set", (_$, e) => {
+    kept[e.key] = e.value;
+    return { value: undefined };
+  });
+  return kept;
+}
+
 function cellOf(id: string): { x: number; y: number } {
   const members = [member("main"), member(id, { mood: "work" })];
   const world = createWorld(WIDTH, members, false);
@@ -444,14 +454,47 @@ test("scene: the same look is the same frame, so an unchanged one is never drawn
   }
 });
 
-test("scene: a pane that is too narrow or too short leaves it out", async ($, on) => {
+test("scene: a pane that is too narrow leaves it out", async ($, on) => {
   mock.clock(on, { now: NOW });
-  for (const props of [
-    { ...PANE.props, bodyColumns: 39 },
-    { ...PANE.props, scroll: { offset: 0, bodyRows: 29 } },
-  ]) {
-    const ui = await $.ui.mount({ ...PANE, props });
-    expect(await ui.find({ key: "scene" })).toBeUndefined();
-    await ui.unmount();
-  }
+  const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: 39 } });
+  expect(await ui.find({ key: "scene:fold" })).toBeUndefined();
+  await ui.unmount();
+});
+
+test("scene: a short pane shows it too", async ($, on) => {
+  mock.clock(on, { now: NOW });
+  const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, scroll: { offset: 0, bodyRows: 12 } } });
+  expect(await ui.find({ key: "scene-over" })).toBeDefined();
+  await ui.unmount();
+});
+
+test("scene: its button folds it to one row, where nothing plays, and opens it again", async ($, on) => {
+  const sent: string[] = [];
+  on("ui.blit", (_$, e) => {
+    sent.push(e.key);
+    return { value: {} };
+  });
+  sharedStore(on);
+  const { ui, clock } = await startPane($, on);
+  await ui.press({ key: "scene:fold" });
+  expect(await ui.find({ key: "scene-over" })).toBeUndefined();
+  expect(await ui.find({ type: "Text", text: /▸ Terrarium/ })).toBeDefined();
+  sent.length = 0;
+  await clock.advance(10_000);
+  expect(sent).toEqual([]);
+  await ui.press({ key: "scene:fold" });
+  expect(await ui.find({ key: "scene-over" })).toBeDefined();
+  await clock.advance(3000);
+  expect(sent.length).toBeGreaterThan(0);
+  await ui.unmount();
+});
+
+test("scene: a new session starts with the size chosen last", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const kept = sharedStore(on, { sceneSize: "folded" });
+  const { ui } = await startPane($, on);
+  expect(await ui.find({ type: "Text", text: /▸ Terrarium/ })).toBeDefined();
+  await ui.press({ key: "scene:fold" });
+  expect(kept["sceneSize"]).toBe("open");
+  await ui.unmount();
 });

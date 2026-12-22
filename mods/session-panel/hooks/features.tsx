@@ -25,6 +25,7 @@ import { drawQuota } from "./features/quota/quota.view";
 import { registerReplies } from "./features/replies/replies.controller";
 import { forgetShow } from "./features/terrarium/show";
 import { registerTerrarium } from "./features/terrarium/terrarium.controller";
+import { restoreScene } from "./features/terrarium/terrarium.service";
 import { drawTerrarium } from "./features/terrarium/terrarium.view";
 
 /**
@@ -62,6 +63,7 @@ export async function startFeatures($: EngineInterface, isTerminal: boolean): Pr
   forgetShow();
   await offerNetworkCommand($);
   await offerQuestions($).catch(() => undefined);
+  await restoreScene($).catch(() => undefined);
   if (isTerminal) {
     hearCtrlClicks($);
   }

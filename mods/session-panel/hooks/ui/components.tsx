@@ -346,7 +346,7 @@ function sectionRows(kit: Kit, props: SectionProps): readonly RenderElement[] {
   return props.rows;
 }
 
-function foldMark(isFolded: boolean): string {
+export function foldMark(isFolded: boolean): string {
   if (isFolded) {
     return "▸";
   }
