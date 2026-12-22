@@ -974,3 +974,8 @@ The search by hand is gone from the rubric. The owner's transcripts have not bee
 
 `scripts/check-memory.mjs` reads the agent's memory and lists each brief it calls unbuilt that is done. `corpus-flow` §4
 now says a memory may name a brief, never its state. The run on the memory from before the clean-up is the owner's. See [the brief](briefs/done/101-a-memory-that-says-unbuilt-is-checked.md).
+
+## [2026-12-22] done | Brief 102 — The three rule skills fit before the compaction cut
+
+`base-ui`, `code-structure` and `house-style` each fit before the 5,000-token compaction cut as a whole. Their rules are
+unchanged; the review lists, checker details, pins and adoption steps moved into `references/`. See [the brief](briefs/done/102-late-rules-fall-past-the-5k-compaction-cut.md).

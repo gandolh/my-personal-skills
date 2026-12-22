@@ -6,6 +6,17 @@ repo briefs found, and what this skill's build measured on 2026-11-11. The
 sources are credited here and in the library's `ATTRIBUTION.md`; their ideas
 were taken and written fresh, and no text was copied.
 
+## Where the servers stood
+
+The 19 servers grew from one another, so
+they agreed on a lot, but not on where code goes: most split the server by
+layer (`routes/`, `store/`, `db/`), two by feature, and the smallest were
+flat. None declared a response schema, so every reply went through
+`JSON.stringify`, and a column added to a table reached the client.
+Seventeen of them moved to the structure on 2026-11-11 and 2026-11-12 (the
+library's brief 16 has each one's before and after), and what they found is
+folded into the rules and these references.
+
 ## The sources
 
 Read on 2026-11-09:
