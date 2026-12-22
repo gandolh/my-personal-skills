@@ -43,6 +43,20 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `grep -rn "findings file\|findings.md" agents agent-sources skills/design-pipeline` finds nothing.
-- [ ] The critic, sent once at two screenshots of any app, returns its findings with no refused call.
-- [ ] `npm run check` exits 0.
+- [x] `grep -rn "findings file\|findings.md" agents agent-sources skills/design-pipeline` finds nothing.
+- [x] The critic, sent once at two screenshots of any app, returns its findings with no refused call.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- The builder's report stays under 60 lines, and a list of findings the brief asks for adds up to 60 under its own
+  heading. The critic's reply is its findings, in the seven parts it had, under 120 lines. It lost the Write tool and the
+  path. `design-pipeline` says the controller saves the reply word for word as `critiques/<app>.md`.
+- **The trial.** One critic on Opus, at two screenshots of a made-up job board (today and a build, 1280×800). It came back
+  with its findings in the seven parts, about 105 lines, after 15 tool calls and 107,000 tokens, with no refused call. It
+  found the four faults put into the build (a reason cut with an ellipsis, a tall header, faint text, lost panels) and
+  flagged the one clash with what won the judging. It ran as a general agent with the new file as its instructions, held
+  to the tools the file lists, because a running session keeps the agent it loaded at the start.
+- **Noticed, not touched:** the critic's text says to point `NODE_PATH` at a folder with the detector's parser packages.
+  The detector loads them with `import()`, which ignores `NODE_PATH`, so without those packages beside it the detector
+  always runs degraded.

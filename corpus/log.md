@@ -860,7 +860,7 @@ built.
   58 generic agents did it with every tool in hand.
 - [Task 94](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
   28 generic agents, with three versions of the same rules.
-- [Task 95](briefs/todo/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
+- [Task 95](briefs/done/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
   write a file that Claude Code refuses.
 - [Task 96](briefs/done/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
   `rm` inside a container for the removal of the container.
@@ -943,3 +943,8 @@ container, lets `docker rm -f` through for a container the run started by name, 
 
 `brief-writer` writes one brief under the number the caller gives, and the guard's new `writer` mode keeps it inside
 `corpus/`. A trial brief from an old todo cited seven lines, all correct. See [the brief](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md).
+
+## [2026-12-22] done | Brief 95 — Long findings go in the report
+
+The builder and the design critic put long findings in their reply instead of a file that Claude Code refuses, and the
+design pipeline's controller saves the critic's. A trial critic returned about 105 lines with no refused call. See [the brief](briefs/done/95-long-findings-go-in-the-report.md).
