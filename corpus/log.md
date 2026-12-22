@@ -1072,3 +1072,10 @@ is still to do. See [the brief](briefs/done/93-a-read-only-agent-that-finds-faul
 All 21 triggering cases, three runs each, on v0.102.0: 19 pass three times out of three, and the two that want `orchestrate`
 without naming it still fail. $9.84, with the owner's yes for one run. The rates and what changed since the first run:
 [evals](wiki/evals.md).
+
+## [2026-12-22] maintenance | The finder's trial, and brief 107 from it
+
+The trial that [brief 93](briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md) left to the controller, on `scripts/`
+with the correctness lens: 4 minutes, 54 commands, no write, none refused. The agent's rules were sent through
+`brief-auditor`, because the installed copies were older. Four findings, all true after reading the code, so the brief's
+first acceptance line is met. [Task 107](briefs/todo/107-the-gate-reads-everything-it-says-it-read.md) lists and repairs them.
