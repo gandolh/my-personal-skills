@@ -893,3 +893,6 @@ From the findings that had no brief yet and the `/insights` report of the same d
   such claims were wrong.
 - 89 has a seventh case (`research`), and 92 stops when the usage runs low and picks up a part. Five transcripts had been
   counted twice, so the review page and 90 now say 432 builds, not 436.
+
+## 2026-12-22 — Research: cutting builder context cost
+Question (adopt-or-not): what cuts context/cache-read cost in long brief-builder runs, and what to adopt. Finding: the cost is context re-read per turn, growing with tool output; the main levers are behavioural and already filed (42 done, 48 done, 91 + 99 todo). API compaction/context-editing belong to the Claude Code harness, not a subagent, so not ours to set. Pages: wiki/builder-context-cost-2026-12.md (+ -sources). One UNVERIFIED item (Claude Code subagent context settings) deferred by the agent cap. No new brief filed pending owner's pick.
