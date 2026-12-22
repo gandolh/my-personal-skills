@@ -8,7 +8,7 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 
 `/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.98.1, 41 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.99.0, 41 skills.
 
 ## What it does
 
@@ -89,7 +89,7 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `web-platform` | The estate's browser policy (Chrome on Android first; Safari on iPhone, Firefox and desktop Safari kept working) and 20 web platform guides from GoogleChrome/modern-web-guidance, copied at a pinned commit, each with the feature's browser support and its fallback; upstream's CLI is never run (CC BY 4.0) |
 | `web-design-guidelines` | UI review against Vercel's Web Interface Guidelines, the rules bundled at a pinned commit (MIT) |
 
-**Research and look-backs** (run by name)
+**Research and look-backs** (`research` also starts by itself when you ask for research; `post-mortem` runs by name)
 
 | Skill | What it does |
 |---|---|

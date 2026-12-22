@@ -874,3 +874,9 @@ built.
 The scripts of `stocktake` ran; no skill was scored. The listing is over its budget on a 200k window, and
 `plan-split-dispatch` is 31 tokens under the compaction cut. [The page](wiki/stocktake-2026-12-22.md) has the sizes and
 the pins' ages. The full run is still due.
+
+## [2026-12-22] decision | `research` starts by itself, v0.99.0
+
+The owner's answer to the transcript review. `research` loads when someone asks for research in plain words, and picks a
+small or a full size first. `bootstrap-vps-deploy` and `corpus-docs-site` stay startable from plain words. The reasons are
+on [decisions-agent-workflow](wiki/decisions-agent-workflow.md).

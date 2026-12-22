@@ -71,3 +71,11 @@ keeps a run of today's code and a run that breaks a rule. Rejected: running TLC 
 need Java, and seconds on each run for code that rarely changes); an edited copy of the vendored skills (a local line
 to carry over each pin); models for every reducer (a test says as much). The pilot on this repo's own Stop hook found
 three bugs that 32 tests missed; see [state-machines-2026-12-22.md](state-machines-2026-12-22.md).
+
+## `research` starts by itself; the two unused skills stay in the listing
+_2026-12-22_ (v0.99.0, the owner's answer to the transcript review) - `research` ran only when typed since v0.89.0. About 10
+plain requests for research came in after that, and it ran for none of them. It is model-invocable now, with a small and a
+full size so that a passing question doesn't start a run folder. `bootstrap-vps-deploy` and `corpus-docs-site` weren't used
+in two months, and the owner keeps them startable from plain words all the same. Rejected: both by name only, which saves
+about 500 tokens a session. `security-audit` and `post-mortem` still run by name. See
+[transcript-review-2026-12-22.md](transcript-review-2026-12-22.md).

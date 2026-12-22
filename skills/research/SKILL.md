@@ -1,17 +1,25 @@
 ---
 name: research
-description: Research a question from primary sources and file the answer in the corpus. A run folder holds digests written as each source lands and a claims ledger; helper agents get factual questions, never the goal; every fetch says what was and wasn't read. Ends in a wiki page that opens with what was learned and what to do, a sources page, and briefs for what the owner picks. Covers adopt-or-not reads of a repo and choose-between research (requirements first, a matrix the owner can re-weight, the runner-up and when it wins). Run as /research. Not for a bug (diagnose) or a codebase audit (improve).
-disable-model-invocation: true
+description: Research a question from primary sources, and file the answer in the corpus when it will be used again - how something works or what it costs, whether to adopt a repo or a tool, or which of several options fits. Use when the user says "research X", "do a small research online", "do a deep research", "look into alternatives to X", "what can we take from this repo", or "/research". Not for a bug (diagnose), a codebase audit (improve) or a fact one lookup answers.
 ---
 
 # Research
 
 A question goes in; a wiki page, its sources page and the owner's picks as briefs
-come out. The owner runs this by name. Three kinds of question share the method:
+come out. Three kinds of question share the method:
 
 - **Explain:** how does X work, what does X cost, what changed in X.
 - **Adopt or not:** what can we take from a repo, a tool or a write-up.
 - **Choose between:** A or B (or C) for a job we have.
+
+## Match the size of the question
+
+Say in one line which of the two you are doing, then start.
+
+- **Small:** a few sources and an answer for now. Rules 1 to 6 and 9 hold. The answer
+  goes in the chat with its links and what wasn't read; no run folder, no page.
+- **Full:** the answer decides something (what to adopt, buy or build), or the owner
+  typed `/research` or said "deep". Every rule and step below.
 
 ## The rules
 
