@@ -134,7 +134,7 @@ we're here." Wait for the pick.
 
 For each finding the user promotes, write a brief via **`corpus-flow` §2** — same
 numbering rule (max across `todo/`, `blocked/`, `done/`, `superseded/`, plus 1) and the exact
-same template, so `plan-split-dispatch` can consume it unchanged:
+same template, so `brief-run` can consume it unchanged:
 
 ```markdown
 # Task <NN> — <Title>
@@ -157,9 +157,9 @@ Two rules specific to audit-born briefs:
 - **Carry the evidence into the brief.** The executor is a fresh agent on a cheaper
   model — `file:line` plus the failure scenario is what makes it self-contained.
 - **One finding per brief.** Bundling "fix these six debt items" produces a brief
-  nobody can mark done, and defeats the dependency ordering in wave mode.
+  nobody can mark done, and defeats the dependency order of a run.
 
-Then hand off: `plan-split-dispatch` for a batch, or inline for a 1–2 file fix.
+Then hand off: `brief-run` for a batch, or inline for a 1–2 file fix.
 
 ## Model routing
 

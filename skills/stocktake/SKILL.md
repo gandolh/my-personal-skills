@@ -105,8 +105,8 @@ The repo's `evals/scenarios/<skill>.md` holds three prompts for a skill: **expli
 (names the skill), **implicit** (never names it, but the skill should fire) and
 **adversarial** (pushes the skill to break one of its own rules). Each lists what
 counts as compliance, in terms a grader can check from the transcript and the tool
-calls. They are written for the five front-door skills (`orchestrate`,
-`corpus-flow`, `plan-split-dispatch`, `grill-me`, `improve`); the eval harness
+calls. They are written for the six front-door skills (`orchestrate`,
+`corpus-flow`, `plan-split-dispatch`, `brief-run`, `grill-me`, `improve`); the eval harness
 (brief 26) runs them. Write one for a skill by copying the shape of the others.
 They stay outside the shipped skill folders: an agent at work can find an
 adversarial prompt there and follow it.

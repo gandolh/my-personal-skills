@@ -304,6 +304,27 @@ describe("helpers", () => {
     assert.deepEqual(countTests(text), { cases: 4, assertions: 3, skips: 5, exits: 2 });
   });
 
+  it("countTests takes test.fail() and test.fail(condition) as notes on a test, not as cases", () => {
+    const text = [
+      'test("a", () => { test.fail(); });',
+      'test("b", ({ browserName }) => { test.fail(browserName === "webkit", "why"); });',
+      'test.fail(({ browserName }) => browserName === "webkit", "why");',
+      'test.fail("c", async () => {}); it.fail(`d ${1}`, () => {}); test.fail(title, async () => {});',
+    ].join("\n");
+    assert.equal(countTests(text).cases, 5);
+  });
+
+  it("countTests counts .skip and .todo only on a test function or a test's context", () => {
+    const tests = [
+      'it.skip("a"); test.describe.skip("b", () => {}); suite.todo("c"); describe.concurrent.skip("d");',
+      'test("e", (t) => { t.skip(); }); test("f", (ctx) => { ctx.skip(); }); test("g", function () { this.skip(); });',
+      'context.skip("h"); test.extend({}).skip("i", () => {}); myTest.skip("j", () => {}); fixtures[0].skip();',
+    ].join("\n");
+    assert.equal(countTests(tests).skips, 11);
+    const others = "rows.skip(3); db.users.find({}).skip(10); this.query.skip(1); page?.skip(n); list.todo(item);";
+    assert.equal(countTests(others).skips, 0);
+  });
+
   it("failingTestFiles reads vitest, jest and node --test output", () => {
     const out = [
       " FAIL  src/a.test.ts > suite > case",

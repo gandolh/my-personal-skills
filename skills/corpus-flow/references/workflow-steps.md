@@ -105,8 +105,8 @@ When the user is ready to actually build a todo (or files a brief directly).
 
 Some work can't go ahead until something outside it happens: a stronger
 machine, a home media machine, a date, another team's release. Parked in
-`todos/` or `briefs/todo/` it looks like open work, and `plan-split-dispatch`
-puts a waiting brief in a wave. Give it its own folder instead.
+`todos/` or `briefs/todo/` it looks like open work, and `brief-run` queues a
+waiting brief with the rest. Give it its own folder instead.
 
 Triggers: "park this until", "this is blocked on", "unblock", "what's blocked".
 
@@ -249,8 +249,8 @@ When the work is done and verified.
    the user hits a quota/usage limit and asks to stop for a fresh session). It
    captures enough for a **cold start next session**: what is done (with the
    contracts dependents need), what is in-flight or next, the branch + last
-   commit, and any open decisions. `plan-split-dispatch` wave-mode writes one at a
-   wave boundary; keep it at the bottom of `log.md` (or a dedicated
+   commit, and any open decisions. `brief-run`'s wrap-up writes one when a run in
+   one repo stops; keep it at the bottom of `log.md` (or a dedicated
    `corpus/resume-<YYYY-MM-DD>.md` when the state is large) so the next session
    reads it first. Its shape:
 

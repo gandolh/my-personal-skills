@@ -1051,3 +1051,13 @@ Wave mode, the agent cap, the pause and the gate for briefs moved out of `plan-s
 "work on the briefs", "continue the briefs" and "wrap it up", v0.101.0. A model of the flow showed that a session that dies in
 the wrap-up left no resume queue, so the queue is written first and corrected last. Not checked yet: a fresh session, and the
 paid "after" run. Three rules nobody followed are questions in [the brief](briefs/done/92-a-skill-for-working-through-a-backlog.md).
+
+## [2026-12-22] fix | The gate and the stop hook read what is there
+
+Three repairs, in the release of brief 93. `verify-brief`'s test net no longer counts `test.fail()` or
+`test.fail(condition, why)` as a test case, and counts `.skip` and `.todo` only on a test function or a test's context,
+so `rows.skip(3)` is not a skipped test. The builder's stop hook takes a brief as closed when its file is in
+`corpus/briefs/done/` on disk, so a move made by a script or through a variable no longer reads as "the closeout is
+missing". The skills that sent a backlog to `plan-split-dispatch` now name `brief-run`
+([todo](todos/three-skills-still-send-a-backlog-to-plan-split-dispatch.md)). Filed:
+[check-models gives each TLC run its own tmpdir](todos/check-models-gives-each-tlc-run-its-own-tmpdir.md).

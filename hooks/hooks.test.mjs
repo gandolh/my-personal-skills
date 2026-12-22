@@ -1077,6 +1077,38 @@ describe("agent guard", () => {
     assert.equal(stop({ last_assistant_message: "Report sent.", agent_transcript_path: handback }), null);
   });
 
+  it("takes a brief as closed when its file is in done/ on disk, however it got there", () => {
+    const repoWith = (...done) => {
+      const dir = mkdtempSync(join(scratch, "closed-"));
+      mkdirSync(join(dir, ".git"));
+      mkdirSync(join(dir, "corpus", "briefs", "done"), { recursive: true });
+      for (const name of done) writeFileSync(join(dir, "corpus", "briefs", "done", name), "x\n");
+      return dir;
+    };
+    const transcript = (commands) => {
+      const file = join(mkdtempSync(join(scratch, "transcript-")), "agent.jsonl");
+      const lines = commands.map((command) =>
+        JSON.stringify({ type: "assistant", message: { content: [{ type: "tool_use", name: "Bash", input: { command } }] } }),
+      );
+      writeFileSync(file, `${lines.join("\n")}\n`);
+      return file;
+    };
+    const report = "Status: DONE\nCommits: abc123 feat: x\nChecks: npm run check, exit 0\n";
+    const stop = (cwd, ...commands) =>
+      decide("builder", { hook_event_name: "SubagentStop", cwd, last_assistant_message: report, agent_transcript_path: transcript(commands) });
+    const closed = repoWith("07-a.md");
+    const open = repoWith("70-b.md");
+    const start = "brief-board start 7 --author b";
+
+    assert.equal(stop(closed, start, "node close.mjs"), null);
+    assert.equal(stop(closed, start, 'git mv "$B" corpus/briefs/$to/'), null);
+    assert.match(stop(open, start, "node close.mjs"), /closeout is missing for brief 7/);
+    assert.equal(stop(open, `cd ${closed} && ${start}`, "node close.mjs"), null);
+    assert.match(stop(closed, `cd ${open} && ${start}`, "node close.mjs"), /closeout is missing for brief 7/);
+    assert.match(stop(closed, `cd "$REPO" && ${start}`, "node close.mjs"), /closeout is missing for brief 7/);
+    assert.match(stop(undefined, start, "node close.mjs"), /closeout is missing for brief 7/);
+  });
+
   it("tells a builder how many calls it has made, at 90 and at 130", async () => {
     const dir = mkdtempSync(join(scratch, "calls-"));
     const call = (agent, { mode = "builder", command = "git status", env = {}, ...event } = {}) => {

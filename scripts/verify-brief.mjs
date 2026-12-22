@@ -122,12 +122,61 @@ export function blankCode(text) {
 
 const count = (text, re) => (text.match(re) ?? []).length;
 
+const TEST_OBJECTS = new Set(["it", "test", "describe", "suite", "t", "ctx", "context"]);
+const TITLE = /^\s*["'`]/;
+const TITLE_HELD_IN_A_NAME = /^\s*[\w$.]+\s*,\s*(?:async\b|function\b|\(|\{)/;
+
+function receiverAt(code, dot) {
+  let i = dot;
+  const names = [];
+  const back = () => {
+    while (i > 0 && /[\s?]/.test(code[i - 1])) i--;
+  };
+  for (;;) {
+    back();
+    while (code[i - 1] === ")") {
+      let depth = 0;
+      do {
+        i--;
+        if (code[i] === ")") depth++;
+        else if (code[i] === "(") depth--;
+      } while (i > 0 && depth);
+      back();
+    }
+    const end = i;
+    while (i > 0 && /[\w$]/.test(code[i - 1])) i--;
+    if (i === end) return null;
+    names.unshift(code.slice(i, end));
+    back();
+    if (code[i - 1] !== ".") return names;
+    i--;
+  }
+}
+
+// An object nobody can name counts as a test's: a false alarm costs a look, a miss hides a lost test.
+function skipsATest(code, text, m) {
+  const names = receiverAt(code, m.index);
+  if (!names) return true;
+  if (names[0] === "this") return names.length === 1;
+  return TEST_OBJECTS.has(names[0]) || TITLE.test(text.slice(m.index + m[0].length));
+}
+
+// test.fail() and test.fail(condition, "why") are notes on a test; with a title it is a test.
+function isCase(text, m) {
+  if (!/\.fail\b/.test(m[0])) return true;
+  const args = text.slice(m.index + m[0].length);
+  return TITLE.test(args) || TITLE_HELD_IN_A_NAME.test(args);
+}
+
 export function countTests(text) {
   const code = blankCode(text);
+  const matches = (re) => [...code.matchAll(re)];
   return {
-    cases: count(code, /(?<![\w.$])(?:it|test)(?:\.(?!skip\b|todo\b)\w+)*\s*\(/g),
+    cases: matches(/(?<![\w.$])(?:it|test)(?:\.(?!skip\b|todo\b)\w+)*\s*\(/g).filter((m) => isCase(text, m)).length,
     assertions: count(code, /(?<![\w.$])(?:expect|assert)(?:\.\w+)*\s*\(/g),
-    skips: count(code, /\.(?:skip|todo)\s*\(|(?<![\w.$])x(?:it|test|describe)\s*\(|(?<![\w.$])(?:skip|todo)\s*:(?!\s*false\b)/g),
+    skips:
+      matches(/\.(?:skip|todo)\s*\(/g).filter((m) => skipsATest(code, text, m)).length +
+      count(code, /(?<![\w.$])x(?:it|test|describe)\s*\(|(?<![\w.$])(?:skip|todo)\s*:(?!\s*false\b)/g),
     exits: count(code, /(?<![\w.$])process\.exit\s*\(\s*0?\s*\)/g),
   };
 }

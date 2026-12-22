@@ -1,11 +1,14 @@
 ---
 title: Three skills still send a backlog to plan-split-dispatch
 created: 2026-12-22
-status: open
+status: done
 tags: [skills]
 ---
 
 # Three skills still send a backlog to plan-split-dispatch
+
+Done 2026-12-22, in the repair made before brief 93. The same words in two more places went with them: `improve` step 6
+("can consume it unchanged") and the second paragraph of `grill-me`.
 
 Brief 92 moved the rules for a run over many briefs into `brief-run` and was not allowed to touch the skills that name the
 old place. `plan-split-dispatch` points on to the new skill, so nothing breaks; the reader takes one step too many.

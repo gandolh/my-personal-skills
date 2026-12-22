@@ -9,7 +9,7 @@ Interview the user relentlessly until you reach shared understanding. Every bran
 of the design tree visited, nothing left silently assumed.
 
 **This skill does not build anything.** It ends when the tree is settled and the
-user confirms. Implementation is `plan-split-dispatch`'s job, after briefs exist.
+user confirms. Implementation is `brief-run`'s job, after briefs exist.
 
 ## Ask one question per message, in dependency order
 
@@ -152,7 +152,7 @@ Ready to write briefs?
 ```
 
 Do not act on the design until the user confirms shared understanding. Then hand
-off to `corpus-flow` §2 to write the briefs, and `plan-split-dispatch` to build them.
+off to `corpus-flow` §2 to write the briefs, and `brief-run` to build them.
 
 An answer like "later, once X" is not an open question. Hand it to `corpus-flow` §2b
 as a blocked todo or brief, with X as the condition.

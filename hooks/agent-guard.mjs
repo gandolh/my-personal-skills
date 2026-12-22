@@ -1125,6 +1125,19 @@ function transcriptOf(path) {
   return { commands, handback };
 }
 
+function briefsDoneOnDisk(command, cwd) {
+  if (typeof cwd !== "string" || !cwd) return [];
+  const cd = /(?:^|[\n;&|])\s*cd\s+("[^"]*"|'[^']*'|[^\s;&|]+)[\s\S]*\bbrief-board\b/.exec(command);
+  const folder = cd ? placeOf(cwd, cd[1].replace(/^(["'])(.*)\1$/, "$2")) : cwd;
+  const top = folder && gitTop(folder);
+  if (!top) return [];
+  try {
+    return readdirSync(join(top, "corpus", "briefs", "done")).flatMap((name) => /^(\d+)-.*\.md$/.exec(name)?.[1] ?? []).map(Number);
+  } catch {
+    return [];
+  }
+}
+
 export function stopRule(event) {
   if (event.stop_hook_active) return null;
   const { commands, handback } = transcriptOf(event.agent_transcript_path ?? event.transcript_path);
@@ -1139,11 +1152,13 @@ export function stopRule(event) {
   const aPart = /\bpart \d+ of \d+\b/i.test(report);
   if (!onBoard || aPart) return null;
   const numbers = (c, re) => [...c.matchAll(re)].map((m) => Number(m[1]));
-  const started = new Set(commands.flatMap((c) => numbers(c, /\bbrief-board\b[^\n;&|]*?\bstart\s+(\d+)/g)));
+  const starts = commands.flatMap((c) => numbers(c, /\bbrief-board\b[^\n;&|]*?\bstart\s+(\d+)/g).map((n) => [n, c]));
+  const started = new Set(starts.map(([n]) => n));
   const doneMoves = commands.filter((c) => /briefs\/done\//.test(c));
   const closed = new Set(
     doneMoves.flatMap((c) => [...numbers(c, /briefs\/done\/(\d+)-/g), ...numbers(c, /briefs\/todo\/(\d+)-/g)]),
   );
+  for (const [n, command] of starts) if (briefsDoneOnDisk(command, event.cwd).includes(n)) closed.add(n);
   const open = [...started].filter((n) => !closed.has(n));
   if (started.size ? open.length : !doneMoves.length)
     return `the closeout is missing${open.length ? ` for brief ${open.join(", ")}` : ""}: move the brief to done/ with its outcome note, add the log.md entry, make the closeout commit, then report`;
