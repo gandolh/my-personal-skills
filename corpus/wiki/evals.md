@@ -59,12 +59,21 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 | 2026-12-22 | 0.99.0 | triggering | improve-implicit | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | plan-split-dispatch-implicit | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | improve-explicit, improve-adversarial, plan-split-dispatch-explicit, plan-split-dispatch-adversarial | not measured: these cases can't pass ([brief 106](../briefs/todo/106-the-trigger-cases-can-all-pass.md)) | no |
-| 2026-12-22 | 0.99.0 | triggering | research-plain | not run | yes |
-| 2026-12-22 | 0.99.0 | triggering | the corpus-flow, grill-me and orchestrate cases | not run | left out, to stay near the cap |
+| 2026-12-22 | 0.99.0 | triggering | research-plain | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
+| 2026-12-22 | 0.99.0 | triggering | grill-me-implicit | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | grill-me-explicit, asked in words | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | orchestrate-explicit, asked in words | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | orchestrate-implicit | 0 | no |
+| 2026-12-22 | 0.99.0 | triggering | orchestrate-adversarial | 0 | no |
 
-**What it costs.** 36 runs cost $5.59, about $0.16 each, so all 63 cost about $10 and don't fit under the $5 cap. The cap is
-looked at before a run starts, and the runs under way still finish: with four at a time and a cap of $4.60, the command cost
-$5.23. Leave room for that.
+"Asked in words" means that the prompt named the skill without the slash, as brief 106 decided. `orchestrate` loaded in none
+of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
+
+**What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
+for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with
+four at a time and a cap of $4.60, one command cost $5.23. Leave room for that. A run marked "Reached maximum number of turns"
+still counts: the skill had loaded by then.
 
 ## Unchecked until the first run
 

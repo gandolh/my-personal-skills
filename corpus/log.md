@@ -1030,5 +1030,6 @@ and closed the brief 2 to 6 calls later. Whether one stops in the middle of a lo
 ## [2026-12-22] test | The first run of the triggering eval
 
 The "before" for briefs 92, 93 and 97, on the commit of brief 89: people's own words load nothing for "continue the briefs",
-"wrap it up" and "it doesn't show up in the list". Four cases can't pass as written, which is brief 106. It cost $5.87 with
-one session to check a typed command, more than the $5 cap. The rows are in [the evals page](wiki/evals.md).
+"wrap it up" and "it doesn't show up in the list". `orchestrate` loads only when it is named ([todo](todos/orchestrate-does-not-load-by-itself.md)). Four cases
+can't pass as written, which is brief 106. All 21 cases cost $9.69, and one session to check a typed command $0.28. The first
+part went $0.87 over the $5 cap, and the owner lifted the cap for the rest. The rows are in [the evals page](wiki/evals.md).
