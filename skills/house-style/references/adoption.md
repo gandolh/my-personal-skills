@@ -513,8 +513,10 @@ runs it (atrium).
   `entry` gives knip 6.44.2 a configuration hint there. A package folder that
   isn't a workspace (a docs site with its own lockfile) goes in `ignore`. The
   preset can't carry the `scripts/` entry itself (knip drops a preset's
-  top-level `entry` once `workspaces` is set), so every repo lists it, or
-  a repo with its own `scripts/check-fast.mjs` is reported as unused.
+  top-level `entry` once `workspaces` is set), so a repo with a `scripts/`
+  folder lists it, or knip reports each script that no `package.json` script
+  names as unused. A repo without one leaves the entry out: knip would hint
+  that the pattern matches nothing.
 
   In a root without `"type": "module"`, knip reads `knip.config.js` and
   ignores `.cjs` (it reported `knip.config.cjs` as an unused file and left its

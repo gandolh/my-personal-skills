@@ -33,3 +33,7 @@ export const field = cva("rounded-control outline-none", {
 export function Joined() {
   return <div className={["outline-none", "focus-within:outline-2"].join(" ")}>Six</div>;
 }
+
+export function AfterAnApostrophe({ on }: { on: boolean }) {
+  return <p>don't<a className={cn("outline-none", on && "focus-visible:outline-2")}>Seven</a></p>;
+}

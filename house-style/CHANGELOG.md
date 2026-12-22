@@ -4,6 +4,18 @@ house-style's versions, newest first. Each section is the upgrade note for a
 repo moving to that version: what changed, and what to fix before syncing it.
 Tags are `house-style-v<version>`.
 
+## 1.10.1 (2026-12-22)
+
+Fixes the scanner both checkers read source through (`maskSource`). It took an apostrophe in JSX text (`don't`,
+`{name}'s`, `</b>'s`) for the start of a string, which hid the rest of that line. So `check-base-ui` missed what came
+after it: rule 18 did not report `outline-none` and `focus-visible:outline-2` split over a `cn()`, for one. A quote that
+touches a word, a `}` or a closing tag is now read as text. No rule, preset, pin or `houseStyle()` default changed.
+
+To move a repo from 1.10.0:
+
+1. `npm run house-style:sync -- house-style-v1.10.1`.
+2. `npm run check:conventions`. A new finding sits on a line with an apostrophe in its text, and was always there.
+
 ## 1.10.0 (2026-12-21)
 
 Ships `bin/check-fast.mjs`, the ESLint half of `check:fast`, so a repo stops carrying its own copy. No rule, preset, pin

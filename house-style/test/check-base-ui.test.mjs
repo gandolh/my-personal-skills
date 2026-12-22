@@ -69,7 +69,7 @@ const CASES = [
   },
   {
     rule: 18,
-    fail: [{ file: "app/src/rule-18.fail.tsx", count: 6 }],
+    fail: [{ file: "app/src/rule-18.fail.tsx", count: 7 }],
     pass: ["app/src/rule-18.pass.tsx", "app/src/rule-18.pass.test.tsx"],
   },
 ];
@@ -91,7 +91,7 @@ describe("check-base-ui, rule by rule", () => {
   it("exits 1, because errors are left", () => assert.equal(run.status, 1, run.stdout + run.stderr));
   it("prints each finding as file:line rule-N severity: message", () => {
     assert.ok(run.findings.length > 0);
-    assert.match(run.stdout, /^check-base-ui: 23 errors, 4 warnings \(/m);
+    assert.match(run.stdout, /^check-base-ui: 24 errors, 4 warnings \(/m);
   });
   checkCases({ it, root: ROOT, findings: run.findings, cases: CASES, support: SUPPORT });
 });
@@ -106,7 +106,7 @@ describe("check-base-ui's flags", () => {
       strict.findings.map(({ file, line, rule }) => `${file}:${line}:${rule}`),
     );
     assert.ok(warnOnly.findings.every((f) => f.severity === "warning"));
-    assert.match(warnOnly.stdout, /23 of the warnings are errors, shown as warnings by --warn-only/);
+    assert.match(warnOnly.stdout, /24 of the warnings are errors, shown as warnings by --warn-only/);
   });
 
   it("--version sets the pin rule 1 wants", () => {
@@ -117,7 +117,7 @@ describe("check-base-ui's flags", () => {
 
   it("runs from the repo root when no root is given", () => {
     const run = runChecker("check-base-ui", [], { cwd: ROOT });
-    assert.equal(run.findings.length, 27, run.stdout);
+    assert.equal(run.findings.length, 28, run.stdout);
   });
 
   it("exits 2 on an unknown flag or a version that isn't exact", () => {
