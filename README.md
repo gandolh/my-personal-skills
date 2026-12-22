@@ -137,6 +137,8 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 
 `node scripts/check-image.mjs <repo>` checks the image a builder may not build: it builds the last commit, starts it with `.env.example`, waits until it is healthy, prints the Node and npm versions, runs the probes you name, and removes what it made. `ship-brief` says when it is due.
 
+`node scripts/check-memory.mjs <memory folder> <workspace folder>` reads an agent's memory notes and lists each brief they call unbuilt that is done, each link with no note behind it, and each note the index leaves out. It writes nothing.
+
 ### Design team agents
 
 Four agents for the `design-pipeline` skill. They carry no hooks, so the plugin's copies work as they are.

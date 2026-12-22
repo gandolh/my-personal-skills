@@ -163,7 +163,9 @@ export function countUse(results, { skills, agents }, today = new Date()) {
     if (!found.first || event.date < found.first) found.first = event.date;
     if (!found.last || event.date > found.last) found.last = event.date;
   }
-  const dates = results.flatMap((r) => [r.from, r.to, ...r.events.map((e) => e.date)]).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d ?? ""));
+  const dates = results
+    .flatMap((r) => [r.from, r.to, ...r.events.map((e) => e.date)])
+    .filter((d) => /^\d{4}-\d\d-\d\d$/.test(d ?? ""));
   const window = { from: dates.toSorted()[0] ?? null, to: dates.toSorted().at(-1) ?? null };
   const stale = new Date(today.getTime() - STALE_DAYS * 86_400_000).toISOString().slice(0, 10);
   return {

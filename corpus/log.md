@@ -889,7 +889,7 @@ From the findings that had no brief yet and the `/insights` report of the same d
   passes 100 calls and reads 69% of the tokens, and the builder can't see its own count.
 - [Task 100](briefs/done/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
   scripts.
-- [Task 101](briefs/todo/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
+- [Task 101](briefs/done/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
   such claims were wrong.
 - 89 has a seventh case (`research`), and 92 stops when the usage runs low and picks up a part. Five transcripts had been
   counted twice, so the review page and 90 now say 432 builds, not 436.
@@ -969,3 +969,8 @@ when it is due. It ran for real on two small apps made for the purpose, not yet 
 
 `stocktake` counts its own library's use from the transcripts: skills, typed commands and agents, with dates, in seconds.
 The search by hand is gone from the rubric. The owner's transcripts have not been counted with it yet. See [the brief](briefs/done/98-stocktake-counts-what-is-used.md).
+
+## [2026-12-22] done | Brief 101 — A memory that says unbuilt is checked
+
+`scripts/check-memory.mjs` reads the agent's memory and lists each brief it calls unbuilt that is done. `corpus-flow` §4
+now says a memory may name a brief, never its state. The run on the memory from before the clean-up is the owner's. See [the brief](briefs/done/101-a-memory-that-says-unbuilt-is-checked.md).
