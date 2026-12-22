@@ -1,5 +1,5 @@
 ---
-summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), and each trap filed where it is true (repo, skill or machine), each with the alternative and the reason.
+summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), and state machines verified by one project skill per subsystem with a drift check (2026-12-22), each with the alternative and the reason.
 updated: 2026-12-22
 ---
 
@@ -60,3 +60,14 @@ it. The plugin stays on here although it failed the same rule, because the runs 
 name, so they say nothing about either. Rejected: turning the plugin off for this repo (about 7,400 tokens a session saved,
 the Stop hook and `/orchestrate` lost). Limits: two tasks, detailed briefs, a full scale; see
 [text-ablation-2026-12-22.md](text-ablation-2026-12-22.md).
+
+## State machines are model-checked, one project skill per subsystem
+_2026-12-22_ (v0.98.0, brief 79, the owner's ask) - pstack's `create-formal-verification-skill`,
+`maintain-formal-verification-skill` and `statechart` are vendored, which reopens the call of 2026-11-20 that the rest
+of pstack stays out until something calls for it. What the estate adds is one reference page and one script: house-style 1.11.0's
+`check-models.mjs` fails when the code a model describes changes, because a model nobody updates still passes. It
+records file contents and not the sync commit the vendored skill asks for, since a squash drops the commit. Each model
+keeps a run of today's code and a run that breaks a rule. Rejected: running TLC in `npm run check` (every machine would
+need Java, and seconds on each run for code that rarely changes); an edited copy of the vendored skills (a local line
+to carry over each pin); models for every reducer (a test says as much). The pilot on this repo's own Stop hook found
+three bugs that 31 tests missed; see [state-machines-2026-12-22.md](state-machines-2026-12-22.md).

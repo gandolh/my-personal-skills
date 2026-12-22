@@ -61,6 +61,7 @@ function steps(fast) {
       const ls = sh("git", ["ls-files", "--cached", "--others", "--exclude-standard"]).out.split("\n");
       return sh(process.execPath, ["--test", ...testFiles(root, ls)]);
     }],
+    ["models", () => sh(process.execPath, ["house-style/bin/check-models.mjs"])],
     ["house-style tests", () => sh("npm", ["test", "--silent"], join(root, "house-style"))],
   );
   return list;

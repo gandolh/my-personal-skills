@@ -124,6 +124,10 @@ imbatranimOS's NestJS backend keeps parameter properties and
   `knip`. The Stop hook finds each project's `check:fast` from the files saved
   in it.
 
+- Where code holds state that a race can break (money, saved writing, a queue): a model of it in
+  `.claude/skills/verify-<subsystem>/`, kept true by `node vendor/house-style/bin/check-models.mjs` in
+  `check:conventions`. [references/state-machines.md](references/state-machines.md) says which code qualifies and how.
+
 ## Adopting it
 
 One commit per step, on `main`, each with typecheck, tests, lint and build

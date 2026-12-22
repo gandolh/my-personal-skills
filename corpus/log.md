@@ -791,3 +791,12 @@ libraries synced to house-style 1.10.0; `check:fast` calls `vendor/house-style/b
 ## [2026-12-22] done | Brief 78 - a blinded ablation of this repo's agent-facing text
 
 24 runs over two replayed briefs, $12.68. Every arm scored 19 to 19.5 of 20, so `corpus/CLAUDE.md` and `docs/writing-skills.md` failed the pre-registered rule and are deleted; the owner kept the plugin on here. The runs found a bug in the shipped rule 18, fixed in house-style 1.10.1; plugin v0.97.1. See [the brief](briefs/done/78-a-blinded-ablation-of-this-repos-agent-facing-text.md).
+
+## [2026-12-22] build | Brief 79 - verified state machines and charted user flows, the shared part
+
+Vendored `create-formal-verification-skill`, `maintain-formal-verification-skill` and `statechart` from cursor's pstack
+(`559923e`), wrote the estate's rules page and house-style 1.11.0's `check-models.mjs`, and modelled this repo's own
+Stop hook as the pilot; plugin v0.98.0. The pilot found three bugs, each replayed on the real hooks, filed as
+[80](briefs/todo/80-the-stop-hook-s-three-lost-checks.md) and not fixed here. Read 21 repos: 13 get a brief, 8 don't.
+See [state-machines-2026-12-22.md](wiki/state-machines-2026-12-22.md) and
+[the brief](briefs/todo/79-verified-state-machines-and-user-flows.md).

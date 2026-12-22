@@ -30,6 +30,7 @@ here.
 | `conventions.schema.json` | The JSON Schema of `conventions.json`, for editors |
 | `bin/check.mjs` | The one-pass gate runner: every step of `npm run check` runs, with a log to read |
 | `bin/check-fast.mjs` | The ESLint half of `check:fast`: the changed and untracked JS and TS files, from the repo root or a folder inside it |
+| `bin/check-models.mjs` | Keeps each `.claude/skills/verify-*` model true to the code it describes, and runs TLC on request |
 | `bin/sync.mjs` | The sync, run as `npm run house-style:sync` |
 | `CHANGELOG.md` | The upgrade notes |
 | `LICENSE` | MIT |

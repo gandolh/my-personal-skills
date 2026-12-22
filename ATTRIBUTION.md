@@ -24,6 +24,7 @@ credited in [Influences](#influences) at the bottom.
 | `design-taste-frontend`, `minimalist-ui`, `industrial-brutalist-ui`, `high-end-visual-design` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) · [tasteskill.dev](https://www.tasteskill.dev/) | MIT | `72e2995` (2026-08-22), held; superseded upstream |
 | `unslop`, `thermo-nuclear-review` | [cursor/plugins](https://github.com/cursor/plugins) | MIT | `4612556` (2026-08-20) |
 | `no-comments`, `poteto-mode`, `why`, `architect` + the `comment-sicko` agent | [cursor/plugins `pstack/`](https://github.com/cursor/plugins/tree/main/pstack), from its Claude Code tree `harness/pstack/claude-code/` | MIT | `aaeb0ea` (2026-11-19, pstack 0.15.46) |
+| `statechart`, `create-formal-verification-skill`, `maintain-formal-verification-skill` | [cursor/plugins `pstack/`](https://github.com/cursor/plugins/tree/main/pstack), from its Claude Code tree `harness/pstack/claude-code/` | MIT | `559923e0c8236ab1ca43d0ccf56a634248053548` (2026-12-22, pstack 0.15.51) |
 | `security-audit` | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | MIT | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` (2026-09-14) |
 | `diagram-design` | [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) | MIT | `648c2a5` (2026-08-22) |
 | `design-md-library/references/design-md/` (74 `DESIGN.md` files) | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | MIT | `8147538` (2026-07-31) |
@@ -156,6 +157,19 @@ frontmatter `name`.
   skills; inside a `/no-comments` run, pstack's routing applies as vendored.
 - **Not shipped here:** the adapter's Paths row says the plugin ships pstack's `docs/guide/` and
   `README.md`; neither is vendored, so a pointer to them means the GitHub copy.
+
+**pstack: statechart and the two formal-verification skills** (MIT, Lauren Tan; the license text is the one in
+[LICENSE-cursor](LICENSE-cursor)) - added on the owner's ask of 2026-12-22, from the same Claude Code tree as
+no-comments but at `559923e`. The no-comments suite and the adapter stay at their own pin.
+
+- **In:** `skills/create-formal-verification-skill/`, `skills/maintain-formal-verification-skill/` and
+  `skills/statechart/`, byte for byte, no local line. All three carry `disable-model-invocation: true`.
+- **Left out:** `skills/statechart/scripts/test/`, 4.3 MB of upstream's own tests and golden files.
+- **What statechart runs:** Node, and TLC on Java. Without `TLA2TOOLS` set it calls `mise install` for both on the first
+  run, which writes to mise's folder in the user's home, with TLC pinned by checksum. Its Lean mode needs an installed Lean.
+  Set `TLA2TOOLS` to a `tla2tools.jar` to skip mise.
+- **The estate's rules** for using them are first-party, in
+  [state-machines.md](skills/house-style/references/state-machines.md), so nothing here is edited.
 
 **security-audit** (MIT, Cloudflare) - the skill that seeded Cloudflare's vulnerability
 discovery harness, read at `c1c8a8c` (2026-09-14, "Clarify guidance and full audit modes") and
