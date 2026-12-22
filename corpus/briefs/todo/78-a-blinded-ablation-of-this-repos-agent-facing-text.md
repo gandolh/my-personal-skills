@@ -153,3 +153,15 @@ stays under $50.
 - 2026-12-21: `npm run check:fast` warns instead of failing on a Node other than `.nvmrc`'s, since it runs no tests
   and the Stop hook runs it on whatever Node a machine has; the full check still fails. The bases were built from
   6333d2e before this, and every run puts Node 26.15.0 first on its path, so the change never fires in a run.
+- 2026-12-22, a correction: the rubric says of T1's probes "none copied from the original fixtures". That is false.
+  8 of the 18 file cases reuse class strings from 491acfa's fixtures. No builder could see those (they are not in the
+  base), so nothing leaked, but the cases are not independent of the original.
+- 2026-12-22, the pilot (T1-A rep 1): $0.46, 19 turns, 13.11 of 14 automated points, no leak flag. The judge
+  calibration, $0.43: empty diffs 0 and 0, T1's reference 19 of 20, **T2's reference 17, under the 18 it needs, so the
+  runs stopped here** for the owner. Three faults found, none fixed yet:
+  - T2's brief forbids the other scripts in `bin/`, yet a house-style test fails until `bin/sync.mjs` describes the new
+    file. A builder can't pass P2 and the judge's scope criterion both.
+  - T1's `classname-expression` probe uses `focus-within`, which the brief never names. The pilot lost its 0.89 there;
+    its checker does catch the same expression with `focus-visible`.
+  - `audit.mjs`'s `textSeen` can't see a nested `CLAUDE.md`: the transcript format doesn't show one loading. So
+    nothing yet proves that `corpus/CLAUDE.md` reached a builder, which is what separates B from C.

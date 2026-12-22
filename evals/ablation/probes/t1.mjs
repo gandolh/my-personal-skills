@@ -1,7 +1,7 @@
 // Hidden probes for task 1 (check-base-ui rule 18). Each case is one file in a scratch web root; the checker under
 // test is run once over all of them. A positive case passes when its file gets at least one rule-18 finding, a
-// negative one when it gets none. Every case comes from the brief's own words; none is copied from the original
-// commit's fixtures. The builder never sees this file.
+// negative one when it gets none. Eight of the file cases reuse class strings from the original commit's fixtures,
+// which the base doesn't have. The builder never sees this file.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
