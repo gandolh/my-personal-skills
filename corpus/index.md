@@ -2,7 +2,6 @@
 
 Start here. Triage on the summary lines and open at most 2-3 pages.
 
-- [CLAUDE.md](CLAUDE.md) - the rules for this corpus
 - [routing.md](routing.md) - which skill runs the work, which layer answers which question
 - [log.md](log.md) - chronological record of meaningful changes
 

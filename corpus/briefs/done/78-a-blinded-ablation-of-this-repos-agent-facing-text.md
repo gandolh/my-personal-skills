@@ -178,3 +178,21 @@ stays under $50.
     was not shown to help on briefs this detailed, not that it is useless.
 - 2026-12-22, the runs: 24 of 24 finished, none re-run, none excluded, $12.68 in all. The scorecard and the rule's
   decisions are in [the wiki](../../wiki/text-ablation-2026-12-22.md). Nothing is deleted until the owner answers.
+
+## Outcome (2026-12-22)
+
+24 of 24 runs graded, audited and judged; the scorecard is in [the wiki](../../wiki/text-ablation-2026-12-22.md). S was
+C 19, B 19, A 19 and A0 19.5, with S(C) above 18, so the text was not shown to help on briefs this detailed. $12.68 of
+the $50.
+
+The owner's answer: delete the two domain files, keep the plugin on in this repo, fix both faults. Applied in v0.97.1:
+
+- `corpus/CLAUDE.md` and `docs/writing-skills.md` are deleted, as the rule says. No run's evidence shows a line of them
+  being used. The root `CLAUDE.md` takes three rules anyway, because no run tested them: blocked briefs, the paid evals
+  and brief-board.
+- The plugin stays on, against the rule: turning it off here would also remove the Stop hook and the skills the
+  owner starts by name, and the eval tested neither.
+- house-style 1.10.1 fixes the apostrophe bug in rule 18, with tests, and the knip note says which repos need the entry.
+
+Nothing was turned into new prose. T2's other repeated fault, a clause put in front of an unrelated aside, has no
+mechanical check.

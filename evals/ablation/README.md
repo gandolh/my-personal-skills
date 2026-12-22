@@ -4,7 +4,7 @@ A blinded test of whether this repo's agent-facing text earns its context: the
 same model does the same finished task several times, each run with a different
 set of instruction text, and a grader that can't see which set scores the work.
 The design, the prune rule and the budget are pre-registered in
-[brief 78](../../corpus/briefs/todo/78-a-blinded-ablation-of-this-repos-agent-facing-text.md).
+[brief 78](../../corpus/briefs/done/78-a-blinded-ablation-of-this-repos-agent-facing-text.md).
 Nothing here runs in `npm run check` except the harness's own unit tests:
 a run costs money.
 
@@ -20,6 +20,11 @@ a run costs money.
 | `judge.mjs` | The judged 6 points |
 | `audit.mjs` | What each run opened, used and saw, and anything that looks like a leak |
 | `report.mjs` | The scorecard and the prune rule |
+
+The runs of 2026-12-22 used commit `f80c4cd`. The prune they led to deleted two
+of the files under test, so a re-run starts from that commit; `prepare.mjs`
+refuses any commit without them. The scores are in `results-2026-12-22.json`, the
+reading in [the wiki](../../corpus/wiki/text-ablation-2026-12-22.md).
 
 It needs root (for the mounts), the Node in `.nvmrc` on `ABLATION_NODE_BIN`,
 and `npm ci` in `house-style/` and `test/skill-code/`. Output goes wherever

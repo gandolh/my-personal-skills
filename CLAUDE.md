@@ -11,3 +11,9 @@ repos vendor, and this repo's own wiki and briefs in `corpus/`.
 - A vendored file (`ATTRIBUTION.md` lists them) changes only by moving its pin
   or with its edited line recorded there.
 - Commit locally; the owner pushes.
+- Never start a brief in `corpus/briefs/blocked/`; the owner says when it moves.
+- `evals/README.md` ("When to run") says which minor releases need the paid
+  evals first. Never run them for a patch.
+- Run `brief-board guide` before you start or resume a brief, and follow it.
+  Until the owner's first sync puts this repo on the board, skip the board and
+  say so in the hand-back.

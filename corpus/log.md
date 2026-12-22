@@ -787,3 +787,7 @@ quiet line for `cancelled`. Filed comercial-website 55 (Ward
 ## [2026-12-21] done | Brief 77 - house-style 1.10.0, the vendored fast check
 
 libraries synced to house-style 1.10.0; `check:fast` calls `vendor/house-style/bin/check-fast.mjs` and its own `scripts/check-fast.mjs` is deleted (libraries commit `fbd973c`). `npm run check` and a one-file `npm run check:fast` pass. See [the brief](briefs/done/77-house-style-1-10-0-the-vendored-fast-check.md).
+
+## [2026-12-22] done | Brief 78 - a blinded ablation of this repo's agent-facing text
+
+24 runs over two replayed briefs, $12.68. Every arm scored 19 to 19.5 of 20, so `corpus/CLAUDE.md` and `docs/writing-skills.md` failed the pre-registered rule and are deleted; the owner kept the plugin on here. The runs found a bug in the shipped rule 18, fixed in house-style 1.10.1; plugin v0.97.1. See [the brief](briefs/done/78-a-blinded-ablation-of-this-repos-agent-facing-text.md).

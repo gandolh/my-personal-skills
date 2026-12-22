@@ -9,7 +9,7 @@
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { vendoredPrefixes } from "../../scripts/inventory-text.mjs";
-import { ARMS } from "./arms.mjs";
+import { ARMS, TEXT_UNDER_TEST } from "./arms.mjs";
 import { REPO, envWithNode, git, run, sh } from "./lib.mjs";
 import { TASKS } from "./tasks.mjs";
 
@@ -19,6 +19,8 @@ export function buildBase(taskId, out) {
   const task = TASKS[taskId];
   out = resolve(out);
   if (existsSync(out)) throw new Error(`${out} exists`);
+  const gone = TEXT_UNDER_TEST.filter((p) => !existsSync(join(REPO, p)));
+  if (gone.length) throw new Error(`${gone.join(", ")}: not in this commit, so arms B and C would be the same. Run from f80c4cd.`);
   const source = git(REPO, "rev-parse", "HEAD").trim();
   git(REPO, "worktree", "add", "-q", "--detach", out, source);
   try {

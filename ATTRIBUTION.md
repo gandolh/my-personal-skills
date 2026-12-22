@@ -304,7 +304,7 @@ Adopted as method into first-party skills, with no code copied:
 - **[mattpocock/skills](https://github.com/mattpocock/skills)** (MIT, read at `4ae2317`,
   2026-10-31; ideas only, no text copied) — the `diagnosing-bugs` method (the feedback loop
   first, ten ways to build one, stop and ask when none can be built, redaction) behind
-  `diagnose`, and its guidance on writing for agents behind `docs/writing-skills.md`. The
+  `diagnose`, and its guidance on writing for agents behind `docs/writing-skills.md` (removed in v0.97.1). The
   `diagnose` skill also follows obra/superpowers' `systematic-debugging` (root cause before
   any fix, one hypothesis at a time). Read again at `c31e169` (2026-12-06): "primary
   sources only" in `research`; a glossary definition that bolds the other entries it uses,
@@ -389,7 +389,7 @@ read and left is in `corpus/wiki/skill-plugins-2026-12-sources.md`):
   2026-12-06) — gate-integrity scans behind `verify-brief`'s gate scan; its destructive
   command list behind `agent-guard`'s builder rules; skill contracts behind
   `brief-builder`'s stop hook; review sized by the diff and the four-part blocking finding
-  in `plan-split-dispatch`; the edit ladder in `docs/writing-skills.md` and the growth flag
+  in `plan-split-dispatch`; the edit ladder in `docs/writing-skills.md` (removed in v0.97.1) and the growth flag
   in `stocktake`; "attack the premise" in `diagnose` and the fix loop; "explain the number"
   and the opening sentences in `research`; its test value bar in `brief-builder`; and its
   cut-skill measurements, behind `security-audit` running by name.
@@ -407,7 +407,7 @@ read and left is in `corpus/wiki/skill-plugins-2026-12-sources.md`):
   and doubt theater in `plan-split-dispatch`; the source order and the UNVERIFIED label in
   `research`; the coverage and security ignores in `verify-brief`'s gate scan;
   `code-structure` rule 12 (destructive operations on derived paths); rules 16 and 17 of
-  `docs/writing-skills.md`; "Noticed, not touched" in `brief-builder`'s report; a
+  `docs/writing-skills.md` (removed in v0.97.1); "Noticed, not touched" in `brief-builder`'s report; a
   structural finding that names its move, and crash tests on the real boundary, in
   house-style's review checklist; dependency install scripts blocked by default, with an
   allowlist checked by a frozen install, in house-style 1.7.0's adoption step.

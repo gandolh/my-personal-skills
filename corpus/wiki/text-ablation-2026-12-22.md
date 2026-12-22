@@ -5,7 +5,7 @@ updated: 2026-12-22
 
 # The text ablation of 2026-12-22
 
-[Brief 78](../briefs/todo/78-a-blinded-ablation-of-this-repos-agent-facing-text.md) fixed the design before any run.
+[Brief 78](../briefs/done/78-a-blinded-ablation-of-this-repos-agent-facing-text.md) fixed the design before any run.
 Every run's scores and the judge's reasons are in
 [the results file](../../evals/ablation/results-2026-12-22.json).
 
@@ -53,9 +53,19 @@ B's `corpus/CLAUDE.md` loads later, when a run first reads a file under `corpus/
 
 - One run (T2, A0) moved its brief to `done/` with no outcome note. `check-repo.mjs` already fails that.
 - 6 of the 12 T1 checkers miss the pair split over a `cn()` when an apostrophe comes earlier on the same line
-  (`<p>don't<a className={cn("outline-none", …)}>`). **The shipped rule 18 has the same bug.** Found after the runs, unscored.
+  (`<p>don't<a className={cn("outline-none", …)}>`). The shipped rule 18 had the same bug. Found after the runs, unscored.
 - 8 of 12 T2 runs garbled the house-style skill's `check:fast` row, by adding a clause in front of its `tsc -b` aside. Several,
-  and the shipped text, still say every repo lists `scripts/*` for knip, which 1.10.0's step 4 lets a repo drop.
+  and the shipped text, still said every repo lists `scripts/*` for knip, which 1.10.0's step 4 lets a repo drop.
+
+## What was done (v0.97.1)
+
+- Both domain files are deleted. The root `CLAUDE.md` takes three of their rules, which no run tested: blocked briefs,
+  the paid evals and brief-board.
+- The plugin stays on in this repo, the owner's exception: see [decisions-agent-workflow.md](decisions-agent-workflow.md).
+- house-style 1.10.1 fixes the apostrophe bug in `maskSource`, which both checkers read through. Old and new scanner
+  agree on all but 4 of 14,378 source files here: three real apostrophes and one minified bundle.
+- The knip note, measured with 6.44.2: it reports only the scripts no `package.json` script names, and hints that
+  the pattern matches nothing in a repo with no `scripts/` folder.
 
 ## Cost
 

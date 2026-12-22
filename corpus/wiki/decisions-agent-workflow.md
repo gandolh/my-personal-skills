@@ -1,6 +1,6 @@
 ---
 summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), and each trap filed where it is true (repo, skill or machine), each with the alternative and the reason.
-updated: 2026-12-06
+updated: 2026-12-22
 ---
 
 # Decisions: agent workflow
@@ -51,3 +51,12 @@ enforced by a check, contradicted by another line, or the owner agrees. Rejected
 traps in the agent's memory (an agent on another machine, or a cloud session, never sees
 them) and all traps in repo files (several repos are public, and a machine's trap is
 wrong on another machine). The step is `corpus-flow` §4.
+
+## This repo's own instructions are one file
+_2026-12-22_ (v0.97.1, brief 78, the owner's answer) - the root `CLAUDE.md` is the only instruction file for work on this
+repo. `corpus/CLAUDE.md` and `docs/writing-skills.md` are deleted: in 24 blinded runs they raised no score, and nothing
+opened the second one. A new rule goes into `npm run check` first, and into the root file only when no check can hold
+it. The plugin stays on here although it failed the same rule, because the runs had hooks off and never started a skill by
+name, so they say nothing about either. Rejected: turning the plugin off for this repo (about 7,400 tokens a session saved,
+the Stop hook and `/orchestrate` lost). Limits: two tasks, detailed briefs, a full scale; see
+[text-ablation-2026-12-22.md](text-ablation-2026-12-22.md).

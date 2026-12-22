@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inventory, summarize, tierOf, vendoredPrefixes } from './inventory-text.mjs';
+import { inventory, summarize, loadMode, tierOf, vendoredPrefixes } from './inventory-text.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -62,8 +62,8 @@ test('the real repo: every row has a tier and a load mode, and the tiers add up'
     assert.ok(r.tier, r.path);
     assert.ok(r.load, r.path);
   }
-  const corpusRules = rows.find((r) => r.path === 'corpus/CLAUDE.md');
-  assert.match(corpusRules.load, /^lazy/);
+  assert.equal(rows.find((r) => r.path === 'CLAUDE.md').load, 'always');
+  assert.match(loadMode({ path: 'corpus/CLAUDE.md', tier: 'repo-instructions' }, {}), /^lazy: .* corpus\/ is read$/);
   const total = summarize(rows).reduce((a, s) => a + s.bytes, 0);
   assert.equal(total, rows.reduce((a, r) => a + r.bytes, 0));
 });
