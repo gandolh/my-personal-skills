@@ -90,7 +90,8 @@ async function closePane($: EngineInterface): Promise<{ text: string }> {
   return { text: "Session pane closed." };
 }
 
-async function isPaneShown($: EngineInterface): Promise<boolean> {
+/** Whether the pane is on screen now, not only opened. */
+export async function isPaneShown($: EngineInterface): Promise<boolean> {
   const open = await $.ui.panes().catch(() => []);
   return open.some((entry) => entry.id === PANE_ID && entry.isShown);
 }

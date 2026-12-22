@@ -77,11 +77,12 @@ In the terminal, a reply with a heading, code or long lines gets lines of 90 cha
 
 Change them with `/plugin`, on the mod's own page:
 
-| Setting          | Default | What it does                                                    |
-| ---------------- | ------- | --------------------------------------------------------------- |
-| Readable replies | on      | The section above                                               |
-| Reply width      | 90      | The longest line of text in a reply, in characters. 60 at least |
-| Terrarium        | on      | The scene under the tabs. Off leaves out its folded row too     |
+| Setting            | Default | What it does                                                                                       |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------- |
+| Readable replies   | on      | The section above                                                                                  |
+| Reply width        | 90      | The longest line of text in a reply, in characters. 60 at least                                    |
+| Terrarium          | on      | The scene under the tabs. Off leaves out its folded row too                                        |
+| One list of agents | on      | Hides Claude Code's own list of agents under the prompt while the pane is on screen. Terminal only |
 
 ## Use
 
@@ -98,6 +99,7 @@ The list stays with its conversation: a resume brings it back, and `/clear` star
 ## Good to know
 
 - Working includes an agent that waits for work it started itself.
+- Claude Code's own list of agents under the prompt is hidden while the pane is on screen, and comes back a few seconds after the pane goes. `/tasks` lists them always.
 - A resumed session gets its earlier agents back from the session's files, without their prompts and reports.
 - Agents from a workflow script are not tested. The engine doesn't list them, so one may stay orange after it ended.
 - The quota is the newest reading any session on the machine had. Claude Code gives a mod the 5-hour and weekly limits only, not the per-model ones.

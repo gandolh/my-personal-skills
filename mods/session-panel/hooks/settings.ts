@@ -5,6 +5,7 @@ export type Settings = {
   isTerrariumOn: boolean;
   hasReadableReplies: boolean;
   replyWidth: number;
+  hasOneAgentList: boolean;
 };
 
 const DEFAULT_WIDTH = 90;
@@ -28,5 +29,6 @@ function settingsOf(options: PluginOptions): Settings {
     isTerrariumOn: options.terrarium !== false,
     hasReadableReplies: options.readable_replies !== false,
     replyWidth: Number.isFinite(width) ? Math.max(MIN_WIDTH, width) : DEFAULT_WIDTH,
+    hasOneAgentList: options.one_agent_list !== false,
   };
 }

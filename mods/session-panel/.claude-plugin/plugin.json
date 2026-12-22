@@ -1,6 +1,6 @@
 {
   "name": "session-panel",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A tabbed pane for one session: its agents, files, network calls, MCP servers and the questions Claude waits on, a preview of the file you click, a small terrarium where the agents live, the account's quota, and replies that are easier to read",
   "license": "MIT",
   "types": "./types/index.d.ts",
@@ -21,6 +21,12 @@
       "type": "boolean",
       "title": "Terrarium",
       "description": "Show the small scene where the session's agents live, under the tabs",
+      "default": true
+    },
+    "one_agent_list": {
+      "type": "boolean",
+      "title": "One list of agents",
+      "description": "Hide Claude Code's own list of agents under the prompt while the pane is on screen. Terminal only; /tasks still lists them",
       "default": true
     }
   }

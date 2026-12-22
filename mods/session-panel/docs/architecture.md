@@ -16,18 +16,18 @@ tests/                helpers for every test, and the tests of the app as a whol
 types/index.d.ts      every value the mod keeps in the session's state
 ```
 
-| Feature     | What it does                                                                    |
-| ----------- | ------------------------------------------------------------------------------- |
-| `capture`   | Records each tool call: files, commands, network calls, skills. Draws nothing   |
-| `agents`    | Records each agent from start to stop. The Agents tab                           |
-| `files`     | The Files tab                                                                   |
-| `network`   | The Network tab with its writes and diffs, and `/http`                          |
-| `mcp`       | The MCP tab                                                                     |
-| `questions` | The tool Claude fills the Questions tab with, and the tab                       |
-| `preview`   | The Preview tab, links on files in replies, buttons under pasted pictures       |
-| `replies`   | Easier-to-read replies                                                          |
-| `terrarium` | The scene under the tabs                                                        |
-| `quota`     | The limits under the tabs, and the reading every session of the computer shares |
+| Feature     | What it does                                                                           |
+| ----------- | -------------------------------------------------------------------------------------- |
+| `capture`   | Records each tool call: files, commands, network calls, skills. Draws nothing          |
+| `agents`    | Records each agent from start to stop. The Agents tab. Hides the list under the prompt |
+| `files`     | The Files tab                                                                          |
+| `network`   | The Network tab with its writes and diffs, and `/http`                                 |
+| `mcp`       | The MCP tab                                                                            |
+| `questions` | The tool Claude fills the Questions tab with, and the tab                              |
+| `preview`   | The Preview tab, links on files in replies, buttons under pasted pictures              |
+| `replies`   | Easier-to-read replies                                                                 |
+| `terrarium` | The scene under the tabs                                                               |
+| `quota`     | The limits under the tabs, and the reading every session of the computer shares        |
 
 ## File names say what a file does
 

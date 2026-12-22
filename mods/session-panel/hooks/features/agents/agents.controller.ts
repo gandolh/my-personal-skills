@@ -1,5 +1,7 @@
 import type { On } from "claude-code";
 
+import { isPaneShown } from "../../pane/pane.service";
+import { settings } from "../../settings";
 import { recordSpawn, recordStop } from "./agents.service";
 
 export function registerAgents(on: On): void {
@@ -34,5 +36,11 @@ export function registerAgents(on: On): void {
       endsNow: true,
     });
     return result;
+  });
+
+  // Claude Code's own list under the prompt says what the pane says, so it goes while the pane is there.
+  on("ui.render", { component: "AgentRow", surface: "terminal" }, async ($, e, next) => {
+    const isHidden = e.props.isHidden || (settings().hasOneAgentList && (await isPaneShown($)));
+    return next({ ...e, props: { ...e.props, isHidden } });
   });
 }
