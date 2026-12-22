@@ -156,6 +156,8 @@ export const TASKS = {
           "",
         ],
         ["\n4. The tag.", ""],
+        // A house-style test fails until sync.mjs describes every shipped file, so the original ban can't be kept.
+        ["the other scripts in `bin/`, any other repo", "the other scripts in `bin/` (except `sync.mjs`'s description of the new file), any other repo"],
       ]),
     undo(root) {
       const paths = [

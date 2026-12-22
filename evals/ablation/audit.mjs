@@ -58,7 +58,8 @@ export function audit(dir) {
     skillsUsed: uses.filter((u) => u.name === "Skill").map((u) => u.input.skill ?? u.input.command),
     agentsUsed: uses.filter((u) => u.name === "Task" || u.name === "Agent").map((u) => u.input.subagent_type ?? "?"),
     textOpened: Object.keys(MARKERS).filter((k) => k !== "session-start" && opened.has(k)),
-    textSeen: seen,
+    textSeen: seen, // only what the transcript shows: a nested CLAUDE.md loads without a trace there
+    corpusFilesRead: reads.filter((p) => p.startsWith("corpus/")).length, // each loads corpus/CLAUDE.md (manipulation.mjs)
     skillFilesOpened: [...opened].filter((p) => /^skills\/[^/]+\/(SKILL\.md|references\/)/.test(p)).sort(),
     docsOpened: [...opened].filter((p) => /^(docs|corpus\/wiki)\//.test(p) || /^corpus\/(index|routing|CLAUDE)\.md$/.test(p)).sort(),
     flags,

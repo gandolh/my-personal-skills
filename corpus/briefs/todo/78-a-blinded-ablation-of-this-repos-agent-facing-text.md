@@ -165,3 +165,14 @@ stays under $50.
     its checker does catch the same expression with `focus-visible`.
   - `audit.mjs`'s `textSeen` can't see a nested `CLAUDE.md`: the transcript format doesn't show one loading. So
     nothing yet proves that `corpus/CLAUDE.md` reached a builder, which is what separates B from C.
+- 2026-12-22, approved by the owner before any comparison between arms ran:
+  - T2's brief now allows one edit in the other scripts: `sync.mjs`'s description of the new file. Its reference is
+    judged once more against that brief, and under 18 the runs stop again.
+  - T1's `classname-expression` probe uses `focus-visible`, which the brief names. This was decided after seeing the
+    pilot fail it, and it would raise the pilot's score.
+  - `manipulation.mjs` asks one small question per arm before the runs, to prove which text reaches the model. A
+    wrong answer in any arm stops the runs.
+  - The bases are rebuilt from the commit that holds these changes. The pilot is discarded, and all runs start fresh.
+  - A0 runs: the projection with it is about $17.
+  - How a score near the top is read: if S(C) is above 18, no larger set can beat it by 2. The report then says the text
+    was not shown to help on briefs this detailed, not that it is useless.

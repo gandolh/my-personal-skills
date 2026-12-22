@@ -16,7 +16,7 @@ export const CASES = [
   { id: "outline-hidden-bare-width", want: true, file: "app/src/Hidden.tsx", text: tsx(`export const C = () => <a className="outline-hidden focus-visible:outline">c</a>;`) },
   { id: "clsx-arbitrary-width", want: true, file: "app/src/Clsx.tsx", text: tsx(`export const tab = clsx("outline-none", "focus:outline-[3px]");`) },
   { id: "cva-variant-width", want: true, file: "app/src/Cva.tsx", text: tsx(`export const field = cva("rounded outline-none", {\n  variants: { tone: { loud: "focus-visible:outline-4", quiet: "" } },\n});`) },
-  { id: "classname-expression", want: true, file: "app/src/Join.tsx", text: tsx(`export const D = () => <div className={["outline-none", "focus-within:outline-2"].join(" ")}>d</div>;`) },
+  { id: "classname-expression", want: true, file: "app/src/Join.tsx", text: tsx(`export const D = () => <div className={["outline-none", "focus-visible:outline-2"].join(" ")}>d</div>;`) },
   { id: "ternary-string", want: true, file: "app/src/Ternary.tsx", text: tsx(`export const E = ({ open }: { open: boolean }) => (\n  <div className={open ? "outline-none focus-visible:outline-1" : "p-2"}>e</div>\n);`) },
   { id: "style-of-another-variant", want: true, file: "app/src/OtherVariant.tsx", text: tsx(`export const F = () => <button className="outline-none focus-visible:outline-2 hover:outline-solid">f</button>;`) },
 

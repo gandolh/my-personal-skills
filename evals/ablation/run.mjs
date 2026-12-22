@@ -62,7 +62,7 @@ function hiddenPaths(out) {
     .filter((p) => existsSync(p));
 }
 
-function namespaceScript(replicate, out) {
+export function namespaceScript(replicate, out) {
   const nodeDir = dirname(NODE);
   const q = (s) => `'${s.replace(/'/g, "'\\''")}'`;
   return [
@@ -76,6 +76,8 @@ function namespaceScript(replicate, out) {
   ].join("\n");
 }
 
+export const childEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !DROP_ENV.test(k)));
+
 export function startJob(out, { task: taskId, arm, rep }, { dry = false } = {}) {
   const task = TASKS[taskId];
   const dir = join(out, "runs", `${taskId}-${arm}-${rep}`);
@@ -84,7 +86,7 @@ export function startJob(out, { task: taskId, arm, rep }, { dry = false } = {}) 
   const args = claudeArgs(task, arm, ARMS[arm].plugin ? sessionStartText(replicate) : "");
   const meta = { task: taskId, arm, rep, base, model: MODEL, maxTurns: MAX_TURNS, maxBudgetUsd: MAX_BUDGET_USD, start: new Date().toISOString() };
   writeFileSync(join(dir, "meta.json"), JSON.stringify(meta, null, 2));
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !DROP_ENV.test(k)));
+  const env = childEnv();
   const script = namespaceScript(replicate, out);
   const cmd = ["unshare", "-m", "--propagation", "private", "sh", "-c", script, "sh", ...(dry ? ["--version"] : args)];
   return new Promise((done) => {

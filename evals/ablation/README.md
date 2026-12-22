@@ -14,6 +14,7 @@ a run costs money.
 | `arms.mjs` | The arms and the text each one has |
 | `prepare.mjs` | Builds a task's base repo (one commit, leak-checked), a replicate per arm, and the reference tree |
 | `run.mjs` | Runs replicates, three at a time, each in its own mount namespace with this checkout hidden |
+| `manipulation.mjs` | One small call per arm, before the runs: which instruction text really reaches the model |
 | `probes/` | The hidden behaviour tests, one file per task |
 | `grade.mjs` | The automated 14 points and the blinded diff |
 | `judge.mjs` | The judged 6 points |
