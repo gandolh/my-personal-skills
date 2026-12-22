@@ -55,11 +55,19 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `design-pipeline` names its neighbours' jobs; the vendored clauses are prepared with their `ATTRIBUTION.md` lines.
-- [ ] `check-skills.mjs`: no description over 1,024 characters.
+- [x] `design-pipeline` names its neighbours' jobs; the vendored clauses are prepared with their `ATTRIBUTION.md` lines.
+- [x] `check-skills.mjs`: no description over 1,024 characters.
 - [ ] `npm run check` exits 0.
 
 ## Owner steps
 
 - Approve (or decline) the `hallmark` and `impeccable` description clauses; if approved, their edited lines are recorded in `ATTRIBUTION.md`.
 - Push, then re-cache the plugin install.
+
+## Outcome (2026-12-22)
+
+- `design-pipeline` now sends an existing screen to `impeccable` and a new page to `hallmark`, one job each. Before, it
+  named both for a small fix, though `hallmark`'s own description keeps it off an existing design.
+- The clauses for `hallmark` and `impeccable` are not in the skills: they are vendored, so the owner decides. The ready
+  text and the `ATTRIBUTION.md` lines are in
+  [the todo](../../todos/design-skill-clauses-wait-for-approval.md).

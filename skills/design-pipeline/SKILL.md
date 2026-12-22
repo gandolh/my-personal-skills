@@ -1,7 +1,7 @@
 ---
 name: design-pipeline
-description: "Runs one app's redesign as a small design competition with the four design-team agents, in a fixed order with fixed hand-offs: two directions from design-director, two sketches, blind pair judging with today's screen as a contestant, the winner built in full with hallmark, a design-critic review against today, and the controller's ruling at each step. Includes the pair maker, the calibration case, the judging rules and the cost the pilot measured (about 1M tokens an app)."
-when_to_use: Use when the user says "run the design pipeline", "design competition", "let the judges pick", "pick the best direction", "/design-pipeline", or a redesign brief says to go through the design pipeline. Not for a small fix to an existing screen (impeccable or hallmark directly), and not for a page with no today to compare against (hallmark's new-build flow).
+description: "Runs one app's redesign as a small design competition: two directions, a sketch of each, blind judging with today's screen as a contestant, then the winner built in full and reviewed against today. About 1M tokens an app."
+when_to_use: Use when the user says "run the design pipeline", "design competition", "let the judges pick", "pick the best direction", "/design-pipeline", or a redesign brief says to go through the design pipeline. Not for improving or fixing an existing screen (impeccable), and not for a new page with no today to compare against (hallmark).
 ---
 
 # The design pipeline

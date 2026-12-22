@@ -63,11 +63,31 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The four first-party descriptions are shorter (quote before/after always-on tokens from `measure.mjs`); each still has its trigger phrases and a boundary clause.
-- [ ] `check-skills.mjs`: 0 failing, no description over 1,024.
+- [x] The four first-party descriptions are shorter (quote before/after always-on tokens from `measure.mjs`); each still has its trigger phrases and a boundary clause.
+- [x] `check-skills.mjs`: 0 failing, no description over 1,024.
 - [ ] `npm run check` exits 0.
 
 ## Owner steps
 
 - Approve (or decline) the `impeccable` description trim; if approved, record the edited line in `ATTRIBUTION.md`.
 - Push, then re-cache the plugin install.
+
+## Outcome (2026-12-22)
+
+- Always-on tokens by `measure.mjs`, paid in every session:
+
+  | Skill | Before | Now |
+  |---|---:|---:|
+  | `improve` | 371 | 226 |
+  | `grill-me` | 354 | 202 |
+  | `plan-split-dispatch` | 344 | 267 |
+  | `design-pipeline` | 315 | 210 |
+  | together | 1,384 | 905 |
+
+- Every quoted trigger phrase is still there. `improve` and `grill-me` lost their `when_to_use`, which said the
+  description again. Each has its "Not for" with the skill to use instead.
+- The listing is 14,563 characters, from 15,856. It is still over the estimated budget of a 200k window (8,000).
+- **A minor, not a patch:** three of the four are front-door skills, so `evals/README.md` asks for the paid triggering
+  eval before the release. The "before" run is on the commit that added the plain-words cases (brief 89).
+- The `impeccable` trim is ready for the owner in
+  [the todo](../../todos/design-skill-clauses-wait-for-approval.md), with 103's clause in the same line.

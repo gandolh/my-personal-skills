@@ -979,3 +979,13 @@ now says a memory may name a brief, never its state. The run on the memory from 
 
 `base-ui`, `code-structure` and `house-style` each fit before the 5,000-token compaction cut as a whole. Their rules are
 unchanged; the review lists, checker details, pins and adoption steps moved into `references/`. See [the brief](briefs/done/102-late-rules-fall-past-the-5k-compaction-cut.md).
+
+## [2026-12-22] done | Brief 103 — The design skills name each other
+
+`design-pipeline` names its neighbours' jobs. The same clauses for the vendored `hallmark` and `impeccable` wait for the
+owner in `todos/design-skill-clauses-wait-for-approval.md`. See [the brief](briefs/done/103-design-skills-mutual-not-for-clauses.md).
+
+## [2026-12-22] done | Brief 104 — Four descriptions cost a third less
+
+The descriptions of `improve`, `grill-me`, `plan-split-dispatch` and `design-pipeline` cost 905 tokens a session, from
+1,384, with every trigger phrase kept. Whether they trigger as well is the paid eval's to say, before the merge. See [the brief](briefs/done/104-trim-the-five-largest-always-on-descriptions.md).

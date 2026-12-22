@@ -1,7 +1,6 @@
 ---
 name: improve
-description: Survey a codebase as a senior advisor and produce a prioritized, vetted list of what is actually worth doing — then write the winners up as self-contained corpus briefs that plan-split-dispatch can execute. Read-only, it audits, vets, ranks and specs, it never implements. Use when the user says "audit this repo", "what should we work on", "what's wrong with this codebase", "find the tech debt", "where are the bugs", "review the whole project", "what should we do next", "/improve", or wants a roadmap rather than a change. Not for reviewing a single diff or PR.
-when_to_use: The user wants to know what to do next in a non-trivial codebase, and wants that answer to be evidence-backed rather than vibes — a survey of correctness, security, performance, test coverage, debt and DX that ends in ranked, buildable briefs. Runs read-only and stops at the ranked list for the user to pick from. Not for a one-file question, not for diff/PR review (that is a review skill), and not a licence to start building.
+description: Survey a codebase read-only, as a senior advisor would, for correctness, security, performance, tests, debt and DX, and return a ranked list of what is worth doing, each item with its evidence; the ones the user picks become corpus briefs. Use when the user says "audit this repo", "what should we work on", "what's wrong with this codebase", "find the tech debt", "where are the bugs", "review the whole project", "what should we do next", "/improve", or wants a roadmap rather than a change. Not for one diff or PR (a review skill), a one-file question, or building the findings (plan-split-dispatch).
 ---
 
 # Improve — audit, vet, rank, then spec

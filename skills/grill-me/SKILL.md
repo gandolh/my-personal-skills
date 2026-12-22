@@ -1,7 +1,6 @@
 ---
 name: grill-me
-description: Interview the user relentlessly about a plan or design until every branch of the decision tree is settled, asking one explained question per message in dependency order, finding facts and deciding technical calls itself instead of asking, and recording the durable outcomes as corpus decisions and glossary terms as it goes. Use when the user wants to stress-test a plan, resolve a design before building, says "grill me", "interview me about this", "poke holes in this", "what am I missing", or "/grill-me". Ends in shared understanding plus a written trail — not in code.
-when_to_use: A plan or design has unresolved decisions and building now would bake in a guess. Best run before briefs are written (corpus-flow §2) and before any dispatch. Produces settled decisions, a sharper vocabulary, and — where warranted — entries in corpus/wiki/decisions.md and glossary.md. Not for a task whose shape is already obvious, and never a licence to start implementing.
+description: Interview the user about a plan or design, one explained question per message, until every open decision is settled, and record the outcomes as corpus decisions and glossary terms. It finds facts and decides technical calls itself instead of asking. Use when the user wants to stress-test a plan, resolve a design before building, says "grill me", "interview me about this", "poke holes in this", "what am I missing", or "/grill-me". Not for a task whose shape is already obvious, and it ends before any code (plan-split-dispatch builds).
 ---
 
 # Grill me
