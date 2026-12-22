@@ -66,6 +66,23 @@ describe("bin/check-models.mjs", () => {
     assert.match(result.out, /open finding: the code breaks NoJobIsLost \(Queue\.today\.cfg\)/);
   });
 
+  it("gives each TLC run a temporary folder of its own", () => {
+    const seen = join(dir, "seen");
+    mkdirSync(seen);
+    // The stand-in fails unless its tmpdir is a folder it can write, and notes which one it got.
+    write(
+      "java",
+      `#!/bin/sh\ntmp=\${1#-Djava.io.tmpdir=}\n[ "$tmp" != "$1" ] && : > "$tmp/w" || exit 75\n` +
+        `echo "$tmp" >> "${seen}/all"\ncase "$*" in *today*) echo "Error: Invariant NoJobIsLost is violated."; exit 12;; esac\n`,
+    );
+    chmodSync(join(dir, "java"), 0o755);
+    const result = run("run");
+    assert.equal(result.status, 0, result.out);
+    const folders = readFileSync(join(seen, "all"), "utf8").trim().split("\n");
+    assert.equal(folders.length, 2);
+    assert.equal(new Set(folders).size, 2);
+  });
+
   it("fails when covered code changes, and names the commit to diff from", () => {
     run("sync", "verify-queue");
     const base = git("log", "-1", "--format=%h").trim();

@@ -162,6 +162,23 @@ describe("ship-brief", { concurrency: 4 }, () => {
     assert.equal(c.tip(), git(c.dir, "rev-parse", "HEAD"));
   });
 
+  it("sends a held commit to the auditor again when a harmless one sits on it", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/src/auth/login.ts": "export const a = 1;\n" });
+    const held = git(c.dir, "rev-parse", "--short", "HEAD");
+    commit(c.dir, { "src/b.ts": "export const b = 1;\n" });
+    const r = await stops(c, [], /STOP {2}auditor +send brief-auditor first/);
+    assert.match(r.out, new RegExp(`^ due {2}auditor +sign-in in ${held} \\(server/src/auth/login\\.ts\\)$`, "m"));
+  });
+
+  it("names a held test-net loss by its commit", async () => {
+    const c = checkout();
+    commit(c.dir, { "src/old.test.ts": OLD_TEST.split("\n").slice(0, 3).join("\n") + "\n" });
+    const held = git(c.dir, "rev-parse", "--short", "HEAD");
+    commit(c.dir, { "src/b.ts": "export const b = 1;\n" });
+    await stops(c, [], new RegExp(`due {2}auditor +a test-net loss in ${held}`));
+  });
+
   it("sends a test-net loss and a gate-scan hit to the auditor", async () => {
     const c = checkout();
     commit(c.dir, { "src/old.test.ts": null });

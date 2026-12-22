@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { denyPatterns, isTestFile } from "./verify-brief.mjs";
+import { denyPatterns, gateScan, isTestFile, testNet } from "./verify-brief.mjs";
 
 const USAGE =
   'usage: node scripts/ship-brief.mjs <repo> <base> [--gate "<cmd>"]... [--untouched <glob>]... [--flaky <file>] ' +
@@ -213,7 +213,7 @@ function main() {
   if (verify.status === 2) return 2;
   const head = git(["rev-parse", "HEAD"]).out;
   const short = head.slice(0, 7);
-  const { failed, scan: gateScan } = readVerify(verify.stdout ?? "");
+  const { failed, scan: scanNote } = readVerify(verify.stdout ?? "");
   const later = ["test net", "diff grep"];
   if (verify.status !== 0 && (!failed.length || failed.some((name) => !later.includes(name))))
     return stop("verify-brief", failed.filter((name) => !later.includes(name)).join(", ") || `exit ${verify.status}`);
@@ -258,7 +258,23 @@ function main() {
 
   const reasons = auditorReasons(git(["diff", "-U0", "-M", "--no-color", "--no-ext-diff", `${base}..${head}`]).out);
   if (failed.includes("test net")) reasons.push("a test-net loss");
-  if (gateScan) reasons.push(`the gate scan (${gateScan.replace(/:.*/s, "")})`);
+  if (scanNote) reasons.push(`the gate scan (${scanNote.replace(/:.*/s, "")})`);
+  // What goes out with the push but is older than the brief's base is read commit by commit, a merge against
+  // its first parent, so a resolution made by hand is read too.
+  const older = git(["rev-list", "--reverse", "--abbrev-commit", `${from}..${base}`]).out.split("\n").filter(Boolean);
+  for (const commit of older) {
+    const one = ["log", "-1", "--format=", "--diff-merges=first-parent", "-M", "--no-color", "--no-ext-diff", "--no-textconv"];
+    const diff = git([...one, "-p", "-U0", commit]);
+    const names = git([...one, "--name-status", commit]);
+    if (diff.code !== 0 || names.code !== 0) return stop("auditor", `can't read ${commit}: ${diff.err || names.err}`);
+    const entries = names.out.split("\n").filter((l) => l.includes("\t"));
+    const show = (side, path) => git(["show", `${commit}${side === "base" ? "^" : ""}:${path}`]).out;
+    for (const reason of auditorReasons(diff.out)) reasons.push(reason.replace(" (", ` in ${commit} (`));
+    if (testNet(entries, show).status === 1) reasons.push(`a test-net loss in ${commit}`);
+    const hits = gateScan(diff.out, entries, show);
+    for (const hit of hits.slice(0, 5)) console.log(`      ${commit} ${hit}`);
+    if (hits.length) reasons.push(`the gate scan in ${commit} (${hits.length} to read)`);
+  }
   line(reasons.length ? "due" : "0", "auditor", reasons.length ? reasons.join(", ") : "not due");
   if (reasons.length && opts.audited) line("0", "audited", opts.audited);
 

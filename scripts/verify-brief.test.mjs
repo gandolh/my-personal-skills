@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -266,6 +266,79 @@ describe("verify-brief", () => {
   });
 });
 
+describe("npm audit", () => {
+  // A stand-in npm: it prints the report.json of the folder it runs in, and a warning on stderr.
+  const bin = join(scratch, "stand-in-bin");
+  mkdirSync(bin);
+  writeFileSync(
+    join(bin, "npm"),
+    '#!/bin/sh\necho "npm warn config {old}" >&2\n[ -f report.json ] || exit 1\ncat report.json\n',
+  );
+  chmodSync(join(bin, "npm"), 0o755);
+
+  const report = (high) => JSON.stringify({ metadata: { vulnerabilities: { high, critical: 0 } } });
+  const audit = (files) => {
+    const dir = repo(files);
+    const r = spawnSync(process.execPath, [script, dir, "HEAD~1", "--gate", "true", "--log", join(scratch, `log-${Math.random()}`)], {
+      encoding: "utf8",
+      env: { ...process.env, VERIFY_BRIEF_DENY: "", PATH: `${bin}:${process.env.PATH}` },
+    });
+    return { code: r.status, line: lineOf(r.stdout, "npm audit").trim() };
+  };
+
+  it("adds up every tracked lockfile and names the folders that fail", () => {
+    const r = audit({
+      "package-lock.json": "{}",
+      "report.json": report(0),
+      "server/package-lock.json": "{}",
+      "server/report.json": report(2),
+      "web/package-lock.json": "{}",
+      "web/report.json": report(1),
+      "test/fixtures/app/package-lock.json": "{}",
+      "test/fixtures/app/report.json": report(7),
+    });
+    assert.equal(r.code, 1);
+    assert.match(r.line, /^1  npm audit +3 high or critical \(--omit=dev\) in server, web$/);
+  });
+
+  it("skips, naming the lockfile that gave no report, unless another one already fails", () => {
+    const silent = { "package-lock.json": "{}", "report.json": report(0), "server/package-lock.json": "{}" };
+    const skipped = audit(silent);
+    assert.equal(skipped.code, 0);
+    assert.match(skipped.line, /^skip  npm audit +no report for server \(exit 1; offline\?\)$/);
+    const failed = audit({ ...silent, "report.json": report(1) });
+    assert.equal(failed.code, 1);
+    assert.match(failed.line, /1 high or critical \(--omit=dev\) in the root; no report for server/);
+  });
+
+  it("prints what it printed before for one lockfile or none", () => {
+    assert.match(
+      audit({ "package-lock.json": "{}", "report.json": report(2) }).line,
+      /^1  npm audit +2 high or critical \(--omit=dev\)$/,
+    );
+    assert.match(
+      audit({ "package-lock.json": "{}", "report.json": report(0) }).line,
+      /^0  npm audit +0 high or critical \(--omit=dev\)$/,
+    );
+    assert.match(audit({ "package-lock.json": "{}" }).line, /^skip  npm audit +no report \(exit 1; offline\?\)$/);
+    assert.match(audit({ "a.txt": "a\n" }).line, /^skip  npm audit +no package-lock\.json$/);
+  });
+});
+
+describe("--untouched", () => {
+  it("fails a change under a bare folder name", () => {
+    const r = verify(repo({ "hooks/stop.mjs": "export {};\n" }), ["--gate", "true", "--untouched", "hooks"]);
+    assert.equal(r.code, 1, r.out);
+    assert.match(lineOf(r.out, "untouched"), /touched: hooks\/stop\.mjs/);
+  });
+
+  it("refuses a brace and says to pass two patterns", () => {
+    const r = verify(repo({ "a.txt": "a\n" }), ["--gate", "true", "--untouched", "{hooks,mods}"]);
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /pass two patterns/);
+  });
+});
+
 describe("helpers", () => {
   it("globToRegExp", () => {
     assert.ok(globToRegExp("agents/design-*.md").test("agents/design-judge.md"));
@@ -274,6 +347,10 @@ describe("helpers", () => {
     assert.ok(globToRegExp("**/package.json").test("package.json"));
     assert.ok(globToRegExp("**/package.json").test("a/b/package.json"));
     assert.ok(globToRegExp("skills/").test("skills/x/SKILL.md"));
+    assert.ok(globToRegExp("hooks").test("hooks/stop.mjs"));
+    assert.ok(globToRegExp("hooks").test("hooks"));
+    assert.ok(!globToRegExp("hooks").test("hooks.md"));
+    assert.ok(!globToRegExp("hooks").test("a/hooks/stop.mjs"));
   });
 
   it("isTestFile", () => {

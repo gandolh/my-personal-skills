@@ -27,7 +27,8 @@ const exists = (root, rel) => existsSync(join(root, rel));
 
 export function git(root, args) {
   try {
-    return { ok: true, out: execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }) };
+    const maxBuffer = 256 * 1024 * 1024;
+    return { ok: true, out: execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer, stdio: ["ignore", "pipe", "ignore"] }) };
   } catch {
     return { ok: false, out: "" };
   }
@@ -217,7 +218,9 @@ export function checkHygiene(root, base, changed, env = process.env) {
   const added = [];
   let file = "";
   let n = 0;
-  for (const l of git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", base]).out.split("\n")) {
+  const diff = git(root, ["diff", "-U0", "--no-color", "--no-ext-diff", base]);
+  if (!diff.ok) out.push(`the diff since ${base} can't be read, so no added line was checked. git diff ${base} says why.`);
+  for (const l of diff.out.split("\n")) {
     if (l.startsWith("+++ ")) file = l.replace(/^\+\+\+ (b\/)?/, "");
     else if (l.startsWith("@@")) n = Number(/\+(\d+)/.exec(l)?.[1] ?? 0);
     else if (l.startsWith("+")) added.push([file, n++, l.slice(1)]);

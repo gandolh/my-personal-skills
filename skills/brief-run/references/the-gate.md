@@ -17,13 +17,17 @@ Three passes, in this order:
 - **`ship-brief`** (`node ${CLAUDE_PLUGIN_ROOT}/scripts/ship-brief.mjs <repo> <base>`): runs
   `verify-brief`, fetches and stops on a branch that is behind, scans every outgoing commit
   for machine paths and secrets (`--reviewed <n>` lets the n hits you read through), and
-  says whether the auditor is due. It pushes only with `--push`, which you pass when
+  says whether the auditor is due, for every commit the push would take: a reason from a
+  commit older than `<base>`, such as one held for the auditor earlier, is named with its short
+  hash (a merge there is read against its first parent). It pushes only with `--push`, which you pass when
   the user asked for a push.
 
   `verify-brief` is the repo's check gate, the house-style sync check, `format:check`, a
   clean tree, no tracked `node_modules` or `.env`, the added lines against machine paths and
   the words in `VERIFY_BRIEF_DENY`, `--untouched <glob>` paths, the test net, and `npm audit`
-  high and above. A test file on the repo's known-flaky list is re-run alone.
+  high and above, once for each tracked `package-lock.json` outside `node_modules` and
+  `fixtures`. A `--untouched` pattern also covers everything below what it matches, `*` stays
+  within one level, and a brace is refused: pass two patterns. A test file on the repo's known-flaky list is re-run alone.
   The **test net** fails on a deleted test file, fewer test cases or assertions, a new skip
   or a new early `process.exit(0)`. A loss the brief asks for is your ruling, made from
   the builder's report.

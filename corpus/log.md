@@ -1078,4 +1078,11 @@ without naming it still fail. $9.84, with the owner's yes for one run. The rates
 The trial that [brief 93](briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md) left to the controller, on `scripts/`
 with the correctness lens: 4 minutes, 54 commands, no write, none refused. The agent's rules were sent through
 `brief-auditor`, because the installed copies were older. Four findings, all true after reading the code, so the brief's
-first acceptance line is met. [Task 107](briefs/todo/107-the-gate-reads-everything-it-says-it-read.md) lists and repairs them.
+first acceptance line is met. [Task 107](briefs/done/107-the-gate-reads-everything-it-says-it-read.md) lists and repairs them.
+
+## [2026-12-22] done | Brief 107 - the gate reads everything it says it read
+
+v0.102.1, house-style 1.11.2. `npm audit` for every tracked lockfile, `--untouched` below a folder and no braces, the
+auditor's reasons for every outgoing commit, a diff over 1 MiB read, and a temporary folder per TLC run, which closes
+[that todo](todos/check-models-gives-each-tlc-run-its-own-tmpdir.md). See
+[the brief](briefs/done/107-the-gate-reads-everything-it-says-it-read.md).

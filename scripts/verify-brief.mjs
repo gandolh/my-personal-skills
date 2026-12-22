@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 
 const USAGE =
   'usage: node scripts/verify-brief.mjs <repo> <base> [--gate "<cmd>"]... [--untouched <glob>]... [--flaky <file>] [--no-audit] [--log <dir>]';
@@ -26,6 +26,8 @@ function parseArgs(argv) {
     else opts.positional.push(a);
   }
   if (opts.positional.length !== 2) throw new Error("needs <repo> and <base>");
+  const brace = opts.untouched.find((g) => /[{}]/.test(g));
+  if (brace) throw new Error(`--untouched ${brace}: a brace matches nothing here; pass two patterns, one --untouched each`);
   return opts;
 }
 
@@ -46,7 +48,7 @@ export function globToRegExp(glob) {
     else re += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
   }
   if (glob.endsWith("/")) re += ".*";
-  return new RegExp(`^${re}$`);
+  return new RegExp(`^${re}(?:/.*)?$`);
 }
 
 export function denyPatterns(env = process.env, user = safeUser()) {
@@ -332,16 +334,16 @@ function main() {
   const logDir = opts.log ? resolve(opts.log) : mkdtempSync(join(tmpdir(), `verify-brief-${basename(repo)}-`));
   mkdirSync(logDir, { recursive: true });
 
-  const run = (name, cmd) => {
+  const run = (name, cmd, cwd = repo) => {
     const r = spawnSync("bash", ["-c", cmd], {
-      cwd: repo,
+      cwd,
       encoding: "utf8",
       maxBuffer: 256 * 1024 * 1024,
       env: { ...process.env, FORCE_COLOR: "0", CI: process.env.CI ?? "1" },
     });
     const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
     writeFileSync(join(logDir, `${name.replace(/[^\w.-]+/g, "_")}.log`), `$ ${cmd}\n${out}`);
-    return { code: r.status ?? 1, out };
+    return { code: r.status ?? 1, out, stdout: r.stdout ?? "" };
   };
   const git = (args) => {
     const r = spawnSync("git", args, { cwd: repo, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
@@ -475,19 +477,41 @@ function main() {
     scan.length ? `${scan.length} to read: ${scan.slice(0, 3).join("; ")}${scan.length > 3 ? "; ... (gate-scan.log)" : ""}` : "nothing to read",
   );
 
+  const lockfiles = git(["ls-files", "-z"])
+    .out.split("\0")
+    .filter((f) => basename(f) === "package-lock.json" && !/(^|\/)(node_modules|fixtures)\//.test(f));
   if (!opts.audit) line("skip", "npm audit", "--no-audit");
-  else if (!existsSync(join(repo, "package-lock.json"))) line("skip", "npm audit", "no package-lock.json");
+  else if (!lockfiles.length) line("skip", "npm audit", "no package-lock.json");
   else {
-    const r = run("audit", "npm audit --omit=dev --json");
-    let counts = null;
-    try {
-      counts = JSON.parse(r.out.slice(r.out.indexOf("{"))).metadata?.vulnerabilities ?? null;
-    } catch {}
-    if (!counts) line("skip", "npm audit", `no report (exit ${r.code}; offline?)`);
-    else {
+    const rootAlone = lockfiles.length === 1 && lockfiles[0] === "package-lock.json";
+    let high = 0;
+    const failing = [];
+    const silent = [];
+    for (const file of lockfiles) {
+      const folder = dirname(file);
+      const name = folder === "." ? "the root" : folder;
+      const r = run(folder === "." ? "audit" : `audit-${folder}`, "npm audit --omit=dev --json", join(repo, folder));
+      let counts = null;
+      try {
+        counts = JSON.parse(r.stdout.slice(r.stdout.indexOf("{"))).metadata?.vulnerabilities ?? null;
+      } catch {}
+      if (!counts) {
+        silent.push({ name, code: r.code });
+        continue;
+      }
       const n = (counts.high ?? 0) + (counts.critical ?? 0);
-      line(n ? 1 : 0, "npm audit", `${n} high or critical (--omit=dev)`);
+      high += n;
+      if (n) failing.push(name);
     }
+    const unread = silent.map((x) => x.name).join(", ");
+    const found = `${high} high or critical (--omit=dev)`;
+    if (high) {
+      const where = rootAlone ? "" : ` in ${failing.join(", ")}`;
+      line(1, "npm audit", `${found}${where}${silent.length ? `; no report for ${unread}` : ""}`);
+    } else if (silent.length) {
+      const which = rootAlone ? "" : ` for ${unread}`;
+      line("skip", "npm audit", `no report${which} (exit ${silent[0].code}; offline?)`);
+    } else line(0, "npm audit", found);
   }
 
   console.log(`${failed ? "FAIL" : "PASS"}  logs: ${logDir}`);

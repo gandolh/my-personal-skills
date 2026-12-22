@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkRepo } from "./check-repo.mjs";
+import { checkHygiene, checkRepo, git } from "./check-repo.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "check-repo.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "check-repo-test-"));
@@ -154,6 +154,19 @@ describe("check-repo", () => {
   });
 
   describe("hygiene", () => {
+    it("reads a diff over 1 MiB", () => {
+      const dir = repo();
+      const path = ["", "home", "someone", "app"].join("/") + "/x";
+      put(dir, "big.txt", `${"a line of padding\n".repeat(70_000)}${path}\n`);
+      git(dir, ["add", "big.txt"]);
+      fails(dir, /^hygiene: big\.txt:70001: adds a home path/);
+    });
+
+    it("fails when the diff can't be read", () => {
+      const out = checkHygiene(repo(), "no-such-ref", [], {});
+      assert.match(out.join("\n"), /the diff since no-such-ref can't be read/);
+    });
+
     it("fails a secret anywhere, even committed at the base", () => {
       const dir = repo({ ...BASE, "notes.txt": `token ghp_${"a".repeat(36)}\n` });
       fails(dir, /notes\.txt:1: looks like a GitHub token/);

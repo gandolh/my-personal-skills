@@ -67,3 +67,20 @@ All settled. None is open.
 ## Owner steps
 
 - The plugin update to the new version, then `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-22)
+
+Built in v0.102.1 and house-style 1.11.2. The new tests failed before the repairs and pass now. Two real TLC runs at once
+in one scratch folder both finished, and `npm run check` is clean.
+
+Beyond the wording above:
+
+- A held commit also shows the auditor a test-net loss or a gate-scan hit of its own, named by its short hash.
+- A held merge is read against its first parent, because the git here has no `remerge` diff. A merge of the upstream in
+  that range would be read again, which asks for the auditor once too often rather than once too few.
+- With one lockfile, a warning from npm on stderr used to turn the line into a skip. It reads the report now.
+
+No skill gave the `JAVA_TOOL_OPTIONS` advice, so there was none to drop. `claude plugin eval` was not run.
+
+Owner steps: the plugin update to 0.102.1, then `node scripts/install-agents.mjs`, and the push of the tag
+`house-style-v1.11.2`.
