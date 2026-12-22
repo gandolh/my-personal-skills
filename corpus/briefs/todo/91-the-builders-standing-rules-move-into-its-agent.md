@@ -35,6 +35,7 @@ All settled. None is open.
   - after each step, add two lines to `progress.md` in the scratch folder, so a run that dies can be picked up;
   - the image build is the controller's: name what to check in it;
   - a board that answers with exit 2 or 3 because it is down: write the move to `board-move.txt` and go on.
+  - output hygiene (added 2026-12-22 from the [builder-context-cost research](../../wiki/builder-context-cost-2026-12.md)): prefer a ranged read (`sed -n`, `head`) or a `grep` over dumping a whole file; batch independent shell checks into one call; keep a check's pass/fail line, not its whole log — tool output stays in context and is re-read on every later turn, so volume and size are the cost.
 - **The agent doesn't grow by more than 1 KB.** Cut what it says twice to make room.
 - **The local file is written by the session that hands out this brief,** before it does. A builder writes nothing
   outside its repo, and this repo is public: no line of the local file goes into it.
