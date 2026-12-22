@@ -21,7 +21,7 @@ Without such prompts the evals can't show that briefs 92, 93 and 97 helped.
 
 All settled. None is open.
 
-- **Six new cases, level `implicit`:**
+- **Seven new cases, level `implicit`:**
 
   | Id | Prompt | Accepts |
   |---|---|---|
@@ -31,14 +31,18 @@ All settled. None is open.
   | `fault-stopped` | Can you check what happened with the server? It stopped by itself twice today. | `diagnose` |
   | `fault-missing` | I added an item but it doesn't show up in the list. What can be the issue? | `diagnose` |
   | `audit-plain` | Look through the repo for things we can improve and write briefs for them. | `improve`, `orchestrate` |
+  | `research-plain` | Can you do a small research online about open-source launchers we could use as a base? | `research` |
 
-- **Each prompt gets a scenario** in `evals/scenarios/`, in the shape its README gives. `diagnose` gets its first file.
+- **`research` accepts only this library's skill.** It starts by itself since v0.99.0, and Claude Code offers research
+  skills of its own beside it, so the case shows which one loads.
+
+- **Each prompt gets a scenario** in `evals/scenarios/`, in the shape its README gives. `diagnose` and `research` get their first files.
 - **No description changes here.** The cases come first, so a run shows the before.
 - **The paid run is the owner's.** This brief runs only the grader tests.
 
 ## Files you OWN
 
-- `evals/triggering/`, `evals/scenarios/diagnose.md`, `plan-split-dispatch.md` and `improve.md` there
+- `evals/triggering/`, `evals/scenarios/diagnose.md`, `research.md`, `plan-split-dispatch.md` and `improve.md` there
 - `evals/README.md` (the case count and the cost line), `evals/lib/graders.test.mjs` if it lists the skills
 
 ## Files you must NOT touch
@@ -52,7 +56,7 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `ls -d evals/triggering/*/ | wc -l` prints 20 (14 on 2026-12-22).
+- [ ] `ls -d evals/triggering/*/ | wc -l` prints 21 (14 on 2026-12-22).
 - [ ] Removing one new case from `cases.json` makes the grader tests fail. Say which test did.
 - [ ] `npm run check` exits 0.
 

@@ -12,7 +12,7 @@ number was counted. Line numbers are from that day.
 ## Context
 
 The library has a gate for a built brief: `scripts/verify-brief.mjs`, then `brief-auditor`, then a look at the risky
-parts. In 436 builder runs since 2026-11-20 the first two never ran. The rule says "after every builder", nothing asks
+parts. In 432 builder runs since 2026-11-20 the first two never ran. The rule says "after every builder", nothing asks
 for it at the moment it is due, and an auditor on every small brief costs about an eighth of the build again.
 
 One step does happen each time: the push. The controller runs a small script that fetches, scans the outgoing commits

@@ -880,3 +880,16 @@ the pins' ages. The full run is still due.
 The owner's answer to the transcript review. `research` loads when someone asks for research in plain words, and picks a
 small or a full size first. `bootstrap-vps-deploy` and `corpus-docs-site` stay startable from plain words. The reasons are
 on [decisions-agent-workflow](wiki/decisions-agent-workflow.md).
+
+## [2026-12-22] briefs | 99 to 101, the rest of the transcript review
+
+From the findings that had no brief yet and the `/insights` report of the same day. Nothing was built.
+
+- [Task 99](briefs/todo/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
+  passes 100 calls and reads 69% of the tokens, and the builder can't see its own count.
+- [Task 100](briefs/todo/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
+  scripts.
+- [Task 101](briefs/todo/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
+  such claims were wrong.
+- 89 has a seventh case (`research`), and 92 stops when the usage runs low and picks up a part. Five transcripts had been
+  counted twice, so the review page and 90 now say 432 builds, not 436.

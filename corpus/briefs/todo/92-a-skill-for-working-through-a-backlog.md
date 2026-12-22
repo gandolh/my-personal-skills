@@ -25,15 +25,20 @@ All settled. None is open.
   "max N agents".
 - **It is moved text, not new text.** Wave mode, the agent cap, the pause and the gate for briefs leave
   `plan-split-dispatch` and its references. One line there points to the new skill.
-- **The model-visible listing doesn't grow.** `measure.mjs` gave 15,383 characters on 2026-12-22. The new description is
+- **The model-visible listing doesn't grow.** `measure.mjs` gave 15,856 characters on 2026-12-22, at v0.99.0. The new description is
   paid for by the sentence that leaves `plan-split-dispatch` and by trimming that description.
 - **Four moments, one short section each:**
   1. **Start or resume:** read `~/.claude/brief-run.md` if it is there, the last run's ledger, and the board. Show the
      queue and the cap in one message. With "just go" or a named list, don't ask.
-  2. **Send:** one builder per repo, count the running agents first, and put only what is new today in the prompt.
-  3. **Take back:** `ship-brief.mjs`, the auditor when it says so, then the ledger line.
+  2. **Send:** one builder per repo, count the running agents first, and put only what is new today in the prompt. If
+     `brief-run.md` names a file with the usage that is left, read it first: with under 10% of the week or the five hours
+     left, send nothing new and go to the wrap-up. On 2026-12-18 a run hit the weekly limit in the middle of a brief, and
+     its check, push and wrap-up didn't happen in that session.
+  3. **Take back:** `ship-brief.mjs`, the auditor when it says so, then the ledger line. A report that says "part N of M"
+     isn't a finished brief: a fresh builder gets the hand-off note and the steps that are left.
   4. **Wrap up:** no new builder; wait for the running ones or stop them at a clean point; `owner-steps` for the deploy
-     list; the resume queue; a message whose first line says what happened and whose last says what the owner does next.
+     list; `check-memory.mjs` if the library has it (101); the resume queue; a message whose first line says what happened
+     and whose last says what the owner does next.
 - **The ledger** is `RUN.md` in the run's folder: the queue, one dated line per event, the resume queue last.
 - **One brief by name stays with `corpus-flow`.** `orchestrate` sends "the briefs" here.
 - **It is a minor release.**
@@ -57,7 +62,7 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `node skills/stocktake/scripts/measure.mjs` reports a listing of at most 15,383 characters.
+- [ ] `node skills/stocktake/scripts/measure.mjs` reports a listing of at most 15,856 characters.
 - [ ] `skills/brief-run/SKILL.md` is under 150 lines, and `plan-split-dispatch` loses at least as many as it gains.
 - [ ] A fresh session in a scratch corpus with three briefs, told "work on the briefs, max 2 agents", loads `brief-run`
       and shows the queue. Told "wrap it up", it sends no builder. Quote both.
