@@ -69,7 +69,9 @@ All settled. None is open.
 
 - If the trial supports it, set `bashOutputMaxChars` in `settings.json` to the recommended value.
 
-## Trial results (2026-12-22)
+## Outcome (2026-12-22)
+
+### Trial results
 
 **Not worth it: leave `bashOutputMaxChars` alone.** Most of the large outputs are files the builder asked to read, and when
 one is cut to a preview the builder usually fetches it again, which costs what the cut saved.
