@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { basename, dirname, join, posix, resolve, sep } from "node:path";
 
 
 export function parseShell(src) {
@@ -17,6 +18,8 @@ function lex(src, start, term, out) {
   let dynamic = false;
   let pending = null;
   let depth = 0;
+  let previous = null;
+  let piped = false;
   const heredocs = [];
 
   const add = (s) => {
@@ -25,8 +28,9 @@ function lex(src, start, term, out) {
   const endWord = () => {
     if (word === null) return;
     if (pending) {
-      if (pending === "<<" || pending === "<<-") heredocs.push({ delim: word, strip: pending === "<<-" });
-      cmd.redirects.push({ op: pending, target: word });
+      const redirect = { op: pending, target: word };
+      if (pending === "<<" || pending === "<<-") heredocs.push(redirect);
+      cmd.redirects.push(redirect);
       pending = null;
     } else {
       cmd.words.push(word);
@@ -37,17 +41,24 @@ function lex(src, start, term, out) {
   };
   const endCmd = () => {
     endWord();
-    if (cmd.words.length || cmd.redirects.length) out.push(cmd);
+    if (cmd.words.length || cmd.redirects.length) {
+      if (piped) cmd.input = previous ?? "a group";
+      piped = false;
+      previous = cmd;
+      out.push(cmd);
+    }
     cmd = { words: [], dyn: [], redirects: [] };
   };
   const skipHeredocs = (k) => {
     for (const h of heredocs.splice(0)) {
+      h.body = "";
       while (k < src.length) {
         const nl = src.indexOf("\n", k);
         const end = nl < 0 ? src.length : nl;
-        const line = src.slice(k, end);
+        const line = h.op === "<<-" ? src.slice(k, end).replace(/^\t+/, "") : src.slice(k, end);
         k = end + 1;
-        if ((h.strip ? line.replace(/^\t+/, "") : line) === h.delim) break;
+        if (line === h.target) break;
+        h.body += `${line}\n`;
       }
     }
     return Math.min(k, src.length);
@@ -150,6 +161,7 @@ function lex(src, start, term, out) {
       i += pending.length;
     } else if (c === ";" || c === "|" || c === "&") {
       endCmd();
+      piped = c === "|" && src[i + 1] !== "|";
       i += src[i + 1] === c || (c === "|" && src[i + 1] === "&") || (c === ";" && src[i + 1] === "&") ? 2 : 1;
     } else if (c === "(" && word === null) {
       endCmd();
@@ -158,6 +170,7 @@ function lex(src, start, term, out) {
     } else if (c === ")") {
       if (depth > 0) depth--;
       endCmd();
+      previous = null;
       i++;
     } else if ((c === "<" || c === ">") && src[i + 1] === "(") {
       endWord();
@@ -183,6 +196,44 @@ function lex(src, start, term, out) {
 const KEYWORDS = new Set(["!", "{", "}", "if", "then", "else", "elif", "fi", "do", "done", "while", "until", "esac", "coproc"]);
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
+
+function readsStdin(argv) {
+  for (let k = 1; k < argv.length; k++) {
+    const a = argv[k];
+    if (a === "-" || a === "/dev/stdin" || /^-[a-zA-Z]*s/.test(a)) return true;
+    if (["-o", "+o", "-O", "+O", "--rcfile", "--init-file"].includes(a)) k++;
+    else if (!/^[-+]./.test(a)) return false;
+  }
+  return true;
+}
+
+function commandsFedTo(raw, shell, seen) {
+  const fed = raw.redirects.filter((r) => ["<<", "<<-", "<<<"].includes(r.op));
+  if (fed.length) return fed.flatMap((r) => commandsOf(r.body ?? r.target, seen));
+  if (!raw.input) return [];
+  const text = printedBy(raw.input);
+  const commands = text === null ? [] : commandsOf(text, seen);
+  const readable = text !== null && !commands.some((c) => c.prog.startsWith("$"));
+  return readable ? commands : [{ prog: shell, argv: [shell], dyn: [false], redirects: [], unreadable: true }];
+}
+
+function printedBy(input) {
+  const words = input === "a group" ? [] : input.words.slice(input.words.findIndex((w) => !ASSIGN.test(w)));
+  const unescape = (t) => t.replace(/\\([nt\\])/g, (_, c) => ({ n: "\n", t: "\t", "\\": "\\" })[c]);
+  if (words[0] === "echo") {
+    const from = words.findIndex((w, k) => k > 0 && !/^-[neE]+$/.test(w));
+    return from < 0 ? "" : unescape(words.slice(from).join(" "));
+  }
+  if (words[0] !== "printf") return null;
+  const [format = "", ...args] = words.slice(words[1] === "--" ? 2 : 1);
+  let out = "";
+  do {
+    const left = args.length;
+    out += unescape(format).replace(/%(%|[-+ #0]*[\d.]*[a-zA-Z])/g, (_, s) => (s === "%" ? s : (args.shift() ?? "")));
+    if (args.length === left) break;
+  } while (args.length);
+  return out;
+}
 
 export function commandsOf(src, seen = 0) {
   const result = [];
@@ -230,6 +281,7 @@ export function commandsOf(src, seen = 0) {
       } else if (SHELLS.has(prog) && seen < 5) {
         const flag = argv.findIndex((a, k) => k > 0 && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
         if (flag > 0 && argv[flag + 1] !== undefined) result.push(...commandsOf(argv[flag + 1], seen + 1));
+        else if (flag < 0 && readsStdin(argv)) result.push(...commandsFedTo(raw, prog, seen + 1));
         break;
       } else if (prog === "eval" && seen < 5) {
         result.push(...commandsOf(argv.slice(1).join(" "), seen + 1));
@@ -304,14 +356,37 @@ const KEEPS_WORK = "throws away uncommitted work that may not be yours; undo you
 const SQL_WIPE = /\b(?:DROP\s+(?:TABLE|DATABASE|SCHEMA|VIEW|INDEX)|TRUNCATE\b)|\bDELETE\s+FROM\s+[\w."`[\]]+\s*(?:;|$)/i;
 const SQL_CLIENTS = new Set(["sqlite3", "psql", "mysql", "mariadb", "duckdb"]);
 
+function fromHome(word) {
+  const home = homedir().replace(/\/+$/, "");
+  const start = ["$HOME", "${HOME}", ...(home ? [home] : [])].find((h) => word === h || word.startsWith(`${h}/`));
+  return start === undefined ? word : `~${word.slice(start.length)}`;
+}
+
 function broadTarget(t) {
-  const p = t.replace(/\/+$/, "") || "/";
-  if (["/", "/*", "~", "~/*", ".", "..", "*", "$HOME", "${HOME}"].includes(p)) return true;
+  const p = posix.normalize(fromHome(t).replace(/(?<=.)\/\*+$/, "")).replace(/\/+$/, "") || "/";
+  if (["/", "/*", "~", ".", "..", "*"].includes(p)) return true;
   if (p.startsWith("../")) return true;
   if (/^\/tmp\/[^/]/.test(p)) return false;
   if (p.startsWith("/")) return p.split("/").filter(Boolean).length <= 2;
   if (p.startsWith("~/")) return p.slice(2).split("/").filter(Boolean).length <= 1;
   return false;
+}
+
+const IS_FILE = /\.[a-z][a-z\d]{0,4}$/i;
+
+function checkedOutPath(rest, dirs) {
+  if (rest.some((a) => /^-[a-zA-Z]*[bB]|^--orphan/.test(a))) return undefined;
+  return rest.find((a) => {
+    if (/^-./.test(a)) return a.startsWith("--pathspec-from-file");
+    if (a === "-" || !a) return false;
+    if (/[*?[]|^:/.test(a)) return true;
+    return dirs.some((dir) => {
+      if (dir === null) return IS_FILE.test(a);
+      if (existsSync(resolve(dir, a))) return true;
+      const ask = ["-C", dir, "ls-files", "--error-unmatch", "--", a];
+      return spawnSync("git", ask, { stdio: "ignore", timeout: 3000 }).status === 0;
+    });
+  });
 }
 
 function destructiveRule(c) {
@@ -322,6 +397,11 @@ function destructiveRule(c) {
     if (sub === "reset" && rest.includes("--hard")) return `git reset --hard ${KEEPS_WORK}`;
     if (sub === "checkout" && (rest.includes("--") || rest.includes(".") || rest.includes("./")))
       return `git checkout of paths ${KEEPS_WORK}`;
+    if (["checkout", "switch"].includes(sub) && rest.some((a) => /^-[qdlmpt]*f|^--(?:force|disc[a-z-]*)$/.test(a)))
+      return `git ${sub} -f ${KEEPS_WORK}`;
+    const path = sub === "checkout" ? checkedOutPath(rest, c.dirs ?? []) : undefined;
+    if (path !== undefined)
+      return `git checkout ${path} checks out a path, which ${KEEPS_WORK}. For a branch of that name, use git switch`;
     if (sub === "restore" && (!rest.some((a) => a === "--staged" || /^-[a-zA-Z]*S/.test(a)) || rest.some((a) => a === "--worktree" || /^-[a-zA-Z]*W/.test(a))))
       return `git restore ${KEEPS_WORK}`;
     if (sub === "clean" && rest.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a))) return `git clean -f ${KEEPS_WORK}`;
@@ -336,7 +416,8 @@ function destructiveRule(c) {
         continue;
       }
       if (flags && a.startsWith("-")) continue;
-      if (dyn[k] ? ["$HOME", "${HOME}"].includes(a) : broadTarget(a))
+      const unknown = dyn[k] && a.includes("$") && !fromHome(a).startsWith("~");
+      if (!unknown && broadTarget(a))
         return `rm -r ${a} is too broad; remove only the folders you made, inside the repo or your scratch folder`;
     }
   }
@@ -768,19 +849,33 @@ function rootFor(dir) {
   return tooBroad(dir) ? null : resolve(dir);
 }
 
+function placeOf(here, word) {
+  const target = fromHome(word).replace(/^~(?=\/|$)/, homedir());
+  return target.includes("$") ? null : resolve(here, target);
+}
+
 function rootsTouched(event, commands) {
   const found = [];
   let here = event.cwd || process.cwd();
+  const dirs = [here];
   for (const c of commands) {
     const { prog, argv } = c;
     const args = argv.slice(1);
-    if ((prog === "cd" || prog === "pushd") && !c.dyn[1]) {
-      const target = args.find((a) => !a.startsWith("-"));
-      here = resolve(here, target ?? homedir());
-      found.push(here);
+    c.dirs = [...new Set(dirs)];
+    if (prog === "cd" || prog === "pushd") {
+      const place = placeOf(here, args.find((a) => !a.startsWith("-")) ?? "~");
+      dirs.push(place);
+      if (place !== null) {
+        here = place;
+        found.push(here);
+      }
     }
     if (prog === "git") {
-      for (let k = 1; k < argv.length - 1; k++) if (argv[k] === "-C") found.push(resolve(here, argv[k + 1]));
+      const at = [];
+      for (let k = 1; k < argv.length - 1 && argv[k].startsWith("-"); k += ["-C", "-c"].includes(argv[k]) ? 2 : 1)
+        if (argv[k] === "-C") at.push(placeOf(at.at(-1) ?? here, argv[k + 1]));
+      if (at.length) c.dirs = [at.at(-1)];
+      found.push(...at.filter((dir) => dir !== null));
     }
     if (["npm", "pnpm", "yarn"].includes(prog)) {
       for (let k = 1; k < argv.length - 1; k++) if (argv[k] === "--prefix" || argv[k] === "-C") found.push(resolve(here, argv[k + 1]));
@@ -923,6 +1018,7 @@ export function decide(mode, event) {
   if (writer) remember(event, rootsTouched(event, commands));
   const ctx = { mode, roots: () => recalled(event) };
   for (const c of commands) {
+    if (c.unreadable) return `this hook can't read what is piped into ${c.prog}; run those commands themselves`;
     const why = writer ? builderRule(c, ctx) : readOnlyRule(c, ctx);
     if (why) return why;
   }

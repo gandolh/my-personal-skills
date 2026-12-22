@@ -833,7 +833,7 @@ before it became a brief. Nothing was built.
   verify-brief passed a gate whose lint had failed.
 - [Task 84](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
   a command: 13 commands that write or run something passed the hook.
-- [Task 85](briefs/todo/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
+- [Task 85](briefs/done/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
   other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
 - [Task 86](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
   alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
@@ -927,3 +927,9 @@ Rule 11 reports a native dialog in a ternary and beside an `alert:` key, in hous
 
 `agent-guard` reads `awk` and `sed` programs, output files given as a plain argument, `>&`, `git -c` and `rg --pre`, and
 names what it refuses. Tested against 20,000 random programs run for real. See [the brief](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md).
+
+## [2026-12-22] done | Brief 85 — The builder's fence covers the other ways to lose work
+
+The builder's half of the agent guard now stops a `git checkout` of a path or with `-f`, `git switch -f`, a delete of a
+whole folder under home however home is written, and a push given to a shell as text. An unreadable pipe into a shell is
+stopped in every mode. See [the brief](briefs/done/85-the-builders-fence-covers-the-other-ways-to-lose-work.md).
