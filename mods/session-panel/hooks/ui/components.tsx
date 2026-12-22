@@ -1,0 +1,354 @@
+import type { Color, ElementTable, EngineInterface, RenderElement, RenderInput } from "claude-code";
+
+import { cutEnd, cutToRows, joinMeta } from "../common/format";
+
+export type Kit = {
+  els: ElementTable;
+  isTerminal: boolean;
+  isPhone: boolean;
+  columns: number;
+  bodyColumns: number;
+  bodyRows: number;
+};
+
+type OneRowCut = "truncate-end" | "truncate-middle";
+
+export type Tone = Color | undefined;
+
+type ChoiceOption = {
+  value: string;
+  label: string;
+  hotkey: string;
+  badge?: string;
+};
+
+type ChoiceProps = {
+  name: string;
+  value: string;
+  options: readonly ChoiceOption[];
+  onSelect: (value: string) => Promise<void>;
+};
+
+type SectionProps = {
+  foldKey: string;
+  title: string;
+  metaLead?: string;
+  meta: string;
+  isFolded: boolean;
+  onToggle: () => Promise<void>;
+  rows: readonly RenderElement[];
+};
+
+type UseRowProps = {
+  lead: string;
+  mark: string;
+  markTone: Tone;
+  isStrong: boolean;
+  label: string;
+  labelTone?: Tone;
+  truncate: OneRowCut;
+  detail: Detail | null;
+  meta: string;
+  /** Makes the label a button. */
+  press?: { key: string; onPress: () => Promise<void> };
+};
+
+type Detail = {
+  text: string;
+};
+
+type AsideProps = {
+  text: string;
+  isDim: boolean;
+};
+
+const MIN_COLUMNS = 20;
+
+const WRAP_SEED_WIDTH = 0.01;
+
+const HEADING_MARGIN = 8;
+
+const MIN_TITLE = 10;
+
+const ROW_MARGIN = 4;
+
+const ERROR_ROWS = 2;
+
+export const SCROLLBAR_ROOM = 2;
+
+export function makeKit($: EngineInterface, e: RenderInput<"Pane">): Kit {
+  return {
+    els: $.ui.resolve(e),
+    isTerminal: e.surface === "terminal",
+    isPhone: e.surface === "mobile",
+    columns: Math.max(MIN_COLUMNS, e.props.bodyColumns - scrollbarRoom(e)),
+    bodyColumns: e.props.bodyColumns,
+    bodyRows: e.props.scroll.bodyRows,
+  };
+}
+
+function scrollbarRoom(e: RenderInput<"Pane">): number {
+  if (e.surface === "terminal") {
+    return SCROLLBAR_ROOM;
+  }
+  return 0;
+}
+
+export function Choice(kit: Kit, props: ChoiceProps): RenderElement {
+  const { Box } = kit.els;
+  return (
+    <Box flexDirection="row" flexWrap="wrap" columnGap="sm" rowGap="xs">
+      {props.options.map((option) => choiceButton(kit, props, option))}
+    </Box>
+  );
+}
+
+export function Section(kit: Kit, props: SectionProps): RenderElement {
+  const { Box } = kit.els;
+  return (
+    <Box flexDirection="column">
+      {sectionHeading(kit, props)}
+      {sectionRows(kit, props)}
+    </Box>
+  );
+}
+
+export function UseRow(kit: Kit, props: UseRowProps): RenderElement {
+  const { Box, Text } = kit.els;
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" gap="sm">
+      {leadText(kit, props.lead)}
+      <Box flexShrink={0}>
+        <Text mono color={props.markTone} bold={props.isStrong}>
+          {props.mark}
+        </Text>
+      </Box>
+      <Box flexGrow={labelGrowth(props.detail)} flexShrink={1}>
+        {pressable(
+          kit,
+          props.press,
+          <Text mono wrap={oneRowCut(kit, props.truncate)} color={props.labelTone}>
+            {props.label}
+          </Text>,
+        )}
+      </Box>
+      {detailText(kit, props.detail)}
+      {metaText(kit, props.meta)}
+    </Box>
+  );
+}
+
+export function Rows(kit: Kit, rows: readonly RenderElement[]): RenderElement {
+  const { Box } = kit.els;
+  return <Box flexDirection="column">{rows}</Box>;
+}
+
+export function Aside(kit: Kit, props: AsideProps): RenderElement {
+  const { Box, Text } = kit.els;
+  if (props.isDim) {
+    return (
+      <Box flexDirection="column" paddingLeft="md">
+        <Text mono dimColor wrap={oneRowCut(kit, "truncate-end")}>
+          {props.text}
+        </Text>
+      </Box>
+    );
+  }
+  return (
+    <Box flexDirection="column" paddingLeft="md">
+      <Text mono wrap="wrap">
+        {cutToRows(props.text, rowWidth(kit), ERROR_ROWS).text}
+      </Text>
+    </Box>
+  );
+}
+
+export function oneRowCut(kit: Kit, cut: OneRowCut): OneRowCut {
+  if (kit.isPhone) {
+    return "truncate-middle";
+  }
+  return cut;
+}
+
+export function rowWidth(kit: Kit): number {
+  return kit.columns - ROW_MARGIN;
+}
+
+export function Note(kit: Kit, text: string): RenderElement {
+  const { Text } = kit.els;
+  return <Text dimColor>{text}</Text>;
+}
+
+export function writeTone(kit: Kit): Tone {
+  if (kit.isTerminal) {
+    return "warning";
+  }
+  return "yellow";
+}
+
+function leadText(kit: Kit, lead: string): RenderElement | null {
+  if (lead === "") {
+    return null;
+  }
+  const { Box, Text } = kit.els;
+  return (
+    <Box width={lead.length + 1} flexShrink={0}>
+      <Text mono dimColor wrap={oneRowCut(kit, "truncate-end")}>
+        {lead}
+      </Text>
+    </Box>
+  );
+}
+
+export function wholeDetail(text: string): Detail | null {
+  if (text === "") {
+    return null;
+  }
+  return { text };
+}
+
+function detailText(kit: Kit, detail: Detail | null): RenderElement | null {
+  if (detail === null) {
+    return null;
+  }
+  const { Box, Text } = kit.els;
+  if (kit.isTerminal) {
+    return (
+      <Box width={0} flexGrow={1}>
+        <Text mono dimColor wrap="truncate-end">
+          {detail.text}
+        </Text>
+      </Box>
+    );
+  }
+  return (
+    <Box width={0} flexGrow={1} flexWrap="wrap" height={1} overflow="hidden">
+      <Box width={WRAP_SEED_WIDTH} height={1} />
+      <Box flexShrink={0}>
+        <Text mono dimColor>
+          {detail.text}
+        </Text>
+      </Box>
+    </Box>
+  );
+}
+
+function metaText(kit: Kit, meta: string): RenderElement | null {
+  if (meta === "") {
+    return null;
+  }
+  const { Box, Text } = kit.els;
+  return (
+    <Box flexShrink={0}>
+      <Text size="caption" dimColor tabular>
+        {meta}
+      </Text>
+    </Box>
+  );
+}
+
+function pressable(kit: Kit, press: UseRowProps["press"], label: RenderElement): RenderElement {
+  if (press === undefined) {
+    return label;
+  }
+  const { Button } = kit.els;
+  return (
+    <Button key={press.key} plain onPress={press.onPress}>
+      {label}
+    </Button>
+  );
+}
+
+function labelGrowth(detail: Detail | null): number {
+  if (detail === null) {
+    return 1;
+  }
+  return 0;
+}
+
+function choiceButton(kit: Kit, props: ChoiceProps, option: ChoiceOption): RenderElement {
+  const { Button } = kit.els;
+  const isChosen = option.value === props.value;
+  return (
+    <Button
+      key={`${props.name}:${option.value}`}
+      plain={plainOn(kit)}
+      hotkey={option.hotkey}
+      variant={chosenVariant(isChosen)}
+      dimColor={!isChosen}
+      onPress={() => props.onSelect(option.value)}
+    >
+      {option.label}
+      {badgeText(kit, option.badge)}
+    </Button>
+  );
+}
+
+function badgeText(kit: Kit, badge: string | undefined): RenderElement | null {
+  if (badge === undefined) {
+    return null;
+  }
+  const { Text } = kit.els;
+  return <Text bold color={writeTone(kit)}>{` ${badge}`}</Text>;
+}
+
+export function plainOn(kit: Kit): true | undefined {
+  if (kit.isTerminal) {
+    return true;
+  }
+  return undefined;
+}
+
+function chosenVariant(isChosen: boolean): "primary" | undefined {
+  if (isChosen) {
+    return "primary";
+  }
+  return undefined;
+}
+
+function sectionHeading(kit: Kit, props: SectionProps): RenderElement {
+  const { Box, Text, Button } = kit.els;
+  if (kit.isTerminal) {
+    const meta = terminalMeta(kit, props);
+    const room = Math.max(MIN_TITLE, kit.columns - meta.length - HEADING_MARGIN);
+    return (
+      <Button key={props.foldKey} plain onPress={props.onToggle}>
+        <Text bold>{`${foldMark(props.isFolded)} ${cutEnd(props.title, room)}`}</Text>
+        <Text dimColor>{`  ${meta}`}</Text>
+      </Button>
+    );
+  }
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" gap="sm">
+      <Box flexGrow={1} flexShrink={1}>
+        <Text weight="semibold" wrap="truncate-middle">
+          {props.title}
+        </Text>
+      </Box>
+      {metaText(kit, joinMeta(props.metaLead ?? "", props.meta))}
+    </Box>
+  );
+}
+
+function terminalMeta(kit: Kit, props: SectionProps): string {
+  const whole = joinMeta(props.metaLead ?? "", props.meta);
+  const room = kit.columns - whole.length - HEADING_MARGIN;
+  if (room >= Math.min(MIN_TITLE, props.title.length)) {
+    return whole;
+  }
+  return props.meta;
+}
+
+function sectionRows(kit: Kit, props: SectionProps): readonly RenderElement[] {
+  if (kit.isTerminal && props.isFolded) {
+    return [];
+  }
+  return props.rows;
+}
+
+function foldMark(isFolded: boolean): string {
+  if (isFolded) {
+    return "▸";
+  }
+  return "▾";
+}

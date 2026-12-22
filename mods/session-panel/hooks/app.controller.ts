@@ -1,0 +1,74 @@
+import type { EngineInterface, On } from "claude-code";
+
+import {
+  drawTab,
+  drawUnderTabs,
+  forgetConversation,
+  isAnythingRunning,
+  listTabs,
+  startFeatures,
+  updateFeatures,
+} from "./features";
+import { drawFrame, drawWidget } from "./pane/pane.view";
+import { forgetPane, isDrawingDue, openPane, readPaneView, redrawPane, togglePane } from "./pane/pane.service";
+
+const BEAT_MS = 5000;
+const PANE_REQUEST = "session-panel";
+
+let isOpenedAtStart = false;
+
+/** The hooks a mod can have only once: the session's start and end, and the pane. */
+export function registerApp(on: On): void {
+  on("session.start", async ($, e, next) => {
+    $.clock.every(BEAT_MS, () => {
+      void beat($).catch(() => undefined);
+    });
+    await $.command.register({
+      name: "panel",
+      description:
+        "Show or hide the session pane: agents, files, network calls, MCP servers, open questions and the quota",
+    });
+    await startFeatures($, e.surface === "terminal" && e.isInteractive);
+    return next(e);
+  });
+
+  on("session.end", async ($, e, next) => {
+    if (e.reason === "clear" || e.reason === "resume") {
+      await forgetPane($).catch(() => undefined);
+      await forgetConversation($).catch(() => undefined);
+    }
+    return next(e);
+  });
+
+  on("session.state", async ($, e, next) => {
+    const result = await next(e);
+    await redrawPane($).catch(() => undefined);
+    return result;
+  });
+
+  on("command.run", { command: "panel" }, async ($) => togglePane($));
+
+  on("ui.render", { component: "AbovePrompt" }, async ($, e, next) => {
+    if (e.viewport?.isFullscreen === true && !isOpenedAtStart) {
+      isOpenedAtStart = true;
+      void openPane($).catch(() => undefined);
+    }
+    return next(e);
+  });
+
+  on("ui.render", { component: "Pane", requestId: PANE_REQUEST }, async ($, e) => {
+    const view = await readPaneView($, e);
+    const under = await drawUnderTabs($, view);
+    if (e.props.placement === "widget") {
+      return drawWidget(view, [...(await drawTab($, { ...view, tab: "" })), ...under]);
+    }
+    return drawFrame($, view, { tabs: await listTabs($), body: await drawTab($, view), under });
+  });
+}
+
+async function beat($: EngineInterface): Promise<void> {
+  if (await isDrawingDue($, await isAnythingRunning($))) {
+    await updateFeatures($);
+    await redrawPane($);
+  }
+}

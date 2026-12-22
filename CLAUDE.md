@@ -6,6 +6,8 @@ repos vendor, and this repo's own wiki and briefs in `corpus/`.
 - Run `npm run check` before you finish. It fails on every mechanical rule and
   its message names the fix. It needs the Node in `.nvmrc` and, once,
   `npm ci --prefix house-style` and `npm ci --prefix test/skill-code`.
+- A change in `mods/` has its own gate as well: `npm run check` in that folder.
+  `mods/session-panel/CLAUDE.md` has its rules, and its version is its own.
 - Choose a release's size yourself: a patch for a fix, a minor for a new rule
   or skill. The check says which places carry the version.
 - A vendored file (`ATTRIBUTION.md` lists them) changes only by moving its pin

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "*/hooks/register.tsx",
+    "*/hooks/features/terrarium/over.tsx",
+    "*/hooks/features/terrarium/blocks/scene.tsx",
+    "*/screens/*.{mjs,tsx}",
+    "*/{hooks,tests}/**/*.test.{ts,tsx}"
+  ],
+  "project": ["*.{js,mjs,cjs}", "*/{hooks,tests,screens}/**/*.{ts,tsx,mjs}"],
+  "ignoreDependencies": ["claude-code"],
+  "ignoreFiles": [".dependency-cruiser.cjs", "eslint.config.js"]
+}

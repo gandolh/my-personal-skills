@@ -1,0 +1,16 @@
+{
+  "name": "claude-mods",
+  "owner": {
+    "name": "Personal mods"
+  },
+  "metadata": {
+    "description": "Claude Code mods for everyday use"
+  },
+  "plugins": [
+    {
+      "name": "session-panel",
+      "description": "A tabbed pane for one session: its agents, files, network calls, MCP servers and the questions Claude waits on, a preview of the file you click, a small terrarium where the agents live, the account's quota, and replies that are easier to read",
+      "source": "./session-panel"
+    }
+  ]
+}

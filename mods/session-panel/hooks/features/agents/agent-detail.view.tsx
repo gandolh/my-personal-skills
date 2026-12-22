@@ -1,0 +1,283 @@
+import type { EngineInterface, RenderElement } from "claude-code";
+
+import type { AgentRun, UseRecord } from "../../../types";
+import type { RowsCut } from "../../common/format";
+import { clock, countOf, cutToRows, grouped, shortFolder } from "../../common/format";
+import { toggleFold } from "../../pane/pane.actions";
+import { isFolded } from "../../pane/pane.service";
+import type { Kit } from "../../ui/components";
+import { Aside, Note, oneRowCut, plainOn, Rows, rowWidth, Section, UseRow, wholeDetail } from "../../ui/components";
+import { isSearch } from "../capture/tool-uses";
+import { failedTone, isFailed, useMark } from "../capture/use-marks";
+import type { Card } from "./agent-cards";
+import { callCounts, cardOf, joinParts, rowCard } from "./agent-cards";
+import { agentName } from "./agent-names";
+import { duration, tokensText } from "./agent-texts";
+import type { AgentNode } from "./agent-tree";
+import { nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
+import type { AgentsView } from "./agents.context";
+import { usesOf } from "./agents.context";
+import { openAgent, openTranscript, togglePrompt, toggleReport } from "./agents.actions";
+import { PROMPT_LIMIT, REPORT_LIMIT } from "./agents.service";
+
+type LongText = {
+  text: string;
+  preview: RowsCut;
+  isOpen: boolean;
+  isMono: boolean;
+};
+
+const RECENT_CALLS = 8;
+
+const PROMPT_ROWS = 8;
+
+const REPORT_ROWS = 8;
+
+const TITLE_ROWS = 2;
+
+const DOT_WIDTH = 2;
+
+export function mainDetail($: EngineInterface, context: AgentsView): RenderElement[] {
+  const { kit, roots, all } = context;
+  const uses = usesOf(context, "main");
+  const sections: RenderElement[] = [
+    detailHead($, context, {
+      title: "Main conversation",
+      mark: "",
+      tone: undefined,
+    }),
+    Note(kit, joinParts([callCounts(uses), all.length === 0 ? "" : countOf(all.length, "agent", "agents")])),
+    recentCalls($, context, uses),
+  ];
+  if (roots.length > 0) {
+    sections.push(childCards($, context, "Agents", roots));
+  }
+  return sections;
+}
+
+export function agentDetail($: EngineInterface, context: AgentsView, node: AgentNode): RenderElement[] {
+  const { kit } = context;
+  const uses = usesOf(context, node.id);
+  const sections: RenderElement[] = [
+    detailHead($, context, {
+      title: node.title || agentName(context.names, node.id),
+      mark: `${stateMark(node.state)} `,
+      tone: stateTone(node.state),
+    }),
+    Rows(kit, facts(context, node, uses)),
+    ...transcriptButton($, kit, node),
+    recentCalls($, context, uses),
+  ];
+  if (node.children.length > 0) {
+    sections.push(childCards($, context, "Agents", node.children));
+  }
+  if (node.run !== null && node.run.prompt !== "") {
+    sections.push(promptSection($, context, node));
+  }
+  if (node.run !== null && node.run.report !== "") {
+    sections.push(reportSection($, context, node.run));
+  }
+  return sections;
+}
+
+function facts(context: AgentsView, node: AgentNode, uses: readonly UseRecord[]): RenderElement[] {
+  const { kit } = context;
+  const { Text } = kit.els;
+  const rows = [
+    <Text wrap={oneRowCut(kit, "truncate-end")}>
+      <Text color={stateTone(node.state)}>{stateWord(node.state)}</Text>
+      <Text dimColor>{` · ${joinParts([node.type, node.model])}`}</Text>
+    </Text>,
+    Note(kit, joinParts([nodeDuration(node, context.now), tokensText(node.tokens), callCounts(uses)])),
+  ];
+  if (node.activity !== "") {
+    rows.push(Note(kit, node.activity));
+  }
+  return rows;
+}
+
+function detailHead(
+  $: EngineInterface,
+  context: AgentsView,
+  head: Pick<Card, "title" | "mark" | "tone">,
+): RenderElement {
+  const { kit } = context;
+  const { Box, Button, Text } = kit.els;
+  return (
+    <Box flexDirection="column" gap="xs">
+      <Button key="agents:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={openAgent($, "")}>
+        ‹ Back
+      </Button>
+      <Text bold wrap="wrap">
+        <Text color={head.tone}>{head.mark}</Text>
+        {cutToRows(head.title, rowWidth(kit) - DOT_WIDTH, TITLE_ROWS).text}
+      </Text>
+    </Box>
+  );
+}
+
+function transcriptButton($: EngineInterface, kit: Kit, node: AgentNode): RenderElement[] {
+  if (!node.isListed) {
+    return [];
+  }
+  const { Button } = kit.els;
+  return [
+    <Button key="agent:transcript" dimColor plain={plainOn(kit)} hotkey="t" onPress={openTranscript($, node.id)}>
+      Transcript
+    </Button>,
+  ];
+}
+
+function recentCalls($: EngineInterface, context: AgentsView, uses: readonly UseRecord[]): RenderElement {
+  const { kit } = context;
+  const newest = [...uses].reverse().slice(0, RECENT_CALLS);
+  const rows: RenderElement[] = newest.flatMap((use) => callRows(context, use));
+  if (rows.length === 0) {
+    rows.push(Note(kit, "No calls yet."));
+  }
+  return Section(kit, {
+    foldKey: "agent:recent",
+    title: "Calls",
+    meta: shownText(newest.length, uses.length),
+    isFolded: isFolded(context, "agent:recent"),
+    onToggle: toggleFold($, "agent:recent"),
+    rows,
+  });
+}
+
+function callRows(context: AgentsView, use: UseRecord): RenderElement[] {
+  const mark = useMark(context.kit, use);
+  const row = UseRow(context.kit, {
+    lead: clock(use.startedAt),
+    mark: mark.mark,
+    markTone: mark.tone,
+    isStrong: mark.isStrong,
+    label: use.label,
+    labelTone: failedTone(use),
+    truncate: "truncate-end",
+    detail: wholeDetail(fileFolder(use)),
+    meta: useTime(use),
+  });
+  if (!isFailed(use) || use.summary === "") {
+    return [row];
+  }
+  return [row, Aside(context.kit, { text: use.summary, isDim: false })];
+}
+
+function fileFolder(use: UseRecord): string {
+  if (use.kind !== "file" || isSearch(use)) {
+    return "";
+  }
+  return shortFolder(use.folder);
+}
+
+function childCards(
+  $: EngineInterface,
+  context: AgentsView,
+  title: string,
+  nodes: readonly AgentNode[],
+): RenderElement {
+  const { kit } = context;
+  return Section(kit, {
+    foldKey: "agent:children",
+    title,
+    meta: countOf(nodes.length, "agent", "agents"),
+    isFolded: isFolded(context, "agent:children"),
+    onToggle: toggleFold($, "agent:children"),
+    rows: nodes.map((node) => cardOf(context, rowCard($, context, { node, depth: 0, startedBy: "" }))),
+  });
+}
+
+function promptSection($: EngineInterface, context: AgentsView, node: AgentNode): RenderElement {
+  const { kit } = context;
+  const { Box, Button, Text } = kit.els;
+  const prompt = node.run?.prompt ?? "";
+  const isOpen = context.open.isPromptOpen;
+  const preview = cutToRows(prompt, rowWidth(kit), PROMPT_ROWS);
+  const rows: RenderElement[] = [
+    <Box flexDirection="column" paddingLeft="md">
+      {longText(kit, { text: prompt, preview, isOpen, isMono: true })}
+    </Box>,
+  ];
+  if (preview.isCut) {
+    rows.push(
+      <Button key="agent:prompt" dimColor plain={plainOn(kit)} hotkey="o" onPress={togglePrompt($)}>
+        {openToggle(isOpen, "Show all")}
+      </Button>,
+    );
+  }
+  if (node.run?.isPromptCut === true) {
+    rows.push(Note(kit, `Cut at ${grouped(PROMPT_LIMIT)} characters.`));
+  }
+  return (
+    <Box flexDirection="column" gap="xs">
+      <Text weight="semibold">Prompt</Text>
+      {rows}
+    </Box>
+  );
+}
+
+function reportSection($: EngineInterface, context: AgentsView, run: AgentRun): RenderElement {
+  const { kit } = context;
+  const { Box, Button, Text } = kit.els;
+  const isOpen = context.open.isReportOpen;
+  const preview = cutToRows(run.report, rowWidth(kit), REPORT_ROWS);
+  const rows: RenderElement[] = [
+    <Box flexDirection="column" paddingLeft="md">
+      {longText(kit, { text: run.report, preview, isOpen, isMono: false })}
+    </Box>,
+  ];
+  if (preview.isCut) {
+    rows.push(
+      <Button key="agent:report" dimColor plain={plainOn(kit)} hotkey="r" onPress={toggleReport($)}>
+        {openToggle(isOpen, "Show all")}
+      </Button>,
+    );
+  }
+  if (run.isReportCut === true) {
+    rows.push(Note(kit, `Cut at ${grouped(REPORT_LIMIT)} characters.`));
+  }
+  return (
+    <Box flexDirection="column" gap="xs">
+      <Text weight="semibold">Report</Text>
+      {rows}
+    </Box>
+  );
+}
+
+function longText(kit: Kit, shown: LongText): RenderElement {
+  const { Text } = kit.els;
+  return (
+    <Text mono={shown.isMono} wrap="wrap">
+      {shownPart(shown)}
+    </Text>
+  );
+}
+
+function shownPart(shown: LongText): string {
+  if (shown.isOpen && shown.preview.isCut) {
+    return shown.text;
+  }
+  return shown.preview.text;
+}
+
+function shownText(shown: number, total: number): string {
+  if (shown === total) {
+    return countOf(total, "call", "calls");
+  }
+  return `${shown} of ${total}`;
+}
+
+function useTime(use: UseRecord): string {
+  if (use.outcome === "running") {
+    return "runs";
+  }
+  return duration(use.endedAt - use.startedAt);
+}
+
+function openToggle(isOpen: boolean, closed: string): string {
+  if (isOpen) {
+    return "Show less";
+  }
+  return closed;
+}

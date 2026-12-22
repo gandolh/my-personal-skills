@@ -1,0 +1,111 @@
+# session-panel
+
+A pane for the current Claude Code session.
+
+| Tab       | Shows                                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| Agents    | Every agent the session started, in groups: Needs you, Working, Failed, Done, Idle.                            |
+| Files     | What was read and written, by folder, failures and writes first                                                |
+| Network   | Every call to a server: all of them, the writes alone, or the difference between two answers                   |
+| MCP       | The MCP servers connected right now, the most used first. The ones that are not connected stay folded.         |
+| Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
+| Preview   | The file you clicked last: a text, a picture or a PDF                                                          |
+
+Under the tabs sit a small terrarium, which makes room for an open file, and the account's 5-hour and weekly limits.
+
+## Agents
+
+Each row has the agent's name, how long it runs or when it ended, its type and model, and what it does now. An agent stands under the one that started it when both are in the same group. Otherwise its row says who started it, such as `by Build the pane`.
+
+- **Needs you** holds the main conversation while it waits for a permission or an answer, or while questions are open in the Questions tab. Claude Code tells a mod that the session waits, not which agent asked.
+- **Done**, **Failed** and **Idle** show the newest five. Press `12 more` for the rest.
+- An agent that just ended stays bright for three minutes, as long as its character stays in the terrarium. Then it is muted.
+
+## The terrarium
+
+The terrarium is a small pixel-art scene in the style of Claude's mascot, seen from far away: hills behind the glass, the mushroom house at the back, big leaves right in front. A character gets larger as it walks towards you.
+
+Each character is a conversation. The terracotta one is the main conversation, and every agent gets its own.
+
+- A new agent comes out of the mushroom house, and goes back in three minutes after it ended.
+- One that works sits at a tree stump and types. Its screen has blue lines for files, green for commands and amber for calls to a server. With more workers than stumps, the main conversation gives up its place and walks around.
+- `!` waits for a permission, `?` waits for an answer, a check mark is done and `×` failed.
+- An idle one wanders, kicks the ball, visits the others and wades through the pond. After a quiet minute or two the main conversation naps on the moss bed.
+- The light follows the clock: a butterfly by day, fireflies from six in the evening.
+- Point at a character to read its name. Click it to open its agent.
+
+The terrarium rests to save the processor: when nobody has worked for a minute, and while the terminal window is not focused. A click on a character, or new work, wakes it. It also stands still when the system asks for less motion. It needs a pane of at least 40 columns and 30 rows, in the terminal.
+
+### Real pictures in Rex
+
+The terrarium is a real picture in a terminal that Claude Code knows can draw one, such as kitty and Ghostty. Elsewhere it is drawn with block characters, with less detail and no depth.
+
+Rex can draw pictures, but Claude Code does not know that yet. Set this variable in the shell's start file, such as `~/.bashrc`. In Claude's settings it has no effect:
+
+```sh
+if [ "$TERM_PROGRAM" = rex ]; then
+  export CLAUDE_CODE_FORCE_TERMINAL_IMAGES=1
+fi
+```
+
+## Preview
+
+Click a file and it opens in the Preview tab, in place of the one that was there. The tab is there only while a file is open. `✕` closes it and goes back to the tab you came from.
+
+| Click                             | Where                                                                                                                                              |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| a file's name in a reply          | A path, a link or `code` that names a file on this computer becomes a link. `src/app.ts:42` opens at that line. A path in a code block stays text. |
+| a file in the Files tab           | In the terminal                                                                                                                                    |
+| `Show in the panel: Image 1`      | The line under a prompt with a pasted picture. The `[Image #1]` link is Claude Code's own and still opens outside                                  |
+| Ctrl and a click on any file link | Also on the file names Claude Code itself links, as in `Read(app.ts)`. Linux only, see below                                                       |
+
+- **Pictures:** PNG, JPEG, GIF (the first frame), WebP, BMP and SVG. Everything but a small PNG needs ImageMagick's `convert`.
+- **PDFs:** one page at a time, with `‹ Previous` and `Next ›` (keys `p` and `n`). They need `poppler-utils`.
+- **Text:** with line numbers and colours, 300 lines at a time. Markdown is laid out.
+
+The converted copies are removed at once. A pasted picture is gone after a restart of the computer, because Claude Code keeps it in `/tmp`.
+
+Ctrl and a click never reaches a mod: Claude Code asks the desktop's file manager to show the file, over D-Bus. The mod listens for that message with `dbus-monitor`, and only the session whose window has the focus answers. A file manager that runs opens too. A Ctrl+click on a web link opens the browser, as before.
+
+## Replies that are easier to read
+
+In the terminal, a reply with a heading, code or long lines gets lines of 90 characters, coloured headings and code on its own background. The stored message stays as it is. Short replies are left alone.
+
+## Settings
+
+Change them with `/plugin`, on the mod's own page:
+
+| Setting          | Default | What it does                                                    |
+| ---------------- | ------- | --------------------------------------------------------------- |
+| Readable replies | on      | The section above                                               |
+| Reply width      | 90      | The longest line of text in a reply, in characters. 60 at least |
+| Terrarium        | on      | The scene under the tabs                                        |
+
+## Use
+
+- `/panel` shows or hides the pane. `/http` opens it on the Network tab.
+- Click the pane or press `ctrl+x tab` to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens its prompt, calls and report.
+- In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
+
+## Questions
+
+Claude fills this tab itself, through a tool of the mod (`open_questions`), and takes a question off when it is settled. Each question has a number that never changes, so "question 2?" in the chat is enough to ask about it. Pressing a question starts that reply in the prompt box.
+
+The list stays with its conversation: a resume brings it back, and `/clear` starts an empty one. Claude Code does not let a personal mod add to Claude's instructions, so the tool's description carries the rule. If Claude forgets it, a line in your `CLAUDE.md` or its memory helps.
+
+## Good to know
+
+- Working includes an agent that waits for work it started itself.
+- A resumed session gets its earlier agents back from the session's files, without their prompts and reports.
+- Agents from a workflow script are not tested. The engine doesn't list them, so one may stay orange after it ended.
+- The quota is the newest reading any session on the machine had. Claude Code gives a mod the 5-hour and weekly limits only, not the per-model ones.
+- [What a session touches](docs/what-a-session-touches.md) has the research behind the Files and Network tabs, and two scripts that show what a Bash command really did.
+- The characters' hats, scarves and headphones are picked by the agent, so an agent keeps its look.
+
+## What it costs
+
+Next to a session without it: nothing at rest, about 2% of one processor core while Claude works, 45 MB of memory and 600 tokens at the start.
+
+## Change it
+
+[How it is built](docs/architecture.md) shows the folders, the layers and how to add a feature. [DESIGN.md](DESIGN.md) has the rules for how it looks.

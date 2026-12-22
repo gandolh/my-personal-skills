@@ -1,0 +1,27 @@
+{
+  "name": "session-panel",
+  "version": "1.0.0",
+  "description": "A tabbed pane for one session: its agents, files, network calls, MCP servers and the questions Claude waits on, a preview of the file you click, a small terrarium where the agents live, the account's quota, and replies that are easier to read",
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "readable_replies": {
+      "type": "boolean",
+      "title": "Readable replies",
+      "description": "Draw Claude's replies in narrower lines, with coloured headings and code on its own background. Terminal only; the stored message stays as it is",
+      "default": true
+    },
+    "reply_width": {
+      "type": "number",
+      "title": "Reply width",
+      "description": "The longest line of text in a reply, in characters. 60 at least",
+      "default": 90
+    },
+    "terrarium": {
+      "type": "boolean",
+      "title": "Terrarium",
+      "description": "Show the small scene where the session's agents live, under the tabs",
+      "default": true
+    }
+  }
+}

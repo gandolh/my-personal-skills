@@ -147,6 +147,10 @@ Four agents for the `design-pipeline` skill. They carry no hooks, so the plugin'
 
 The plugin also ships agents that skills start themselves: `comment-sicko` for `no-comments`, and four for impeccable (`impeccable-asset-producer`, `impeccable-documenter`, `impeccable-finish-reviewer` and `impeccable-manual-edit-applier`).
 
+### Mods
+
+[`mods/session-panel`](mods/session-panel/README.md) is a separate plugin that changes Claude Code's own interface: a pane beside the chat with the session's agents, files, network calls, MCP servers and open questions, and a preview of the file you click. Install it with `/plugin install session-panel@personal-skills-marketplace`.
+
 ### Other agents
 
 The skills follow the Agent Skills format (`SKILL.md` with `name` and `description`), so another agent that reads it can use them. In opencode and similar agents, copy or link `skills/` into `~/.agents/skills/` (or a project's `.agents/skills/`). The slash commands, the plugin's agents and its hooks are Claude Code only. A few skills use Claude Code frontmatter keys (`when_to_use` and others), which other agents ignore. `node scripts/check-skills.mjs` checks every skill against the portable limits.
@@ -156,6 +160,7 @@ The skills follow the Agent Skills format (`SKILL.md` with `name` and `descripti
 - [docs/](docs/README.md): the library's history version by version, the rules for writing skills, how vendoring works, and the pstack adapter for Claude Code
 - [ATTRIBUTION.md](ATTRIBUTION.md): every vendored skill with its upstream, license and pinned commit, and the work that influenced the first-party skills
 - Each skill's own `skills/<name>/SKILL.md`
+- [mods/](mods/README.md): the Claude Code mod, how to change it and how to check a change
 
 ## License
 

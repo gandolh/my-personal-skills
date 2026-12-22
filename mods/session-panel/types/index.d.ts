@@ -1,0 +1,170 @@
+/** R reads, W writes, ? the rules cannot tell and it counts as a write. */
+export type CallKind = "R" | "W" | "?";
+
+/** One HTTP call Claude made, as the pane draws it. Every text in it is masked. */
+export type CallRecord = {
+  id: string;
+  /** The subagent's id; empty for the main conversation. */
+  agent: string;
+  tool: string;
+  /** The URL host, the MCP server name, `web search`, or the CLI for one with no host. */
+  group: string;
+  /** How the call was made: `MCP`, `curl`, `glab`, `WebFetch`, ... */
+  via: string;
+  /** The HTTP method, or the verb for an MCP tool, `aws` or `twg`. */
+  method: string;
+  target: string;
+  /** The key two calls share when they hit the same endpoint: what the diff view pairs. */
+  endpoint: string;
+  /** The id argument of an MCP call (`AB-1234`), or the resource an aws call names (`s3 bucket-a`); empty otherwise. */
+  subject: string;
+  kind: CallKind;
+  isDone: boolean;
+  isError: boolean;
+  /** A hook or the person said no: the call never ran. */
+  isDenied: boolean;
+  /** One line on what came back: what the writes view shows under a write. */
+  summary: string;
+  startedAt: number;
+  endedAt: number;
+};
+
+/** A response body kept for the diff view: masked, then cut to 64 KB. */
+export type StoredBody = {
+  callId: string;
+  at: number;
+  text: string;
+  /** The size before the cut, in bytes. */
+  bytes: number;
+  isCut: boolean;
+};
+
+export type UseKind = "file" | "command" | "net" | "mcp" | "agent" | "skill";
+
+export type UseOp = "read" | "write" | "exec" | "call";
+
+export type UseOutcome = "running" | "ok" | "error" | "denied";
+
+export type UseRecord = {
+  id: string;
+  agent: string;
+  tool: string;
+  kind: UseKind;
+  op: UseOp;
+  target: string;
+  folder: string;
+  label: string;
+  outcome: UseOutcome;
+  summary: string;
+  startedAt: number;
+  endedAt: number;
+};
+
+export type NetworkViewName = "activity" | "writes" | "diff";
+
+/** `stopped` is an agent the person or Claude stopped, or one that left the list with no report. */
+export type RunOutcome = "running" | "completed" | "failed" | "stopped";
+
+/** One agent the session started, from its spawn to its report. The prompt and the report are masked and cut. */
+export type AgentRun = {
+  id: string;
+  /** The agent that started it; empty for the main conversation. */
+  parentId: string;
+  description: string;
+  type: string;
+  model: string;
+  prompt: string;
+  isPromptCut: boolean;
+  report: string;
+  /** Absent on an older record: read it as `=== true`. */
+  isReportCut: boolean;
+  outcome: RunOutcome;
+  /** Its tokens when it ended, from the agent list; 0 while it runs. */
+  tokens: number;
+  /** When its latest run started: a resume starts it again. 0 when no record says. */
+  startedAt: number;
+  endedAt: number;
+  /** Started by a workflow script, so the engine's agent list never names it. */
+  isWorkflow?: boolean;
+};
+
+/** One rate-limit window of the account, the newest reading any session on this machine had. */
+export type QuotaWindow = {
+  /** `five_hour`, `seven_day`, or a gateway's `spend_limit`. */
+  kind: string;
+  percentUsed: number;
+  resetsAt: number;
+};
+
+/** One decision Claude waits for. Its number never changes and is never used again. */
+export type OpenQuestion = {
+  number: number;
+  question: string;
+  /** What Claude would pick; empty when it said nothing. */
+  suggestion: string;
+};
+
+export type QuestionList = {
+  items: readonly OpenQuestion[];
+  lastNumber: number;
+};
+
+export type PaneState = {
+  /** The chosen tab; empty for the first. */
+  tab: string;
+  /** The keys of the sections the person folded, or opened where a section starts folded. */
+  folded: readonly string[];
+};
+
+/** The agent the Agents tab shows in full: empty for the list, `main` for the main conversation. */
+export type OpenAgent = {
+  id: string;
+  isPromptOpen: boolean;
+  isReportOpen: boolean;
+};
+
+/** The one file in the Preview tab. */
+export type PreviewState = {
+  /** Its absolute path; empty when none is open. */
+  path: string;
+  /** What is shown of it: a page of a PDF, or the first line of a text. */
+  at: number;
+  /** The tab to go back to when it is closed. */
+  back: string;
+};
+
+export type NetworkState = {
+  view: NetworkViewName;
+  /** The endpoint the diff shows; empty picks the newest pair. */
+  endpoint: string;
+  isRaw: boolean;
+};
+
+/** Every value the mod keeps, by the feature that owns it. Only that feature's repository reads or writes it. */
+declare module "claude-code" {
+  interface PluginState {
+    "session-panel": {
+      // pane
+      pane: Shaped<PaneState>;
+      /** Counts up when the pane has to be drawn again for the time that passed. */
+      beat: number;
+      // capture
+      calls: readonly CallRecord[];
+      uses: readonly UseRecord[];
+      bodies: Readonly<Record<string, readonly StoredBody[]>>;
+      /** Subagent id to the label a row shows for it. */
+      agents: Readonly<Record<string, string>>;
+      // agents
+      runs: Readonly<Record<string, AgentRun>>;
+      openAgent: OpenAgent;
+      /** The session whose earlier agents were read back from disk. */
+      restoredSession: string;
+      // network
+      network: NetworkState;
+      // preview
+      preview: PreviewState;
+      // questions, kept with the conversation, so a resume brings them back
+      questions: Shaped<QuestionList>;
+    };
+  }
+}

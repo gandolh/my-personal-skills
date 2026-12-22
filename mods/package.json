@@ -1,0 +1,11 @@
+{
+  "name": "claude-mods",
+  "private": true,
+  "type": "module",
+  "description": "Scripts only: the checks of the mods in this folder. The tools come from house-style/.",
+  "scripts": {
+    "check": "node check.mjs",
+    "check:fast": "node check.mjs --fast",
+    "fix": "node check.mjs --fix --fast"
+  }
+}

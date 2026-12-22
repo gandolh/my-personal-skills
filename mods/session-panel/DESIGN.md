@@ -1,0 +1,188 @@
+---
+name: session-panel pane
+northStar: The Flight Recorder
+mode: operate
+surfaces: [vscode, terminal, desktop, mobile]
+colors:
+  write: warning (terminal), yellow (VS Code)
+  read: subtle
+  failed: error
+  running: suggestion
+  mcp-connected: success
+  diff-added: diffAdded
+  diff-removed: diffRemoved
+  agent-active: claude
+  agent-ended: subtle
+  agent-failed: error
+  quota: suggestion, warning from 75%, error from 90%
+typography:
+  section: { size: body, weight: semibold }
+  body: { size: body }
+  meta: { size: caption, dimColor: true, tabular: true }
+  data: { mono: true }
+spacing:
+  row: 0
+  group: md
+---
+
+# session-panel pane
+
+## Overview
+
+The Agents tab comes first and is the default: it answers who is working now. The quota stays under every tab, and the terrarium under every tab but Preview, which needs the room. Files and Network are the flight recorder: what this session changed, and whether anything failed. MCP answers which servers are connected.
+
+The pane uses as few words as it can. It has no title, no legend and no key hints: the tabs name the views and show their keys, and a mark explains itself by its color and its place.
+
+It is a tool, so scanning wins over expression. Text carries the content. Chrome appears only where a press does something.
+
+Values in the front matter are the engine's theme names (`$.ui.resolve` elements take them as `color`), not CSS colors. They follow the person's light or dark theme. The one exception is `yellow`, an ANSI color name, which VS Code paints with the theme's terminal yellow, so it follows the theme too.
+
+## Colors
+
+| Role    | Theme name                                        | Where                                                              |
+| ------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| write   | `warning`, `yellow`                               | the `W` mark, a remote write, the writes count                     |
+| read    | `subtle`                                          | the `R` mark                                                       |
+| failed  | `error`                                           | the `✗` and `⊘` marks, a failed row's name, the failed count alone |
+| running | `suggestion`                                      | the `…` mark, an MCP server that is connecting                     |
+| mcp     | `success`                                         | the `●` of a connected MCP server                                  |
+| diff    | `diffAdded`, `diffRemoved`                        | the `+` and `-` lines of a diff                                    |
+| unsure  | `text`                                            | the `?` mark: the rules cannot tell a read from a write            |
+| agent   | `warning`, `claude`, `error`, `success`, `subtle` | an agent's group and mark: needs you, working, failed, done, idle  |
+| quota   | `suggestion`, `warning`, `error`                  | a limit's bar: below 75%, from 75%, from 90%                       |
+
+VS Code paints `warning` as plain menu text, so a write uses `yellow` there and `warning` in the terminal (`writeTone` in `hooks/ui/components.tsx`). Color is never the only cue: every colored row also carries its mark (`W`, `R`, `?`, `$`, `→`, `✗`, `⊘`, `…`). Everything else is the default text color or `dimColor`.
+
+## Typography
+
+| Role    | Text props                              | Use                               |
+| ------- | --------------------------------------- | --------------------------------- |
+| section | `weight="semibold"`                     | a section or group heading        |
+| body    | default                                 | row labels                        |
+| meta    | `size="caption"`, `dimColor`, `tabular` | counts and ages                   |
+| data    | `mono` on each `Text` of the row        | paths, commands, URLs, diff lines |
+
+VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underlines and `wrap`. It ignores `size`, `mono` and `tabular`, and the engine turns `weight="semibold"` into `bold`. So in VS Code, as in the terminal, order, bold and dim carry the hierarchy; the other props stay for the surfaces that paint them. A Pane refuses `mono` on a `Box`, so it goes on each `Text`.
+
+## Layout
+
+Order, top to bottom: tabs, the view, the terrarium, the quota. In the terminal the view is the one part that scrolls (`overflowY="scroll"`), so the rest stays in place; other surfaces scroll the whole pane and have no terrarium. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
+
+A row stays on one line at every width. Every row `Box` sets `flexWrap="nowrap"`, because VS Code wraps a row by default and would stack mark, label and age on three lines. The mark and the age never shrink. The row leads with what tells rows apart: the file name, then its folder dim after it. VS Code cuts every truncated text at the end, never in the middle, so a full path first would lose the file name. A folder after the name gives way first: it takes only the room the row has left. In VS Code it shows whole or not at all; the terminal cuts it with an ellipsis. A phone wraps a text cut at its end, so on a phone every one-row text cuts in the middle instead (`oneRowCut`). A failure's error text goes on its own line under the row, so a narrow pane still shows it. No manual padding with spaces; a column that must line up, like a call's time, is a `Box` of fixed width.
+
+A docked VS Code pane is 240 to 420 px wide by default: 30% of the chat view, about 30 to 55 cells. A person can drag it down to 200 px, about 25 cells. The pane reads its width down to 20 cells, so a row limit counts the real rows there too. The terminal docks a pane only at 110 columns or more.
+
+Files, failures and writes first, then the newest:
+
+```
+src/hooks                    3 · now
+W trace-views.tsx           ×2 · now
+R uses.ts                         1m
+
+docs                          1 · 4m
+R b.md                            4m
+```
+
+Agents, in groups by state, always in this order: Needs you, Working, Failed, Done, Idle. An empty group is left out. A heading is the group's name in its colour and the count, dim:
+
+```
+Needs you 1
+● Main conversation
+  224 calls
+  2 open questions
+
+Working 2
+● Build the pane                              1m 12s
+  general 1 · Opus 5.5
+  Reading the hooks
+  ● Review the pane                            24.1s
+    Explore 1 · Sonnet 5.5
+
+Done 1
+✓ Check the docs                              4m ago
+  general 2 · Opus 5.5 · ran 12.4s · by Build the pane
+```
+
+Three lines at most: the name with a time at the right edge, who it is (dim), what it does. A running agent shows how long it runs, an ended one how long ago it ended. Within a group an agent stands indented under the one that started it. When that one is in another group, the row ends in `by` and its name. Working lists the newest start first, the others the newest end first.
+
+Needs you comes from the state of the session, which does not say which agent asks, so only the main conversation can stand there. Failed, Done and Idle show five rows and a button for the rest; every group stops at 60 rows and says how many older agents it leaves out.
+
+Full strength means active, or ended less than three minutes ago. The mark differs in every group but one pair: Needs you and Working both have `●`, and the heading tells them apart, so colour is never the only cue.
+
+Other surfaces draw each row as a card under the same headings.
+
+Pressing an agent opens its details: its state, type and model on one line, its run time, tokens and calls on the next, then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed, a button opens its transcript.
+
+The pane keeps 6,000 characters of a prompt and 2,000 of a report, and says so when it cut one. It keeps 400 agents, and the prompt and report of 100 of them. Past that the ended ones go first, so a working agent keeps its row. A resumed agent keeps its first prompt and its last report, and its run time starts again. An agent with no spawn record takes its start, task and parent from the agent list. A stop that lands before its spawn is recorded keeps its report and its end. A stop that another hook blocks does not end the agent, because it keeps working. What a listed agent is doing now, and its task, are masked like every other text.
+
+MCP lists the connected servers, the most used in this session first with `×n` calls, then the ones still connecting. The rest sit in one folded group, failed ones first, each with the word for what it needs: `failed`, `sign in` or `off`. A name loses its `claude.ai` or plugin prefix unless two servers would then read the same.
+
+Questions lists the decisions Claude waits for: a number, the question in full strength, and what Claude would pick, dim. Both wrap, because a cut question is no question. The tab carries the count in `warning`, so it shows from every view. In the terminal the whole question is one button; elsewhere a dim `Reply` button sits under it. Both start `Question 2: ` in the prompt box. The tool refuses a question over 140 characters or a suggestion over 100, and it is offered to the main conversation only. In the chat its call is one dim line.
+
+Preview holds one file, the one clicked last. The tab comes when a file is open and goes with it, always last, so the other tabs keep their keys. Its heading is the file's name with `✕` at the right edge, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A picture fits the room, at most twice its size. A page of a PDF takes the width and scrolls, so its text stays readable. A file that can't be shown says why in one line.
+
+The quota is one row a limit: its name, a bar, the share used, the time to its reset. Below 26 columns the bar goes.
+
+## The terrarium
+
+How it is painted is in [docs/architecture.md](docs/architecture.md#the-terrarium). How it looks:
+
+- The look is Claude's own mascot: square bodies, flat colors, one darker strip on the right of everything, block eyes, stubby arms and legs. No soft shading, no dithering, no outline.
+- A cell of the terminal has 4 by 8 of the scene's pixels, and nothing is ever drawn between them or scaled. The far edge of the floor is drawn at 0.6 of the size of the near edge.
+- The characters come in three sizes, for the back, the middle and the front of the floor. The agent's id picks the hat, so an agent keeps its look.
+- The large leaves and mushrooms right in front cover everybody. A veil dims the objects at dusk and at night, and the characters stay bright.
+
+The stumps stand in two rows, one behind the other. One drops in when a worker needs it, and goes when nobody sits there. The ground stays darker than every tint, so a green agent shows on the moss. The terrarium uses its own fixed colors, because it is a picture: the rule against raw colors is for the rest of the pane. A frame is drawn only when a cell changed.
+
+Network keeps its three views (activity, writes, diff), as tabs under the main ones. Writes shows each write under its host, and a write a hook or the person denied with `⊘`. Its summary line colors the writes count only when there is one, and counts denied calls apart from the reads it hides. Pressing a write opens the diff of a read whose path holds the write's path, sits under it, or names an action on the same thing: `POST …/merge_requests/5/approve` opens `GET …/merge_requests/5/approvals`. The diff then lists only the writes to that path. A write sent in the same command before the read counts between the two answers. An aws call pairs by the resource it names: a bucket, table, queue, parameter, log group, service or metric. The pair buttons in the terminal stop at the newest and the oldest pair; elsewhere the pair picker lists the newest 64 pairs, the most a `Select` takes. A diff needs two kept answers from one endpoint, from calls the pane still lists. A failed call, a secret read and a call run in the background keep none, and the empty diff says so. A JSON answer cut at 64 KB is laid out one field per line. The other answer of its pair is laid out the same way, so the two still diff field by field. A call keeps 300 characters of its target and of its endpoint. A cut target ends in `…`, so its row name shows the cut, and a cut endpoint ends in a hash of the whole. A long URL or a command body sent as an argument then cannot push the calls past the CLI's state limit. Whether a call keeps its answer is decided on the whole target, before the cut.
+
+## Elevation & Depth
+
+Flat, with two exceptions: outside the terminal an agent has a round border, and the terrarium is a scene with depth. No backgrounds, no shadows. Elsewhere depth is weight and `dimColor` alone.
+
+## Shapes
+
+One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group. `×n` is a repeat count.
+
+## Components
+
+All in `hooks/ui/components.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the diff title, the diff and raw lines; its diff controls use `Button` and `Select`. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
+
+| Component | What it draws                                                                     | Per surface                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Choice`  | one value out of a short list: the views, and network's activity, writes and diff | tabs: a row of Buttons with a hotkey each, the chosen one full strength (VS Code fills it), the rest dim. The terminal draws them chrome-less (`1: Agents`) |
+| `Rows`    | a column of rows with no gap                                                      | same everywhere                                                                                                                                             |
+| `Aside`   | a line under a row: a failure's error text, or what a write sent back             | indented; a dim line for a write's answer, or two rows for an error (`cutToRows`)                                                                           |
+| `Section` | a heading and its rows, with an optional count and age                            | terminal: the heading is a chrome-less button that folds the section. Elsewhere: plain text, no folding                                                     |
+| `UseRow`  | an optional dim lead, then mark, name, an optional dim detail, and meta           | one line at every width; the folder (`wholeDetail`) gives way first, whole or not at all in VS Code. A failed name is `error`; nothing else colors the name |
+| `Note`    | an empty state or an aside                                                        | dim body text                                                                                                                                               |
+
+Keys of pressable elements, which tests find them by:
+
+- `tab:<name>` and `net:<name>` for `Choice` tabs.
+- `question:<number>` for an open question.
+- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium.
+- The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent` and `agent:children` in an agent's details.
+- `file:<path>` for a row of the Files tab, and `preview:close`, `preview:previous` and `preview:next`.
+- `row:<endpoint>` and `write:<id>` for a network row in the terminal; `diff:newer`, `diff:older`, `diff:raw`.
+- The one `Select` left, the diff's pair picker, uses its name alone (`pair`).
+
+Buttons and Selects keep their key in the drawn tree; a `Text` or `Box` key is dropped, so tests find those by text.
+
+## Do's and Don'ts
+
+- Do put failures and writes first; a reader looks for them before counts.
+- Don't color a row or its age to show it is new: in VS Code a blue name reads as a link, and a blue age column outshines failures. The terrarium says who is active.
+- Do lead a network row with its method and the last part of the path (`POST refresh-all-figures`). The rest of the path goes after it as a folder, because two calls to one API differ at the end of the path. When the last part is an id, keep the part before it too (`GET inventory-stock-reports/42`). A path of only a name and an id stays whole (`GET /users/42`).
+- Do put the part of a count that needs a look first, then what it is out of: `1 failed of 9 calls`. A cut at a narrow width then keeps it.
+- Do put an agent's name in a Files or Network row's meta, before the age, never after the name. A cut would take it with the end of the name. The terminal's network rows show it too, while the pane has room for it.
+- Don't let a button outshine the rows: the diff's raw toggle is a dim button that names what it shows next (`show raw`).
+- Do set `flexWrap="nowrap"` on every row `Box`, and run `node screens/shoot.mjs` after a layout change.
+- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, or an agent's title, prompt or report. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words.
+- Do draw a short choice as tabs: the views and network's parts. The chosen Button is full strength, which VS Code fills, and the rest are dim. VS Code never shrinks a Button, so a tab row wraps by design at 240 px. Keep a `Select` for a long or growing list, like the diff's pair picker.
+- Don't make a row a Button unless pressing it does something. In VS Code a Button is a filled box, so a row of the Files tab is one in the terminal only.
+- Don't use a raw color outside the terrarium; use a theme name from the table above, or `yellow` for a write in VS Code.
+- Don't add a legend, a hint or a title. If a mark needs explaining, change the mark.
+- Don't set `$.theme`: the pane lives inside the person's look.
+- Do keep one line per row on a phone too. A phone wraps a text cut at its end, so a cut `Text` takes its `wrap` from `oneRowCut`, which cuts in the middle there.
+- Don't set `maxLines` on any `Text`. The CLI refuses the prop, skips the whole render, and the pane draws nothing. A test fails when any view draws it.

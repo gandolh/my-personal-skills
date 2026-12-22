@@ -1,0 +1,113 @@
+# How session-panel is built
+
+One mod with many features. Each feature is a folder that can be read, tested and removed alone, and one file lists them all.
+
+```
+hooks/
+  register.tsx        the entry point: settings, app, features
+  settings.ts         what the person chose in /plugin
+  app.controller.ts   session start and end, /panel, the pane's drawing, the slow beat
+  features.tsx        the list of features: their hooks, tabs and beats
+  features/<name>/    one folder a feature
+  pane/               the pane itself: which tab, what is folded, when to draw again
+  ui/components.tsx   the parts every tab is built from
+  common/             masking, formatting, grouping, reads of the session
+tests/                helpers for every test, and the tests of the app as a whole
+types/index.d.ts      every value the mod keeps in the session's state
+```
+
+| Feature     | What it does                                                                    |
+| ----------- | ------------------------------------------------------------------------------- |
+| `capture`   | Records each tool call: files, commands, network calls, skills. Draws nothing   |
+| `agents`    | Records each agent from start to stop. The Agents tab                           |
+| `files`     | The Files tab                                                                   |
+| `network`   | The Network tab with its writes and diffs, and `/http`                          |
+| `mcp`       | The MCP tab                                                                     |
+| `questions` | The tool Claude fills the Questions tab with, and the tab                       |
+| `preview`   | The Preview tab, links on files in replies, buttons under pasted pictures       |
+| `replies`   | Easier-to-read replies                                                          |
+| `terrarium` | The scene under the tabs                                                        |
+| `quota`     | The limits under the tabs, and the reading every session of the computer shares |
+
+## File names say what a file does
+
+| Ending           | Holds                                                                     |
+| ---------------- | ------------------------------------------------------------------------- |
+| `.controller.ts` | Hooks. Each one reads the event and calls the service                     |
+| `.service.ts`    | What the feature does                                                     |
+| `.repository.ts` | The state: the only file that names an atom or a store key                |
+| `.context.ts`    | Loads everything a tab draws from, once a drawing                         |
+| `.actions.ts`    | What a press does                                                         |
+| `.view.tsx`      | Drawing. It reads and never writes                                        |
+| `.test.ts(x)`    | Tests, beside the file they test                                          |
+| no ending        | Plain functions without `$`, such as `diff-pairs.ts`, the easiest to test |
+
+A small feature needs only some of them.
+
+## The layers
+
+`npm run check` fails when one of these breaks:
+
+- `common`, `ui` and `pane` know no feature.
+- Only `features.tsx` knows which features exist.
+- A feature may use another one's service and plain helpers, never its views, hooks, presses, context or state.
+- No two files import each other, directly or in a circle.
+
+## Add a feature
+
+A tab called Notes, for example:
+
+1. Make `hooks/features/notes/`, with `notes.view.tsx`:
+
+   ```tsx
+   export async function drawNotes($: EngineInterface, { kit }: PaneView): Promise<RenderElement[]> {
+     return [Note(kit, "No notes yet")];
+   }
+   ```
+
+2. In `hooks/features.tsx`, add `{ name: "notes", label: "Notes" }` to `TABS`. The type check then asks for the `case "notes"` in `drawTab`.
+3. Does it react to something? Export `registerNotes(on)` from `notes.controller.ts` and call it in `registerFeatures`.
+4. Does it remember something? Declare the value in `types/index.d.ts`, and its atom in `notes.repository.ts`. Clear it in `forgetConversation`, which runs on `/clear`.
+5. Should a person be able to turn it off? Add the option to `userConfig` in `plugin.json` and to `settings.ts`.
+6. Write `notes.test.tsx` beside it. `tests/support.ts` has the pane, the surfaces and stand-ins for tool calls and agents.
+
+A feature with no tab starts at step 3. To remove one, delete its folder and follow the errors of `npm run check`.
+
+## Rules the engine sets
+
+They are easy to break, and most of them show only when the mod loads:
+
+- `$` and `on` go to top-level functions by name. A table of functions, or `$` in an object, is refused.
+- `on("session.start")` without a matcher may stand once in the whole mod, so `app.controller.ts` has it and calls `startFeatures`.
+- A matcher is a literal or a constant of its own file.
+- A drawing hook never writes state.
+- A state value stays under 4 MB. The pane's big parts are cut before they are kept: see the limits in `capture.repository.ts` and `runs.repository.ts`.
+- State survives `/reload-plugins`, so new code meets old values. Change the atom's `shape` tag when a value's shape changes.
+- `Text` has no `maxLines` and `Box` has no `maxWidth`: either one makes the whole drawing disappear.
+- There is no compiler for a mod's JavaScript. A function call for every pixel takes 30 times longer than in Node: copy whole runs with `set` and `subarray`.
+
+## Cost
+
+Measured as the share of one core, against a session without the mod: nothing at rest, about 2% while Claude works. It takes about 45 MB of memory and 600 tokens at the start of a session. What keeps it there:
+
+- `redrawPane` draws only the pane. `$.ui.invalidate("ui.render")` would draw every message again.
+- The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.
+- The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, and while another file or tab needs its room.
+- The two message hooks match on the text first, so a short message never reaches the mod.
+- The Preview tab holds one file in memory, never in the session's state.
+
+## The terrarium
+
+One world, two painters.
+
+- `world/` moves the characters. It has no clock and no chance of its own: each step takes the time that passed and a seed, so a test gets the same story each time. `cast.ts` decides who is there and in what mood.
+- `picture/` paints real pictures where the terminal draws them. `show.ts` swaps only the tiles that changed. `over.tsx` lies on top and reports the pointer.
+- `blocks/` paints with block characters everywhere else in the terminal. `scene.tsx` runs in the drawing thread with a clock of its own.
+
+A terminal without pictures answers the first swap with `the Image draws its alt here`, and from then on the pane draws the blocks. `lookOf` names everything in a frame that can change: whatever you add to a frame has to be in it, and a test compares the two.
+
+## See every screen
+
+`node screens/shoot.mjs` draws each tab from a fixed session (`screens/fixture.tsx`) as the VS Code extension paints it, dark and light, at 240, 320 and 420 px. The images and `report.md` go to `screens/out/`, which is not committed. It needs Chrome (`CHROME` names another binary) and fails when a row breaks onto two lines, a text wraps inside a row, or a label is cut too short. `--review` adds a written review by Claude, which costs tokens.
+
+It paints a copy of the extension's mapping (`screens/vscode-mirror.mjs`) and says when the installed extension is newer. The terminal, the desktop app and phones are not painted.
