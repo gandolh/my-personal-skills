@@ -887,7 +887,7 @@ From the findings that had no brief yet and the `/insights` report of the same d
 
 - [Task 99](briefs/done/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
   passes 100 calls and reads 69% of the tokens, and the builder can't see its own count.
-- [Task 100](briefs/todo/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
+- [Task 100](briefs/done/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
   scripts.
 - [Task 101](briefs/todo/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
   such claims were wrong.
@@ -959,3 +959,8 @@ nothing. The live run with small limits is left for the owner. See [the brief](b
 `scripts/ship-brief.mjs` is the gate for a built brief in one command: verify, fetch, scan every outgoing commit, say
 whether the auditor is due, and push only with `--push`. The auditor is due by what a brief touches, not after every
 builder: 7 of this repo's last 40 closes. See [the brief](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md).
+
+## [2026-12-22] done | Brief 100 — One script checks a built image
+
+`scripts/check-image.mjs` replaces ten hand-made scripts: build, start, wait, versions, probes, remove. `ship-brief` says
+when it is due. It ran for real on two small apps made for the purpose, not yet on the estate's own. See [the brief](briefs/done/100-one-script-checks-a-built-image.md).

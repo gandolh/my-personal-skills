@@ -144,11 +144,11 @@ For a brief-backed run, the gate per brief result is three passes, in this order
   the words in `VERIFY_BRIEF_DENY`, `--untouched <glob>` paths, the test net, and `npm audit`
   high and above. A test file on the repo's known-flaky list is re-run alone.
   The **test net** fails on a deleted test file, fewer test cases or assertions, a new skip
-  or a new early `process.exit(0)`. It only counts: an assertion made looser but kept still
-  passes. A loss the brief asks for is your ruling, made from the builder's report.
+  or a new early `process.exit(0)`. A loss the brief asks for is your ruling, made from
+  the builder's report.
   The **gate scan** catches the softer moves, as a `note` line that never fails the run (the
   full list is in `gate-scan.log`). In code files: a new suppression pragma, an empty
-  `catch`, a placeholder (`not implemented`, `todo!()`) or test-environment sniffing. In
+  `catch`, a placeholder or test-environment sniffing. In
   test files: a looser assertion or a raised timeout. Then a snapshot changed without its
   test, a brief's Acceptance edited, and a gate that ran zero tests. Read every hit: each is
   a question for the builder's report, not a verdict.

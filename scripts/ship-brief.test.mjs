@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { auditorReasons } from "./ship-brief.mjs";
+import { auditorReasons, imageReason } from "./ship-brief.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "ship-brief.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "ship-brief-test-"));
@@ -13,7 +13,8 @@ after(() => rmSync(scratch, { recursive: true, force: true }));
 
 const HOME_PATH = ["", "home", "someone", "app"].join("/");
 const TOKEN = `ghp_${"a1B2".repeat(9)}`;
-const OLD_TEST = 'it("adds", () => {\n  expect(1 + 1).toBe(2);\n});\nit("takes", () => {\n  expect(2 - 1).toBe(1);\n});\n';
+const OLD_TEST =
+  'it("adds", () => {\n  expect(1 + 1).toBe(2);\n});\nit("takes", () => {\n  expect(2 - 1).toBe(1);\n});\n';
 
 const git = (cwd, ...args) => {
   const who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"];
@@ -170,6 +171,20 @@ describe("ship-brief", { concurrency: 4 }, () => {
     await stops(c, [], /due {2}auditor +the gate scan \(1 to read\)/);
   });
 
+  it("says when the image should be checked, and pushes all the same", async () => {
+    const c = checkout();
+    commit(c.dir, { Dockerfile: "FROM scratch\n", ".nvmrc": "26\n" });
+    git(c.dir, "push", "-q", "origin", "main");
+    commit(c.dir, { ".nvmrc": "27\n" });
+    const r = await ship(c.dir, ["--push"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^ due {2}image +\.nvmrc changed: node \S+check-image\.mjs /m);
+    assert.match(r.out, /^Pushed 1 commit/m);
+    assert.equal(imageReason(["web/package-lock.json"], ["infrastructure/Dockerfile"]), "web/package-lock.json");
+    assert.equal(imageReason(["package-lock.json"], ["package.json"]), null, "a repo with no image");
+    assert.equal(imageReason(["src/a.ts"], ["Dockerfile"]), null);
+  });
+
   it("fetches and pushes through SHIP_GIT", async () => {
     const c = checkout();
     commit(c.dir, { "a.txt": "a\n" });
@@ -189,7 +204,8 @@ describe("ship-brief", { concurrency: 4 }, () => {
 });
 
 describe("the auditor rule", () => {
-  const diff = (file, ...lines) => [`diff --git a/${file} b/${file}`, `--- a/${file}`, `+++ b/${file}`, "@@ -4 +4 @@", ...lines].join("\n");
+  const diff = (file, ...lines) =>
+    [`diff --git a/${file} b/${file}`, `--- a/${file}`, `+++ b/${file}`, "@@ -4 +4 @@", ...lines].join("\n");
   const areas = (...args) => auditorReasons(diff(...args)).map((r) => r.replace(/ \(.*/, ""));
 
   it("is due for a risky path or line", () => {
@@ -207,10 +223,14 @@ describe("the auditor rule", () => {
       "a hook": ["hooks/stop-check.mjs"],
     };
     for (const [area, args] of Object.entries(cases)) assert.ok(areas(...args).includes(area), area);
-    assert.deepEqual(auditorReasons(diff("server/src/jobs.ts", "+const a = 1;", '+await rm(dir, { force: true });')), [
+    assert.deepEqual(auditorReasons(diff("server/src/jobs.ts", "+const a = 1;", "+await rm(dir, { force: true });")), [
       "a delete (server/src/jobs.ts:5)",
     ]);
-    assert.deepEqual(areas("server/src/jobs.ts", "-  if (!isAdmin) return;"), ["permissions"], "a line taken out counts");
+    assert.deepEqual(
+      areas("server/src/jobs.ts", "-  if (!isAdmin) return;"),
+      ["permissions"],
+      "a line taken out counts",
+    );
   });
 
   it("is not due for what only looks like it", () => {

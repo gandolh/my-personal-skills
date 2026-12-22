@@ -135,6 +135,8 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 
 `node scripts/ship-brief.mjs <repo> <base>` is the gate on each result: it runs `verify-brief`, checks the branch isn't behind, scans every outgoing commit for machine paths and secrets, and says whether `brief-auditor` is due. It pushes only with `--push`.
 
+`node scripts/check-image.mjs <repo>` checks the image a builder may not build: it builds the last commit, starts it with `.env.example`, waits until it is healthy, prints the Node and npm versions, runs the probes you name, and removes what it made. `ship-brief` says when it is due.
+
 ### Design team agents
 
 Four agents for the `design-pipeline` skill. They carry no hooks, so the plugin's copies work as they are.

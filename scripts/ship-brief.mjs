@@ -84,35 +84,61 @@ export function scanCommits(log, mark, patterns = [...SECRETS, ...denyPatterns()
   return { hits, binaries };
 }
 
-const words = (path) => path.replace(/([a-z\d])([A-Z])/g, "$1-$2").toLowerCase().split(/[^a-z\d]+/);
-const named = (...list) => (path) => words(path).some((w) => list.includes(w));
+const words = (path) =>
+  path
+    .replace(/([a-z\d])([A-Z])/g, "$1-$2")
+    .toLowerCase()
+    .split(/[^a-z\d]+/);
+const named =
+  (...list) =>
+  (path) =>
+    words(path).some((w) => list.includes(w));
 const CODE = /\.(?:[cm]?[jt]sx?|py|rs|go|rb|java|kt|swift|cs|php|svelte|vue|astro|sh|bash|sql)$/;
 
 const RISKS = [
   {
     name: "sign-in",
-    path: (p) => named("auth", "login", "logout", "signin", "signup", "password", "passkey", "oauth", "oidc")(p) || /\bsign-(?:in|up)\b/.test(words(p).join("-")),
+    path: (p) =>
+      named("auth", "login", "logout", "signin", "signup", "password", "passkey", "oauth", "oidc")(p) ||
+      /\bsign-(?:in|up)\b/.test(words(p).join("-")),
     line: /\b(?:verifyPassword|hashPassword|bcrypt|argon2|scrypt)\w*\(/,
   },
   { name: "sessions", path: named("session", "sessions"), line: /\b(?:create|destroy|revoke|refresh)Session\w*\(/ },
   {
     name: "tokens",
-    path: (p) => named("token", "tokens", "jwt")(p) && !named("theme", "design", "motion", "palette", "style", "styles", "ui")(p),
+    path: (p) =>
+      named("token", "tokens", "jwt")(p) && !named("theme", "design", "motion", "palette", "style", "styles", "ui")(p),
     line: /\bjwt\b|\bBearer\b|\btimingSafeEqual\(/i,
   },
-  { name: "cookies", path: named("cookie", "cookies"), line: /\b(?:set-cookie|(?:set|clear)Cookie|httpOnly|sameSite)\b/i },
-  { name: "permissions", path: named("permission", "permissions", "role", "roles", "acl"), line: /\b(?:requireRole|hasPermission|isAdmin)\b/ },
+  {
+    name: "cookies",
+    path: named("cookie", "cookies"),
+    line: /\b(?:set-cookie|(?:set|clear)Cookie|httpOnly|sameSite)\b/i,
+  },
+  {
+    name: "permissions",
+    path: named("permission", "permissions", "role", "roles", "acl"),
+    line: /\b(?:requireRole|hasPermission|isAdmin)\b/,
+  },
   {
     name: "money",
     path: named("billing", "payment", "payments", "invoice", "invoices", "pricing", "checkout", "stripe"),
     line: /\b(?:amount|price)_?(?:cents|minor)\b/i,
   },
-  { name: "a migration", path: (p) => named("migration", "migrations")(p) || p.endsWith(".sql"), line: /\b(?:CREATE|ALTER|DROP)\s+TABLE\b/i },
+  {
+    name: "a migration",
+    path: (p) => named("migration", "migrations")(p) || p.endsWith(".sql"),
+    line: /\b(?:CREATE|ALTER|DROP)\s+TABLE\b/i,
+  },
   {
     name: "a delete",
     line: /\bDELETE\s+FROM\b|\bmethod:\s*["'`]DELETE["'`]|\b(?:api|app|fastify|router|server)\.delete\(|\b(?:rm|rmdir|unlink)(?:Sync)?\(|\brm\s+-[a-z]*[rf]/,
   },
-  { name: "a Dockerfile", path: (p) => /(?:^|\/)(?:Dockerfile|Containerfile)[^/]*$|\.dockerfile$|(?:^|\/)(?:docker-)?compose[^/]*\.ya?ml$/i.test(p) },
+  {
+    name: "a Dockerfile",
+    path: (p) =>
+      /(?:^|\/)(?:Dockerfile|Containerfile)[^/]*$|\.dockerfile$|(?:^|\/)(?:docker-)?compose[^/]*\.ya?ml$/i.test(p),
+  },
   { name: "a deploy script", path: (p) => named("deploy", "deployment")(p) && (CODE.test(p) || /\.ya?ml$/.test(p)) },
   { name: "a hook", path: (p) => /(?:^|\/)(?:hooks|\.husky|\.githooks)\//.test(p) && !/^use[A-Z-]/.test(basename(p)) },
 ];
@@ -138,6 +164,14 @@ export function auditorReasons(diff) {
     }
   }
   return [...found].map(([name, at]) => `${name} (${at})`);
+}
+
+const DOCKERFILE = /(?:^|\/)(?:Dockerfile|Containerfile)[^/]*$/;
+const LOCKFILE = /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|\.nvmrc)$/;
+
+export function imageReason(changed, tracked) {
+  if (!tracked.some((f) => DOCKERFILE.test(f))) return null;
+  return changed.find((f) => DOCKERFILE.test(f) || LOCKFILE.test(f)) ?? null;
 }
 
 export function readVerify(out) {
@@ -208,18 +242,29 @@ function main() {
   const { hits, binaries } = scanCommits(log.out, mark);
   for (const hit of hits.slice(0, 20)) console.log(`      ${hit}`);
   if (hits.length && hits.length !== opts.reviewed) {
-    const how = opts.reviewed ? `, not the ${opts.reviewed} you reviewed` : `; read each, then pass --reviewed ${hits.length}`;
+    const how = opts.reviewed
+      ? `, not the ${opts.reviewed} you reviewed`
+      : `; read each, then pass --reviewed ${hits.length}`;
     return stop("scan", `${hits.length} hit(s) in ${outgoing} outgoing commit(s)${how}`);
   }
-  if (!hits.length && failed.includes("diff grep")) return stop("verify-brief", "diff grep, on a commit that is already out");
+  if (!hits.length && failed.includes("diff grep"))
+    return stop("verify-brief", "diff grep, on a commit that is already out");
   const unread = binaries ? `; ${binaries} binary file(s) not read` : "";
-  line("0", "scan", `${outgoing} outgoing commit(s), ${hits.length ? `${hits.length} reviewed hit(s)` : "no hit"}${unread}`);
+  line(
+    "0",
+    "scan",
+    `${outgoing} outgoing commit(s), ${hits.length ? `${hits.length} reviewed hit(s)` : "no hit"}${unread}`,
+  );
 
   const reasons = auditorReasons(git(["diff", "-U0", "-M", "--no-color", "--no-ext-diff", `${base}..${head}`]).out);
   if (failed.includes("test net")) reasons.push("a test-net loss");
   if (gateScan) reasons.push(`the gate scan (${gateScan.replace(/:.*/s, "")})`);
   line(reasons.length ? "due" : "0", "auditor", reasons.length ? reasons.join(", ") : "not due");
   if (reasons.length && opts.audited) line("0", "audited", opts.audited);
+
+  const list = (...args) => git(args).out.split("\n").filter(Boolean);
+  const changed = imageReason(list("diff", "--name-only", `${base}..${head}`), list("ls-files"));
+  if (changed) line("due", "image", `${changed} changed: node ${join(dirname(VERIFY), "check-image.mjs")} ${repo}`);
 
   if (!upstream) {
     console.log("No upstream, so there is nothing to push to.");
@@ -242,4 +287,5 @@ function main() {
   return 0;
 }
 
-if (process.argv[1] && existsSync(process.argv[1]) && basename(process.argv[1]) === "ship-brief.mjs") process.exitCode = main();
+if (process.argv[1] && existsSync(process.argv[1]) && basename(process.argv[1]) === "ship-brief.mjs")
+  process.exitCode = main();
