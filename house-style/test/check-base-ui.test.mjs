@@ -61,7 +61,14 @@ const CASES = [
     fail: [{ file: "app/src/components/ui/rule-10.fail.tsx", severity: "warning" }],
     pass: ["app/src/components/ui/rule-10.pass.tsx"],
   },
-  { rule: 11, fail: [{ file: "app/src/rule-11.fail.tsx", count: 3 }], pass: ["app/src/rule-11.pass.tsx"] },
+  {
+    rule: 11,
+    fail: [
+      { file: "app/src/rule-11.fail.tsx", count: 3 },
+      { file: "app/src/rule-11-ternary.fail.tsx", count: 6 },
+    ],
+    pass: ["app/src/rule-11.pass.tsx"],
+  },
   {
     rule: 14,
     fail: [{ file: "app/src/rule-14.fail.tsx", count: 4 }],
@@ -91,9 +98,44 @@ describe("check-base-ui, rule by rule", () => {
   it("exits 1, because errors are left", () => assert.equal(run.status, 1, run.stdout + run.stderr));
   it("prints each finding as file:line rule-N severity: message", () => {
     assert.ok(run.findings.length > 0);
-    assert.match(run.stdout, /^check-base-ui: 24 errors, 4 warnings \(/m);
+    assert.match(run.stdout, /^check-base-ui: 30 errors, 4 warnings \(/m);
   });
   checkCases({ it, root: ROOT, findings: run.findings, cases: CASES, support: SUPPORT });
+});
+
+/** Each source is a file of its own, because a name one file binds is silent in the whole file. */
+describe("rule 11 tells a call from a name of the repo's own", () => {
+  const LOCAL = {
+    "an import": 'import { confirm } from "./dialogs";\nexport const ok = confirm("x") ? 1 : 2;',
+    "a destructured prop": "export const Remove = ({ id, confirm }: Props) => <b onClick={() => confirm(id)} />;",
+    "a renamed prop": "export function ask({ ask: prompt, id }: Props): string {\n  return prompt(id);\n}",
+    "a prop with a default, after another parameter":
+      "export function ask(id: string, { alert = log }: Props = {}) {\n  alert(id);\n}",
+    "a plain parameter":
+      'export async function removeWith(confirm: (text: string) => Promise<boolean>) {\n  return confirm("x");\n}',
+    "an interface's member":
+      "export interface Dialogs {\n  title: string\n  confirm(message: string): Promise<boolean>\n}",
+    "a class's method":
+      "export class Dialogs {\n  title = 1;\n\n  static async confirm(message: string) {\n    return message;\n  }\n}",
+    "an object's method": "export const dialogs = { title: 1, alert(message: string): void {} };",
+    "words in the page": "export const Note = () => <p>Please confirm (twice): it can't be undone</p>;",
+  };
+  const NATIVE = {
+    "a ternary": 'export const sure = (a: boolean) => (a ? confirm("Delete?") : false);',
+    "a ternary over lines": 'export const sure = (a: boolean) =>\n  a\n    ? confirm("Delete?")\n    : false;',
+    "a key of the same name": 'const [state] = useState({ alert: false });\nexport const save = () => alert("Saved");',
+    "a parameter renamed away": 'export function ask({ confirm: sure }: Props) {\n  return sure && confirm("x");\n}',
+    "an awaited branch": 'export const ask = async (a: boolean) => (a ? await prompt("x") : "");',
+    "a case": 'switch (true) {\n  case confirm("x"): {\n    break;\n  }\n}',
+  };
+  const dir = copy("rule-11", { web: ["app/src"] });
+  const file = (name) => `app/src/${name.replace(/\W+/g, "-")}.tsx`;
+  const sources = Object.entries({ ...LOCAL, ...NATIVE }).map(([name, text]) => [file(name), `${text}\n`]);
+  writeTree(dir, Object.fromEntries(sources));
+  const { findings } = runChecker("check-base-ui", [dir]);
+  const rule11 = (name) => findings.filter((f) => f.file === file(name) && f.rule === 11).length;
+  for (const name of Object.keys(LOCAL)) it(`is silent on ${name}`, () => assert.equal(rule11(name), 0));
+  for (const name of Object.keys(NATIVE)) it(`reports ${name}`, () => assert.equal(rule11(name), 1));
 });
 
 describe("check-base-ui's flags", () => {
@@ -106,7 +148,7 @@ describe("check-base-ui's flags", () => {
       strict.findings.map(({ file, line, rule }) => `${file}:${line}:${rule}`),
     );
     assert.ok(warnOnly.findings.every((f) => f.severity === "warning"));
-    assert.match(warnOnly.stdout, /24 of the warnings are errors, shown as warnings by --warn-only/);
+    assert.match(warnOnly.stdout, /30 of the warnings are errors, shown as warnings by --warn-only/);
   });
 
   it("--version sets the pin rule 1 wants", () => {
@@ -117,7 +159,7 @@ describe("check-base-ui's flags", () => {
 
   it("runs from the repo root when no root is given", () => {
     const run = runChecker("check-base-ui", [], { cwd: ROOT });
-    assert.equal(run.findings.length, 28, run.stdout);
+    assert.equal(run.findings.length, 34, run.stdout);
   });
 
   it("exits 2 on an unknown flag or a version that isn't exact", () => {

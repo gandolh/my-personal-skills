@@ -835,7 +835,7 @@ before it became a brief. Nothing was built.
   a command: 13 commands that write or run something passed the hook.
 - [Task 85](briefs/todo/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
   other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
-- [Task 86](briefs/todo/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
+- [Task 86](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
   alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
 - [Task 87](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
   back: a failed validation left the bad file in the shared Caddy.
@@ -917,3 +917,8 @@ A `FROM` or `image:` whose variable has no value is listed as unchecked, with it
 
 The deploy template puts the old Caddy snippet back when validation fails, and no longer starts a second pm2 process when a
 reload fails. Its first tests run the real script against stand-ins. See [the brief](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md).
+
+## [2026-12-22] done | Brief 86 — check-base-ui finds every confirm and alert
+
+Rule 11 reports a native dialog in a ternary and beside an `alert:` key, in house-style 1.11.1. The run over the estate's
+`web` folders is left to the owner, because only this repo was at hand. See [the brief](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md).

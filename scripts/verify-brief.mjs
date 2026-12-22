@@ -84,10 +84,6 @@ export function failingTestFiles(output) {
 
 const OTHER_FAILURE = /\bUnhandled (?:Errors?|Rejections?)\b|\bcoverage\b[^\n]*\bdoes not meet\b/i;
 
-/**
- * Why a failed run of house-style's check may not count as passed, or null when listed tests are all that failed.
- * `readLog` gives the full log the runner names; without it the runner's own tail of each failed step is read.
- */
 export function beyondFlaky(output, isListed, readLog = () => "") {
   const text = stripAnsi(output);
   const head = /^check: (.+)\. Full output: (\S+)$/m.exec(text);
