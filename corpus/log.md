@@ -799,4 +799,11 @@ Vendored `create-formal-verification-skill`, `maintain-formal-verification-skill
 Stop hook as the pilot; plugin v0.98.0. The pilot found three bugs, each replayed on the real hooks, filed as
 [80](briefs/todo/80-the-stop-hook-s-three-lost-checks.md) and not fixed here. Read 21 repos: 13 get a brief, 8 don't.
 See [state-machines-2026-12-22.md](wiki/state-machines-2026-12-22.md) and
-[the brief](briefs/todo/79-verified-state-machines-and-user-flows.md).
+[the brief](briefs/done/79-verified-state-machines-and-user-flows.md).
+
+## [2026-12-22] done | Brief 79 - verified state machines and charted user flows
+
+Twelve repos have a brief on their branch `claude/state-machines-brief`, not thirteen: postern was retired on
+2026-12-10. Writing them found two faults in the rules page, fixed before v0.98.0 is merged: the `.gitignore` exception
+for verify skills did nothing, and a finding about access must not reach a public repo before its fix. See
+[the brief](briefs/done/79-verified-state-machines-and-user-flows.md).

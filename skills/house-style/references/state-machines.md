@@ -31,9 +31,11 @@ about every input (a parser, a rounding rule) goes to generated inputs, not to a
 5. **Replay each path on the real code** before you call it a bug: a test with the same steps in the same order, beside
    the repo's other tests, or a script in the skill's folder when the code is not a module. Mark a test that shows a bug
    as expected to fail (`test.fails` in Vitest, `{ expectFailure: true }` in `node:test`): the gate stays green now and
-   goes red on the day the fix lands. A path nobody replayed is a suspicion, and the hand-back says so.
+   goes red on the day the fix lands (Jest: `test.failing`). A path nobody replayed is a suspicion, and the hand-back
+   says so.
 6. **A finding is reported, not fixed.** It gets its own brief with the path, the harm and the modelled fix. The brief
-   that wrote the model changes no product code, and never weakens the rule.
+   that wrote the model changes no product code, and never weakens the rule. In a public repo, a finding about who gets
+   access is told to the owner only: its model, replay and brief are committed together with the fix.
 7. **`check-models.mjs` keeps it true.** Never write `confirmed` by hand.
 
 ```json
@@ -44,7 +46,8 @@ about every input (a parser, a rounding rule) goes to generated inputs, not to a
 ```
 
 `covers` lists the files with a modelled step, no more: each change to one asks for another look. The folder is committed:
-a repo that ignores `.claude/skills/` needs `!.claude/skills/verify-*/`.
+a repo that ignores `.claude/skills/` changes that line to `.claude/skills/*` and adds `!.claude/skills/verify-*/`
+under it (git never looks inside a folder it ignores, so the second line alone does nothing).
 
 | Command (`node vendor/house-style/bin/check-models.mjs …`) | What it does |
 |---|---|

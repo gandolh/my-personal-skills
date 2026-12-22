@@ -50,3 +50,18 @@ All settled. None is open.
 - `npm run check` passes.
 - `node .claude/skills/verify-stop-gate/replay.mjs` shows, on the real hooks, each rule the model says is broken.
 - Each repo of the estate is in `corpus/wiki/state-machines-2026-12-22.md` with a brief number or a reason.
+
+## Outcome (2026-12-22)
+
+The shared part is plugin v0.98.0 with house-style 1.11.0. The pilot broke three rules of this repo's Stop hook, each
+replayed on the real hooks, and brief 80 is the fix. Of 21 repos, 12 have a brief and 9 have a reason not to
+([the page](../../wiki/state-machines-2026-12-22.md)). No product code changed anywhere.
+
+- Each brief is one commit on its repo's `claude/state-machines-brief` branch, pushed because the session's machine was
+  temporary. Nothing is on a `main`.
+- Nothing was run in the 12 repos except their corpus lint. Every suspicion in a brief is from reading.
+- Postern was read and then left out: it was retired on 2026-12-10.
+- `brief-board` was skipped, because this repo is not on the board yet.
+
+Owner steps: merge this branch, tag `house-style-v1.11.0` on the merged commit, update the plugin to 0.98.0, then merge
+the brief branches. Java 11 or later where the models are built.
