@@ -814,3 +814,10 @@ Four fixed, not three: a note for each save, a count of blocks that lives for on
 the turn's end, and, found while building, a parent folder's passing check that forgot a nested package's failure. The
 hooks' tests go from 32 to 41, and the replay keeps every rule; plugin v0.98.1. See
 [the brief](briefs/done/80-the-stop-hook-s-three-lost-checks.md).
+
+## [2026-12-22] todo | Brief 81 - the skills report the agents they send out
+
+brief-board is getting a page that draws agents at work, and it can't see the auditor or the design agents, which never
+write to the board. The owner chose that the session which sends them reports it.
+[Brief 81](briefs/todo/81-the-skills-report-the-agents-they-send-out.md) adds that to two skills. It waits for
+brief-board 42.
