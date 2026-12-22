@@ -22,6 +22,14 @@ problem() { printf 'FAIL  %s\n' "$1"; fail=1; }
 rel() { printf '%s' "${1#"$ROOT"/}"; }
 summary_of() { head -20 "$1" | sed -n 's/^summary:[[:space:]]*//p' | head -1; }
 has_key() { head -20 "$1" | grep -qE "^$2:[[:space:]]*[^[:space:]]"; }
+# A done or superseded brief is never edited (scripts/check-repo.mjs), so its link may outlive the file: that passes
+# when git shows the file did exist, or in a shallow clone, whose history can't tell.
+outlived() {
+  local d; d="$(dirname "$1")"
+  [[ "$d" == "$CORPUS"/briefs/done || "$d" == "$CORPUS"/briefs/superseded ]] || return 1
+  [[ -n "$(git -C "$d" log -1 --format=%h -- "$2" 2>/dev/null)" ]] && return 0
+  [[ "$(git -C "$d" rev-parse --is-shallow-repository 2>/dev/null)" == true ]]
+}
 body_line_count() {
   awk 'NR==1 && $0=="---" { fm=1; next }
        fm  && $0=="---"   { fm=0; next }
@@ -62,7 +70,8 @@ while IFS= read -r f; do
   while IFS= read -r target; do
     case "$target" in ''|http://*|https://*|mailto:*|\#*) continue ;; esac
     target="${target%%#*}"
-    [[ -z "$target" || -e "$d/$target" ]] || problem "$(rel "$f"): broken link -> $target"
+    [[ -z "$target" || -e "$d/$target" ]] && continue
+    outlived "$f" "$target" || problem "$(rel "$f"): broken link -> $target"
   done < <(grep -oE '\]\([^) ]+\)' "$f" | sed -E 's/^\]\(//; s/\)$//')
 done < <(find "$CORPUS" -name '*.md' -type f | sort)
 

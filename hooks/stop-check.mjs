@@ -4,12 +4,13 @@ import { existsSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { foldersUp, readEvent, readJson } from "./repo.mjs";
 import {
-  clearSavedFilesUnder,
-  clearStopState,
+  clearNotes,
+  clearStopStates,
   hash,
   readStopState,
   savedFiles,
   savedFilesUnder,
+  stopStates,
   writeStopState,
 } from "./session-state.mjs";
 
@@ -83,7 +84,12 @@ function packagesOfSavedFiles(session) {
   return [...found.values()];
 }
 
-async function check({ dir, pkg }, event, session) {
+/** The notes a run of `dir`'s check settles: not those of a nested package with a check of its own. */
+function notesOf(session, dir) {
+  return savedFilesUnder(session, dir).filter(({ file }) => (findPackage(dirname(file))?.dir ?? dir) === dir);
+}
+
+async function check({ dir, pkg }, session) {
   const name = typeof pkg.name === "string" ? pkg.name : basename(dir);
 
   const testing = testingScript(pkg.scripts, "check:fast");
@@ -97,6 +103,8 @@ async function check({ dir, pkg }, event, session) {
     };
   }
 
+  const notes = session ? notesOf(session, dir) : [];
+  const before = session ? readStopState(session, dir) : null;
   const result = await run(dir);
 
   if (result.error || result.signal || result.code === null) {
@@ -106,8 +114,8 @@ async function check({ dir, pkg }, event, session) {
 
   if (result.code === 0) {
     if (session) {
-      clearSavedFilesUnder(session, dir);
-      clearStopState(session, dir);
+      clearNotes(session, notes);
+      if (before) writeStopState(session, dir, { blocks: before.blocks });
     }
     return { kind: "ok" };
   }
@@ -123,40 +131,51 @@ async function check({ dir, pkg }, event, session) {
   if (!session) return block;
 
   const now = fingerprint(report);
-  const before = event.stop_hook_active === true ? readStopState(session, dir) : null;
-
   if (before && (before.fingerprint === now || before.blocks >= MAX_BLOCKS)) {
-    clearStopState(session, dir);
-    clearSavedFilesUnder(session, dir);
+    clearNotes(session, notes);
     const why = before.fingerprint === now ? "with the same output as before" : `after ${before.blocks} tries`;
-    return {
-      kind: "end",
-      text: `check:fast still fails in ${name} ${why}; the house-style Stop hook let the turn end. Run npm run check:fast there to see it.`,
-    };
+    const gaveUp = `check:fast still fails in ${name} ${why}; the house-style Stop hook let the turn end. Run npm run check:fast there to see it.`;
+    writeStopState(session, dir, { fingerprint: now, blocks: before.blocks, gaveUp });
+    return { kind: "gave up" };
   }
 
   writeStopState(session, dir, { fingerprint: now, blocks: (before?.blocks ?? 0) + 1 });
   return block;
 }
 
+/** Lets the turn end, and tells the user about every check the hook gave up on in it. */
+function endTurn(session, warnings = []) {
+  const gaveUp = session ? stopStates(session).flatMap((state) => state.gaveUp ?? []) : [];
+  if (gaveUp.length === 0) {
+    process.stderr.write(warnings.join(""));
+    process.exit(warnings.length > 0 ? 1 : 0);
+  }
+  // Once a hook prints JSON, Claude Code goes by its fields alone, so the warnings go in too.
+  process.stdout.write(JSON.stringify({ systemMessage: [...gaveUp, ...warnings].join(" ").trim() }) + "\n");
+  process.exit(0);
+}
+
 const event = await readEvent();
 if (!event || typeof event.cwd !== "string") process.exit(0);
 const session = typeof event.session_id === "string" && event.session_id ? event.session_id : null;
 
+// Blocks are counted per turn, and a turn's first stop is the one without stop_hook_active.
+if (session && event.stop_hook_active !== true) clearStopStates(session);
+
 let packages = session ? packagesOfSavedFiles(session) : [];
 if (packages.length === 0) {
   const found = findPackage(event.cwd);
-  if (!found) process.exit(0);
-  if (session && savedFilesUnder(session, found.dir).length === 0) process.exit(0);
+  if (!found) endTurn(session);
+  if (session && savedFilesUnder(session, found.dir).length === 0) endTurn(session);
   packages = [found];
 }
 
 const outcomes = [];
-for (const target of packages) outcomes.push(await check(target, event, session));
+for (const target of packages) outcomes.push(await check(target, session));
 
-const kinds = (kind) => outcomes.filter((o) => o.kind === kind);
-for (const o of [...kinds("warn"), ...kinds("block")]) process.stderr.write(o.text);
-if (kinds("block").length > 0) process.exit(2);
-const ended = kinds("end");
-if (ended.length > 0) process.stdout.write(JSON.stringify({ systemMessage: ended.map((o) => o.text).join(" ") }) + "\n");
-process.exit(kinds("warn").length > 0 ? 1 : 0);
+const textsOf = (kind) => outcomes.filter((o) => o.kind === kind).map((o) => o.text);
+const warnings = textsOf("warn");
+const blocks = textsOf("block");
+if (blocks.length === 0) endTurn(session, warnings);
+process.stderr.write([...warnings, ...blocks].join(""));
+process.exit(2);

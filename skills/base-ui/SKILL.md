@@ -93,10 +93,6 @@ The house-style package README has the full format.
 | 17 | jsdom tests only for wrappers that hold logic; flows in Playwright. Tests select by role and name, with `data-testid` only where no role fits (Q60, Q62) | A test of a thin wrapper tests Base UI; a role query tests what a user and a screen reader get | review |
 | 18 | A focus ring drawn with an outline has no `outline-none` or `outline-hidden` beside it: delete the reset, since a browser draws no outline without `:focus-visible`. Where the reset must stay, the ring's variant also sets the style (`focus-visible:outline-solid`) | In Tailwind 4 both resets set `--tw-outline-style: none`, and `focus-visible:outline-2` draws in that style, so the ring is 2 px wide, coloured and never shown. Lectern lost every ring this way, found by eye; Atrium, 3D-sandbox and Shelfmark had the same pair | `check-base-ui` rule 18: a reset and a focus variant of an outline width with no style of that variant, in one string or across the strings of one `cn()`, `clsx()`, `cva()` or `className={…}`. A width on a pseudo-element and `ring-*` are left alone; [conversion-traps.md](references/conversion-traps.md) has the compiled CSS |
 
-`check-base-ui` reports rules 1, 2, 3, 5, 6, 11, 14 (the key only) and 18 as errors and 9 and 10
-as warnings. The rest, and the parts of 5 and 6 the script can't see, are
-review's.
-
 ## What review covers
 
 A reviewer works through these, skipping what the checker already reports:
@@ -126,7 +122,8 @@ A reviewer works through these, skipping what the checker already reports:
 ## The references
 
 Each page has a wrapper ready to copy, written fresh against the owner's
-code, compiled with `tsc --noEmit` against 1.9.0, and a note on what to
+code, compiled against 1.9.0 by the library's `test/skill-code` on every
+`npm run check`, and a note on what to
 adapt to the app's tokens. The class names use the small-tools family's
 token names (`surface`, `raised`, `ink`, `line`, `accent`, `danger`);
 substitute the app's own.

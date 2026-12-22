@@ -34,7 +34,7 @@ is open work.
 |---|---|---|
 | [index.md](index.md) | `skills/impeccable/`, `skills/hallmark/`, `skills/design-md-library/references/design-md/` (vendored) | `corpus-flow` for any capture or completion |
 | [wiki/status.md](wiki/status.md) | `briefs/` wholesale | `readme-docs` for README.md and `docs/` |
-| [CLAUDE.md](CLAUDE.md) skill-change rules | | `unslop` for prose |
+| | | `unslop` for prose |
 
 ## Knowledge routing
 

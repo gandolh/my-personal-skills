@@ -5,10 +5,10 @@ and one wrapper written start to finish. Every other reference imports the
 files on this page: `src/lib/cn.ts`, `src/components/ui/Button.tsx`,
 `src/components/ui/icons.tsx` and `src/styles/index.css`.
 
-Checked against `@base-ui/react` 1.9.0, `tailwindcss` 4.3.5 and
-`tailwind-merge` 3.6.0 on 2026-11-11: every TypeScript block here compiles
-with `tsc --noEmit` under the house flags, and the stylesheet builds with the
-Tailwind CLI.
+The library's `test/skill-code` compiles every TypeScript block here under
+the house flags against `@base-ui/react` 1.9.0 and `tailwind-merge` 3.6.0 on
+every `npm run check`. The stylesheet was built with the Tailwind CLI
+(`tailwindcss` 4.3.5) on 2026-11-11; no test rebuilds it.
 
 Imports in these examples carry no suffix, as Vite's `bundler` resolution
 allows. A repo that writes `.ts` and `.tsx` suffixes (ro-housing) adds them.

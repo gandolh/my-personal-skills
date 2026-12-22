@@ -3,8 +3,8 @@
 How to bring an upstream's files into this library, and how to move a pinned
 upstream to a new commit. For the agent doing the work. The reasons are in
 `corpus/wiki/decisions.md` ("Vendor third-party skills, with pins"); the list of pins is
-[ATTRIBUTION.md](../ATTRIBUTION.md). Same shape as [writing-skills.md](writing-skills.md):
-numbered rules, each with its check.
+[ATTRIBUTION.md](../ATTRIBUTION.md). The rules are
+numbered, each with its check.
 
 No third-party source of agent instructions updates itself here. An upstream change
 arrives as a diff someone read, on a pin someone chose.
@@ -35,8 +35,8 @@ arrives as a diff someone read, on a pin someone chose.
    line remains. `scripts/vendor-modern-web-guidance.mjs` is the model: exit 0 written, 1 a check
    failed (file and line listed, nothing written), 2 a usage error. Check: `node --test scripts/*.test.mjs` exits 0.
 6. **Credit, bump, record.** The skill change bumps the version in both plugin files, the
-   README line and `docs/history.md`, as `corpus/CLAUDE.md` ("Skill changes") says, and the
-   decision goes on `decisions.md` when it settles a rule. Check: `bash corpus/lint.sh` exits 0.
+   README line and `docs/history.md`, and the decision goes on `decisions.md` when it settles
+   a rule. Check: `npm run check` exits 0.
 
 ## Part 2. Taking a new pin
 

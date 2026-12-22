@@ -1,0 +1,11 @@
+{
+  // The Fastify server: the house base unchanged (NodeNext, Node types). `@app/shared` is a workspace
+  // package in a real repo; here a path maps it to the extracted shared source.
+  "extends": "../../house-style/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "paths": { "@app/shared": ["./build/code-structure/shared/src/index.ts"] }
+  },
+  "include": ["build/code-structure/server/src"]
+}

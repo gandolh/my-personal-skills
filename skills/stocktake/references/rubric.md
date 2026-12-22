@@ -39,8 +39,8 @@ Two facts from Claude Code's skills documentation set the limits:
   rule and measure its position with `measure.mjs --upto`.
 - Detail that is only needed in one branch lives in `references/`, linked from the
   line that needs it.
-- A body past 500 lines is a finding unless it is vendored and pinned (then it is a
-  note: the owner decides whether to split it locally).
+- `check-skills` fails a first-party body past 300 lines. A vendored one past that
+  is a note: the owner decides whether to split it locally.
 - A first-party skill more than 10% larger than in the last stocktake page's size
   table is a finding: name what grew. A skill grows one appended rule at a time,
   and each one read alone looks worth keeping. A page with no size table (the first

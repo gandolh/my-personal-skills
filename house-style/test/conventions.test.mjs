@@ -8,7 +8,14 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { CHECKS, CONVENTIONS_SPOTS, EXCEPTION_KEYS, TOP_LEVEL_KEYS, validateConventions } from "../bin/conventions.mjs";
+import {
+  CHECKS,
+  CONVENTIONS_SPOTS,
+  EXCEPTION_KEYS,
+  maskSource,
+  TOP_LEVEL_KEYS,
+  validateConventions,
+} from "../bin/conventions.mjs";
 import { runChecker, writeTree } from "./checker.mjs";
 
 const PACKAGE = join(import.meta.dirname, "..");
@@ -212,4 +219,27 @@ describe("conventions.schema.json", () => {
       assert.equal(data.$schema, "../../../conventions.schema.json");
     }
   });
+});
+
+describe("maskSource, the scanner both checkers read through", () => {
+  /** An apostrophe in JSX text once opened a string, which hid the rest of its line. */
+  const JSX_TEXT = ["don't", "{name}'s", "<b>Ana</b>'s", "<Trans.Name>x</Trans.Name>'s", "café's", 'a 5" screen'];
+  for (const text of JSX_TEXT) {
+    it(`reads past the quote in ${text}`, () => {
+      const { bare } = maskSource(`const a = <p>${text} <i className="outline-none" /></p>;`);
+      assert.match(bare, /<i className=" {12}" \/><\/p>;$/);
+    });
+  }
+
+  const STRINGS = [
+    'import a from"secret"',
+    'import"secret"',
+    "case'secret':",
+    "return'secret'",
+    "f('secret')",
+    "x = 'secret'",
+  ];
+  for (const code of STRINGS) {
+    it(`still blanks the string in ${code}`, () => assert.doesNotMatch(maskSource(code).bare, /secret/));
+  }
 });

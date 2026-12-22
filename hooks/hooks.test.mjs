@@ -39,10 +39,22 @@ function repo(scripts, files = {}) {
   return dir;
 }
 
+/** The same without blocking, so that the slow Stop tests run side by side. */
+function hookBeside(script, event) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [join(here, script)]);
+    const out = { stdout: "", stderr: "" };
+    for (const name of ["stdout", "stderr"]) child[name].setEncoding("utf8").on("data", (text) => (out[name] += text));
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ code, ...out }));
+    child.stdin.end(JSON.stringify(event));
+  });
+}
+
 const stop = (cwd, session, active = false) =>
-  hook("stop-check.mjs", { session_id: session, cwd, hook_event_name: "Stop", stop_hook_active: active });
+  hookBeside("stop-check.mjs", { session_id: session, cwd, hook_event_name: "Stop", stop_hook_active: active });
 const saved = (session, file) =>
-  hook("note-saved-file.mjs", {
+  hookBeside("note-saved-file.mjs", {
     session_id: session,
     hook_event_name: "PostToolUse",
     tool_name: "Edit",
@@ -52,53 +64,83 @@ const saved = (session, file) =>
 const FAILING = { "check:fast": "node check.mjs" };
 const CHECK = `import { existsSync, readFileSync } from "node:fs";
 if (existsSync("fail.txt")) { console.log(readFileSync("fail.txt", "utf8")); process.exit(1); }`;
+const SAVES_WHILE_IT_RUNS = `import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+const failed = existsSync("fail.txt");
+if (existsSync("save.json")) {
+  const { hook, event } = JSON.parse(readFileSync("save.json", "utf8"));
+  rmSync("save.json");
+  writeFileSync("fail.txt", "");
+  spawnSync(process.execPath, [hook], { input: JSON.stringify(event) });
+}
+if (failed) { console.log("late error"); process.exit(1); }`;
 
-describe("Stop hook", () => {
-  it("does nothing without a package.json or a check:fast script", () => {
+function twoApps(extra = {}) {
+  const app = (name) => ({
+    [`${name}/package.json`]: JSON.stringify({ name, scripts: FAILING }),
+    [`${name}/check.mjs`]: CHECK,
+  });
+  const dir = repo({}, { ...app("web"), ...app("server"), ...extra });
+  const s = newSession();
+  return {
+    dir,
+    session: s,
+    stop: (active) => stop(dir, s, active),
+    save(name, error) {
+      const file = join(dir, name, "fail.txt");
+      if (error) writeFileSync(file, error);
+      else rmSync(file, { force: true });
+      return saved(s, join(dir, name, "a.ts"));
+    },
+  };
+}
+
+describe("Stop hook", { concurrency: 4 }, () => {
+  it("does nothing without a package.json or a check:fast script", async () => {
     const bare = mkdtempSync(join(scratch, "bare-"));
     mkdirSync(join(bare, ".git"));
-    assert.deepEqual(stop(bare, newSession()), { code: 0, stdout: "", stderr: "" });
+    assert.deepEqual(await stop(bare, newSession()), { code: 0, stdout: "", stderr: "" });
     const plain = repo({ test: "node -e 1" });
     const s = newSession();
-    saved(s, join(plain, "a.ts"));
-    assert.deepEqual(stop(plain, s), { code: 0, stdout: "", stderr: "" });
+    await saved(s, join(plain, "a.ts"));
+    assert.deepEqual(await stop(plain, s), { code: 0, stdout: "", stderr: "" });
   });
 
-  it("does nothing when the session saved no code file in the package", () => {
+  it("does nothing when the session saved no code file in the package", async () => {
     const dir = repo(FAILING, { "check.mjs": CHECK, "fail.txt": "src/a.ts(1,1): error TS1" });
     const s = newSession();
-    saved(s, join(dir, "README.md"));
-    saved(s, join(scratch, "elsewhere.ts"));
-    assert.deepEqual(stop(dir, s), { code: 0, stdout: "", stderr: "" });
+    await saved(s, join(dir, "README.md"));
+    await saved(s, join(scratch, "elsewhere.ts"));
+    assert.deepEqual(await stop(dir, s), { code: 0, stdout: "", stderr: "" });
   });
 
-  it("is silent on a green run, and exits 2 with the tail on a red one", () => {
+  it("is silent on a green run, and exits 2 with the tail on a red one", async () => {
     const dir = repo(FAILING, { "check.mjs": CHECK });
     const s = newSession();
-    saved(s, join(dir, "src", "a.ts"));
-    assert.deepEqual(stop(dir, s), { code: 0, stdout: "", stderr: "" });
+    await saved(s, join(dir, "src", "a.ts"));
+    assert.deepEqual(await stop(dir, s), { code: 0, stdout: "", stderr: "" });
     writeFileSync(join(dir, "fail.txt"), "src/a.ts(3,7): error TS2322: nope");
-    assert.equal(stop(dir, s).code, 0);
-    saved(s, join(dir, "src", "a.ts"));
-    const red = stop(dir, s);
+    assert.equal((await stop(dir, s)).code, 0);
+    await saved(s, join(dir, "src", "a.ts"));
+    const red = await stop(dir, s);
     assert.equal(red.code, 2);
     assert.match(red.stderr, /check:fast` failed in scratch/);
     assert.match(red.stderr, /error TS2322: nope/);
   });
 
-  it("finds the root script from a workspace folder, and stays inside the repo", () => {
+  it("finds the root script from a workspace folder, and stays inside the repo", async () => {
     const dir = repo(FAILING, { "check.mjs": CHECK, "fail.txt": "boom", "server/package.json": "{}" });
     const s = newSession();
-    saved(s, join(dir, "server", "src", "app.ts"));
-    assert.equal(stop(join(dir, "server"), s).code, 2);
+    await saved(s, join(dir, "server", "src", "app.ts"));
+    assert.equal((await stop(join(dir, "server"), s)).code, 2);
     const inner = join(dir, "nested");
     mkdirSync(join(inner, ".git"), { recursive: true });
     const t = newSession();
-    saved(t, join(inner, "x.ts"));
-    assert.equal(stop(inner, t).code, 0);
+    await saved(t, join(inner, "x.ts"));
+    assert.equal((await stop(inner, t)).code, 0);
   });
 
-  it("finds check:fast from the saved file's folder when the session opened at a root without one", () => {
+  it("finds check:fast from the saved file's folder when the session opened at a root without one", async () => {
     const dir = repo({}, {
       "app/package.json": JSON.stringify({ name: "app", scripts: FAILING }),
       "app/check.mjs": CHECK,
@@ -106,59 +148,159 @@ describe("Stop hook", () => {
       "other/package.json": "{}",
     });
     const s = newSession();
-    saved(s, join(dir, "app", "src", "a.ts"));
-    const red = stop(dir, s);
+    await saved(s, join(dir, "app", "src", "a.ts"));
+    const red = await stop(dir, s);
     assert.equal(red.code, 2);
     assert.match(red.stderr, /failed in app/);
     assert.match(red.stderr, /error TS9/);
     const t = newSession();
-    saved(t, join(dir, "other", "b.ts"));
-    assert.deepEqual(stop(dir, t), { code: 0, stdout: "", stderr: "" });
+    await saved(t, join(dir, "other", "b.ts"));
+    assert.deepEqual(await stop(dir, t), { code: 0, stdout: "", stderr: "" });
   });
 
-  it("runs each distinct package once, for every app the session saved in", () => {
+  it("runs each distinct package once, for every app the session saved in", async () => {
     const app = (name, failing) => ({
       [`${name}/package.json`]: JSON.stringify({ name, scripts: FAILING }),
       [`${name}/check.mjs`]: `import { appendFileSync } from "node:fs";\nappendFileSync("../runs.txt", "${name}\\n");\nif (${failing}) { console.log("red in ${name}"); process.exit(1); }`,
     });
     const dir = repo({}, { ...app("one", false), ...app("two", true) });
     const s = newSession();
-    saved(s, join(dir, "one", "a.ts"));
-    saved(s, join(dir, "one", "b.ts"));
-    saved(s, join(dir, "two", "c.ts"));
-    const red = stop(dir, s);
+    await saved(s, join(dir, "one", "a.ts"));
+    await saved(s, join(dir, "one", "b.ts"));
+    await saved(s, join(dir, "two", "c.ts"));
+    const red = await stop(dir, s);
     assert.equal(red.code, 2);
     assert.match(red.stderr, /red in two/);
     assert.ok(!/red in one/.test(red.stderr));
     assert.deepEqual(readFileSync(join(dir, "runs.txt"), "utf8").split("\n").filter(Boolean).sort(), ["one", "two"]);
   });
 
-  it("lets the turn end when the same failure comes back", () => {
+  it("lets the turn end when the same failure comes back", async () => {
     const dir = repo(FAILING, { "check.mjs": CHECK, "fail.txt": "error TS1 in 1.2s" });
     const s = newSession();
-    saved(s, join(dir, "a.ts"));
-    assert.equal(stop(dir, s).code, 2);
+    await saved(s, join(dir, "a.ts"));
+    assert.equal((await stop(dir, s)).code, 2);
     writeFileSync(join(dir, "fail.txt"), "error TS1 in 3.4s");
-    const again = stop(dir, s, true);
+    const again = await stop(dir, s, true);
     assert.equal(again.code, 0);
     assert.match(JSON.parse(again.stdout).systemMessage, /still fails in scratch with the same output/);
   });
 
-  it("blocks while the failure changes, at most four times a turn", () => {
+  it("blocks while the failure changes, at most four times a turn", async () => {
     const dir = repo(FAILING, { "check.mjs": CHECK });
     const s = newSession();
-    saved(s, join(dir, "a.ts"));
+    await saved(s, join(dir, "a.ts"));
     const codes = [];
     for (let i = 1; i <= 5; i++) {
       writeFileSync(join(dir, "fail.txt"), `error number ${"x".repeat(i)}`);
-      codes.push(stop(dir, s, i > 1).code);
+      codes.push((await stop(dir, s, i > 1)).code);
     }
     assert.deepEqual(codes, [2, 2, 2, 2, 0]);
-    saved(s, join(dir, "a.ts"));
-    assert.equal(stop(dir, s, false).code, 2);
+    await saved(s, join(dir, "a.ts"));
+    assert.equal((await stop(dir, s, false)).code, 2);
   });
 
-  it("never runs a check:fast that runs tests", () => {
+  for (const late of ["b.ts", "a.ts"]) {
+    it(`checks a file saved while the check runs (${late === "a.ts" ? "the same file again" : "another file"})`, async () => {
+      const s = newSession();
+      const dir = repo(FAILING, { "check.mjs": SAVES_WHILE_IT_RUNS });
+      const event = { session_id: s, tool_input: { file_path: join(dir, late) } };
+      writeFileSync(join(dir, "save.json"), JSON.stringify({ hook: join(here, "note-saved-file.mjs"), event }));
+      await saved(s, join(dir, "a.ts"));
+      assert.equal((await stop(dir, s)).code, 0);
+      const next = await stop(dir, s);
+      assert.equal(next.code, 2);
+      assert.match(next.stderr, /late error/);
+    });
+  }
+
+  it("blocks at most four times a turn for each package, when two fail in turns", async () => {
+    const apps = twoApps();
+    await apps.save("web", "error 0");
+    await apps.save("server", "error 0");
+    const blocks = { web: 0, server: 0 };
+    let ended = false;
+    for (let n = 0; n < 12 && !ended; n++) {
+      const { code, stderr } = await apps.stop(n > 0);
+      for (const name of Object.keys(blocks)) if (stderr.includes(`failed in ${name} `)) blocks[name]++;
+      ended = code === 0;
+      await apps.save(n % 2 ? "web" : "server", `error ${"x".repeat(n + 1)}`);
+      await apps.save(n % 2 ? "server" : "web", "error 0");
+    }
+    assert.equal(ended, true);
+    assert.ok(Math.max(...Object.values(blocks)) <= 4, JSON.stringify(blocks));
+  });
+
+  it("starts each turn's count from zero", async () => {
+    const apps = twoApps();
+    await apps.save("web", "error 1");
+    await apps.save("server", "error 1");
+    assert.equal((await apps.stop(false)).code, 2);
+    await apps.save("server", "error 2");
+    assert.doesNotMatch((await apps.stop(true)).stderr, /failed in web/);
+    assert.equal((await apps.stop(false)).code, 2);
+    await apps.save("web", "error 1");
+    assert.match((await apps.stop(true)).stderr, /failed in web/);
+  });
+
+  it("tells about a package it gave up on while another one blocked", async () => {
+    const apps = twoApps();
+    await apps.save("web", "error 1");
+    await apps.save("server", "error 1");
+    assert.equal((await apps.stop(false)).code, 2);
+    await apps.save("server", "error 2");
+    assert.equal((await apps.stop(true)).code, 2);
+    await apps.save("server", null);
+    const last = await apps.stop(true);
+    assert.equal(last.code, 0);
+    const { systemMessage } = JSON.parse(last.stdout);
+    assert.match(systemMessage, /still fails in web/);
+    assert.doesNotMatch(systemMessage, /server/);
+    assert.deepEqual(await apps.stop(false), { code: 0, stdout: "", stderr: "" });
+  });
+
+  it("says nothing of a package that passes after it gave up on it", async () => {
+    const apps = twoApps();
+    await apps.save("web", "error 1");
+    await apps.save("server", "error 1");
+    await apps.stop(false);
+    await apps.save("server", "error 2");
+    await apps.stop(true);
+    await apps.save("web", null);
+    await apps.save("server", null);
+    assert.deepEqual(await apps.stop(true), { code: 0, stdout: "", stderr: "" });
+  });
+
+  it("tells about a check it gave up on and one it skipped together", async () => {
+    const apps = twoApps({ "e2e/package.json": JSON.stringify({ name: "e2e", scripts: { "check:fast": "vitest run" } }) });
+    await apps.save("web", "error 1");
+    await saved(apps.session, join(apps.dir, "e2e", "a.ts"));
+    assert.equal((await apps.stop(false)).code, 2);
+    const last = await apps.stop(true);
+    assert.equal(last.code, 0);
+    const { systemMessage } = JSON.parse(last.stdout);
+    assert.match(systemMessage, /still fails in web/);
+    assert.match(systemMessage, /skipped e2e's check:fast/);
+  });
+
+  for (const [parentFile, childFile] of [["a.ts", "b.ts"], ["b.ts", "a.ts"]]) {
+    it(`keeps a nested package's failure when its parent passes (${parentFile} and app/${childFile})`, async () => {
+      const dir = repo({ "check:fast": "node -e 1" }, {
+        "app/package.json": JSON.stringify({ name: "app", scripts: FAILING }),
+        "app/check.mjs": CHECK,
+        "app/fail.txt": "error in the nested app",
+      });
+      const s = newSession();
+      await saved(s, join(dir, parentFile));
+      await saved(s, join(dir, "app", childFile));
+      assert.equal((await stop(dir, s)).code, 2);
+      const last = await stop(dir, s, true);
+      assert.equal(last.code, 0);
+      assert.match(JSON.parse(last.stdout).systemMessage, /still fails in app/);
+    });
+  }
+
+  it("never runs a check:fast that runs tests", async () => {
     const ran = (dir) => existsSync(join(dir, "ran.txt"));
     const marker = 'node -e "require(\'fs\').writeFileSync(\'ran.txt\',\'\')"';
     for (const scripts of [
@@ -168,16 +310,16 @@ describe("Stop hook", () => {
     ]) {
       const dir = repo(scripts);
       const s = newSession();
-      saved(s, join(dir, "a.ts"));
-      const r = stop(dir, s);
+      await saved(s, join(dir, "a.ts"));
+      const r = await stop(dir, s);
       assert.equal(r.code, 1, JSON.stringify(scripts));
       assert.match(r.stderr, /never runs tests/);
       assert.equal(ran(dir), false);
     }
     const dir = repo({ "check:fast": "node -e 1 vitest.config.ts" });
     const s = newSession();
-    saved(s, join(dir, "a.ts"));
-    assert.equal(stop(dir, s).code, 0);
+    await saved(s, join(dir, "a.ts"));
+    assert.equal((await stop(dir, s)).code, 0);
   });
 });
 
@@ -220,11 +362,11 @@ describe("PostToolUse formatter", () => {
 });
 
 describe("PostToolUse note", () => {
-  it("notes code files and nothing else", () => {
+  it("notes code files and nothing else", async () => {
     const s = newSession();
-    assert.deepEqual(saved(s, "/x/repo/src/a.tsx"), { code: 0, stdout: "", stderr: "" });
-    saved(s, "/x/repo/docs/a.md");
-    saved(s, "/x/repo/node_modules/p/index.js");
+    assert.deepEqual(await saved(s, "/x/repo/src/a.tsx"), { code: 0, stdout: "", stderr: "" });
+    await saved(s, "/x/repo/docs/a.md");
+    await saved(s, "/x/repo/node_modules/p/index.js");
     assert.equal(hook("note-saved-file.mjs", { hook_event_name: "PostToolUse" }).code, 0);
     assert.equal(readdirSync(sessionDir(s)).length, 1);
   });

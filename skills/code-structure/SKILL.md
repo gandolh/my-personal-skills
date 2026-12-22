@@ -248,8 +248,8 @@ the house flags and their tests pass on these versions.
   dated, and what the skill took from each.
 
 Every TypeScript block in the references is a whole module whose first line
-is its path; all of them compile together under the house flags, and their
-tests pass.
+is its path. The library's `test/skill-code` compiles them together under the
+house flags and runs their tests on every `npm run check`.
 
 ## In a repo
 

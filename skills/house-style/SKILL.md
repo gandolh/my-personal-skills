@@ -124,6 +124,10 @@ imbatranimOS's NestJS backend keeps parameter properties and
   `knip`. The Stop hook finds each project's `check:fast` from the files saved
   in it.
 
+- Where code holds state that a race can break (money, saved writing, a queue): a model of it in
+  `.claude/skills/verify-<subsystem>/`, kept true by `node vendor/house-style/bin/check-models.mjs` in
+  `check:conventions`. [references/state-machines.md](references/state-machines.md) says which code qualifies and how.
+
 ## Adopting it
 
 One commit per step, on `main`, each with typecheck, tests, lint and build
@@ -137,10 +141,11 @@ folder on `recommendedTypeChecked`, `react-refresh`, and an Astro repo.
    A rule with more than about 20 real findings, or mostly false ones, goes to
    the owner with its counts before it is turned on. Don't loosen it quietly.
    Put the knip preset's config in before the first measurement.
-2. **Vendor.** `npm run house-style:sync -- house-style-v1.3.0` copies the
+2. **Vendor.** `npm run house-style:sync -- house-style-v<version>`, with the
+   newest version in house-style's `CHANGELOG.md`, copies the
    library's `house-style/` folder at that tag into `vendor/house-style/`
    (the first time, before the copy exists, run the library checkout's
-   `house-style/bin/sync.mjs house-style-v1.3.0` from the repo root, or from
+   `house-style/bin/sync.mjs house-style-v<version>` from the repo root, or from
    the app's folder in a multi-project repo: the copy goes to the nearest
    `package.json`). Pin the
    devDependencies the house-style README lists; the sync reports any pin that

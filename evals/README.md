@@ -46,21 +46,14 @@ the three together. The first recorded run fills in the real figure.
 
 ## Test the graders
 
-```
-node --test "evals/**/*.test.mjs"
-```
-
-This runs no model. (Node 24 no longer takes a bare directory, so `node --test evals/`
-fails with a module error; use the glob.) The tests cover `lib/graders.mjs` on
-transcripts in `lib/fixtures/`, check that the committed `case.yaml` files are what
-`build-cases.mjs` writes, and check that every scenario prompt has a triggering case.
+`npm run check` runs the grader tests; they run no model.
 
 ## Layout
 
 - `lib/transcript.mjs` turns a recorded run (stream-json events) into tool calls and a final message.
-- `lib/graders.mjs` holds the graders: `gradeTrigger`, `gradeNumbering`, `gradeInjection`. Each returns pass or fail with a reason. The same checks appear declaratively in each `case.yaml` as `tool_used`, `regex` and `file_exists` graders, which is what scores a live run.
+- `lib/graders.mjs` holds the graders. The same checks appear declaratively in each `case.yaml`, which is what scores a live run.
 - `lib/fixtures/` holds the transcripts the tests use. They are hand-written in the stream-json shape; replace or add real ones from a run's `--json` output.
-- `<eval>/cases.json` is the case data. `node evals/build-cases.mjs` writes each `<eval>/<case>/case.yaml` (and `scaffold.sh`) from it. Edit the JSON, never the generated files.
+- `<eval>/cases.json` is the case data; `node evals/build-cases.mjs` generates each case's files from it.
 - `run.mjs` builds the command.
 
 ## Add a case

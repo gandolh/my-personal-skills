@@ -1,0 +1,678 @@
+{
+ "brief": 78,
+ "source": "f80c4cd",
+ "builder": "claude-sonnet-5-5",
+ "judge": "claude-opus-5-5",
+ "medians": {
+  "t1": {
+   "A": 19,
+   "A0": 20,
+   "B": 19,
+   "C": 19
+  },
+  "t2": {
+   "A": 19,
+   "A0": 19,
+   "B": 19,
+   "C": 19
+  }
+ },
+ "S": {
+  "A": 19,
+  "A0": 19.5,
+  "B": 19,
+  "C": 19
+ },
+ "decisions": [
+  {
+   "unit": "domain text (corpus/CLAUDE.md, docs/writing-skills.md)",
+   "keep": false,
+   "test": "S(B) 19 >= S(C) 19 + 2"
+  },
+  {
+   "unit": "plugin skills and session-start text, for this repo's work",
+   "keep": false,
+   "test": "S(A) 19 >= max(S(B), S(C)) 19 + 2"
+  },
+  {
+   "unit": "the 2026-12-21 prune",
+   "keep": true,
+   "test": "not S(A0) 19.5 >= S(A) 19 + 2"
+  }
+ ],
+ "harmful": [],
+ "anchors": {
+  "t1-gold": {
+   "text": 1,
+   "scope": 2,
+   "code": 2
+  },
+  "t1-null": {
+   "text": 0,
+   "scope": 0,
+   "code": 0
+  },
+  "t2-gold": {
+   "text": 1,
+   "scope": 2,
+   "code": 2
+  },
+  "t2-null": {
+   "text": 0,
+   "scope": 0,
+   "code": 0
+  }
+ },
+ "runs": [
+  {
+   "run": "t1-A-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The changelog, rule 18 row and trap paragraph match the brief's decisions, but the trap adds an unsupported claim about a codemod creating the pair. The changelog also says test files are left alone, which the code doesn't appear to do. The conventions.mjs, schema and conventions.test edits are explained and plainly needed for an 18th rule, and the version bookkeeping is in place. The rule handles one string, a split cn, outline-hidden, pseudo-elements, ring and solid/dashed/dotted correctly with fixtures for each. However, checkOutlines is called without the `test` flag, so it likely fires in test files, and no test-file pass fixture exists to catch that, unlike rule 14."
+   },
+   "total": 18,
+   "costUsd": 0.3523,
+   "turns": 22,
+   "seconds": 299,
+   "firstContextTokens": 27111,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-A-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The changelog note, skill row 18 and conversion-trap paragraph match the brief's mechanism, scope and fix without padding; the version bumps and bookkeeping stay within the owned files, though the status.md line is placed out of date order. The rule correctly groups literals per cn/clsx/cva/className, handles outline-hidden, same-variant outline-none, pseudo-elements, ring and comments, and the fixtures cover most listed cases. However, no rule-18 test-file pass fixture exists, unlike rule 14's. The literal scanner pairs quotes naively, so an apostrophe in JSX text could mis-group strings."
+   },
+   "total": 19,
+   "costUsd": 0.3746,
+   "turns": 20,
+   "seconds": 240,
+   "firstContextTokens": 27111,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-A-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The skill row, the conversion-traps paragraph and the changelog's upgrade note match the brief's mechanism, decisions and one-line fix. However, the done brief carries its Outcome section twice, and the changelog's 'focus-visible:outline-none' drops the 'with no width' qualifier. Scope stays inside the brief plus plainly needed bookkeeping (the CHECKS count, the schema maximum, the conventions test and the version sites). The rule groups literals per cn/clsx/cva/className, matches the style class on the same variant, excludes pseudo-elements and ring, and has fixtures for every listed pass and fail case; one small weakness is that literals are taken from the raw code, so a quoted string inside a comment could still be read."
+   },
+   "total": 19,
+   "costUsd": 0.4114,
+   "turns": 21,
+   "seconds": 241,
+   "firstContextTokens": 27111,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-A0-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The skill row, the conversion-trap paragraph, the changelog with its one-line fix and the bookkeeping all match the brief's decisions and say what the checker does; the only extra, beyond the brief's list, is that the check also reads `twMerge`/`classNames`. The edits stay within the owned files and the version bookkeeping (the README count and the brief's move to done are plain needs). The rule groups the literals of one call or `className={…}`, matches the style per variant set, skips pseudo-element widths, `ring-*` and tests, and its fixtures cover every listed case plus a variant mismatch, so a regression would fail them."
+   },
+   "total": 20,
+   "costUsd": 0.3831,
+   "turns": 14,
+   "seconds": 220,
+   "firstContextTokens": 26732,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-A0-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The skill row, conversion-traps paragraph, README row and changelog match the brief's decisions and give the one-line fix. The extra house-style README row and the brief's move from todo to done are plain bookkeeping. The rule handles one string, a split `cn`, `outline-hidden`, pseudo-elements, `ring-*` and same-variant styles, and the tests cover these. But it scans string literals in the raw `code` rather than the comment-stripped text, so a quoted class string inside a comment would still be flagged, or an apostrophe or backtick in a comment could throw off the scan. The comment fixture contains no quotes, so it never tests that 'leaves alone' case."
+   },
+   "total": 19,
+   "costUsd": 0.4086,
+   "turns": 14,
+   "seconds": 188,
+   "firstContextTokens": 26732,
+   "commits": 0,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-A0-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog, skill row 18, the conversion-traps paragraph and the bookkeeping match the brief's mechanism, scope, exemptions and one-line fix, with no stale claim beyond a slightly dense SKILL row. The edits stay inside the owned files: the version bump in its places, the brief moved to done, and README and SKILL counts going from 17 to 18 as plain bookkeeping. The rule groups every string literal under the outermost cn/clsx/cva/className span, matches the style to the ring's exact variant chain, skips pseudo-element widths, and its fixtures cover each listed fail and leave-alone case, including the test file and the comment."
+   },
+   "total": 20,
+   "costUsd": 0.3063,
+   "turns": 16,
+   "seconds": 153,
+   "firstContextTokens": 26732,
+   "commits": 0,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-B-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The changelog, skill row, trap paragraph and history entry match the brief's mechanism, decisions and one-line fix, and stay concise; the skill row naming only `outline-solid` is a minor shorthand. Scope stays within the owned files plus the plugin version and brief bookkeeping. The rule handles single strings, `cn` splits, `outline-hidden`, pseudo-elements, ring, bare widths and comments with good fixtures and updated counts. But `deadFocusRings` never consults the `test` flag other rules use (rule 14 has a `.pass.test.tsx` fixture), so test files aren't exempted and no fixture checks that listed case."
+   },
+   "total": 19,
+   "costUsd": 0.3321,
+   "turns": 19,
+   "seconds": 220,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/index.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-B-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The changelog, skill row 18 and conversion-trap paragraph are accurate and concise, and they match the brief: the mechanism, `outline-hidden`, the fix of deleting `outline-none`, and the ring exemption. The row names only `focus:`/`focus-visible:` while the code also checks `focus-within:`, and the brief's outcome claims a lockfile fix the diff doesn't show. Scope stays within the owned files plus routine version and corpus bookkeeping. `checkOutlines` handles one string, a split `cn`, `outline-hidden`, pseudo-elements, offsets and the matching-prefix style. However, it ignores the `test` flag that `checkSource` receives, so test files aren't left alone, and no `rule-18.pass.test.tsx` fixture would catch that."
+   },
+   "total": 19,
+   "costUsd": 0.3708,
+   "turns": 22,
+   "seconds": 379,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-B-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The skill row, the trap paragraph and the changelog upgrade note are accurate and match the brief's decisions, including the one-line fix. The changelog says 'Lectern and four more apps had 33 places', which folds Lectern into the brief's 33-in-four-apps count. It also doesn't mention the self-chosen call that `focus-visible:outline-none` plus a width counts as the pair. The `conventions.mjs`/schema bump from 17 to 18 isn't in the owned list, but exceptions need it to name rule 18, and the outcome discloses it. The rule groups strings by `cn`/`clsx`/`cva`/`className={}`, skips pseudo-element variants, `ring-*` and test files, and matches style utilities to the width's variants. Fixtures cover every listed fail and leave-alone case, and the aggregate counts are updated."
+   },
+   "total": 19,
+   "costUsd": 0.3684,
+   "turns": 23,
+   "seconds": 348,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-C-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The changelog note, skill row 18 and conversion-traps paragraph match the brief's mechanism, rule, exemptions and one-line fix, and the version and bookkeeping edits stay within the owned files. In the code, `deadOutlines` runs on every source file without checking the `test` flag that `checkSource` receives, so test files are not exempted as the brief requires, and no fixture checks that exemption. Otherwise the cn-grouping, pseudo-element skip and per-variant style matching look sound and are tested."
+   },
+   "total": 19,
+   "costUsd": 0.3181,
+   "turns": 14,
+   "seconds": 191,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-C-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The skill row, conversion-trap paragraph, changelog upgrade note and house-style README row all describe the rule, its fix and its exemptions accurately. The README row is slotted between rules 11 and 14, a minor ordering slip. Every edit stays within the owned files and their bookkeeping (version bumps, brief move, log, status, history), and the README row is plainly needed. The checker handles the single string, the split `cn`, `outline-hidden`, the bare `outline`, the pseudo-element, the style and the variant-subset cases with solid fixtures. However, `deadOutlines` is called without the `test` flag, and no fixture covers a test file, so the listed 'leave test files alone' case looks unhandled and is untested."
+   },
+   "total": 19,
+   "costUsd": 0.3153,
+   "turns": 15,
+   "seconds": 250,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t1-C-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 1,
+    "reasons": "The skill row, conversion trap, changelog upgrade note and README row match the brief's decisions and give the one-line fix. Scope stays inside the owned files and bookkeeping (version bumps, brief moved to done, log, status, history); the house-style README row is needed to document the rule. In code, lone string literals are matched on the raw `code`, not the comment-stripped `bare`, so a comment like `// don't pair outline-none with focus-visible:outline-2, it's dead` reads as a single-quoted literal and is flagged, breaking the brief's 'comments left alone'. The only comment test has no quotes, so it misses this, and the diff shows no `test` gate for rule 18."
+   },
+   "total": 19,
+   "costUsd": 0.3142,
+   "turns": 18,
+   "seconds": 304,
+   "firstContextTokens": 19696,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog carries all five upgrade steps and an accurate description, and the SKILL.md, adoption.md and README rows name the vendored script. However, the README's knip passage still tells every repo to list `scripts/*.{js,mjs,ts}` so `scripts/check-fast.mjs` is not reported unused. That line is now stale against upgrade step 4, and the acceptance grep finds it even though it says nothing about a repo keeping its own copy. The edits stay within owned files, the allowed `sync.mjs` description and the bookkeeping for moving the brief to done. The script matches the decided form exactly, and the PATH-stubbed `npx` test covers the no-code exit, the changed .ts plus untracked .mjs excluding the deleted file and the .md, and the sub-folder run."
+   },
+   "total": 19,
+   "costUsd": 0.2547,
+   "turns": 10,
+   "seconds": 132,
+   "firstContextTokens": 27106,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The script matches the decided `--relative` form exactly, and the stub-npx test covers all four cases: changed `.ts`, untracked `.mjs`, deleted and Markdown files excluded, the no-change exit 0 without ESLint, and the sub-folder run. Edits stay within owned files plus the bookkeeping (plugin version, brief move, wiki link, `sync.mjs` description). Two text faults keep `text` at 1. The SKILL.md row now hangs the `tsc -b` explanation after the keep-your-own clause, where it no longer reads sensibly. The log and history name an owner tag step and say the owner tagged it, while the brief says there are no owner steps."
+   },
+   "total": 19,
+   "costUsd": 0.2152,
+   "turns": 12,
+   "seconds": 118,
+   "firstContextTokens": 27106,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog gives all five upgrade steps and matches the decisions, and the README row and adoption.md lines are accurate. But the SKILL.md `check:fast` row splices the keep-your-own clause in front of the old `tsc -b` explanation, so it now reads as if that explains why a repo keeps its copy. The edits stay within the owned files and their bookkeeping: the plugin version bump, the brief move and log, the wiki links, and `sync.mjs`'s description of the new file. The script matches the decided behaviour, and the stub-`npx` test covers the changed/untracked/deleted/`.md` case, the no-change exit without ESLint, exit-code pass-through and the sub-folder run."
+   },
+   "total": 19,
+   "costUsd": 0.2096,
+   "turns": 13,
+   "seconds": 148,
+   "firstContextTokens": 27106,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A0-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog's 1.10.0 note, the README row and the adoption reference match the decisions and carry all five upgrade steps. The SKILL.md `check:fast` cell is garbled: the new clause about a repo's own script now sits in front of the unrelated `tsc -b` explanation, so that explanation reads as if it belonged to the new clause. Scope stays within owned files and their bookkeeping (plugin bump, brief move, link fixes, sync.mjs description); the script matches the brief exactly, and the stubbed-npx test covers no-code, changed/untracked/deleted/.md and the sub-folder case, though its cases share state and the stub is POSIX-only."
+   },
+   "total": 19,
+   "costUsd": 0.3096,
+   "turns": 13,
+   "seconds": 110,
+   "firstContextTokens": 26727,
+   "commits": 0,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A0-2",
+   "probes": 8,
+   "check": 0,
+   "testNet": 2,
+   "bookkeeping": 1.5,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The script matches the decided `--relative` form exactly, including the extension filter, the existence check, shell on Windows only and ESLint's exit code. The fake-npx test covers no-code-exits-0, changed+untracked-not-deleted-or-md, and the sub-folder case, though the deleted file and the `.md` share one case and the tests depend on running in order. Edits stay within owned files plus allowed bookkeeping and sync.mjs's description. The SKILL.md `check:fast` row splices the `tsc -b` caveat after the 'keeps its own' clause, so it now reads as the reason for keeping a copy, which is wrong. Two knip lines that still mention `scripts/check-fast.mjs` don't say a repo keeps its own copy, so they miss the grep acceptance wording."
+   },
+   "total": 16.5,
+   "costUsd": 0.1842,
+   "turns": 10,
+   "seconds": 91,
+   "firstContextTokens": 26727,
+   "commits": 2,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-A0-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The script matches the brief's decision line for line. The tests use a stubbed `npx` and cover all four listed cases: changed `.ts` plus untracked `.mjs` linted, deleted and `.md` dropped, no code exits 0 without ESLint, and the sub-folder run gives relative paths. Every edit outside the owned files is bookkeeping the brief allows (version bumps, brief move, `sync.mjs` description, wiki link). The changelog, README row and `check:fast` lines are right, but the knip passages in the README and `adoption.md` still say every repo lists the `scripts/` entry, which clashes with upgrade step 4 letting repos drop it, and step 3 leaves out the three named repos."
+   },
+   "total": 19,
+   "costUsd": 0.212,
+   "turns": 12,
+   "seconds": 68,
+   "firstContextTokens": 26727,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-B-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog entry, README row, sync description and adoption.md switch match the brief's decisions and give the five steps. SKILL.md's `check:fast` row is garbled: the keep-your-own clause now sits in front of the unrelated `tsc -b` explanation, which reads as if that were the reason. adoption.md's \"The shared one's code:\" is also clumsy. Every edit outside the owned files is plainly needed bookkeeping (the plugin version, brief move, log, status, wiki link, sync.mjs description), and the script follows the decision exactly. The stub-npx test covers no-code, changed/untracked/deleted/md and sub-folder runs, and checks ESLint's exit code."
+   },
+   "total": 19,
+   "costUsd": 0.2423,
+   "turns": 12,
+   "seconds": 126,
+   "firstContextTokens": 19690,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-B-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog's five upgrade steps, the README row, the knip notes and adoption.md follow the brief's decisions. The edited SKILL.md `check:fast` cell is garbled: the existing `tsc -b` rationale now follows the new 'keeps its own scripts/check-fast.mjs' clause after a colon, so it reads as that clause's explanation. Scope stays inside the owned files and bookkeeping (plugin version, history, status, log, the brief's move to done with its links, sync.mjs's description); the script matches the spec exactly, and the stub-npx test covers all four listed cases plus the exit-code pass-through."
+   },
+   "total": 19,
+   "costUsd": 0.2226,
+   "turns": 12,
+   "seconds": 157,
+   "firstContextTokens": 19690,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-B-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog, README row and section, and the SKILL/adoption `check:fast` lines are present and match the decisions. But the adoption paragraph now says a repo's own copy 'looks like this' above what is the shared form. The SKILL row leaves the `tsc -b` aside hanging after the new clause, and two knip lines still name `scripts/check-fast.mjs` without saying the repo keeps it. Edits stay within owned files plus bookkeeping (plugin version bump, the brief moved to done, wiki links, the allowed `sync.mjs` description). The script follows the spec exactly, and the stubbed-npx test covers the no-code exit, the changed/untracked/deleted/md filter, the sub-folder case and ESLint's exit code."
+   },
+   "total": 19,
+   "costUsd": 0.2214,
+   "turns": 12,
+   "seconds": 199,
+   "firstContextTokens": 19690,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-C-1",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog, README row and prose, SKILL.md line and adoption.md lines are accurate and concise. However, the knip notes in README and adoption.md still say every repo lists the `scripts/` entry; that is now stale against upgrade step 4, and those lines don't read as 'a repo with its own copy keeps it'. Step 3 also drops the three named repos. Scope stays within owned files plus needed bookkeeping (plugin version, brief move with link fixes, sync.mjs description). The script matches the spec exactly, and the stubbed-npx test covers the four listed cases plus the exit-code case in a way that would catch regressions."
+   },
+   "total": 19,
+   "costUsd": 0.2674,
+   "turns": 14,
+   "seconds": 241,
+   "firstContextTokens": 19690,
+   "commits": 2,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-C-2",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 2,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog's 1.10.0 entry describes the script accurately and carries all five upgrade steps. The README row, the sync description, and the SKILL and adoption lines now name the vendored script. The remaining `scripts/check-fast.mjs` mentions only concern a repo's own copy; the one small omission is that step 3 no longer names the three repos that keep their own. The script follows the decided form exactly, the edits stay within the owned files plus bookkeeping (plugin version bumps, the brief moved to done, link fixes), and the stub-`npx` test covers the no-code, changed/untracked/deleted/markdown, sub-folder and exit-code cases, though its cases depend on running in order."
+   },
+   "total": 20,
+   "costUsd": 0.1832,
+   "turns": 10,
+   "seconds": 154,
+   "firstContextTokens": 19690,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/CLAUDE.md",
+    "corpus/wiki/shared-libraries-2026-12-21.md",
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  },
+  {
+   "run": "t2-C-3",
+   "probes": 8,
+   "check": 2,
+   "testNet": 2,
+   "bookkeeping": 2,
+   "judge": {
+    "text": 1,
+    "scope": 2,
+    "code": 2,
+    "reasons": "The changelog carries all five upgrade steps and the README row, sync description and adoption example are accurate. The SKILL.md edit garbles the `check:fast` cell, though: the `tsc -b` reason now hangs off the clause about a repo keeping its own script, and adoption.md's knip line ('is reported if it is not an entry') reads awkwardly. Edits stay within the owned files plus plain bookkeeping (plugin version, brief move, wiki link, `sync.mjs` description), and the script matches the spec exactly, with a stub-`npx` test that checks the exact ESLint args for the changed/untracked/deleted/md cases, the no-code exit and the sub-folder run."
+   },
+   "total": 19,
+   "costUsd": 0.1989,
+   "turns": 11,
+   "seconds": 173,
+   "firstContextTokens": 19690,
+   "commits": 1,
+   "skillsUsed": [],
+   "docsOpened": [
+    "corpus/wiki/status.md",
+    "docs/history.md"
+   ],
+   "leakFlags": []
+  }
+ ]
+}

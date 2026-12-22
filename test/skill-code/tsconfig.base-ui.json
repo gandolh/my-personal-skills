@@ -1,0 +1,15 @@
+{
+  // The base-ui references write imports with no suffix, as Vite's bundler resolution allows
+  // (references/tailwind.md), so this tree uses Bundler resolution, not the base's NodeNext. It is a
+  // React DOM app: jsx and the DOM lib.
+  "extends": "../../house-style/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["build/base-ui/src"]
+}
