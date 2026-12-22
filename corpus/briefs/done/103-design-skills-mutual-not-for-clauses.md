@@ -57,7 +57,7 @@ All settled. None is open.
 
 - [x] `design-pipeline` names its neighbours' jobs; the vendored clauses are prepared with their `ATTRIBUTION.md` lines.
 - [x] `check-skills.mjs`: no description over 1,024 characters.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 

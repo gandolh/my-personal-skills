@@ -52,7 +52,7 @@ All settled. None is open.
 
 - [x] Only the first of those tests passes the hook.
 - [x] Every `file:line` in the trial brief shows what the brief says it does. List them in the outcome note.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 

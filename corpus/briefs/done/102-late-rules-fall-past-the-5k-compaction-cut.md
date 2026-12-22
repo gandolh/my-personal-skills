@@ -69,7 +69,7 @@ All settled. None is open.
 
 - [x] For each of the three skills, the last numbered rule measures before the 5,000-token cut (`measure.mjs --upto`). Quote the three measurements.
 - [x] No numbered rule was deleted or weakened; moved text is linked from the body.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 

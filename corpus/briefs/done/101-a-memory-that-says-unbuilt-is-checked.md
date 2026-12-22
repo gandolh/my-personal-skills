@@ -54,7 +54,7 @@ All settled. None is open.
       hand. The outcome note has the two counts and no text from the memory.
 - [x] It finishes in under 5 seconds on 120 notes and 40 repos.
 - [x] `wc -c skills/corpus-flow/SKILL.md` is no higher than before.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Outcome (2026-12-22)
 

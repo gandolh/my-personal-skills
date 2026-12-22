@@ -65,7 +65,7 @@ All settled. None is open.
 
 - [x] The four first-party descriptions are shorter (quote before/after always-on tokens from `measure.mjs`); each still has its trigger phrases and a boundary clause.
 - [x] `check-skills.mjs`: 0 failing, no description over 1,024.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 

@@ -68,7 +68,7 @@ All settled. None is open.
 ## Where it stands (2026-12-22)
 
 The agent's half is done, from the list under Decisions: every rule on it is in `agent-sources/brief-builder.md`, and the
-file is 11,179 bytes. It now reads `~/.claude/brief-run.md` when it is there, and says what each of the three places
+file stays under 11,300 bytes. It now reads `~/.claude/brief-run.md` when it is there, and says what each of the three places
 holds, so an old prompt file no longer beats it by default.
 
 What is left needs the owner's machine:

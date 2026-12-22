@@ -989,3 +989,12 @@ owner in `todos/design-skill-clauses-wait-for-approval.md`. See [the brief](brie
 
 The descriptions of `improve`, `grill-me`, `plan-split-dispatch` and `design-pipeline` cost 905 tokens a session, from
 1,384, with every trigger phrase kept. Whether they trigger as well is the paid eval's to say, before the merge. See [the brief](briefs/done/104-trim-the-five-largest-always-on-descriptions.md).
+
+## [2026-12-22] resume | v0.100.0 is built on a branch and waits for the paid eval and the merge
+
+18 briefs are in `done/` and 91 is half done. `npm run check` passes on Node 26.15.0 with the working tree clean. The branch
+is `claude/sweet-hamilton-5avlhy`, with a pull request against `main`. brief-board was skipped: this repo is not on it yet.
+What could not be checked without the owner's machine is under "Not done" in the outcome notes of 84 to 86, 90, 94, 96
+and 98 to 101.
+Next, the owner: run the paid triggering eval on the commit of brief 89 and on the branch, then merge; after that the tag
+`house-style-v1.11.1`, the plugin update and `node scripts/install-agents.mjs`.
