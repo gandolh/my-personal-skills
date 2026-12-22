@@ -1,5 +1,5 @@
 ---
-summary: Which state machines of the estate are worth a model, read on 2026-12-22 for brief 79 - the pilot on this repo's own Stop hook (three bugs that its 31 tests miss, each replayed on the real hooks), the 12 repos that got a brief with their subsystems and what each model should ask, the 9 that got none and why, and what the pilot taught (model the fix too, a drift check because an old model still passes, file contents and not a commit).
+summary: Which state machines of the estate are worth a model, read on 2026-12-22 for brief 79 - the pilot on this repo's own Stop hook (three bugs that its 32 tests missed, replayed on the real hooks and fixed in v0.98.1), the 12 repos that got a brief with their subsystems and what each model should ask, the 9 that got none and why, and what the pilot taught (model the fix too, a drift check because an old model still passes, file contents and not a commit).
 updated: 2026-12-22
 ---
 
@@ -11,21 +11,25 @@ alternatives are in [decisions-agent-workflow.md](decisions-agent-workflow.md).
 
 ## The pilot: this repo's Stop hook
 
-Two TLA+ models of about 120 lines each, eight runs, 5 seconds in all. Three rules break in the code as it is, and each path
-was replayed on the real hooks:
+Two TLA+ models of about 120 lines each, eight runs, 5 seconds in all. Three rules broke in the code as it was, and each
+path was replayed on the real hooks:
 
-| Rule | What happens today |
+| Rule | What happened |
 |---|---|
-| No save is forgotten | A file saved while `check:fast` runs loses its note when the run passes, and is never checked |
-| Blocks are limited | Two failing packages can take turns for ever; the replay stopped at nine blocks on one package, over the limit of four |
-| Giving up is told | The hook gives up on one package in the same stop that blocks on another, and says nothing of it |
+| No save is forgotten | A file saved while `check:fast` runs lost its note when the run passed, and was never checked |
+| Blocks are limited | Two failing packages could take turns for ever; the replay stopped at nine blocks on one package, over the limit of four. Claude Code's own limit of eight in a row doesn't help: it starts again at each tool call |
+| Giving up is told | The hook gave up on one package in the same stop that blocked on another, and said nothing of it |
 
-[Brief 80](../briefs/todo/80-the-stop-hook-s-three-lost-checks.md) is the fix. What the pilot taught:
+[Brief 80](../briefs/done/80-the-stop-hook-s-three-lost-checks.md) fixed them the same day (v0.98.1). What the pilot
+taught:
 
 - **The first fix was wrong, and the model said so.** Keeping the count of blocks stopped the endless loop, and made
   the hook give up in a later turn before it had blocked once.
-- **The tests were not careless.** All 31 pass. Each runs one save, one check and one stop in the expected order, and
+- **The tests were not careless.** All 32 pass. Each runs one save, one check and one stop in the expected order, and
   all three bugs need another order.
+- **A model sees only what its constants hold.** Building the fix turned up a fourth lost check that no run could show: a
+  parent folder's passing check removed the notes of a package inside it. The model has one package. Ask what each
+  constant leaves out before you call a rule kept.
 - **A step on a bug's path needs a name in `/statechart`,** and a chart over about 20 arrows is no longer read.
 
 ## The repos with a brief

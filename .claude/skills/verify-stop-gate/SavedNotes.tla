@@ -10,9 +10,10 @@ CONSTANTS
   Files,     \* code files of the package
   MaxSaves,  \* how often each file is saved
   Clears     \* which notes a green check removes:
-             \*   "all"            every note there is when it clears (the code today)
-             \*   "started files"  the notes there were when the check started, by file
-             \*   "started saves"  the same, but each save has a note of its own
+             \*   "started saves"  the notes there were when the check started, and each
+             \*                    save has a note of its own (the code today)
+             \*   "started files"  the same, but a file has one note for all its saves
+             \*   "all"            every note there is when it clears (before 0.98.1)
 
 VARIABLES
   saves,    \* [Files -> Nat]  how many times each file was saved: its content on disk
@@ -53,7 +54,7 @@ WriteNote(n) ==
   /\ notes' = notes \cup {n}
   /\ UNCHANGED <<saves, hook, atStart, read, passed, toRemove>>
 
-(* hooks/stop-check.mjs: packagesOfSavedFiles finds a note, so run(dir) starts. *)
+(* hooks/stop-check.mjs: packagesOfSavedFiles finds a note; check() lists them, then run(dir) starts. *)
 StartCheck ==
   /\ hook = "idle"
   /\ notes # {}
@@ -76,7 +77,7 @@ CheckFails ==
   /\ hook' = "idle"
   /\ UNCHANGED <<saves, pending, notes, atStart, read, passed, toRemove>>
 
-(* Exit code 0: clearSavedFilesUnder lists the notes it will remove. *)
+(* Exit code 0: clearNotes gets the notes that check() listed with notesOf. *)
 CheckPasses ==
   /\ hook = "checking"
   /\ \A f \in Files : read[f] # Unread
@@ -87,8 +88,8 @@ CheckPasses ==
                    [] Clears = "started saves" -> atStart
   /\ UNCHANGED <<saves, pending, notes, atStart, read>>
 
-(* rmSync, one note at a time. A note is named after its file, so a newer    *)
-(* save of that file is removed with it, except when each save has its own.  *)
+(* clearNotes: rmSync, one note at a time. A note named after its file alone  *)
+(* takes a newer save of that file with it; one with a uuid is one save's.   *)
 RemoveNote(r) ==
   /\ hook = "clearing"
   /\ r \in toRemove

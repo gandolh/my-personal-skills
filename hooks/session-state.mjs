@@ -1,7 +1,8 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, sep } from "node:path";
+import { readJson } from "./repo.mjs";
 
 const CODE_FILE = /\.(?:[cm]?[jt]sx?|astro|vue|svelte|json)$/i;
 
@@ -20,11 +21,11 @@ export function isCodeFile(file) {
 export function noteSavedFile(sessionId, file) {
   const dir = sessionDir(sessionId);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `saved-${hash(file)}`), file);
+  writeFileSync(join(dir, `saved-${hash(file)}-${randomUUID()}`), file);
 }
 
 export function savedFiles(sessionId) {
-  return savedFilesUnder(sessionId, "").map(({ file }) => file);
+  return [...new Set(savedFilesUnder(sessionId, "").map(({ file }) => file))];
 }
 
 export function savedFilesUnder(sessionId, root) {
@@ -44,9 +45,9 @@ export function savedFilesUnder(sessionId, root) {
   return out;
 }
 
-export function clearSavedFilesUnder(sessionId, root) {
+export function clearNotes(sessionId, notes) {
   const dir = sessionDir(sessionId);
-  for (const { name } of savedFilesUnder(sessionId, root)) rmSync(join(dir, name), { force: true });
+  for (const { name } of notes) rmSync(join(dir, name), { force: true });
 }
 
 function stopStatePath(sessionId, root) {
@@ -54,11 +55,19 @@ function stopStatePath(sessionId, root) {
 }
 
 export function readStopState(sessionId, root) {
-  try {
-    return JSON.parse(readFileSync(stopStatePath(sessionId, root), "utf8"));
-  } catch {
-    return null;
-  }
+  return readJson(stopStatePath(sessionId, root));
+}
+
+function stopStatePaths(sessionId) {
+  const dir = sessionDir(sessionId);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => name.startsWith("stop-"))
+    .map((name) => join(dir, name));
+}
+
+export function stopStates(sessionId) {
+  return stopStatePaths(sessionId).flatMap((file) => readJson(file) ?? []);
 }
 
 export function writeStopState(sessionId, root, state) {
@@ -67,8 +76,8 @@ export function writeStopState(sessionId, root, state) {
   writeFileSync(file, JSON.stringify(state));
 }
 
-export function clearStopState(sessionId, root) {
-  rmSync(stopStatePath(sessionId, root), { force: true });
+export function clearStopStates(sessionId) {
+  for (const file of stopStatePaths(sessionId)) rmSync(file, { force: true });
 }
 
 export { hash };

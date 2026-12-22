@@ -17,7 +17,7 @@ the hook gave up on.
 ## Decisions
 
 All settled. None is open. The model keeps every rule with this design (`SavedNotes.fix.cfg`, `TurnLoop.fix.cfg`), and
-a scratch copy of the hooks built this way passed the replay and the hooks' own 31 tests on 2026-12-22.
+a scratch copy of the hooks built this way passed the replay and the hooks' own 32 tests on 2026-12-22.
 
 - **Each save writes its own note:** `saved-<hash>-<uuid>`. A finished check removes only the notes that were listed
   when it started. Removing them by file name is not enough: the same file saved again during the check would lose its
@@ -39,7 +39,7 @@ a scratch copy of the hooks built this way passed the replay and the hooks' own 
 
 ## Files you must NOT touch
 
-- `hooks/format-changed-file.mjs`, `hooks/hooks.json`, the rules in `SavedNotes.tla` and `TurnLoop.tla`
+- `hooks/format-saved-file.mjs`, `hooks/hooks.json`, the rules in `SavedNotes.tla` and `TurnLoop.tla`
 
 ## What to do
 
@@ -60,3 +60,19 @@ a scratch copy of the hooks built this way passed the replay and the hooks' own 
 ## Owner steps
 
 - Update the plugin. Java 11 or later must be on the machine that runs `sync`.
+
+## Outcome (2026-12-22)
+
+Built as decided, in v0.98.1. The replay prints `kept` five times without a change to it, every config gives its
+recorded result, and the hooks have 41 tests instead of 32. Seven of the nine new ones failed on the old hooks; the
+other two guard against the half-fixes.
+
+- **A fourth lost check, not in this brief.** When a folder's check passed, it also removed the notes of a package inside
+  that folder with a `check:fast` of its own. If that one had failed, the next stop had nothing to check, and the turn
+  ended without a word. The design above kept this. A check now removes only the notes of its own package.
+- **Warnings go into the message.** Once a hook prints JSON, Claude Code goes by its fields alone. So a stop that tells
+  about a check it gave up on names the checks it skipped in the same message.
+- The configs are renamed: `today` is the fixed code, `old` the code before.
+- `brief-board` was skipped, because this repo is not on the board yet.
+
+Owner step: update the plugin to 0.98.1.

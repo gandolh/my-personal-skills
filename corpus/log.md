@@ -797,7 +797,7 @@ libraries synced to house-style 1.10.0; `check:fast` calls `vendor/house-style/b
 Vendored `create-formal-verification-skill`, `maintain-formal-verification-skill` and `statechart` from cursor's pstack
 (`559923e`), wrote the estate's rules page and house-style 1.11.0's `check-models.mjs`, and modelled this repo's own
 Stop hook as the pilot; plugin v0.98.0. The pilot found three bugs, each replayed on the real hooks, filed as
-[80](briefs/todo/80-the-stop-hook-s-three-lost-checks.md) and not fixed here. Read 21 repos: 13 get a brief, 8 don't.
+[80](briefs/done/80-the-stop-hook-s-three-lost-checks.md) and not fixed here. Read 21 repos: 13 get a brief, 8 don't.
 See [state-machines-2026-12-22.md](wiki/state-machines-2026-12-22.md) and
 [the brief](briefs/done/79-verified-state-machines-and-user-flows.md).
 
@@ -807,3 +807,10 @@ Twelve repos have a brief on their branch `claude/state-machines-brief`, not thi
 2026-12-10. Writing them found two faults in the rules page, fixed before v0.98.0 is merged: the `.gitignore` exception
 for verify skills did nothing, and a finding about access must not reach a public repo before its fix. See
 [the brief](briefs/done/79-verified-state-machines-and-user-flows.md).
+
+## [2026-12-22] done | Brief 80 - the Stop hook's lost checks
+
+Four fixed, not three: a note for each save, a count of blocks that lives for one turn, a give-up message that waits for
+the turn's end, and, found while building, a parent folder's passing check that forgot a nested package's failure. The
+hooks' tests go from 32 to 41, and the replay keeps every rule; plugin v0.98.1. See
+[the brief](briefs/done/80-the-stop-hook-s-three-lost-checks.md).

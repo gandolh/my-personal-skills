@@ -70,4 +70,4 @@ records file contents and not the sync commit the vendored skill asks for, since
 keeps a run of today's code and a run that breaks a rule. Rejected: running TLC in `npm run check` (every machine would
 need Java, and seconds on each run for code that rarely changes); an edited copy of the vendored skills (a local line
 to carry over each pin); models for every reducer (a test says as much). The pilot on this repo's own Stop hook found
-three bugs that 31 tests missed; see [state-machines-2026-12-22.md](state-machines-2026-12-22.md).
+three bugs that 32 tests missed; see [state-machines-2026-12-22.md](state-machines-2026-12-22.md).

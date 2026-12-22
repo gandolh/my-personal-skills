@@ -1,22 +1,21 @@
 {
   "covers": ["hooks/stop-check.mjs", "hooks/session-state.mjs", "hooks/note-saved-file.mjs", "hooks/hooks.json"],
   "runs": {
-    "SavedNotes.today.cfg": "NoSaveIsForgotten",
+    "SavedNotes.today.cfg": "holds",
     "SavedNotes.half-fix.cfg": "NoSaveIsForgotten",
-    "SavedNotes.fix.cfg": "holds",
-    "TurnLoop.today-limit.cfg": "BlocksAreLimited",
-    "TurnLoop.today-told.cfg": "GivingUpIsTold",
-    "TurnLoop.today-early.cfg": "holds",
+    "SavedNotes.old.cfg": "NoSaveIsForgotten",
+    "TurnLoop.today.cfg": "holds",
     "TurnLoop.half-fix.cfg": "GivesUpOnlyAfterBlocking",
-    "TurnLoop.fix.cfg": "holds"
+    "TurnLoop.old-limit.cfg": "BlocksAreLimited",
+    "TurnLoop.old-told.cfg": "GivingUpIsTold"
   },
   "confirmed": {
     "code": {
-      "hooks/stop-check.mjs": "44dc28990e2237d86a84e9d11a014f18488b7bba",
-      "hooks/session-state.mjs": "6209133d8b9e4b44ac17080b5dd78db9ccc42040",
+      "hooks/stop-check.mjs": "ee609dbb7cd4435290e726b978f19cf6715fd01b",
+      "hooks/session-state.mjs": "de5304ade29c4487cb17aa5066a94818300d12b1",
       "hooks/note-saved-file.mjs": "47964361ac30ac347c1fe5ecb473289bc50cfa39",
       "hooks/hooks.json": "83ca2a97e83731213c9855f57c2ee90ac1f0484a"
     },
-    "model": "5ab98f523dedced20e66643554e00550bc4f9daa64a83e42bcd7e62acc1e3a6d"
+    "model": "c81b85c9afcda1503b2c7162b9286cd5458359c896208a06b676370f897882e6"
   }
 }

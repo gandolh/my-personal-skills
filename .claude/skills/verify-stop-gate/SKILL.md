@@ -14,16 +14,20 @@ Two small TLA+ models of the hooks, checked by TLC, and a replay of the same pat
 | `TurnLoop.tla` | `GivingUpIsTold`: when the turn ends, the user hears about each check the hook gave up on | A failing check goes unsaid |
 | `TurnLoop.tla` | `GivesUpOnlyAfterBlocking`: the hook gives up on a package only after it sent Claude back for it in that turn | Claude gets no chance to fix it |
 
-## Today's code breaks three of them
+## What it found
 
-Found 2026-12-22, each replayed on the real hooks. [Brief 80](../../../corpus/briefs/todo/80-the-stop-hook-s-three-lost-checks.md) is the fix.
+The hooks keep all four rules since plugin 0.98.1. Before that they broke three, each replayed on the real hooks
+([brief 80](../../../corpus/briefs/done/80-the-stop-hook-s-three-lost-checks.md)). The configs with `old` in their name
+describe that code and still break the rule, so they show that the model can see it.
 
-- **`NoSaveIsForgotten`.** A background agent saves `b.ts` while `check:fast` runs. The run passes, because it read the
-  folder before. `clearSavedFilesUnder` then deletes every note, `b.ts`'s too, and nothing checks `b.ts` again.
-- **`BlocksAreLimited`.** Giving up on a package deletes its count. While a second package keeps the turn open, the
-  first starts again from zero, so two packages can take turns for ever.
-- **`GivingUpIsTold`.** The hook gives up on `web` in the same stop that blocks on `server`. It prints only the block,
-  and the later stops know nothing of `web`.
+- **`NoSaveIsForgotten`.** A green check removed every note there was, also the note of a file saved while it ran. Now
+  it removes the notes that were there when it started. One note for each file is not enough
+  (`SavedNotes.half-fix.cfg`): the same file saved again during the check would lose its second note.
+- **`BlocksAreLimited`.** Giving up on a package deleted its count, so two failing packages could take turns without
+  end. Now only a turn's first stop deletes counts. Never deleting them is wrong too (`TurnLoop.half-fix.cfg`): in a
+  later turn the hook would give up before it had blocked once.
+- **`GivingUpIsTold`.** A stop that gave up on one package and blocked on another printed only the block. Now the
+  message waits in the package's stop state until the turn ends.
 
 ## Run it
 
@@ -33,7 +37,7 @@ node .claude/skills/verify-stop-gate/replay.mjs
 ```
 
 The first needs Java 11 or later and takes about 5 seconds. The second drives the real hooks in a temporary folder,
-prints `kept` or `BROKEN` for each rule and exits 1 while one is broken. To try hooks from another folder, give it the
+prints `kept` or `BROKEN` for each rule and exits 1 when one is broken. To try hooks from another folder, give it the
 path.
 
 ## When you change the hooks
@@ -53,5 +57,6 @@ path.
   each file once, in any order.
 - `TurnLoop`: one session, two packages, two different failures, a limit of four. A stop is one step, because
   `SavedNotes` covers what happens inside it.
-- Left out: a timeout (240 s), a machine without npm, a file outside any package, a turn with no session id, two hooks
-  of one session running at once, and `format-changed-file.mjs`.
+- Left out: a package inside another package (`hooks/hooks.test.mjs` has that one), a timeout (240 s), a machine without
+  npm, a file outside any package, a turn with no session id, two hooks of one session running at once, Claude Code's own
+  limit of eight blocks in a row without a tool call, and `format-saved-file.mjs`.

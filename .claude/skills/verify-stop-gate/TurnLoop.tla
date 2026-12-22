@@ -9,10 +9,12 @@ CONSTANTS
   Packages,    \* packages with a check:fast that this session saved files in
   MaxBlocks,   \* MAX_BLOCKS in hooks/stop-check.mjs
   Counts,      \* how long a package's count of blocks lives:
-               \*   "until settled"  a pass or a give-up deletes it (the code today)
+               \*   "one turn"       the first stop of a turn deletes every count, nothing else
+               \*                    does (clearStopStates, the code today)
                \*   "forever"        nothing deletes it
-               \*   "one turn"       the first stop of a turn deletes every count, nothing else does
-  TellsLater   \* FALSE: a give-up note is lost when another package blocks (the code today)
+               \*   "until settled"  a pass or a give-up deletes it (before 0.98.1)
+  TellsLater   \* TRUE: endTurn tells what the turn gave up on, in whichever stop (the code today)
+               \* FALSE: a give-up is lost when another package blocks (before 0.98.1)
 
 Outputs == {"error 1", "error 2"}
 NoState == [output |-> "none", blocks |-> 0]

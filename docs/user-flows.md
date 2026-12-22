@@ -75,18 +75,15 @@ rounds). Left out: several chunks at once, waves, and a small run that skips the
 
 ## Claude tries to end a turn
 
-From [the Stop hook](../hooks/stop-check.mjs), with two packages and a limit of one block so that the chart stays
-small.
+From [the Stop hook](../hooks/stop-check.mjs) of plugin 0.98.1, with two packages and a limit of one block so that the
+chart stays small.
 
 ```mermaid
 stateDiagram-v2
-  class lg2 breaks
   s0: Claude is working
   s1: Turn over, every check passed
   s2: Claude is sent back to fix a check
   s3: Turn over, you are told what still fails
-  s4: Turn over, a failing check goes unsaid
-  s5: Sent back more often than the limit
   [*] --> s0
   s0 --> s0: Claude saves a file
   s0 --> s1: every check passes
@@ -97,13 +94,8 @@ stateDiagram-v2
   s2 --> s2: Claude saves a file or a check fails
   s3 --> s0: you send a message
   s2 --> s1: every check passes
-  s2 --> s4: it gives up on a check
-  s4 --> s0: you send a message
-  s2 --> s5: a check fails
-  classDef breaks fill:#ffecee,stroke:#e72e3b,stroke-width:2.5px,color:#cd2834
-  class s4 breaks
-  class s5 breaks
 ```
 
-The two red states are bugs in the hook as it is. [verify-stop-gate](../.claude/skills/verify-stop-gate/SKILL.md) has
-the full model, a third bug and the steps to each.
+Holds: Claude is never sent back for one package more often than the limit, the hook gives up on a package only after it
+sent Claude back for it, and a turn never ends with a failing check that went unsaid. Left out: a file saved while the
+check runs, which [verify-stop-gate](../.claude/skills/verify-stop-gate/SKILL.md) covers in a model of its own.
