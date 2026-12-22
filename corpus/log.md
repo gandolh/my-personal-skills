@@ -1094,3 +1094,18 @@ output out of the context. Verdict: don't install it, since its own tests show n
 mostly file reads. Three ideas wait for the owner's yes before they become briefs: how full the context is in the pane, the
 same for each agent, and a builder's fence that reads inline scripts. Evidence and our own counts:
 [the sources page](wiki/context-mode-2026-12-sources.md).
+
+## [2026-12-22] todo | Tasks 108 to 110 filed: three ideas from context-mode
+
+The owner said yes to the three ideas of [the research page](wiki/context-mode-2026-12.md). Nothing was built. What the
+engine tells a mod was tried live first, and the fence's rules were tried on 3,296 real inline scripts.
+
+- [Task 108](briefs/todo/108-the-pane-shows-how-full-the-context-is.md), The pane shows how full the context is: a third
+  row beside the limits, measured against the compaction and not the model's window.
+- [Task 109](briefs/todo/109-a-working-agents-row-says-how-full-it-is.md), A working agent's row says how full it is: the
+  same share, after 108.
+- [Task 110](briefs/todo/110-the-builders-fence-reads-inline-scripts.md), The builder's fence reads inline scripts: a
+  push or a `.env` read through `python3 -c` passes today.
+
+Corrected on the page: it said one agent run in ten passes 518,000 tokens. An answer that asks the advisor reports two
+passes as one sum. Counted per request, no run went over 367,047.

@@ -52,6 +52,10 @@ The same author sells a hosted Gateway, which sends every request through their 
 
 ## The judged ideas
 
+All three were filed on the owner's yes, on 2026-12-22: tasks [108](../briefs/todo/108-the-pane-shows-how-full-the-context-is.md),
+[109](../briefs/todo/109-a-working-agents-row-says-how-full-it-is.md) and
+[110](../briefs/todo/110-the-builders-fence-reads-inline-scripts.md).
+
 ### 1. How full the context is, in the pane (adapt)
 
 A third row beside `5h` and `Week`: how close the conversation is to its next compaction. Pressing it shows what fills
@@ -66,16 +70,18 @@ the window, by kind and by tool, with the five largest results.
   everything into the cache again: 9 times in 14 days, about 146,000 tokens each. The row can go dim when it is cold.
 - **Cost:** no tokens. The plain reading is free and `quota.service.ts` already makes that call; the breakdown has a local
   mode that sends no request. The size of each result has to be added to what `capture` records.
-- **Check first:** that the breakdown's window is the compaction limit (369,000) and not the model's full window.
+- **Checked when it became a brief:** the breakdown names the limit itself (`autoCompactThreshold`, 367,000 that day). The
+  plain reading's percentage is of the model's full window, so it can't be used.
 
 ### 2. How full each working agent is (adapt)
 
 The same share on a working agent's row, coloured from 75% like the quota. Today the tokens are one click away.
 
-- **Why:** 40 of 393 agent runs were compacted, 53 times in all, and one agent run in ten passes 518,000 tokens. Runs over
-  100 calls read 69% of all tokens ([brief 99](../briefs/done/99-a-long-build-stops-at-a-clean-point.md)). The builder is
+- **Why:** 40 of 393 agent runs were compacted, 53 times in all, at about 367,000 tokens. Runs over 100 calls
+  read 69% of all tokens ([brief 99](../briefs/done/99-a-long-build-stops-at-a-clean-point.md)). The builder is
   now told to stop; the owner still can't see which one is about to be compacted.
-- **Cost:** no tokens. The engine's agent list already has `tokenCount` and `contextWindowSize`.
+- **Cost:** no tokens. The engine's agent list already has `tokenCount`. Its `contextWindowSize` is the model's
+  full window, so the limit comes from the session's own reading.
 
 ### 3. The builder's fence reads inline scripts (adapt)
 
@@ -98,7 +104,8 @@ on 2026-12-22 with invented input. context-mode matches its rules against string
   summary too. In a harder one, with facts that stood only in a large output whose file was gone, plain Claude Code got 72%,
   the first version 6% and the reworked one 100% (36 of 36). That is real, but our files are still there after a
   compaction, and the corpus and the ledgers hold the state. If a session does lose something, a mod has a cleaner way: the
-  engine's `session.compact` event lets it tell the summary what to keep. Not checked: whether that works for a personal mod.
+  engine's `session.compact` event would let it tell the summary what to keep. In two tries
+  with `/compact` that event never reached a mod, so it can't be built today.
 - **Search over past sessions:** the wiki, the log and memory answer that, and transcripts hold private text.
 
 ## Found on the way

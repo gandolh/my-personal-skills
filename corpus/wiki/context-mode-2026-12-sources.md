@@ -50,7 +50,7 @@ counted once by name.
 | 3 of 648 failed commands put right | a failed Bash command that later succeeded with the same text, spaces aside |
 | 63 compactions at a median of 369,000 tokens | Claude Code's own marker with its trigger, in the 108 main sessions with more than three replies |
 | 53 compactions in 40 of 393 agent runs | the same marker, every agent run |
-| 518,000 tokens for one agent run in ten | the largest request of a run: fresh, cached and newly cached input together, 360 runs |
+| No agent run over 367,047 tokens | the largest single request of each of 407 runs. An earlier version of the page said that one run in ten passes 518,000: an answer that asks the advisor reports two passes as one sum, and that was read as one request |
 | Five largest results: 31% (main), 42% (agents) | the median share of result characters, in runs with more than 20 results |
 | Cold re-reads: 12 main (9 after more than an hour), 33 agent | a request that wrote over 100,000 tokens to the cache, not the first and not right after a compaction |
 | 3,221 inline scripts | `-c`, `-e`, `-p` or a heredoc given to `python` or `node`, in agent runs |
