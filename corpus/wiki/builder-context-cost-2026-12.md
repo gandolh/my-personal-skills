@@ -68,6 +68,7 @@ sources page). What we *can* set for the builder subagent:
   offloads output over ~30k chars to a file with a ~2k preview; a lower ceiling offloads sooner,
   so less piles up inline. **Adapt:** a machine-settings trial; partial, since a builder may
   Read the file back.
+  **Tried 2026-12-22: not worth it** ([brief 105](../briefs/done/105-trial-a-smaller-bash-output-ceiling-for-builders.md)).
 - **`omitClaudeMd`**: would drop the root CLAUDE.md from the builder's context, but the
   text-ablation showed it is load-bearing (it asks for `npm run check` and the commit). **No.**
 - **Output styles are not subagent-scopeable** (docs: other subagents run their own system

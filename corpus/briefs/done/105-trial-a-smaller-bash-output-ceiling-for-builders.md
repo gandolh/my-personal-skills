@@ -68,3 +68,43 @@ All settled. None is open.
 ## Owner steps
 
 - If the trial supports it, set `bashOutputMaxChars` in `settings.json` to the recommended value.
+
+## Trial results (2026-12-22)
+
+**Not worth it: leave `bashOutputMaxChars` alone.** Most of the large outputs are files the builder asked to read, and when
+one is cut to a preview the builder usually fetches it again, which costs what the cut saved.
+
+**The sample:** every `brief-builder` run since 2026-12-08 with more than five calls: 201 runs, 12,262 calls, 12,019 Bash
+results, 1.87 billion tokens read from cache. Characters became tokens at 2.41 to one, the median over 1,065 steps where
+a single large result was all that had been added. Bash output is 41% of what the runs read again.
+
+| Size, characters | Results | Share of all characters |
+|---|---:|---:|
+| under 2,000 | 65.6% | 14.5% |
+| 2,000 to 5,000 | 16.9% | 18.9% |
+| 5,000 to 10,000 | 10.1% | 25.4% |
+| 10,000 to 15,000 | 4.0% | 17.4% |
+| 15,000 to 20,000 | 2.2% | 13.3% |
+| 20,000 to 30,000 | 1.2% | 10.5% |
+
+69 more went over 30,000 and were cut to a preview already.
+
+**What a lower ceiling saves,** in percent of all tokens read from cache:
+
+| Ceiling | Results it cuts | If nothing is fetched again | If fetched again as measured |
+|---|---:|---:|---:|
+| 10,000 | 892 (4.4 a run) | +14.1% | between +7.3% and -7.3%, middle -0.1% |
+| 15,000 | 406 (2.0 a run) | +8.2% | between +4.6% and -3.1%, middle +0.7% |
+
+- **79% of the results over 10,000 are a `cat`, a `sed -n` or a `head`** on a file. Check and build output, the kind a
+  preview serves well, is 20% of them and worth 1.8% at most.
+- **What happened to the 69 that were cut:** for a file read, the builder opened the saved copy in 17 of 60 cases and read
+  the same source again within five calls in 32 more. For a command's output it was 4 of 8. The first number alone gives
+  the upper end of each range, both together the lower end, since a second look at a source may have another reason.
+- Fetching again takes about two more calls, and each one reads the whole context again (129,000 tokens at the median).
+
+**What the numbers point at instead** is reading less in the first place: file reads over 10,000 characters are 12% of the
+cache reads, before any fetching again. The builder's agent asks for ranged reads since brief 91, so that is the thing to
+count next, with the same tally, after a few weeks of runs.
+
+Step 3 falls away, since nothing was applied. No repo code changed, and `autoCompactWindow` wasn't touched.

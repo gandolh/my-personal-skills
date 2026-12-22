@@ -1004,3 +1004,9 @@ Next, the owner: run the paid triggering eval on the commit of brief 89 and on t
 The owner said yes to both edits that briefs 103 and 104 left in
 [the todo](todos/design-skill-clauses-wait-for-approval.md). `ATTRIBUTION.md` records the two lines. v0.100.0 was merged with
 no recorded run of the paid triggering eval, so that run is still the owner's: on the commit of brief 89 and on `main`.
+
+## [2026-12-22] done | Brief 105 — A smaller Bash output ceiling is not worth it
+
+Measured over 201 builder runs: a ceiling of 10,000 or 15,000 characters comes out near zero, because 79% of the large
+outputs are files the builder asked to read and mostly reads again when they are cut. Nothing is set. See
+[the brief](briefs/done/105-trial-a-smaller-bash-output-ceiling-for-builders.md).
