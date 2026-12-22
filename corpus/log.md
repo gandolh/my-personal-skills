@@ -827,7 +827,7 @@ brief-board 42.
 Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
 before it became a brief. Nothing was built.
 
-- [Task 82](briefs/todo/82-push-1-1-0-turns-notifications-on-and-off.md), push 1.1.0 turns notifications on and off:
+- [Task 82](briefs/done/82-push-1-1-0-turns-notifications-on-and-off.md), push 1.1.0 turns notifications on and off:
   the on, off and sign-out flow that Satchel, Almanac and Orangery each wrote.
 - [Task 83](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
   verify-brief passed a gate whose lint had failed.
@@ -1016,3 +1016,13 @@ outputs are files the builder asked to read and mostly reads again when they are
 Both outside files are sorted line by line: into the agent, into `~/.claude/brief-run.md`, or dropped. A fresh builder with
 only those two and a six-line prompt closed a small brief in 8 calls, v0.100.2. See
 [the brief](briefs/done/91-the-builders-standing-rules-move-into-its-agent.md).
+
+## [2026-12-22] done | Brief 82 — push 1.1.0 turns notifications on and off
+
+Four functions in the libraries repository hold the flow that three apps each wrote, and a sign-out ends the subscription.
+The apps take it with their own tasks. See [the brief](briefs/done/82-push-1-1-0-turns-notifications-on-and-off.md).
+
+## [2026-12-22] test | Brief 99 — the note reaches a live builder
+
+Three fresh builders on small briefs with low limits got the note at the set call. None ended as a part: each had little left
+and closed the brief 2 to 5 calls later. Whether one stops in the middle of a long brief is still open.
