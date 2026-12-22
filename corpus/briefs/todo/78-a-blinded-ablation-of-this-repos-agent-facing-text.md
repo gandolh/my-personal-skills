@@ -176,3 +176,5 @@ stays under $50.
   - A0 runs: the projection with it is about $17.
   - How a score near the top is read: if S(C) is above 18, no larger set can beat it by 2. The report then says the text
     was not shown to help on briefs this detailed, not that it is useless.
+- 2026-12-22, the runs: 24 of 24 finished, none re-run, none excluded, $12.68 in all. The scorecard and the rule's
+  decisions are in [the wiki](../../wiki/text-ablation-2026-12-22.md). Nothing is deleted until the owner answers.
