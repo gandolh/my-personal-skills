@@ -841,3 +841,36 @@ before it became a brief. Nothing was built.
   back: a failed validation left the bad file in the shared Caddy.
 - [Task 88](briefs/todo/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
   the images it could not check: a `FROM` with an unknown variable was dropped in silence.
+
+## [2026-12-22] todo | Tasks 89 to 98 filed: a read of the session transcripts
+
+The owner asked what in the library could be better, going by how it is used. Two months of transcripts were counted
+([the page](wiki/transcript-review-2026-12-22.md) says how), and each file a brief cites was read again. Nothing was
+built.
+
+- [Task 89](briefs/todo/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
+  type: the 14 prompts are tidier than what people write, so they can't show why a skill stays silent.
+- [Task 90](briefs/todo/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
+  a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
+- [Task 91](briefs/todo/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
+  agent: they lived in files outside the library, written again for each run.
+- [Task 92](briefs/todo/92-a-skill-for-working-through-a-backlog.md), A skill for working through a backlog: the main use
+  of this library, and no skill loads for it.
+- [Task 93](briefs/todo/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
+  58 generic agents did it with every tool in hand.
+- [Task 94](briefs/todo/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
+  28 generic agents, with three versions of the same rules.
+- [Task 95](briefs/todo/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
+  write a file that Claude Code refuses.
+- [Task 96](briefs/todo/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
+  `rm` inside a container for the removal of the container.
+- [Task 97](briefs/todo/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
+  loaded for a person in two months.
+- [Task 98](briefs/todo/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
+  hand.
+
+## [2026-12-22] stocktake | The mechanical half, at v0.98.1
+
+The scripts of `stocktake` ran; no skill was scored. The listing is over its budget on a 200k window, and
+`plan-split-dispatch` is 31 tokens under the compaction cut. [The page](wiki/stocktake-2026-12-22.md) has the sizes and
+the pins' ages. The full run is still due.
