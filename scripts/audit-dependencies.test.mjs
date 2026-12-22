@@ -398,6 +398,31 @@ describe("audit-dependencies", () => {
     assert.ok(!s.requests.some((q) => q.url.includes("/npm/")), "an untracked lockfile was audited");
   });
 
+  it("lists an image whose variable has no value as unchecked, and still exits 0", async () => {
+    const dockerfile = [
+      "ARG NODE_VERSION",
+      "ARG ALPINE=3.22",
+      "FROM node:${NODE_VERSION} AS build",
+      "FROM node:24.24.0-alpine${ALPINE} AS run",
+      "FROM build",
+    ];
+    const compose = ["services:", "  web:", "    image: ${WEB_IMAGE}", "  db:", "    image: ${{ matrix.db }}", "  ok:", "    image: ${OK_IMAGE:-node:24.24.0-alpine3.22}"];
+    const dir = repo("variables", {
+      Dockerfile: { text: `${dockerfile.join("\n")}\n` },
+      "compose.yaml": { text: `${compose.join("\n")}\n` },
+    });
+    const s = await serve();
+    const r = await run(envFor(s.base), dir);
+    await s.close();
+    const why = "image not checked, its name holds a variable with no value here";
+    assert.deepEqual(r.out.split("\n"), [
+      `unchecked ${dir} Dockerfile:3 node:\${NODE_VERSION}: ${why}`,
+      `unchecked ${dir} compose.yaml:3 \${WEB_IMAGE}: ${why}`,
+      `unchecked ${dir} compose.yaml:5 \${{ matrix.db }}: ${why}`,
+    ]);
+    assert.equal(r.code, 0, r.err);
+  });
+
   it("prints the usage and exits 2 with no repo, a flag or a folder that isn't a git checkout", async () => {
     const none = await run({});
     assert.equal(none.code, 2);

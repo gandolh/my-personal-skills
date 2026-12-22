@@ -839,7 +839,7 @@ before it became a brief. Nothing was built.
   alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
 - [Task 87](briefs/todo/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
   back: a failed validation left the bad file in the shared Caddy.
-- [Task 88](briefs/todo/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
+- [Task 88](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
   the images it could not check: a `FROM` with an unknown variable was dropped in silence.
 
 ## [2026-12-22] todo | Tasks 89 to 98 filed: a read of the session transcripts
@@ -908,3 +908,7 @@ called: the "before" run is the owner's, on this commit. See [the brief](briefs/
 
 `verify-brief` runs the check a second time after the flaky tests passed alone, and reads the runner's steps: a failed lint
 or type check in the same output is a failure again. See [the brief](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md).
+
+## [2026-12-22] done | Brief 88 — the dependency audit names the images it could not check
+
+A `FROM` or `image:` whose variable has no value is listed as unchecked, with its line. The exit code stays as it was. See [the brief](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md).

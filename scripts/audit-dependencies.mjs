@@ -17,8 +17,8 @@ Audits the dependencies in each git checkout's tracked files, read-only:
   electron, playwright-core      an Electron line out of support (endoflife.date); a Chromium more
                                  than 6 majors behind Chrome (Playwright's browser list, from npm)
 stdout: one line per finding, "<repo> <kind> <file>[:<line>] <severity|-> <package>@<version> <detail>",
-then "unchecked" lines (a floating tag, an unpinned requirement, better-sqlite3's SQLite), then
-"accepted" lines. "<!-- audit-accepted: <package>@<version> <YYYY-MM-DD> -->" in a tracked
+then "unchecked" lines (a floating tag, an image named by a variable with no value, an unpinned
+requirement, better-sqlite3's SQLite), then "accepted" lines. "<!-- audit-accepted: <package>@<version> <YYYY-MM-DD> -->" in a tracked
 corpus/wiki/*.md accepts the findings for that exact version. stderr: counts and failed sources.
 Sends package names and versions to npm and OSV, and product names to endoflife.date. A workspace's
 own name never leaves. Base URLs, for a mirror: AUDIT_NPM_REGISTRY, AUDIT_OSV_API, AUDIT_NODE_DIST,
@@ -421,7 +421,7 @@ function substitute(ref, vars) {
 function imageRefs(file, text) {
   const refs = new Map();
   const add = (ref, line) => {
-    if (!ref.includes("$") && !refs.has(ref)) refs.set(ref, line);
+    if (!refs.has(ref)) refs.set(ref, line);
   };
   const lines = text.split("\n");
   if (isDockerfile(basename(file))) {
@@ -438,7 +438,7 @@ function imageRefs(file, text) {
     });
   } else {
     lines.forEach((raw, i) => {
-      const image = /^\s*(?:-\s*)?image:\s*["']?([^"'\s#]+)/.exec(raw);
+      const image = /^\s*(?:-\s*)?image:\s*["']?((?:\$\{\{.*?\}\}|[^"'\s#])+)/.exec(raw);
       if (image) add(substitute(image[1], new Map()), i + 1);
     });
   }
@@ -538,6 +538,7 @@ async function checkDistro(ctx, where, ref, distro) {
 }
 
 async function checkImage(ctx, where, ref) {
+  if (ref.includes("$")) return ctx.note(where, `${ref}: image not checked, its name holds a variable with no value here`);
   const { name, tag } = parseImage(ref);
   const floating = [];
   if (name === "node") {

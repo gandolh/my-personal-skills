@@ -40,3 +40,9 @@ All settled. None is open.
 ## Acceptance
 
 - Only the first is listed as unchecked. The repo's tests exit 0.
+
+## Outcome (2026-12-22)
+
+Built as decided: an image whose name still holds a `$` is an `unchecked` line with its file and line, and the exit code
+doesn't change. This holds for `image:` lines in YAML as well as `FROM`, since both dropped them. A default (`ARG X=1` or
+`${X:-1}`) is filled in as before, and a stage name is still no image.
