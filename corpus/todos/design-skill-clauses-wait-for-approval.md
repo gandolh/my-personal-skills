@@ -1,11 +1,13 @@
 ---
 title: The hallmark and impeccable descriptions wait for the owner's yes
 created: 2026-12-22
-status: open
+status: done
 tags: [skills, vendoring, design]
 ---
 
 # The hallmark and impeccable descriptions wait for the owner's yes
+
+**Done 2026-12-22, v0.100.1:** the owner said yes to both, and both are in as written below.
 
 Briefs 103 and 104 settled two edits to vendored skills and left them to the owner, because a vendored file changes only
 with its edited line in `ATTRIBUTION.md`. Both texts are ready. On a yes, for either or both: replace the `description`

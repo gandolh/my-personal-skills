@@ -45,8 +45,8 @@ owner's call of 2026-11-10). It brings the Floor (16 rules a page never ships wi
 tokens, focus, reduced motion, no invented facts, a phone layout that holds, and more), a
 tiered browser lint (`scripts/sloplint.mjs`, a static tier and a render tier), themes dealt
 per page, pages built from the business's job, and credited, openly licensed photographs.
-`skills/hallmark/` is upstream's skill folder at `407fa68`, copied verbatim; its folder name
-already matches its frontmatter `name`. 185 files, 7.2 MB.
+`skills/hallmark/` is upstream's skill folder at `407fa68`, copied verbatim but for one
+line; its folder name already matches its frontmatter `name`. 185 files, 7.2 MB.
 
 - **Left out:** the rest of the upstream repo (`site/`, 57 MB, the project's website;
   `docs/`, `eval/`, its README, roadmap and plugin manifests). No photographs are bundled:
@@ -77,11 +77,16 @@ already matches its frontmatter `name`. 185 files, 7.2 MB.
   `base.css` beside the stylesheet, and a stamp comment at the top of the CSS.
 - **It runs on an existing design only when named:** `/hallmark redesign <path>` or
   `/hallmark audit <path>` (its description keeps it off existing designs otherwise).
+- **One edited line:** `description` in `SKILL.md` ends with a sentence that is ours. It names
+  `impeccable` and `design-pipeline`, which can fire on the same request.
 
 **impeccable** (Apache-2.0) — the design build engine, 23 sub-commands and a
 deterministic anti-pattern detector. Vendored from the repo's own `plugin/` output, so
-the skill, its `scripts/`, `reference/`, and its four agents match an upstream install.
-It expects `npx impeccable` for some paths and a browser for live mode.
+the skill, its `scripts/`, `reference/`, and its four agents match an upstream install but
+for one line. It expects `npx impeccable` for some paths and a browser for live mode.
+
+- **One edited line:** `description` in `SKILL.md` is shorter than upstream's (every session
+  pays for it) and names `hallmark` and `design-pipeline`, which can fire on the same request.
 
 **taste-skill** (MIT) — vendored verbatim; directories are named for each skill's
 **frontmatter `name`** rather than its upstream folder (`taste-skill/` → `design-taste-frontend/`,

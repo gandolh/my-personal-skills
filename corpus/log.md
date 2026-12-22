@@ -998,3 +998,9 @@ What could not be checked without the owner's machine is under "Not done" in the
 and 98 to 101.
 Next, the owner: run the paid triggering eval on the commit of brief 89 and on the branch, then merge; after that the tag
 `house-style-v1.11.1`, the plugin update and `node scripts/install-agents.mjs`.
+
+## [2026-12-22] done | The hallmark and impeccable descriptions name their neighbours, v0.100.1
+
+The owner said yes to both edits that briefs 103 and 104 left in
+[the todo](todos/design-skill-clauses-wait-for-approval.md). `ATTRIBUTION.md` records the two lines. v0.100.0 was merged with
+no recorded run of the paid triggering eval, so that run is still the owner's: on the commit of brief 89 and on `main`.
