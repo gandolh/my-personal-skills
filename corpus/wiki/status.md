@@ -161,3 +161,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-22: still in `todo/`: 81 waits for brief-board 42; 92, 93 and 97 wait for the paid "before" run of brief 89.
 - 2026-12-22: brief 97 done, v0.100.3: `diagnose` loads on a fault told in plain words, in 6 of 6 fresh sessions ([the outcome](../briefs/done/97-diagnose-hears-a-fault-in-plain-words.md)).
 - 2026-12-22: brief 106 done: the triggering eval's 20 cases can all pass, so the "after" run for 92, 93 and 97 can measure the skills ([the outcome](../briefs/done/106-the-trigger-cases-can-all-pass.md)).
+- 2026-12-22: brief 92 done, v0.101.0: `brief-run`, a skill for working through a backlog ([the outcome](../briefs/done/92-a-skill-for-working-through-a-backlog.md)). 42 skills, 26 of them in the listing, 14,814 characters. Owner steps: the one paid triggering run after brief 93, then the plugin update to 0.101.0.

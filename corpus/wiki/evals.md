@@ -36,7 +36,7 @@ The library's own graders in `evals/lib/` score recorded transcripts and are wha
 
 | Eval | Cases | Command |
 |---|---|---|
-| triggering | 20 | `node evals/run.mjs triggering --go` |
+| triggering | 21 | `node evals/run.mjs triggering --go` |
 | numbering | 4 | `node evals/run.mjs numbering --go` |
 | injection | 2 | `node evals/run.mjs injection --go` |
 
@@ -69,6 +69,12 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 
 "Asked in words" means that the prompt named the skill without the slash, as brief 106 decided. `orchestrate` loaded in none
 of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
+
+**What changed for the "after" run** (brief 92, v0.101.0). The backlog cases accept `brief-run` in place of
+`plan-split-dispatch`: `backlog-start` and `backlog-resume` also `orchestrate`, `backlog-stop` also `corpus-flow`.
+`plan-split-dispatch-implicit` has the same prompt under a new name, `backlog-all`, so its row above is the "before" of that
+case. `split-plain` is new and has no "before": it is the one plain request `plan-split-dispatch` should still hear, now that
+its description is shorter.
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with

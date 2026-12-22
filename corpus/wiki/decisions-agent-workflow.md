@@ -79,3 +79,10 @@ full size so that a passing question doesn't start a run folder. `bootstrap-vps-
 in two months, and the owner keeps them startable from plain words all the same. Rejected: both by name only, which saves
 about 500 tokens a session. `security-audit` and `post-mortem` still run by name. See
 [transcript-review-2026-12-22.md](transcript-review-2026-12-22.md).
+
+## A backlog of briefs has its own skill, and one task keeps the old one
+_2026-12-22_ (v0.101.0, brief 92) - `brief-run` holds what a run over many briefs needs, and `plan-split-dispatch` is about
+one task split into chunks. As one skill it was described by its smaller use, and it loaded for none of about 27 runs. The
+ledger of a run is `RUN.md` in the run's folder, outside every repo, since a run usually spans several. Rejected: more
+trigger phrases on `plan-split-dispatch` (its description leads with chunks, and the rules a run needs sat past its
+steps); a ledger in `corpus/log.md` (one repo's log can't hold a run over ten, and the repos are public).

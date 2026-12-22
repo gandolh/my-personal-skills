@@ -79,8 +79,8 @@ than working around it.
 - Missing info (if NEEDS_CONTEXT — name exactly what)
 - **Noticed, not touched**: unrelated dead code, bugs or style you saw nearby and left
   alone, one line each with file and line. The controller files these as corpus todos.
-- **Handoff for dependents** (backlog/wave mode): the exact signatures, paths, and
-  data shapes this chunk/brief produced that downstream work must consume. This is
+- **Handoff for dependents**: the exact signatures, paths, and
+  data shapes this chunk produced that downstream work must consume. This is
   the connective tissue — the controller pastes it into dependent prompts.
 
 Do not commit, push, or open a PR. The controller handles integration.
@@ -136,5 +136,5 @@ You are read-only. Change no file, not even to try a fix.
 - [chunk 3] split from chunk 2 — shared store, cannot run in parallel
 - [chunk 5] re-dispatched on opus — sonnet missed the async boundary twice
 - [finding 11] rejected — by-design, corpus/wiki/decisions.md "no .js suffixes"
-- [wave 2] gate failed on build, not tests — dist/ was stale, not a code bug
+- [group 2] gate failed on build, not tests — dist/ was stale, not a code bug
 ```

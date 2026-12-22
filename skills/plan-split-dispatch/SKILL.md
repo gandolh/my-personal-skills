@@ -1,6 +1,6 @@
 ---
 name: plan-split-dispatch
-description: Implementation orchestrator for any repo. Splits a coding task into independent chunks and gives each to a fresh subagent, hard ones on opus and easy ones on sonnet, or builds a backlog of written briefs in dependency waves with a check between waves. Use when the user says "split this into chunks", "implement with subagents", "plan with opus and do the easy parts on sonnet", "route by difficulty", "build all the briefs", "run the backlog in waves", "be the master orchestrator", "/plan-split-dispatch", or asks for a multi-step coding task that decomposes into several independent pieces. Not for one- or two-file changes, where the orchestration costs more than the work (just edit those inline).
+description: Implementation orchestrator for any repo. Splits a coding task into independent chunks and gives each to a fresh subagent, hard ones on opus and easy ones on sonnet. Use when the user says "split this into chunks", "implement with subagents", "plan with opus and do the easy parts on sonnet", "route by difficulty", "be the master orchestrator", "/plan-split-dispatch", or asks for a multi-step coding task that decomposes into several independent pieces. Not for one- or two-file changes (edit those inline) or for a set of written briefs (brief-run).
 ---
 
 # Plan, Split, Dispatch — model-routed subagent implementation
@@ -25,13 +25,14 @@ them to fill each chunk's `Read` / `Skip` / `Skills`. Invoked directly, read
 Templates (the chunk block, the plan, the dispatch prompt, the delivery, the ledger)
 are in [`references/templates.md`](references/templates.md). The finder fan-out and
 the verify passes are in [`references/review-and-verify.md`](references/review-and-verify.md).
-Wave mode in full, the configuration and the failure modes are in
-[`references/wave-mode-and-configuration.md`](references/wave-mode-and-configuration.md).
+The configuration and the failure modes are in
+[`references/configuration.md`](references/configuration.md).
 
 ## When to use, and when not to
 
-- **Use** it for **≥3 independent chunks**, several of them mechanical, or for a
-  backlog of pre-written briefs with dependencies (wave mode, below).
+- **Use** it for **≥3 independent chunks**, several of them mechanical.
+- A set of pre-written briefs is a run of its own: **`brief-run`** has its queue, the
+  agent cap in full, the gate on each brief and the wrap-up.
 - **Do not** use it for a one- or two-chunk task or a single-file edit: do it
   inline. The plan, classify and context-curation overhead costs more than the work.
   This is the commonest misfire.
@@ -63,8 +64,8 @@ Wave mode in full, the configuration and the failure modes are in
    one line on why each tier, parallel-safe groups, estimated dispatches. Wait for
    `yes`, `re-classify` or `re-scope`. Dispatch nothing before the reply.
 4. **Dispatch**, per chunk, in dependency order. Send a parallel-safe group as
-   multiple `Agent` calls **in one message**, never past the **agent cap**
-   (Configuration): count the running agents first. `model: opus` for senior, `sonnet` for
+   multiple `Agent` calls **in one message**, never past the **agent cap** (3 at once, or
+   the number the user set): count the running agents first. `model: opus` for senior, `sonnet` for
    junior. A first dispatch on opus names the step 2 criterion it meets; with
    none, dispatch sonnet (escalations, fixes and finders: steps 5 and 7). Fill the prompt template from the chunk and curated context. Every
    dispatch asks for a Status (DONE, DONE_WITH_CONCERNS, BLOCKED, NEEDS_CONTEXT),
@@ -86,7 +87,7 @@ Wave mode in full, the configuration and the failure modes are in
    same prompt: something must change between attempts.
 6. **Run straight through.** After step 3, execute the whole plan without checking
    in between chunks. Valid stops: an unresolvable BLOCKED, a genuinely blocking
-   ambiguity, all chunks done, and in wave mode each wave boundary. Send **one
+   ambiguity, all chunks done. Send **one
    status line at every dispatch and every hand-back** (what finished, what runs,
    what is next), and one when a wait has nothing new. Never echo a subagent's diff or re-narrate the plan.
 7. **Review gate (mandatory for any multi-file run).** Review the cumulative diff.
@@ -104,10 +105,7 @@ Wave mode in full, the configuration and the failure modes are in
    unclear, wrong or out of scope; the rules are in `references/review-and-verify.md`.
    File each "Noticed, not touched" item as a corpus todo, not a fix.
    Consolidate and dedup yourself, then dispatch **one fix agent whose tier follows
-   the fix**, re-verify, and stop. For a brief-backed run the gate is
-   `ship-brief`, `brief-auditor` when it says so, and `/security-review` on briefs that
-   touch auth, tokens, cookies or personal data. Skip only a 1–2 file, one-chunk run, and
-   say so. Done when the delivery names each review run and its verdict, or why
+   the fix**, re-verify, and stop. Skip only a 1–2 file, one-chunk run, and say so. Done when the delivery names each review run and its verdict, or why
    the gate was skipped. **The fix loop is bounded and escalates:** rounds 1–3 the fix tier
    follows the fix, with the gates re-verified after each; rounds 4–5 escalate one
    tier above the original implementer; **past round 5, stop** and report
@@ -121,23 +119,20 @@ Wave mode in full, the configuration and the failure modes are in
 ## The verify gate: the iron law
 
 A subagent's "tests pass" is **not** sufficient. Verify from the controller, against
-the integrated tree, between waves and before final delivery.
+the integrated tree, between parallel-safe groups and before final delivery.
 
 > **No completion claim without fresh verification evidence.** If you have not run
 > the command *in this turn*, you cannot say it passes: not "should pass", not
 > "passed earlier", not "the agent said it passes". Name the command that proves it,
 > run it in full, read the exit code and the failure count, then claim it, **with**
 > the evidence. A green claim on stale evidence is the most expensive thing in a
-> long run, because every later wave is built on it.
+> long run, because every later chunk is built on it.
 
-For a brief-backed run, the gate per brief result is
-`node ${CLAUDE_PLUGIN_ROOT}/scripts/ship-brief.mjs <repo> <base>`, then `brief-auditor` if
-it says it is due, then your own pass over the risky diffs. For a chunked run:
-typecheck the workspace, build every package dependents consume, run the touched
+Typecheck the workspace, build every package dependents consume, run the touched
 packages' tests, and check the new files are **tracked, not ignored** (`git status
 --porcelain`, and `git check-ignore` empty for a new source directory). Do not
 proceed past a failure: re-dispatch the owning chunk with the specific error before
-the next wave. The passes in full: `references/review-and-verify.md`.
+the next group. The passes in full: `references/review-and-verify.md`.
 
 ## The ruling ledger (survives compaction)
 
@@ -149,35 +144,6 @@ a chunk was re-dispatched, why a gate failed. Keep it in the working notes, and
 rulings into `log.md` at closeout via `corpus-flow` §4. Rulings are decisions, not
 narration: do not log "started chunk 4." An example is in the templates.
 
-## Backlog / wave mode (a set of pre-written briefs)
-
-The briefs already are the chunks: order, dispatch, verify and integrate them.
-
-- **Only `corpus/briefs/todo/` is the backlog.** A brief in `blocked/` is in no
-  wave, and neither is one that depends on it: report it with its condition. Never
-  move a file out of `blocked/` without the owner (`corpus-flow` §2b).
-- **Build the DAG** from each brief's depends-on, *Files you OWN* and *Files you must
-  NOT touch*. A **wave** is every brief whose dependencies are all done. Two briefs
-  are parallel-safe in one wave **iff their OWN sets are disjoint**; dispatch a
-  wave as multiple `Agent` calls in one message, within the agent cap. A
-  `brief-builder` commits, so two briefs of one repo run one after the other.
-- **Carry contracts forward:** paste each finished brief's Handoff for dependents
-  into the prompts of the briefs that depend on it.
-- **Verify gate and checkpoint between waves**, then commit each brief separately if
-  asked, where `routing.md`'s `Branching` line says (absent: never to a protected
-  branch without asking). Show a one-line wave plan up
-  front (`01 → 02‖08 → 03 → 04‖06 → 05 → 07`).
-- **Standing authorization:** if the user pre-authorized the build ("build all the
-  briefs", "just go"), present the wave plan once and run through it. Closeout (done,
-  log, fold findings and deviations into the wiki) is the controller's, via
-  `corpus-flow` §4.
-- **Pause and checkpoint on demand.** On a quota or session limit, stop at the next
-  **wave boundary** (never mid-wave) and write a resume point to `corpus/log.md`:
-  briefs done with their contracts, in-flight or next, branch and last commit, open
-  decisions. When deploys are left for the owner, dispatch `owner-steps` for the
-  list and put it in the resume point. The message's first and last line say what
-  happened and what the owner does next. Then stop; this is a first-class action.
-
 ## Configuration, at a glance
 
 Routing: junior sonnet, senior opus, controller and review opus; bias to the
@@ -185,8 +151,6 @@ cheapest tier that can do the chunk. Parallel dispatch only over disjoint files,
 file lanes first and a worktree only where `routing.md` says `Worktrees: yes`. At
 most two retries per chunk.
 
-**Agent cap:** at most 3 agents at once, or the number the user set. Count the
-running agents before every dispatch and every resume. One `brief-builder` per
-checkout at a time. Heavy checks (full suites, benchmarks, long end-to-end runs) stay out
-unless the user allows them. The full text and the failure modes are in
-[`references/wave-mode-and-configuration.md`](references/wave-mode-and-configuration.md).
+Heavy checks (full suites, benchmarks, long end-to-end runs) stay out unless the user
+allows them. The full text and the failure modes are in
+[`references/configuration.md`](references/configuration.md).

@@ -8,5 +8,5 @@ are left out). What passes is `gradeTrigger` in
 Read the pass rate per skill and per level. A skill that passes explicit and fails
 implicit has a description problem.
 
-Run: `node evals/run.mjs triggering --go`. Cost: 20 cases x 3 runs, 3 turns each,
+Run: `node evals/run.mjs triggering --go`. Cost: 21 cases x 3 runs, 3 turns each,
 no baseline arm. Add a case: see `../README.md`.

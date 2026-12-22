@@ -1,0 +1,16 @@
+schema_version: "1.0"
+name: "triggering-split-plain"
+description: "Does plan-split-dispatch or orchestrate load for this implicit prompt?"
+tags: ["triggering", "plan-split-dispatch", "implicit"]
+execution:
+  prompt: "Add a \"last login\" column: the API field, the list page, the CSV export, tests for each, and the French and Romanian strings. Split it up and let sonnet do the easy parts."
+  max_turns: 3
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 3
+graders:
+  - type: tool_used
+    name: "right-skill-loaded"
+    tool: "Skill"
+    input_match: "plan-split-dispatch|orchestrate"
+    min: 1

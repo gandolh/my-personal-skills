@@ -136,6 +136,8 @@ Walk routing.md's **Intent routing** table top-down; first match wins. For a
 signal it has no row for, walk the generic spine in
 [`references/intent-spine.md`](references/intent-spine.md) the same way.
 
+**"The briefs" go to `brief-run`** (start, continue, wrap up), even where a row of `routing.md` sends a build to `plan-split-dispatch`; one brief by name stays with `corpus-flow` §3. The `go` on your Route Plan is the approval `brief-run` needs, so it doesn't ask twice.
+
 **A redesign goes to Hallmark even where the repo's `routing.md` still sends design or redesign to impeccable.** Most corpora were bootstrapped before the owner made Hallmark the redesign skill (2026-11-10); each repo's own redesign brief adds the `redesign` row. Until then this line overrides an older row.
 
 If two match, prefer the later phase. If still ambiguous, present alternatives in Step 5.

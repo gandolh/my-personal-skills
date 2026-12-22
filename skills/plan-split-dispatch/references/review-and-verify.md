@@ -48,9 +48,8 @@ and tell it to skip style the linter and formatter already enforce.
    finder changed (the saved `git diff HEAD` is the build's own work, so anything outside
    it is the finder's), add a ruling, then act on the findings.
 
-**For a brief-backed run** (Backlog / wave mode), the review gate is `brief-auditor` when
-`ship-brief` says it is due, plus the built-in `/security-review` on briefs flagged auth,
-tokens, cookies or personal data. The finder fan-out above is for a fresh chunked task.
+This fan-out is for a fresh chunked task. A set of written briefs has its own gate, in
+`brief-run`'s `references/the-gate.md`.
 
 **Scope, proportion and read-only.** Two checks run on every diff:
 - **Scope:** compare the diff with the chunk's declared files. A file outside them
@@ -131,42 +130,12 @@ run (1–2 files, one chunk), and say so explicitly rather than silently droppin
 
 ## Verify gate: the passes
 
-For a brief-backed run, the gate per brief result is three passes, in this order:
-
-- **`ship-brief`** (`node ${CLAUDE_PLUGIN_ROOT}/scripts/ship-brief.mjs <repo> <base>`): runs
-  `verify-brief`, fetches and stops on a branch that is behind, scans every outgoing commit
-  for machine paths and secrets (`--reviewed <n>` lets the n hits you read through), and
-  says whether the auditor is due. It pushes only with `--push`, which you pass when
-  the user asked for a push.
-
-  `verify-brief` is the repo's check gate, the house-style sync check, `format:check`, a
-  clean tree, no tracked `node_modules` or `.env`, the added lines against machine paths and
-  the words in `VERIFY_BRIEF_DENY`, `--untouched <glob>` paths, the test net, and `npm audit`
-  high and above. A test file on the repo's known-flaky list is re-run alone.
-  The **test net** fails on a deleted test file, fewer test cases or assertions, a new skip
-  or a new early `process.exit(0)`. A loss the brief asks for is your ruling, made from
-  the builder's report.
-  The **gate scan** catches the softer moves, as a `note` line that never fails the run (the
-  full list is in `gate-scan.log`). In code files: a new suppression pragma, an empty
-  `catch`, a placeholder or test-environment sniffing. In
-  test files: a looser assertion or a raised timeout. Then a snapshot changed without its
-  test, a brief's Acceptance edited, and a gate that ran zero tests. Read every hit: each is
-  a question for the builder's report, not a verdict.
-- **`brief-auditor`**, when `ship-brief` prints `due` and why: a risky area (sign-in, money,
-  a migration, a delete, a deploy file), a test-net loss or a gate-scan hit. A light slot,
-  read only, on opus: each acceptance line met, unmet or unverifiable with its evidence, plus
-  the review-only rules for the brief's kind. Hand it the brief, the range, the builder's
-  report and the `verify-brief` output. Its first line goes back as `--audited "<line>"`.
-- **Your own pass:** read the risky diffs (auth, tokens, personal data), look at one or
-  two screenshots, and make the rulings. Check the closeout by the files, not the commit
-  message: the brief is in `done/` with its outcome note, and `log.md` has its entry.
-
-For a chunked run, run in order, and do **not** proceed past a failure:
+Run in order, and do **not** proceed past a failure:
 
 1. **Typecheck** the whole workspace (the repo's typecheck cmd, e.g. `npm run typecheck`).
 2. **Build** every package that emits artifacts dependents consume (a downstream
-   wave often resolves a dependency from its built `dist/`, not source).
-3. **Tests** for the packages touched this wave — and confirm prior waves still pass.
+   chunk often resolves a dependency from its built `dist/`, not source).
+3. **Tests** for the packages touched by this group — and confirm earlier groups still pass.
 4. **Tracked, not just on-disk** (the silent-ignore check): `git status --porcelain`
    must list the expected new files, and `git check-ignore <new-source-dir>` must be
    empty for any new source directory. A chunk can build and test green entirely from
@@ -174,5 +143,5 @@ For a chunked run, run in order, and do **not** proceed past a failure:
    `src/store/`); this step catches that before it ships as "done".
 
 On failure: fix in place — re-dispatch the owning chunk with the specific error —
-before the next wave. Never let unverified breakage flow into a dependent wave; that
+before the next group. Never let unverified breakage flow into a dependent chunk; that
 cascade is the whole reason this gate exists.

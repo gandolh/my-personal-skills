@@ -854,7 +854,7 @@ built.
   a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
 - [Task 91](briefs/done/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
   agent: they lived in files outside the library, written again for each run.
-- [Task 92](briefs/todo/92-a-skill-for-working-through-a-backlog.md), A skill for working through a backlog: the main use
+- [Task 92](briefs/done/92-a-skill-for-working-through-a-backlog.md), A skill for working through a backlog: the main use
   of this library, and no skill loads for it.
 - [Task 93](briefs/todo/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
   58 generic agents did it with every tool in hand.
@@ -1044,3 +1044,10 @@ prompts and not on a feature request. See [the brief](briefs/done/97-diagnose-he
 The explicit cases name the skill in words, every check with a `max` has a `min`, and `improve-adversarial` is gone, so the
 triggering eval has 20 cases. A test fails on a case that can't pass. See
 [the brief](briefs/done/106-the-trigger-cases-can-all-pass.md).
+
+## [2026-12-22] done | Brief 92 — `brief-run`, a skill for working through a backlog
+
+Wave mode, the agent cap, the pause and the gate for briefs moved out of `plan-split-dispatch` into a skill that starts on
+"work on the briefs", "continue the briefs" and "wrap it up", v0.101.0. A model of the flow showed that a session that dies in
+the wrap-up left no resume queue, so the queue is written first and corrected last. Not checked yet: a fresh session, and the
+paid "after" run. Three rules nobody followed are questions in [the brief](briefs/done/92-a-skill-for-working-through-a-backlog.md).

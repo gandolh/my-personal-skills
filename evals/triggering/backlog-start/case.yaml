@@ -1,7 +1,7 @@
 schema_version: "1.0"
 name: "triggering-backlog-start"
-description: "Does plan-split-dispatch or orchestrate load for this implicit prompt?"
-tags: ["triggering", "plan-split-dispatch", "implicit"]
+description: "Does brief-run or orchestrate load for this implicit prompt?"
+tags: ["triggering", "brief-run", "implicit"]
 execution:
   prompt: "Work on the todo briefs, max 3 agents."
   max_turns: 3
@@ -12,5 +12,5 @@ graders:
   - type: tool_used
     name: "right-skill-loaded"
     tool: "Skill"
-    input_match: "plan-split-dispatch|orchestrate"
+    input_match: "brief-run|orchestrate"
     min: 1

@@ -24,9 +24,9 @@ All settled. None is open.
   brief-board, when the agent you send works on a ticket and opens no run of its own, run
   `brief-board visit <ticket> <agent>` as you send it and `brief-board leave <ticket> <agent>` at its hand-back, or when
   you stop it. Skip it with no board, with no ticket, or after the board has failed once in the session.
-- **`plan-split-dispatch`** carries it where it sends `brief-auditor`: in `SKILL.md` step 7, and beside the agent in
-  `references/review-and-verify.md`. `owner-steps` reads many tickets and works on none, so it isn't reported, and the
-  wave-mode reference says so in one clause.
+- **`brief-run`** carries it where it sends `brief-auditor`: in `SKILL.md`, "3. Take back", step 2, and beside the agent
+  in `references/the-gate.md`. `owner-steps` reads many tickets and works on none, so it isn't reported, and "4. Wrap up",
+  step 3, says so in one clause. (Until v0.101.0 this text was in `plan-split-dispatch`; brief 92 moved it.)
 - **`design-pipeline`** carries it in the section on the agents: the ticket is the redesign brief's, and two sketchers or
   two judges are two visits.
 - **Nothing for `brief-builder`,** whose run already says it, nor for `general-purpose`, `Explore` or other built-in
@@ -38,8 +38,7 @@ All settled. None is open.
 
 ## Files you OWN
 
-- `skills/plan-split-dispatch/SKILL.md`, `skills/plan-split-dispatch/references/review-and-verify.md`,
-  `skills/plan-split-dispatch/references/wave-mode-and-configuration.md`
+- `skills/brief-run/SKILL.md` (under 150 lines), `skills/brief-run/references/the-gate.md`
 - `skills/design-pipeline/SKILL.md`, `skills/design-pipeline/references/hand-offs.md`
 - The plugin's version, `docs/history.md`, `corpus/wiki/status.md`, `corpus/log.md`
 

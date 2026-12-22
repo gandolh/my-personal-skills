@@ -6,9 +6,9 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 /orchestrate add dark mode to the settings page
 ```
 
-`/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
+`/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, the open briefs to `brief-run`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.100.3, 41 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.101.0, 42 skills.
 
 ## What it does
 
@@ -28,10 +28,12 @@ flowchart LR
   you["Your request"] --> orch["/orchestrate"]
   orch -->|capture| cf["corpus-flow<br/>wiki, todos, briefs"]
   orch -->|build| psd["plan-split-dispatch<br/>Opus plans, Sonnet builds"]
+  orch -->|the open briefs| br["brief-run<br/>queue, builders, gate, resume queue"]
   orch -->|audit| imp["improve<br/>ranked findings → briefs"]
   orch -->|redesign| hm["hallmark<br/>redesign or audit by path"]
   orch -->|question| wiki["corpus/wiki"]
   cf --> psd
+  cf --> br
   imp --> cf
 ```
 
@@ -46,6 +48,7 @@ Every route stops for your approval before it does anything. Briefs are grilled 
 | `/orchestrate` | Work-intake router: bootstraps `corpus/`, classifies the request, presents a Route Plan, hands off after approval |
 | `corpus-flow` | The project wiki (glossary, decisions, domain modeling in §9) plus the todos → briefs → done + log lifecycle, with `blocked/` folders for work that waits on something outside |
 | `plan-split-dispatch` | Plans a task, splits it into chunks, routes them by difficulty, verifies the result through a review gate |
+| `brief-run` | Works through a backlog of briefs: shows the queue and the agent cap, sends one builder per repo, verifies each result, and ends with a resume queue ([the flow](docs/user-flows.md)) |
 | `grill-me` | Stress-tests a plan one explained question at a time, in dependency order; finds facts and makes technical calls itself, records settled terms and decisions |
 | `improve` | Read-only survey of a codebase: vetted, ranked findings, with the ones you pick written up as briefs |
 

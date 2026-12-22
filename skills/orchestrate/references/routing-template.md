@@ -22,6 +22,7 @@ says nothing, ask the user once.
 |--------|--------|----------|
 | New idea/task to capture | capture | corpus-flow: add todo |
 | Park work until something outside happens / unblock / what's blocked | capture | corpus-flow §2b: block and unblock |
+| "work on the briefs", "continue the briefs", "wrap it up" | backlog | brief-run |
 | Ready to build, ≥3 chunks | build | brief → plan-split-dispatch |
 | Ready to build, 1–2 files | build (small) | brief → implement inline |
 | Research a topic / compare options / sourced report | research | inline web search (gated — see below); for a filed answer the owner types `/research` |

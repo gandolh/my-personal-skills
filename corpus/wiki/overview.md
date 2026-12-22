@@ -1,6 +1,6 @@
 ---
 summary: What the my-personal-skills library holds (one front door, a corpus workflow, design and docs layers, vendored skills), how it ships, and what it leaves out.
-updated: 2026-11-06
+updated: 2026-12-22
 ---
 
 # Overview
@@ -11,7 +11,8 @@ front door, `/orchestrate`.
 
 - **The core loop:** `orchestrate` routes a request. `corpus-flow` keeps each
   project's wiki and its todos, briefs and log. `plan-split-dispatch` builds
-  briefs with models routed by difficulty. `grill-me` settles a design first,
+  one task with models routed by difficulty, and `brief-run` works through a
+  backlog of briefs. `grill-me` settles a design first,
   and `improve` audits a codebase and writes the picked findings as briefs.
 - **Documentation and prose:** `readme-docs`, `corpus-docs-site`,
   `diagram-design`, `writing-guidelines`, `unslop`.
