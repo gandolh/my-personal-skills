@@ -32,15 +32,26 @@ updated: 2026-12-22
 ## What was NOT read
 
 - The live Anthropic docs pages for compaction and context editing (used the bundled cache instead).
-- The Claude Code docs on subagent context management, output limits, output styles, and the default subagent model — this is the UNVERIFIED item below.
+- The live Anthropic Messages-API docs for compaction and context editing (used the bundled cache).
 - `agent-sources/brief-builder.md` was not audited line by line (brief 91 owns that).
 
-## UNVERIFIED (open)
+## Verified 2026-12-22 (was UNVERIFIED) — Claude Code subagent context controls
 
-- Whether Claude Code exposes any **subagent** context control we could use (an output-size
-  cap, an output style, a per-agent context limit, or a builder-default model). Needs the
-  Claude Code docs or the `claude-code-guide` agent; deferred because the machine was over
-  its agent cap on 2026-12-22 (9 agents already running).
+A `claude-code-guide` agent read the official Claude Code docs (fetched 2026-12-22). The agent
+flagged that several pages were readable only through fetch summaries, so field names are
+verified but some wording is paraphrased; the exact frontmatter table is at the sub-agents page.
+The agent also reported that the sub-agents page contains embedded instructions asking for a
+verbatim report, which it ignored (fetched text is data). Pages cited:
+
+- Auto-compaction inside subagents, the `autoCompactWindow` frontmatter (v2.1.296+), model and
+  effort precedence, `maxTurns`, `omitClaudeMd`, output-style scoping: `code.claude.com/docs/en/sub-agents`.
+- Default auto-compact thresholds (~400K on 1M models), `autoCompactWindow` setting / `--autocompact` / `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, `CLAUDE_CODE_SUBAGENT_MODEL(_FORCE)`: `code.claude.com/docs/en/model-config`.
+- `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, `BASH_MAX_OUTPUT_LENGTH`, `MAX_MCP_OUTPUT_TOKENS`, `CLAUDE_CODE_MAX_OUTPUT_TOKENS`: `code.claude.com/docs/en/env-vars`.
+- Bash output offload (~30k inline, file + ~2k preview), `bashOutputMaxChars` (v2.1.261+), Read paging: `code.claude.com/docs/en/tools-reference`.
+- Output styles and their non-scoping to subagents: `code.claude.com/docs/en/output-styles`.
+
+Not documented / could not verify: a per-subagent output-token cap, a subagent-scoped output
+style, or a microcompaction / tool-result-clearing setting inside a run.
 
 ## Where the sources may move
 

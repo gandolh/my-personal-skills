@@ -7,8 +7,9 @@ updated: 2026-12-22
 
 We learned that a long builder's cost is the conversation re-read from cache on every
 turn, growing as tool output piles up — not the standing prompt. You should finish the
-behavioural work already filed (99 then 91, with 48 done), because the API-level context
-features are the harness's to run, not a subagent's to set.
+behavioural work already filed (99 then 91, with 48 done); the harness also exposes a few
+per-subagent config knobs (a lower `autoCompactWindow`, a cheaper subagent model, a smaller
+`bashOutputMaxChars`) worth a trial on top.
 
 ## The cost mechanism (explain)
 
@@ -34,7 +35,8 @@ therefore tool-call count and per-output size, not the starting text.
 | Prune standing agent text (CLAUDE.md etc.) | text-ablation (done, v0.97.1) | **covered — no quality cost, tiny $** |
 | Controller splits a clearly-long brief before dispatch | plan-split-dispatch rule 3b | **covered** |
 | Route more builder work to Sonnet | plan-split-dispatch difficulty routing | **covered — see below** |
-| API compaction (beta) / context editing (tool-result clearing) | nothing | **no — not ours to set (see below)** |
+| Claude Code per-subagent config: `autoCompactWindow`, `model`, `maxTurns`, `bashOutputMaxChars` | nothing set for the builder | **adapt — trial, see below** |
+| Messages-API compaction/context-editing betas | nothing | **no — not reachable in the harness** |
 
 ## The judged ideas
 
@@ -48,15 +50,36 @@ a one-line output-hygiene rule (prefer a ranged read or `grep`/`head` over a who
 dump; batch independent shell checks into one call; keep a check's pass/fail line, not its
 whole log). It attacks the per-output half of the curve and costs a line.
 
-### API context features — exist, but not reachable from a subagent (no)
-The Messages API can shrink a long context two ways: server-side **compaction** (beta
-`compact-2026-01-12`, summarises earlier context near a ~150K-token trigger) and **context
-editing / tool-result clearing** (drops old tool results). Both are request-level features
-the *client loop* sets. Our builders are Claude Code subagents: we do not own their request
-loop, so we cannot set a beta header or a clear policy for them. Claude Code already manages
-their context itself and auto-compacts long runs (14 of 38 long runs were compacted mid-run
-— brief 99), which is why the levers we can pull are behavioural. Verdict: not adoptable as
-an API change; it is the harness's job.
+### Harness config levers (Claude Code) — verified 2026-12-22
+A `claude-code-guide` agent read the Claude Code docs (fetched 2026-12-22; some pages read
+through fetch summaries, so field names are verified but some wording is paraphrased — see the
+sources page). What we *can* set for the builder subagent:
+- **`autoCompactWindow`** (subagent frontmatter, v2.1.296+; or globally via the setting,
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`, which the docs say
+  applies to subagents). A 1M-model subagent compacts near ~400K by default (~367K observed —
+  our builders' peak). A lower window caps peak context but trades detail and a summarisation
+  cost each time; it pairs with brief 99, which tries to *stop before* a compaction. **Adapt:
+  a trial, a backstop under 99, not a replacement for it.**
+- **`model` per subagent** (`model: sonnet`/`haiku`, or `CLAUDE_CODE_SUBAGENT_MODEL`): the
+  config form of the Sonnet routing below. **Covered** by plan-split-dispatch.
+- **`maxTurns`**: caps turns but returns partial output abruptly — brief 99's graceful stop is
+  better. **No.**
+- **`bashOutputMaxChars` / `BASH_MAX_OUTPUT_LENGTH`** (session/machine settings): Bash already
+  offloads output over ~30k chars to a file with a ~2k preview; a lower ceiling offloads sooner,
+  so less piles up inline. **Adapt:** a machine-settings trial; partial, since a builder may
+  Read the file back.
+- **`omitClaudeMd`**: would drop the root CLAUDE.md from the builder's context, but the
+  text-ablation showed it is load-bearing (it asks for `npm run check` and the commit). **No.**
+- **Output styles are not subagent-scopeable** (docs: other subagents run their own system
+  prompt), so terseness must live in the agent's body — which confirms the brief-91 output-
+  hygiene line is the right home. **Covered by 91.**
+
+### Messages-API betas — not reachable in the harness (no)
+The Messages API can also shrink context with server-side compaction and context-editing
+(tool-result clearing) betas, but those are request-level flags the *client loop* sets; our
+builders run inside Claude Code, which owns that loop, so we cannot set them. The harness's own
+`autoCompactWindow` above is the reachable equivalent. Claude Code already auto-compacts long
+builds (14 of 38 long runs compacted mid-run — brief 99).
 
 ### Model routing — a real lever, already governed, with a quality tradeoff
 Sonnet costs half of Opus ($2/$10 vs $4/$20) and in the month's data Sonnet builders made
@@ -67,11 +90,9 @@ pushing the Opus/Sonnet line is a quality-vs-cost taste call for the owner, not 
 mechanism. Covered.
 
 ## Weighed and left
-- **A context-editing config for builders:** no subagent hook to set it; dropped.
 - **Spawning a sub-agent to offload a search and return only the conclusion:** the
   brief-builder cannot start sub-agents by design; dropped.
-- **UNVERIFIED (needs a harness-docs read):** whether Claude Code exposes any *subagent*
-  context setting we could use — an output-size cap, an output style, a per-agent context
-  limit, or a default builder model. This is the one open, possibly-actionable external
-  item; it needs the Claude Code docs, not memory. Deferred by the machine's agent cap on
-  the research day.
+- **A per-subagent output-token cap or a subagent-scoped output style:** not offered by Claude
+  Code (verified 2026-12-22). `CLAUDE_CODE_MAX_OUTPUT_TOKENS` is per-request and session-wide,
+  not per-subagent.
+- The earlier UNVERIFIED item is now answered — see Harness config levers above.
