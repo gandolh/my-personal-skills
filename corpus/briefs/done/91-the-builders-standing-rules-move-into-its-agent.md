@@ -65,14 +65,45 @@ All settled. None is open.
 
 - After the plugin update, `node scripts/install-agents.mjs` for the user-level copy.
 
-## Where it stands (2026-12-22)
+## Outcome (2026-12-22)
 
-The agent's half is done, from the list under Decisions: every rule on it is in `agent-sources/brief-builder.md`, and the
-file stays under 11,300 bytes. It now reads `~/.claude/brief-run.md` when it is there, and says what each of the three places
-holds, so an old prompt file no longer beats it by default.
+Built in two halves. The rules under Decisions went into the agent in v0.100.0, on a machine that had neither outside file.
+The rest was done here with both files at hand, in v0.100.2: the marks below, three more rules in the agent, and the local
+file. The agent is 11,298 bytes.
 
-What is left needs the owner's machine:
+- **The live run.** A fresh session gave the installed agent one small brief in a scratch repo, with the local file in place
+  and a prompt of six lines. It closed the brief in 8 calls: one commit with the code, the tests, the log entry and the move
+  to `done/`, the gate at exit 0, and the tests seen failing on `<=` as the brief asked. It asked nothing and no hook
+  stopped it. The board was made unreachable on purpose, and the move went to `board-move.txt`.
+- **Where the agent and the local file differ:** the agent says one commit per step, and the local file says one per brief,
+  which is the owner's wish of 2026-12-22. The builder followed the local file and said so. The general rule waits for the
+  owner's word.
 
-- the line-by-line marks (step 1), because the common file and the run's addendum are not in this repo;
-- `~/.claude/brief-run.md` itself;
-- a builder run with the local file in place, for the second acceptance line.
+**The marks.** The common file and the newest addendum, line by line, grouped by topic:
+
+| Topic | Mark |
+|---|---|
+| one brief in one repo, on main, no branches; what to read first; pull first, a dirty tree stops the run | in the agent |
+| stop with the exact question when the brief leaves a call open; a skill wins over the brief on a convention | in the agent |
+| the board: show, start, the end move and its four lines, never sync; what to do when it is down | in the agent |
+| the gate once, in the foreground, into a file, with its real exit code; no claim without a run | in the agent |
+| no `.env`, no paths or names in repo text, no CI, no push, no interactive git, no stray files | in the agent |
+| look at screenshots; servers stop on every way out; `progress.md` after each step; batches; the report's parts | in the agent |
+| the image build is the controller's; repoint links to `briefs/done/` | in the agent |
+| the corpus lint passes before the closeout commit | moved now |
+| a check that lands in the background is waited for, never handed back running | moved now |
+| a step only the owner can take: commit, name the step, report BLOCKED | moved now |
+| getting the pinned Node, the heavy-command wrapper, the load, where scratch folders go | local |
+| repos without a remote, the deploy command and phase per project, which projects don't deploy | local |
+| containers and settings files to leave alone, the test setups of three repos | local |
+| one commit per brief, for now | local |
+| traps of Node 26, Vite and lockfiles on this machine's repos | local |
+| tools that are off for this work | local |
+| the machine-wide lock | dropped: it is gone since 2026-12-11 |
+| nvm commands | dropped: mise replaced it |
+| the two pages of answers from 2026-11-10 as required reading | dropped: the skills carry them |
+| no README picture retakes; Figma, image tools and a server diagnosis "only where the brief says so" | dropped: the brief says so or it doesn't happen |
+| the same test count, before and after | dropped: an Acceptance line of its own where it matters |
+| examples that name one brief of an old run | dropped: over |
+
+To make room, a few phrases that repeated another line left the agent.

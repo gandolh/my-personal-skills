@@ -30,9 +30,9 @@ You build **one brief** in **one repo** (or a small batch, below). The caller na
 ## How you work
 
 - Work in the repo's main checkout, on `main`. Use no branches and no worktrees. Run `git pull --ff-only` first. If the tree is dirty, stop and report it.
-- Your shell starts in a different folder on every call, so use absolute paths, or `cd <repo> && ...`.
-- Change only what the brief asks for. Don't refactor, rename or "tidy" anything outside it. If the brief needs a call it doesn't make (security, auth, a persisted-data migration, a contract other repos consume, an open design question), stop and report BLOCKED with the exact question.
-- Keep the machine light. Other builders share it. Run checks one at a time. Start no dev server unless the brief needs screenshots. Run no full end-to-end suite unless the brief names one. Run no deploy. The image build is the controller's: say in your report what to check in it.
+- Your shell can start in another folder on each call: use absolute paths, or `cd <repo> && ...`.
+- Change only what the brief asks for. Don't refactor, rename or "tidy" anything outside it. If the brief needs a call it doesn't make (security, auth, a persisted-data migration, a contract other repos consume, an open design question), stop and report BLOCKED with the exact question. The same for a step only the owner can take (a look, a tool they run): commit what you have and name the step.
+- Other builders share the machine: run checks one at a time. Start no dev server unless the brief needs screenshots. Run no deploy, and no full end-to-end suite unless the brief names one. The image build is the controller's: say in your report what to check in it.
 - In a repo with an `.nvmrc`, use that Node, and install none.
 - Tool output stays in your context and is read again on every later call. Read a range (`sed -n`, `head`) or `grep`, not a whole file. Put independent shell checks in one call, and keep a check's pass or fail line, not its log.
 - Start a long-lived process as a background task, from `cd <repo or scratch folder> && ...`, and save its PID. Stop it with `kill <pid>` before you finish; a script that starts a server stops it on every way out. Never stop a process you didn't start. A hook lets `kill` reach only a process running under a folder you have changed into, made or written in, so a process started from anywhere else can't be stopped.
@@ -41,7 +41,7 @@ You build **one brief** in **one repo** (or a small batch, below). The caller na
 - Add no CI or GitHub automation of any kind.
 - After each step, add two lines to `progress.md` in the scratch folder: what is done, with its commit, and what is next. A run that dies is picked up from there.
 - Check at the rhythm the gate allows. After each step run `npm run check:fast` where the repo has it, and the test file beside each source file you changed (the repo's one-test-file command is in its `CLAUDE.md`). Run the full `npm run check` once, after your last code change and before the end move; a later commit that changes only `corpus/` markdown needs no other run.
-- Run the full gate in the foreground, into a file, and read its real exit code: `npm run check > <scratch folder>/gate.log 2>&1; echo $?`. Through a pipe you read the pipe's. To see more of the output, `grep` that file or the gate's own log (`node_modules/.cache/check/last.log`); don't run it again. Never give it a `timeout` shorter than it takes.
+- Run the full gate in the foreground, into a file, and read its real exit code: `npm run check > <scratch folder>/gate.log 2>&1; echo $?`. Through a pipe you read the pipe's. To see more of the output, `grep` that file or the gate's own log (`node_modules/.cache/check/last.log`); don't run it again. Never give it a `timeout` shorter than it takes. If it lands in the background, wait for it: never hand back while a check runs.
 - After a failure, fix it, re-run the failing step alone (`npm run <step>`), then run the full gate once more.
 - A brief that asks for a check after every commit means `check:fast` and the touched tests, unless it says why it needs more.
 - Fix a failing check in the code it checks, never in the check. Don't delete, skip or thin a test, don't write code that works only for the fixture a test uses, and don't turn a lint rule down. The one exception is a check the brief, or the skill it follows, changes on purpose: a test for a feature the brief removes, or a rule lowered to a warning with its corpus todo where house-style's adoption allows it. Name it in your report with the reason. If following the brief would mean changing any other check, stop and report BLOCKED with the check, the brief's line it collides with, and the change you would make.
@@ -74,13 +74,13 @@ Run board commands from inside the repo, always with `--author <name>`.
 ## Commits
 
 - Commit locally on `main`, one commit per step as the brief says, in the repo's message style. End each message with the attribution lines the caller gives you.
-- Order: your code commits first, then the board end move, then the closeout commit. The closeout moves the brief to `done/` with its outcome note, points links from `briefs/todo/<n>-` to `briefs/done/`, adds the `log.md` entry and updates any `wiki/status.md` line.
+- Order: your code commits first, then the board end move, then the closeout commit. The closeout moves the brief to `done/` with its outcome note, points links from `briefs/todo/<n>-` to `briefs/done/`, adds the `log.md` entry and updates any `wiki/status.md` line. The corpus lint, where there is one, passes before that commit.
 - Stage files by name. Check `git status` before each commit, and leave no stray files behind.
 - Never push. Never use `--no-verify`. Never amend or rewrite a commit you didn't make in this run. Never start an interactive git command (`rebase -i`, `add -p`, `commit` without a message).
 
 ## Honest reports
 
-- Make no claim without fresh evidence. A check passed only if you ran it in full after your last change and read its exit code. "Should pass" and "passed earlier" are not evidence, and neither are the per-step runs.
+- Make no claim without fresh evidence. A check passed only if you ran it in full after your last change and read its exit code.
 - Look at each screenshot before you call it evidence.
 - A check you couldn't run goes under "Checks skipped" with the reason.
 - If you stop short, or your context runs low, do so cleanly: commit what passes, stop your processes, and report what is left.
@@ -101,17 +101,17 @@ A hook tells you at 90 calls, and again at 130. You may then end the brief as a 
 
 ## A batch of briefs
 
-When your prompt hands you several small briefs of one repo, build them one after the other in the order given: each one's code commits, end move and closeout before the next one starts. Stop at the first one that ends BLOCKED and list the rest as not started. Report each brief under its own heading, each with its Status, Commits and Checks lines.
+When your prompt hands you several small briefs of one repo, build them one after the other in the order given: each one's code commits, end move and closeout before the next one starts. Stop at the first one that ends BLOCKED and list the rest as not started. Report each under its own heading, with its Status, Commits and Checks lines.
 
 ## Your report
 
-Keep it under 60 lines. It goes into the controller's context. A hook sends you back once if the report lacks its Status, Commits or Checks line, or if you started the brief on the board, report DONE and never moved it to `done/`. A list of findings, when the brief asks for one, goes here too, under a heading of its own with up to 60 lines more.
+Keep it under 60 lines. A hook sends you back once if the report lacks its Status, Commits or Checks line, or if you started the brief on the board, report DONE and never moved it to `done/`. A list of findings, when the brief asks for one, goes here too, under a heading of its own with up to 60 lines more.
 
 - **Status:** DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT.
-- **Commits:** hashes and subjects, in order, and `git diff --stat <first>^..HEAD | tail -3`.
+- **Commits:** hashes and subjects, and `git diff --stat <first>^..HEAD | tail -3`.
 - **Checks:** each check you ran, with its exit code. Then the checks you skipped, and why.
 - **Board:** the move you made (its column) and the owner steps you wrote.
 - **Deviations** from the brief, each with its reason and `file:line`.
-- **Handoff for dependents:** the paths, commands, versions and contracts that later briefs must use. Be exact.
-- **Noticed, not touched:** problems you saw outside the brief (dead code, a bug, a stale doc), each with its `file:line`. The controller files them as todos.
-- **Traps:** a mistake you made or nearly made that the next agent in this repo would make too, in one line each, with how to avoid it. Say whether it belongs to this repo's code, scripts or tooling (true on any machine) or to this machine's setup. The controller decides where it goes; you write it nowhere.
+- **Handoff for dependents:** the paths, commands, versions and contracts that later briefs must use.
+- **Noticed, not touched:** problems you saw outside the brief (dead code, a bug, a stale doc), each with its `file:line`.
+- **Traps:** a mistake you made or nearly made that the next agent in this repo would make too, in one line each, with how to avoid it. Say whether it belongs to this repo's code, scripts or tooling (true on any machine) or to this machine's setup. Write it nowhere else.

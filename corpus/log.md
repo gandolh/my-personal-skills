@@ -852,7 +852,7 @@ built.
   type: the 14 prompts are tidier than what people write, so they can't show why a skill stays silent.
 - [Task 90](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
   a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
-- [Task 91](briefs/todo/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
+- [Task 91](briefs/done/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
   agent: they lived in files outside the library, written again for each run.
 - [Task 92](briefs/todo/92-a-skill-for-working-through-a-backlog.md), A skill for working through a backlog: the main use
   of this library, and no skill loads for it.
@@ -1010,3 +1010,9 @@ no recorded run of the paid triggering eval, so that run is still the owner's: o
 Measured over 201 builder runs: a ceiling of 10,000 or 15,000 characters comes out near zero, because 79% of the large
 outputs are files the builder asked to read and mostly reads again when they are cut. Nothing is set. See
 [the brief](briefs/done/105-trial-a-smaller-bash-output-ceiling-for-builders.md).
+
+## [2026-12-22] done | Brief 91 — The builder's standing rules move into its agent
+
+Both outside files are sorted line by line: into the agent, into `~/.claude/brief-run.md`, or dropped. A fresh builder with
+only those two and a six-line prompt closed a small brief in 8 calls, v0.100.2. See
+[the brief](briefs/done/91-the-builders-standing-rules-move-into-its-agent.md).

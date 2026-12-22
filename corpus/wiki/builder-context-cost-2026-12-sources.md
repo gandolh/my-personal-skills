@@ -23,7 +23,7 @@ updated: 2026-12-22
 
 - Cost mechanism, run-length economics: `corpus/briefs/done/42-...` (the hand-back trial).
 - Clean-stop / call-count note: `corpus/briefs/todo/99-...`; `corpus/wiki/transcript-review-2026-12-22.md`.
-- Standing rules into the agent + resume: `corpus/briefs/todo/91-...`; `agent-sources/brief-builder.md` (present, not line-audited here).
+- Standing rules into the agent + resume: `corpus/briefs/done/91-...`; `agent-sources/brief-builder.md` (present, not line-audited here).
 - Check-tail loop: `corpus/briefs/done/48-...`; `corpus/todos/the-builder-rhythm-for-the-check-tail.md`; `corpus/wiki/check-speed-2026-11-23.md`.
 - Standing-text pruning (ruled covered): `corpus/wiki/text-ablation-2026-12-22.md`; `corpus/wiki/decisions-agent-workflow.md` ("this repo's own instructions are one file").
 - Model routing: `corpus/briefs/done/42-...`; plan-split-dispatch difficulty split.
