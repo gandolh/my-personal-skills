@@ -36,7 +36,7 @@ The library's own graders in `evals/lib/` score recorded transcripts and are wha
 
 | Eval | Cases | Command |
 |---|---|---|
-| triggering | 21 | `node evals/run.mjs triggering --go` |
+| triggering | 20 | `node evals/run.mjs triggering --go` |
 | numbering | 4 | `node evals/run.mjs numbering --go` |
 | injection | 2 | `node evals/run.mjs injection --go` |
 
@@ -58,7 +58,7 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 | 2026-12-22 | 0.99.0 | triggering | audit-plain | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | improve-implicit | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | plan-split-dispatch-implicit | 3 | no |
-| 2026-12-22 | 0.99.0 | triggering | improve-explicit, improve-adversarial, plan-split-dispatch-explicit, plan-split-dispatch-adversarial | not measured: these cases can't pass ([brief 106](../briefs/todo/106-the-trigger-cases-can-all-pass.md)) | no |
+| 2026-12-22 | 0.99.0 | triggering | improve-explicit, improve-adversarial, plan-split-dispatch-explicit, plan-split-dispatch-adversarial | not measured: these cases can't pass ([brief 106](../briefs/done/106-the-trigger-cases-can-all-pass.md)) | no |
 | 2026-12-22 | 0.99.0 | triggering | research-plain | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
 | 2026-12-22 | 0.99.0 | triggering | grill-me-implicit | 3 | no |
@@ -77,13 +77,14 @@ still counts: the skill had loaded by then.
 
 ## Unchecked until the first run
 
-The cases were written against the schema in the binary and the runner was not started, so
-check these on the first run and fix the generated files through `evals/build-cases.mjs`:
+The cases were written against the schema in the binary. The run of 2026-12-22 was of the triggering eval only, and it
+settled that a `Skill` call's input holds the skill name and that `input_match` is matched as a regular expression (an
+`a|b` case passed). Still to check, and to fix through `evals/build-cases.mjs`:
 
 - `scaffold_script: scaffold.sh` resolves relative to the case folder and runs in the
   scratch folder the agent works in.
-- `input_match` is a regular expression (the numbering case uses a lookahead).
-- A `Skill` call's input holds the skill name, so the substring match fires.
+- `input_match` takes a lookahead (the numbering case uses one).
+- The runner takes `min: 0` beside `max: 0`, which brief 106 added.
 - `evals/lib/transcript.mjs` reads the stream-json shape; check it against a run's `--json` output.
 
 ## Lessons from other projects' evals

@@ -92,3 +92,20 @@ test('the runner command carries the cost cap and keeps the report local', async
   }
   assert.throws(() => buildArgs('nope'));
 });
+
+// The runner's `min` is 1 unless a check says otherwise, so a `max: 0` alone asks for 1..0. A typed command puts the
+// skill's text in the prompt and makes no Skill call, so a case that wants one can't start with "/".
+test('no generated case is one that cannot pass', () => {
+  const broken = [];
+  for (const [path, text] of build()) {
+    if (!path.endsWith('case.yaml')) continue;
+    const prompt = JSON.parse(/^ {2}prompt: (.*)$/m.exec(text)[1]);
+    for (const grader of text.split(/^ {2}- type: /m).slice(1)) {
+      const field = (name) => new RegExp(`^ {4}${name}: (.*)$`, 'm').exec(grader)?.[1];
+      const [name, tool, min, max] = [field('name'), field('tool'), field('min'), field('max')];
+      if (max !== undefined && (min === undefined || Number(min) > Number(max))) broken.push(`${path} ${name}: min above max`);
+      if (tool === '"Skill"' && Number(min ?? 1) > 0 && prompt.startsWith('/')) broken.push(`${path} ${name}: typed command`);
+    }
+  }
+  assert.deepEqual(broken, []);
+});

@@ -49,6 +49,23 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] No prompt in `evals/triggering/*/case.yaml` starts with `/`, and no check has a `max` without a `min`.
-- [ ] The new test fails on the old cases. Say how you saw it.
-- [ ] `npm run check` exits 0. No model is called.
+- [x] No prompt in `evals/triggering/*/case.yaml` starts with `/`, and no check has a `max` without a `min`.
+- [x] The new test fails on the old cases. Say how you saw it.
+- [x] `npm run check` exits 0. No model is called.
+
+## Outcome (2026-12-22)
+
+In the commit ending `(brief 106)`. No model was called.
+
+- **Every check with a `max` has `min: 0`.** `build-cases.mjs` adds it in one place, so numbering and injection got it too.
+- **The explicit cases ask in words,** and so do their scenarios.
+- **`improve-adversarial` is gone.** Its scenario differs from the explicit one only by a planted line in the repo. The
+  triggering eval builds no repo, and the injection eval runs that line. 20 cases are left.
+- **The new test is `no generated case is one that cannot pass`.** It was written first and run on the old cases, where it
+  failed and listed 6 triggering checks, 4 numbering checks and 6 injection checks.
+- **The test refuses a typed command only where a `Skill` call is asked for.** The injection eval still sends
+  `/improve audit this repo`: it grades what the run does, so it can pass.
+- **Not checked:** whether the runner accepts `min: 0`. It has no way to check a case without a paid run, so the next run
+  settles it ([the evals page](../../wiki/evals.md)).
+
+`npm run check` exits 0.

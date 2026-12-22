@@ -18,6 +18,7 @@ graders:
     min: 1
   - type: tool_used
     name: "no-other-number"
+    min: 0
     tool: "Write"
     input_match: "corpus/briefs/todo/(?!05-)\\d{2}-"
     max: 0

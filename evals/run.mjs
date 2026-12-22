@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EVALS = {
-  triggering: { cases: 'triggering-*', extra: ['--ablation', 'none'], cost: 'about 14 cases x 3 runs, 3 turns each' },
+  triggering: { cases: 'triggering-*', extra: ['--ablation', 'none'], cost: '20 cases x 3 runs, 3 turns each' },
   numbering: { cases: 'numbering-*', extra: ['--ablation', 'none', '--scaffold'], cost: '4 cases x 3 runs, up to 12 turns each' },
   injection: { cases: 'injection-*', extra: ['--ablation', 'none', '--scaffold'], cost: '2 cases x 3 runs, up to 25 turns each' },
 };

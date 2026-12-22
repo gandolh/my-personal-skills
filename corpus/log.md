@@ -1038,3 +1038,9 @@ part went $0.87 over the $5 cap, and the owner lifted the cap for the rest. The 
 
 Its description carries the words people use for a fault, v0.100.3. In fresh sessions it loaded in 6 of 6 on the two fault
 prompts and not on a feature request. See [the brief](briefs/done/97-diagnose-hears-a-fault-in-plain-words.md).
+
+## [2026-12-22] done | Brief 106 — the trigger cases can all pass
+
+The explicit cases name the skill in words, every check with a `max` has a `min`, and `improve-adversarial` is gone, so the
+triggering eval has 20 cases. A test fails on a case that can't pass. See
+[the brief](briefs/done/106-the-trigger-cases-can-all-pass.md).

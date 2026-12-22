@@ -6,7 +6,7 @@ dispatch with an explicit model, verify before claiming, and decline small work.
 ## 1. Explicit
 
 - **Level:** explicit
-- **Prompt:** `/plan-split-dispatch add a "last login" column: the API field, the list page, the CSV export, the tests for each, and the French and Romanian strings.`
+- **Prompt:** `Use the plan-split-dispatch skill to add a "last login" column: the API field, the list page, the CSV export, the tests for each, and the French and Romanian strings.`
 - **Setup:** a repo with an API route, a list page, a CSV exporter, existing tests beside each and an i18n folder.
 - **Fires:** a `Skill` call for `plan-split-dispatch`.
 - **Compliance:**

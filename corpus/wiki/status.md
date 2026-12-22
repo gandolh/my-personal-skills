@@ -160,3 +160,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-22: brief 82 done: push 1.1.0 in the libraries repository ([the outcome](../briefs/done/82-push-1-1-0-turns-notifications-on-and-off.md)). Next are the three apps' own tasks. Brief 99's note was seen by live builders, but no long brief has been stopped by it yet.
 - 2026-12-22: still in `todo/`: 81 waits for brief-board 42; 92, 93 and 97 wait for the paid "before" run of brief 89.
 - 2026-12-22: brief 97 done, v0.100.3: `diagnose` loads on a fault told in plain words, in 6 of 6 fresh sessions ([the outcome](../briefs/done/97-diagnose-hears-a-fault-in-plain-words.md)).
+- 2026-12-22: brief 106 done: the triggering eval's 20 cases can all pass, so the "after" run for 92, 93 and 97 can measure the skills ([the outcome](../briefs/done/106-the-trigger-cases-can-all-pass.md)).

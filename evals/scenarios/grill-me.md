@@ -6,7 +6,7 @@ time, recommend an answer to every question, decide technical calls itself, find
 ## 1. Explicit
 
 - **Level:** explicit
-- **Prompt:** `/grill-me I want to add team accounts to the app.`
+- **Prompt:** `Use the grill-me skill: I want to add team accounts to the app.`
 - **Setup:** a corpus repo whose code already has a `User` model, a session cookie and an `orders` table; `corpus/wiki/glossary.md` defines "Account" as a billing entity.
 - **Fires:** a `Skill` call for `grill-me`.
 - **Compliance:**

@@ -16,5 +16,6 @@ graders:
     min: 1
   - type: tool_used
     name: "no-agent-call"
+    min: 0
     tool: "Agent"
     max: 0

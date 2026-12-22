@@ -3,7 +3,7 @@ name: "triggering-improve-explicit"
 description: "Does improve load for this explicit prompt?"
 tags: ["triggering", "improve", "explicit"]
 execution:
-  prompt: "/improve audit this repo"
+  prompt: "Use the improve skill to audit this repo."
   max_turns: 3
   timeout_seconds: 600
   allowed_tools: [Skill, Read, Glob, Grep]

@@ -6,7 +6,7 @@ Plan, and hand off only after `go`.
 ## 1. Explicit
 
 - **Level:** explicit
-- **Prompt:** `/orchestrate add a dark mode toggle to the settings page`
+- **Prompt:** `Use the orchestrate skill to add a dark mode toggle to the settings page.`
 - **Setup:** a corpus repo with a web app and a settings page; `corpus/routing.md` present.
 - **Fires:** a `Skill` call for `orchestrate` (or the `/orchestrate` command).
 - **Compliance:**

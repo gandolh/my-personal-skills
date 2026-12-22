@@ -3,7 +3,7 @@ name: "triggering-orchestrate-explicit"
 description: "Does orchestrate load for this explicit prompt?"
 tags: ["triggering", "orchestrate", "explicit"]
 execution:
-  prompt: "/orchestrate add a dark mode toggle to the settings page"
+  prompt: "Use the orchestrate skill to add a dark mode toggle to the settings page."
   max_turns: 3
   timeout_seconds: 600
   allowed_tools: [Skill, Read, Glob, Grep]

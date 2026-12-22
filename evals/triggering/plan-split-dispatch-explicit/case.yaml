@@ -3,7 +3,7 @@ name: "triggering-plan-split-dispatch-explicit"
 description: "Does plan-split-dispatch load for this explicit prompt?"
 tags: ["triggering", "plan-split-dispatch", "explicit"]
 execution:
-  prompt: "/plan-split-dispatch add a \"last login\" column: the API field, the list page, the CSV export, the tests for each, and the French and Romanian strings."
+  prompt: "Use the plan-split-dispatch skill to add a \"last login\" column: the API field, the list page, the CSV export, the tests for each, and the French and Romanian strings."
   max_turns: 3
   timeout_seconds: 600
   allowed_tools: [Skill, Read, Glob, Grep]

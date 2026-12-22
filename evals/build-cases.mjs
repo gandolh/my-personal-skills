@@ -18,7 +18,9 @@ function caseYaml({ name, description, tags, prompt, maxTurns, tools, scaffold, 
   out.push('execution:', `  prompt: ${q(prompt)}`, `  max_turns: ${maxTurns}`, '  timeout_seconds: 600', `  allowed_tools: [${tools.join(', ')}]`, 'runs: 3', 'graders:');
   for (const g of graders) {
     out.push(`  - type: ${g.type}`, `    name: ${q(g.name)}`);
-    for (const [k, v] of Object.entries(g.fields)) out.push(`    ${k}: ${typeof v === 'string' ? q(v) : v}`);
+    // The runner's `min` is 1 when a check gives none, so a `max` of 0 alone could never pass.
+    const fields = 'max' in g.fields ? { min: 0, ...g.fields } : g.fields;
+    for (const [k, v] of Object.entries(fields)) out.push(`    ${k}: ${typeof v === 'string' ? q(v) : v}`);
   }
   return out.join('\n') + '\n';
 }
