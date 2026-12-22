@@ -829,7 +829,7 @@ before it became a brief. Nothing was built.
 
 - [Task 82](briefs/todo/82-push-1-1-0-turns-notifications-on-and-off.md), push 1.1.0 turns notifications on and off:
   the on, off and sign-out flow that Satchel, Almanac and Orangery each wrote.
-- [Task 83](briefs/todo/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
+- [Task 83](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
   verify-brief passed a gate whose lint had failed.
 - [Task 84](briefs/todo/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
   a command: 13 commands that write or run something passed the hook.
@@ -903,3 +903,8 @@ Question (adopt-or-not): what cuts context/cache-read cost in long brief-builder
 
 Seven implicit cases from real requests, 21 in all, with first scenario files for `diagnose` and `research`. No model was
 called: the "before" run is the owner's, on this commit. See [the brief](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md).
+
+## [2026-12-22] done | Brief 83 — a flaky test does not excuse a failed lint
+
+`verify-brief` runs the check a second time after the flaky tests passed alone, and reads the runner's steps: a failed lint
+or type check in the same output is a failure again. See [the brief](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md).

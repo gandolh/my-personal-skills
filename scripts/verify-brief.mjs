@@ -82,6 +82,34 @@ export function failingTestFiles(output) {
   return [...files];
 }
 
+const OTHER_FAILURE = /\bUnhandled (?:Errors?|Rejections?)\b|\bcoverage\b[^\n]*\bdoes not meet\b/i;
+
+/**
+ * Why a failed run of house-style's check may not count as passed, or null when listed tests are all that failed.
+ * `readLog` gives the full log the runner names; without it the runner's own tail of each failed step is read.
+ */
+export function beyondFlaky(output, isListed, readLog = () => "") {
+  const text = stripAnsi(output);
+  const head = /^check: (.+)\. Full output: (\S+)$/m.exec(text);
+  if (!head) return "its steps can't be read";
+  const [table, ...tails] = text.slice(head.index).split(/^--- (?=.+ failed with exit \d+\. Its last lines:$)/m);
+  const reported = new Map([...table.matchAll(/^(ok  |FAIL) (.+) \([\d.]+ s\)$/gm)].map((m) => [m[2], m[1] === "ok  "]));
+  const log = stripAnsi(readLog(head[2]));
+  let failedSteps = 0;
+  for (const step of head[1].split(/, then | \+ /)) {
+    if (!reported.has(step)) return `${step} was not reported`;
+    if (reported.get(step)) continue;
+    failedSteps++;
+    const full = log.split(/^===== npm run /m).find((part) => part.startsWith(`${step}\n`));
+    const own = full ?? tails.find((part) => part.startsWith(`${step} failed with exit `)) ?? "";
+    const files = failingTestFiles(own);
+    if (!files.length || OTHER_FAILURE.test(own)) return `${step} failed`;
+    const unlisted = files.filter((f) => !isListed(f));
+    if (unlisted.length) return `failing: ${unlisted.slice(0, 3).join(", ")}`;
+  }
+  return failedSteps ? null : "its steps can't be read";
+}
+
 const TEST_NAME = /(?:\.(?:test|spec)|-spec)\.[^/]+$/;
 const TEST_DIR = /(?:^|\/)(?:test|tests|__tests__)\/(?:.*\/)?[^/]+\.(?:js|mjs|cjs|jsx|ts|tsx)$/;
 
@@ -326,8 +354,23 @@ function main() {
         return { f: entry.path, code: run(`${name}-flaky-${basename(entry.path)}`, alone).code };
       });
       const bad = results.filter((x) => x.code !== 0);
-      if (!bad.length) line(0, name, `${cmd} (exit ${r.code}; flaky, passed alone: ${results.map((x) => x.f).join(", ")})`);
-      else line(r.code, name, `${cmd} (flaky re-run failed: ${bad.map((x) => x.f).join(", ")})`);
+      if (bad.length) {
+        line(r.code, name, `${cmd} (flaky re-run failed: ${bad.map((x) => x.f).join(", ")})`);
+        continue;
+      }
+      const again = run(`${name}-again`, cmd);
+      const readLog = (path) => {
+        try {
+          return readFileSync(join(repo, path), "utf8");
+        } catch {
+          return "";
+        }
+      };
+      const why = again.code === 0 ? null : beyondFlaky(again.out, listed, readLog);
+      const alone = `flaky, passed alone: ${results.map((x) => x.f).join(", ")}`;
+      if (why) line(again.code, name, `${cmd} (${alone}; the second run failed too: ${why})`);
+      else line(0, name, `${cmd} (exit ${r.code}; ${alone}; the second run ${again.code === 0 ? "passed" : "failed only there"})`);
+      if (again.code === 0 && ranZeroTests(again.out)) zeroRuns.push(`${name} passed with zero tests run`);
     } else {
       const named = failing.length ? `; failing: ${failing.slice(0, 3).join(", ")}${failing.length > 3 ? ", ..." : ""}` : "";
       line(r.code, name, `${cmd}${named}`);
