@@ -1086,3 +1086,11 @@ v0.102.1, house-style 1.11.2. `npm audit` for every tracked lockfile, `--untouch
 auditor's reasons for every outgoing commit, a diff over 1 MiB read, and a temporary folder per TLC run, which closes
 [that todo](todos/check-models-gives-each-tlc-run-its-own-tmpdir.md). See
 [the brief](briefs/done/107-the-gate-reads-everything-it-says-it-read.md).
+
+## [2026-12-22] ingest | context-mode, for the session-panel mod
+
+The owner asked what the mod could take from [context-mode](wiki/context-mode-2026-12.md), a plugin that keeps large tool
+output out of the context. Verdict: don't install it, since its own tests show no cheaper session and our large outputs are
+mostly file reads. Three ideas wait for the owner's yes before they become briefs: how full the context is in the pane, the
+same for each agent, and a builder's fence that reads inline scripts. Evidence and our own counts:
+[the sources page](wiki/context-mode-2026-12-sources.md).
