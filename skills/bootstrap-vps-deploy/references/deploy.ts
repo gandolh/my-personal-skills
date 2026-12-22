@@ -260,15 +260,24 @@ function syncCaddyfile(cfg: Config) {
   // Upload the per-project snippet to a temp path the ssh user can write, then
   // move it into the snippets dir, validate the MAIN Caddyfile (which imports
   // the snippet), and reload. We never overwrite the main Caddyfile, so other
-  // projects on the shared VPS are untouched.
+  // projects on the shared VPS are untouched. When validation fails, the old
+  // snippet goes back (or the new one goes, if there was none): a bad file left
+  // here would fail the next reload for every project on the server. The dot and
+  // the suffix keep the saved copy out of an `import sites/*`.
   const tmp = "/tmp/deploy-snippet.caddy";
   run("scp", [...sshArgsForScp(cfg), CADDYFILE, `${cfg.sshTarget}:${tmp}`]);
 
+  const snippet = shq(cfg.remoteCaddySnippet);
+  const saved = shq(
+    cfg.remoteCaddySnippet.replace(/([^/]+)$/, ".$1.previous"),
+  );
   const apply = [
-    `mkdir -p "$(dirname ${shq(cfg.remoteCaddySnippet)})"`,
-    `cp ${tmp} ${shq(cfg.remoteCaddySnippet)}`,
-    `rm -f ${tmp}`,
-    `caddy validate --config ${shq(cfg.remoteCaddyfile)}`,
+    `mkdir -p "$(dirname ${snippet})"`,
+    `if [ -e ${snippet} ]; then cp -p ${snippet} ${saved}; else rm -f ${saved}; fi`,
+    `if cp ${tmp} ${snippet} && caddy validate --config ${shq(cfg.remoteCaddyfile)}; ` +
+      `then rm -f ${tmp} ${saved}; ` +
+      `else if [ -e ${saved} ]; then mv -f ${saved} ${snippet}; else rm -f ${snippet}; fi; ` +
+      `rm -f ${tmp}; echo "The new Caddy snippet is not valid and is taken out again." >&2; exit 1; fi`,
     "systemctl reload caddy",
   ].join(" && ");
   sudoRemote(
@@ -434,13 +443,14 @@ function deployServer(cfg: Config) {
   step(
     `Starting/reloading pm2 process "${cfg.pm2Name}" (PORT=${cfg.serverPort}) ...`,
   );
-  // `pm2 reload` if it already exists, else `pm2 start`. We start the root
+  // `pm2 reload` if it already exists, else `pm2 start`: an if, not `a && b || c`,
+  // which would start a second copy when the reload fails. We start the root
   // `npm run server` script so pm2 supervises it. --update-env picks up PORT.
   const pm2Cmd =
     `cd ${shq(cfg.serverDir)} && ` +
-    `PORT=${cfg.serverPort} pm2 describe ${shq(cfg.pm2Name)} >/dev/null 2>&1 ` +
-    `&& PORT=${cfg.serverPort} pm2 reload ${shq(cfg.pm2Name)} --update-env ` +
-    `|| PORT=${cfg.serverPort} pm2 start npm --name ${shq(cfg.pm2Name)} -- run server`;
+    `if pm2 describe ${shq(cfg.pm2Name)} >/dev/null 2>&1; ` +
+    `then PORT=${cfg.serverPort} pm2 reload ${shq(cfg.pm2Name)} --update-env; ` +
+    `else PORT=${cfg.serverPort} pm2 start npm --name ${shq(cfg.pm2Name)} -- run server; fi`;
   ssh(cfg, pm2Cmd);
   ssh(cfg, "pm2 save", { allowFail: true });
 

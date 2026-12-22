@@ -837,7 +837,7 @@ before it became a brief. Nothing was built.
   other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
 - [Task 86](briefs/todo/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
   alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
-- [Task 87](briefs/todo/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
+- [Task 87](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
   back: a failed validation left the bad file in the shared Caddy.
 - [Task 88](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
   the images it could not check: a `FROM` with an unknown variable was dropped in silence.
@@ -912,3 +912,8 @@ or type check in the same output is a failure again. See [the brief](briefs/done
 ## [2026-12-22] done | Brief 88 — the dependency audit names the images it could not check
 
 A `FROM` or `image:` whose variable has no value is listed as unchecked, with its line. The exit code stays as it was. See [the brief](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md).
+
+## [2026-12-22] done | Brief 87 — the deploy template takes a bad snippet back
+
+The deploy template puts the old Caddy snippet back when validation fails, and no longer starts a second pm2 process when a
+reload fails. Its first tests run the real script against stand-ins. See [the brief](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md).
