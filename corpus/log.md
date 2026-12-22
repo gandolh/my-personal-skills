@@ -850,7 +850,7 @@ built.
 
 - [Task 89](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
   type: the 14 prompts are tidier than what people write, so they can't show why a skill stays silent.
-- [Task 90](briefs/todo/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
+- [Task 90](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
   a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
 - [Task 91](briefs/todo/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
   agent: they lived in files outside the library, written again for each run.
@@ -953,3 +953,9 @@ design pipeline's controller saves the critic's. A trial critic returned about 1
 
 The builder's hook counts its calls and tells it at 90 and at 130 to finish the step and hand over, as a note that blocks
 nothing. The live run with small limits is left for the owner. See [the brief](briefs/done/99-a-long-build-stops-at-a-clean-point.md).
+
+## [2026-12-22] done | Brief 90 — One command verifies, scans and pushes a built brief
+
+`scripts/ship-brief.mjs` is the gate for a built brief in one command: verify, fetch, scan every outgoing commit, say
+whether the auditor is due, and push only with `--push`. The auditor is due by what a brief touches, not after every
+builder: 7 of this repo's last 40 closes. See [the brief](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md).

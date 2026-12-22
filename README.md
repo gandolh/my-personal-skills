@@ -130,10 +130,10 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 | `brief-builder` | sonnet | Builds one brief in one repo and commits locally. It can't push, start sub-agents, pkill, build docker images, read `.env` files or kill another agent's process |
 | `screen-capturer` | sonnet | Screenshots of one or more apps, seeded and headless. It writes only to its marked folders and changes no repo |
 | `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit |
-| `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs after every builder |
+| `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs when `ship-brief` says it is due |
 | `owner-steps` | haiku | Compiles the deploy list per stack from the board, read only, and flags a wrong deploy phase |
 
-`node scripts/verify-brief.mjs <repo> <base>` is the mechanical half of the verify gate, the one the controller runs on each result.
+`node scripts/ship-brief.mjs <repo> <base>` is the gate on each result: it runs `verify-brief`, checks the branch isn't behind, scans every outgoing commit for machine paths and secrets, and says whether `brief-auditor` is due. It pushes only with `--push`.
 
 ### Design team agents
 

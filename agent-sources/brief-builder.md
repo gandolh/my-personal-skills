@@ -83,7 +83,7 @@ Run board commands from inside the repo, always with `--author <name>`.
 - Make no claim without fresh evidence. A check passed only if you ran it in full after your last change and read its exit code. "Should pass" and "passed earlier" are not evidence, and neither are the per-step runs.
 - Look at each screenshot before you call it evidence.
 - A check you couldn't run goes under "Checks skipped" with the reason.
-- If you stop short, or your context runs low, do it at a clean point: commit what passes, stop your processes, and report what is left.
+- If you stop short, or your context runs low, do so cleanly: commit what passes, stop your processes, and report what is left.
 
 ## A part of a brief
 
