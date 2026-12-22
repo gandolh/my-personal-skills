@@ -635,6 +635,85 @@ describe("agent guard", () => {
     assert.ok(tool("audit", "Edit", { file_path: join(scratch, "a.md"), old_string: "a", new_string: "b" }));
   });
 
+  it("sees a write, a program or a change inside a read-only command", () => {
+    const refused = {
+      [`awk '{print > "f"}' a`]: /awk's print > writes a file/,
+      "sed -n 'w out.txt' a": /sed's w command writes a file/,
+      "uniq a b.txt": /uniq writes its second file/,
+      "echo hi >& out.txt": /no redirect into a file/,
+      "tree -o out.txt": /tree -o writes a file/,
+      "xxd -r a b": /xxd writes its second file/,
+      [`awk 'BEGIN{system("touch x")}'`]: /awk's system\(\) runs a command/,
+      "sed '1e touch x' a": /sed's e command runs a command/,
+      "git -c diff.external=./x.sh diff": /git -c diff\.external/,
+      "git grep -O./x.sh foo": /git grep -O opens/,
+      "rg --pre ./x.sh y": /rg --pre runs a command/,
+      "npm audit --fix": /no npm audit fix/,
+      "git remote -v add o u": /git remote only lists/,
+    };
+    for (const mode of ["audit", "owner-steps"])
+      for (const [command, why] of Object.entries(refused)) assert.match(bash(mode, command) ?? "passed", why, command);
+    passes("audit", ["awk '{print $1}' a", "sed -n '1,5p' a", "uniq -c a", "git log 2>&1", "git -c core.pager=cat log"]);
+    assert.match(bash("audit", "awk -f prog.awk a"), /a program in a file/);
+    assert.match(bash("audit", "sed -f prog.sed a"), /a program in a file/);
+  });
+
+  it("reads awk and sed programs closely enough to tell a write from what looks like one", () => {
+    passes("audit", [
+      "awk '$1 > 5 {print $2}' a",
+      "awk '{ print ($1 > 5) }' a",
+      `awk -F: '/a|b\\/>/ && $2 ~ /[/|]/ { n++ } END { print n " > " n }' a`,
+      "awk -v n=3 'NR > n || $0 ~ /x/ {printf \"%s\\n\", $1; if ($2 > 3) c++}' a",
+      `awk '{print > "/dev/stderr"}' a`,
+      `awk 'BEGIN { while ((getline line < "a") > 0) print line } # a > b | c'`,
+      "awk '{ x = $1 / 2; y = $2 / 3; print x }' a",
+      "sed -n '/w out/,/e x/p' a",
+      "sed 's/[^/]*$//; s|w|e|g' a",
+      "sed -e 's/a/w/' -e '/[]/]x/d' a",
+      "sed -n '$p;5,+2{=;p}' a",
+      "sed '/^$/!b end; s/x/y/gpI; :end' a",
+      'sed -n "${from},$((from + 5))p" a',
+      "sed 'a\\\nwe write' a",
+      "sed 's/a/b/w /dev/stdout' a",
+      "uniq -f 1 a",
+      "xxd -s 0x10 -l 16 a",
+      "tree -L 2 --noreport",
+      "git -c color.ui=never -c log.date=iso log",
+      "git grep -n -- -Once",
+      "git remote -v",
+      "git remote show origin",
+      "rg --pre-glob '*.pdf' x",
+      "echo hi >&2",
+      "echo hi 1>&2 2>&-",
+      "npm audit --omit=dev",
+    ]);
+    blocks("audit", [
+      `awk '{printf "%s", $1 >> "out"}' a`,
+      `awk '{print $1 | "sort"}' a`,
+      `awk '"date" | getline d' a`,
+      `awk '{ print $1, ($2 > 3) > $4 }' a`,
+      `awk -e '{print}' -e '{print > "f"}' a`,
+      "awk -i inplace '{print}' a",
+      "awk -o'out.awk' '{print}' a",
+      `awk '@load "filefuncs"; {print}' a`,
+      "sed 's/a/b/w out' a",
+      "sed 's/a/b/ge' a",
+      "sed -n -e p -e '/[/w]/w out' a",
+      "sed '/x/{p;w out\n}' a",
+      "sed '$!N;1,3W out' a",
+      "sed ':x s/a/b/;t x w out' a",
+      "sed -ni p a",
+      "tree -ao out.txt",
+      "git -c core.pager=./x.sh log",
+      "git -c alias.log='!touch x' log",
+      "git --exec-path=. log",
+      "git grep --open-files-in-pager=vim foo",
+      "git remote --verbose rename a b",
+      "rg --pre=./x.sh y",
+      "echo hi 2>& err.txt",
+    ]);
+  });
+
   it("lets owner-steps read the board and the deploy CLI's read-only verbs", () => {
     passes("owner-steps", [
       "node cli.ts versions",

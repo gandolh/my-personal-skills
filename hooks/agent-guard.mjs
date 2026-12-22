@@ -463,10 +463,174 @@ const RO_GIT = new Set([
 const RO_BOARD = new Set(["show", "list", "guide", "needs", "questions", "runs", "blocked", "sprint", "help", "--help", "-h"]);
 const RO_CLI = new Set(["versions", "status", "history", "--list", "--graph", "--check", "--help", "-h"]);
 const WRITE_REDIRECT = new Set([">", ">>", ">|", "&>", "&>>", "<>"]);
+const HARMLESS_DEVICE = new Set(["/dev/null", "/dev/stdout", "/dev/stderr"]);
+const HARMLESS_GIT_KEY =
+  /^(?:advice\..+|color\..+|column\..+|core\.(?:abbrev|quotepath|whitespace)|diff\.(?:algorithm|context|interhunkcontext|mnemonicprefix|noprefix|renamelimit|renames)|grep\.(?:linenumber|column|fullname)|i18n\.logoutputencoding|log\.(?:abbrevcommit|date|decorate|follow)|safe\.directory)$/;
+
+const writesFile = (r) =>
+  (WRITE_REDIRECT.has(r.op) && r.target !== "/dev/null") ||
+  (r.op === ">&" && r.target !== "/dev/null" && !/^(?:\d+-?|-)$/.test(r.target));
+
+function positionals(args, withValue) {
+  const out = [];
+  for (let k = 0; k < args.length; k++) {
+    if (args[k] === "--") return [...out, ...args.slice(k + 1)];
+    if (withValue.includes(args[k])) k++;
+    else if (args[k] === "-" || !args[k].startsWith("-")) out.push(args[k]);
+  }
+  return out;
+}
+
+const IN_A_FILE = "a program in a file, which this hook can't read; write it in the command";
+
+function awkRule(args) {
+  const programs = [];
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (/^(?:-[fEil]|--(?:file|exec|include|load)(?:=|$))/.test(a)) return `awk ${a} runs ${IN_A_FILE}`;
+    if (/^(?:-[dop]|--(?:dump-variables|pretty-print|profile)(?:=|$))/.test(a)) return `awk ${a} writes a file`;
+    if (a === "-e" || a === "--source") programs.push(args[++k] ?? "");
+    else if (/^-e./.test(a)) programs.push(a.slice(2));
+    else if (a.startsWith("--source=")) programs.push(a.slice(9));
+    else if (["-v", "-F", "--assign", "--field-separator"].includes(a)) k++;
+    else if (a === "--" || !/^-./.test(a)) {
+      if (!programs.length) programs.push((a === "--" ? args[k + 1] : a) ?? "");
+      break;
+    }
+  }
+  return programs.map(awkProgramRule).find(Boolean) ?? null;
+}
+
+function awkProgramRule(program) {
+  let bare = "";
+  let last = "";
+  for (let i = 0; i < program.length; ) {
+    const c = program[i];
+    let j = i + 1;
+    if (c === '"' || (c === "/" && (last === "" || "(,{;}!~&|\n".includes(last)))) {
+      let inClass = false;
+      for (; j < program.length && (program[j] !== c || inClass); j++) {
+        if (program[j] === "\\") j++;
+        else if (c === "/" && program[j] === "[") inClass = true;
+        else if (program[j] === "]") inClass = false;
+      }
+      j++;
+      bare += c + " ".repeat(Math.max(0, Math.min(j, program.length) - i - 2)) + c;
+      last = '"';
+    } else if (c === "#") {
+      while (j < program.length && program[j] !== "\n") j++;
+      bare += " ".repeat(j - i);
+    } else {
+      bare += c;
+      if (c === "\n" || c.trim()) last = c;
+    }
+    i = j;
+  }
+  if (/\bsystem\s*\(/.test(bare)) return "awk's system() runs a command";
+  if (/(?<!\|)\|(?!\|)/.test(bare)) return "awk's | runs a command";
+  if (bare.includes("@")) return "awk's @ loads a file or calls a function by name";
+  for (const m of bare.matchAll(/\bprintf?\b/g)) {
+    let depth = 0;
+    for (let i = m.index; i < bare.length; i++) {
+      const c = bare[i];
+      if (c === "(" || c === "[") depth++;
+      else if (c === ")" || c === "]") depth--;
+      else if (depth <= 0 && (c === ";" || c === "}" || c === "\n")) break;
+      else if (depth <= 0 && c === ">") {
+        const target = /^>>?\s*"([^"]*)"/.exec(program.slice(i));
+        if (!target || !HARMLESS_DEVICE.has(target[1])) return `awk's ${m[0]} > writes a file`;
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+function sedRule(args, dyn) {
+  const scripts = [];
+  let named = false;
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (/^(?:-[a-zA-Z]*f|--file(?:=|$))/.test(a)) return `sed ${a} runs ${IN_A_FILE}`;
+    if (/^-[a-zA-Z]*i|^--in-place/.test(a)) return "no sed -i";
+    const attached = /^(?:-[nErsuz]*e(?=.)|--expression=)/.exec(a);
+    if (attached) scripts.push([a.slice(attached[0].length), dyn[k]]);
+    else if (/^-[nErsuz]*e$|^--expression$/.test(a)) scripts.push([args[++k] ?? "", dyn[k]]);
+    else if (a === "-l" || a === "--line-length") k++;
+    else if (!/^-./.test(a)) {
+      if (!scripts.length && !named) scripts.push([a, dyn[k]]);
+      named = true;
+    }
+  }
+  for (const [script, dynamic] of scripts) {
+    const why = sedScriptRule(dynamic ? script.replace(/\$\(\(?\.\.\.\)\)?|\$\{[^}]*\}|\$\w+/g, "1") : script);
+    if (why) return why;
+  }
+  return null;
+}
+
+function sedScriptRule(script) {
+  let i = 0;
+  const part = (end, isRegex) => {
+    while (i < script.length && script[i] !== end) {
+      if (script[i] === "\\") i++;
+      else if (isRegex && script[i] === "[") {
+        i += script[i + 1] === "^" ? 2 : 1;
+        if (script[i] === "]") i++;
+        while (i < script.length && script[i] !== "]") i += /^\[([:.=]).*?\1\]/.exec(script.slice(i))?.[0].length ?? 1;
+      }
+      i++;
+    }
+    i++;
+  };
+  const rest = (re) => {
+    const m = re.exec(script.slice(i));
+    i += m[0].length;
+    return m[0];
+  };
+  const file = () => rest(/^[^\n]*/).trim();
+  const address = () => {
+    if (script[i] === "/" || (script[i] === "\\" && script[i + 1] !== undefined)) {
+      if (script[i] === "\\") i++;
+      const end = script[i++];
+      part(end, true);
+      rest(/^[IM]*/);
+    } else rest(/^(?:\$|[+~]?\d+(?:~\d+)?)?/);
+    rest(/^[ \t]*/);
+  };
+  while (i < script.length) {
+    rest(/^[\s;{}]*/);
+    address();
+    if (script[i] === ",") {
+      i++;
+      rest(/^[ \t]*/);
+      address();
+    }
+    rest(/^[ \t!]*/);
+    const command = script[i++];
+    if (command === "s" || command === "y") {
+      const end = script[i++];
+      part(end, command === "s");
+      part(end, false);
+      const flags = command === "s" ? rest(/^[gpiIme\d]*/) : "";
+      if (flags.includes("e")) return "sed's s///e runs a command";
+      if (script[i] === "w" && !HARMLESS_DEVICE.has((i++, file()))) return "sed's s///w writes a file";
+    } else if (command === "w" || command === "W") {
+      if (!HARMLESS_DEVICE.has(file())) return `sed's ${command} command writes a file`;
+    } else if (command === "e") return "sed's e command runs a command";
+    else if ("aic".includes(command ?? " ")) rest(/^(?:[^\n\\]|\\[\s\S]?)*/);
+    else if ("rR".includes(command ?? " ")) file();
+    else if ("btTv:".includes(command ?? " ")) rest(/^[ \t]*[^\s;}]*/);
+    else if ("lLqQ".includes(command ?? " ")) rest(/^[ \t]*\d*/);
+    else if (command !== undefined && !"{}=dDgGhHnNpPxzF#".includes(command)) return null;
+    if (command === "#") file();
+  }
+  return null;
+}
 
 function readOnlyRule(c, ctx) {
   for (const r of c.redirects)
-    if (WRITE_REDIRECT.has(r.op) && r.target !== "/dev/null")
+    if (writesFile(r))
       return `read only: no redirect into a file (${r.op} ${r.target})`;
   const { prog, argv } = c;
   if (!prog) return null;
@@ -474,8 +638,17 @@ function readOnlyRule(c, ctx) {
   const args = argv.slice(1);
   if (prog === "find" && args.some((a) => /^-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/.test(a)))
     return "read only: find may not delete or run commands";
-  if (prog === "sed" && args.some((a) => a.startsWith("--in-place") || /^-[a-zA-Z]*i/.test(a)))
-    return "read only: no sed -i";
+  if (prog === "awk" || prog === "sed") {
+    const why = prog === "awk" ? awkRule(args) : sedRule(args, c.dyn.slice(1));
+    return why && `read only: ${why}`;
+  }
+  if (prog === "uniq" && positionals(args, ["-f", "-s", "-w", "--skip-fields", "--skip-chars", "--check-chars"]).length > 1)
+    return "read only: uniq writes its second file";
+  if (prog === "xxd" && positionals(args, ["-c", "-g", "-l", "-n", "-o", "-R", "-s"]).length > 1)
+    return "read only: xxd writes its second file";
+  if (prog === "tree" && args.some((a) => /^-[a-zA-Z]*o/.test(a))) return "read only: tree -o writes a file";
+  if (prog === "rg" && args.some((a) => /^--(?:pre|hostname-bin)(?:=|$)/.test(a)))
+    return `read only: rg ${args.find((a) => /^--(?:pre|hostname-bin)/.test(a)).split("=")[0]} runs a command`;
   if (prog === "sort" && args.some((a) => a === "-o" || a.startsWith("--output")))
     return "read only: no sort -o";
   if (prog === "git") return gitReadOnly(argv);
@@ -484,7 +657,7 @@ function readOnlyRule(c, ctx) {
     if (args.includes("--version") || args.includes("-v")) return null;
     if (!["ls", "list", "view", "info", "show", "outdated", "audit", "explain", "why", "help"].includes(verb))
       return `read only: npm ${verb ?? ""} isn't a read-only npm command`;
-    if (verb === "audit" && args.includes("fix")) return "read only: no npm audit fix";
+    if (verb === "audit" && args.some((a) => /^(?:--)?fix(?:=|$)/.test(a))) return "read only: no npm audit fix";
     return null;
   }
   if (prog === "brief-board") {
@@ -509,9 +682,27 @@ function readOnlyRule(c, ctx) {
   return null;
 }
 
+function gitSettingRule(globals) {
+  for (let k = 0; k < globals.length; k++) {
+    const a = globals[k];
+    if (/^--(?:config-env|exec-path=)/.test(a)) return `git ${a.split("=")[0]} can make git run a program`;
+    if (a !== "-c") continue;
+    const [key, value = ""] = (globals[k + 1] ?? "").split(/=(.*)/s);
+    const pager = key.toLowerCase() === "core.pager" && ["", "cat", "less", "more"].includes(value);
+    if (!pager && !HARMLESS_GIT_KEY.test(key.toLowerCase())) return `git -c ${key} isn't on the short list of harmless settings`;
+    k++;
+  }
+  return null;
+}
+
 function gitReadOnly(argv) {
-  const { sub, rest } = gitSub(argv);
+  const { sub, rest, globals } = gitSub(argv);
+  const setting = gitSettingRule(globals);
+  if (setting) return `read only: ${setting}`;
   if (!RO_GIT.has(sub)) return `read only: git ${sub} isn't a read-only git command`;
+  const flags = rest.includes("--") ? rest.slice(0, rest.indexOf("--")) : rest;
+  if (sub === "grep" && flags.some((a) => /^-[a-zA-Z]*O|^--open-files-in-pager/.test(a)))
+    return "read only: git grep -O opens the files in a program";
   if (rest.some((a) => a.startsWith("--output"))) return "read only: no git --output";
   const positional = (valueFlags) => {
     const out = [];
@@ -531,7 +722,7 @@ function gitReadOnly(argv) {
   }
   if (sub === "config" && !rest.some((a) => ["--get", "--get-all", "--get-regexp", "--list", "-l"].includes(a)))
     return "read only: git config only with --get, --get-all, --get-regexp or --list";
-  if (sub === "remote" && rest.length && !["-v", "--verbose", "show", "get-url"].includes(rest[0]))
+  if (sub === "remote" && ![undefined, "show", "get-url"].includes(positional([])[0]))
     return "read only: git remote only lists";
   if (sub === "stash" && !["list", "show"].includes(rest[0])) return "read only: git stash list or show only";
   if (sub === "worktree" && rest[0] !== "list") return "read only: git worktree list only";

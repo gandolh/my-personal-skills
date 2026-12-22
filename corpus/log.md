@@ -831,7 +831,7 @@ before it became a brief. Nothing was built.
   the on, off and sign-out flow that Satchel, Almanac and Orangery each wrote.
 - [Task 83](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
   verify-brief passed a gate whose lint had failed.
-- [Task 84](briefs/todo/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
+- [Task 84](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
   a command: 13 commands that write or run something passed the hook.
 - [Task 85](briefs/todo/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
   other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
@@ -922,3 +922,8 @@ reload fails. Its first tests run the real script against stand-ins. See [the br
 
 Rule 11 reports a native dialog in a ternary and beside an `alert:` key, in house-style 1.11.1. The run over the estate's
 `web` folders is left to the owner, because only this repo was at hand. See [the brief](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md).
+
+## [2026-12-22] done | Brief 84 — the read-only hook sees writes inside a command
+
+`agent-guard` reads `awk` and `sed` programs, output files given as a plain argument, `>&`, `git -c` and `rg --pre`, and
+names what it refuses. Tested against 20,000 random programs run for real. See [the brief](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md).

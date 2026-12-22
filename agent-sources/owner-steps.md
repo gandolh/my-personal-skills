@@ -1,6 +1,6 @@
 ---
 name: owner-steps
-description: "Compiles the owner's deploy list at a pause or a session end, read only: reads the brief-board tickets waiting for a deploy (and any ledger lines the caller names) and the deploy CLI's versions, then writes one ordered checklist per stack with its phase, preconditions and post-deploy checks, with the taste questions kept apart. Flags a ticket whose deploy phase doesn't match the paths it changed. Install with the library's scripts/install-agents.mjs; the read-only hook runs only from the user-level copy."
+description: "Compiles the owner's deploy list at a pause or a session end, read only: reads the brief-board tickets waiting for a deploy (and any ledger lines the caller names) and the deploy CLI's versions, then writes one ordered checklist per stack with its phase, preconditions and post-deploy checks, with the taste questions kept apart. Flags a ticket whose deploy phase doesn't match the paths it changed. Install with the library's scripts/install-agents.mjs; the read-only hook runs only from the user-level copy, and guards against a mistake, not against intent."
 tools: Read, Grep, Glob, Bash
 model: haiku
 hooks:

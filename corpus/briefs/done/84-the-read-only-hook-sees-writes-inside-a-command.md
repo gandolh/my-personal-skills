@@ -52,3 +52,20 @@ All settled. None is open.
 ## Acceptance
 
 - The 13 are refused, the harmless ones pass, and all existing tests pass unchanged. The repo's tests exit 0.
+
+## Outcome (2026-12-22)
+
+Built as decided. The 13 commands are refused with the part named, and the harmless ones pass. The hook now reads `awk` and
+`sed` programs: it tells `print > "f"` from `$1 > 5`, and `s/a/b/w f` from `s/a/w/`.
+
+- **Checked against the real programs.** About 20,000 random `awk` and `sed` programs ran in an empty folder, and the hook
+  was asked about each. It refused every `awk` program that wrote. For `sed` one shape is left, a label with a `#` in it
+  (`:l1#w f`).
+- **`git -c`** passes for display settings (`color.*`, `log.date`, `core.quotepath` and the like), and for `core.pager` only
+  with `cat`, `less`, `more` or nothing.
+- **Step 3 was done on this session's own commands,** split into 1,774 parts: no answer changed. Old auditor transcripts
+  were not at hand.
+- The two agents' descriptions, in `agent-sources/`, say that the hook guards against a mistake.
+
+Owner step: after the plugin update, `node scripts/install-agents.mjs`. If a useful read is refused in the auditor's next
+runs, the message names the rule.
