@@ -821,3 +821,23 @@ brief-board is getting a page that draws agents at work, and it can't see the au
 write to the board. The owner chose that the session which sends them reports it.
 [Brief 81](briefs/todo/81-the-skills-report-the-agents-they-send-out.md) adds that to two skills. It waits for
 brief-board 42.
+
+## [2026-12-22] todo | Tasks 82 to 88 filed: an improvements sweep
+
+Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
+before it became a brief. Nothing was built.
+
+- [Task 82](briefs/todo/82-push-1-1-0-turns-notifications-on-and-off.md), push 1.1.0 turns notifications on and off:
+  the on, off and sign-out flow that Satchel, Almanac and Orangery each wrote.
+- [Task 83](briefs/todo/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
+  verify-brief passed a gate whose lint had failed.
+- [Task 84](briefs/todo/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
+  a command: 13 commands that write or run something passed the hook.
+- [Task 85](briefs/todo/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
+  other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
+- [Task 86](briefs/todo/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
+  alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
+- [Task 87](briefs/todo/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
+  back: a failed validation left the bad file in the shared Caddy.
+- [Task 88](briefs/todo/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
+  the images it could not check: a `FROM` with an unknown variable was dropped in silence.
