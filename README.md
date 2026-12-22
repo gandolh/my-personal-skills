@@ -118,7 +118,7 @@ Restart Claude Code (or reload) so the command, skills and hooks are picked up. 
 
 ### Workflow agents
 
-Four agents for brief runs carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
+Five agents for brief runs carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
 
 ```
 node scripts/install-agents.mjs --dry-run   # what it would write
@@ -129,6 +129,7 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 |---|---|---|
 | `brief-builder` | sonnet | Builds one brief in one repo and commits locally. It can't push, start sub-agents, pkill, build docker images, read `.env` files or kill another agent's process |
 | `screen-capturer` | sonnet | Screenshots of one or more apps, seeded and headless. It writes only to its marked folders and changes no repo |
+| `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit |
 | `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs after every builder |
 | `owner-steps` | haiku | Compiles the deploy list per stack from the board, read only, and flags a wrong deploy phase |
 

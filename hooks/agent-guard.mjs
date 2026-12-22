@@ -1,6 +1,15 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, posix, resolve, sep } from "node:path";
 
@@ -524,6 +533,15 @@ function destructiveRule(c, ctx) {
   return null;
 }
 
+const CHANGES_FILES = new Set("cp dd install ln mkdir mv patch rm rmdir rsync tee touch truncate unlink".split(" "));
+
+function writerBashRule(c) {
+  const { prog, argv, redirects } = c;
+  if (redirects.some(writesFile) || CHANGES_FILES.has(prog) || (prog === "sed" && sedRule(argv.slice(1), c.dyn.slice(1))))
+    return "a brief is written with the Write or Edit tool, which this hook can check, not with Bash";
+  return prog === "brief-board" ? boardRule(argv.slice(1)) : null;
+}
+
 function builderRule(c, ctx) {
   const { prog, argv } = c;
   if (argv.includes("--no-verify")) return "--no-verify skips the repo's hooks; fix what the hook reports instead";
@@ -531,8 +549,14 @@ function builderRule(c, ctx) {
     const { sub, rest } = gitSub(argv);
     if (sub === "push") return "git push is the controller's job: commit locally and report the commits";
     if (sub === "commit" && commitSkipsHooks(rest)) return "git commit -n skips the repo's hooks; fix what the hook reports instead";
-    if (ctx.mode === "capturer" && GIT_CHANGES_CHECKOUT.has(sub))
-      return `git ${sub} changes a checkout; a capture leaves every repo exactly as it found it`;
+    if (ctx.mode !== "builder" && GIT_CHANGES_CHECKOUT.has(sub))
+      return ctx.mode === "writer"
+        ? `git ${sub} changes a checkout; the caller commits the brief after reading it`
+        : `git ${sub} changes a checkout; a capture leaves every repo exactly as it found it`;
+  }
+  if (ctx.mode === "writer") {
+    const why = writerBashRule(c);
+    if (why) return why;
   }
   if (prog === "pkill" || prog === "killall")
     return `${prog} matches other agents' processes too; stop only the PIDs you saved, with kill <pid>`;
@@ -820,6 +844,17 @@ function sedScriptRule(script) {
   return null;
 }
 
+function boardRule(args) {
+  let verb;
+  for (let k = 0; k < args.length && verb === undefined; k++) {
+    if (args[k] === "--author" || args[k] === "-m") k++;
+    else if (!args[k].startsWith("-") || RO_BOARD.has(args[k])) verb = args[k];
+  }
+  if (!RO_BOARD.has(verb)) return `read only: brief-board ${verb ?? ""} changes the board; only show, list, guide, needs, questions, runs, blocked and sprint`;
+  if (verb === "sprint" && args.includes("start")) return "read only: never brief-board sprint start";
+  return null;
+}
+
 function readOnlyRule(c, ctx) {
   for (const r of c.redirects)
     if (writesFile(r))
@@ -852,16 +887,7 @@ function readOnlyRule(c, ctx) {
     if (verb === "audit" && args.some((a) => /^(?:--)?fix(?:=|$)/.test(a))) return "read only: no npm audit fix";
     return null;
   }
-  if (prog === "brief-board") {
-    let verb;
-    for (let k = 0; k < args.length && verb === undefined; k++) {
-      if (args[k] === "--author" || args[k] === "-m") k++;
-      else if (!args[k].startsWith("-") || RO_BOARD.has(args[k])) verb = args[k];
-    }
-    if (!RO_BOARD.has(verb)) return `read only: brief-board ${verb ?? ""} changes the board; only show, list, guide, needs, questions, runs, blocked and sprint`;
-    if (verb === "sprint" && args.includes("start")) return "read only: never brief-board sprint start";
-    return null;
-  }
+  if (prog === "brief-board") return boardRule(args);
   if (prog === "node") {
     if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) return null;
     if (ctx.mode !== "owner-steps") return "read only: no node scripts";
@@ -1039,7 +1065,31 @@ function captureWriteRule(file, cwd) {
 }
 
 
-const MODES = new Set(["builder", "capturer", "audit", "owner-steps"]);
+const MODES = new Set(["builder", "capturer", "writer", "audit", "owner-steps"]);
+const READ_ONLY = new Set(["audit", "owner-steps"]);
+
+function landsAt(path) {
+  const rest = [];
+  for (let d = path; ; d = dirname(d)) {
+    if (lstatSync(d, { throwIfNoEntry: false })) {
+      try {
+        return join(realpathSync(d), ...rest);
+      } catch {
+        return null;
+      }
+    }
+    if (dirname(d) === d) return null;
+    rest.unshift(basename(d));
+  }
+}
+
+function corpusWriteRule(file, cwd) {
+  const only = "this agent writes only under the corpus/ folder of a git checkout";
+  if (file.split(/[\\/]/).includes("..")) return `${only}; give the path without ".."`;
+  const target = landsAt(resolve(cwd || process.cwd(), file));
+  const top = target && gitTop(dirname(target));
+  return top && target.startsWith(join(top, "corpus") + sep) ? null : `${only} (${target ?? file} isn't there)`;
+}
 
 const STOP_EVENTS = new Set(["SubagentStop", "Stop"]);
 const REPORT_KEYS = ["Status", "Commits", "Checks"];
@@ -1103,18 +1153,21 @@ export function decide(mode, event) {
   if (STOP_EVENTS.has(event.hook_event_name)) return mode === "builder" ? stopRule(event) : null;
   const tool = event.tool_name;
   const input = event.tool_input ?? {};
-  const writer = mode === "builder" || mode === "capturer";
+  const acts = !READ_ONLY.has(mode);
 
   if (["Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep"].includes(tool)) {
     for (const p of [input.file_path, input.notebook_path, input.path, input.glob]) if (isEnvPath(p)) return NO_ENV;
   }
   if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(tool)) {
     const file = input.file_path ?? input.notebook_path;
-    if (!writer) return "read only: this agent edits nothing";
-    if (mode === "capturer" && file) {
-      const why = captureWriteRule(file, event.cwd);
-      if (why) return why;
-    }
+    if (!acts) return "read only: this agent edits nothing";
+    const why =
+      file && mode === "capturer"
+        ? captureWriteRule(file, event.cwd)
+        : file && mode === "writer"
+          ? corpusWriteRule(file, event.cwd)
+          : null;
+    if (why) return why;
     if (file) remember(event, [dirname(resolve(event.cwd || process.cwd(), file))]);
     return null;
   }
@@ -1125,21 +1178,21 @@ export function decide(mode, event) {
   try {
     commands = commandsOf(command);
   } catch {
-    return writer ? null : "read only: the command couldn't be read; split it into simpler commands";
+    return acts ? null : "read only: the command couldn't be read; split it into simpler commands";
   }
   for (const c of commands) {
     if (namedEnvFile(c.argv) || c.redirects.some((r) => !["<<", "<<-", "<<<"].includes(r.op) && isEnvPath(r.target)))
       return NO_ENV;
   }
-  if (writer) remember(event, rootsTouched(event, commands));
+  if (acts) remember(event, rootsTouched(event, commands));
   const started = [];
   const containers = () => new Set([...recalled(event, "containers"), ...started]);
   const ctx = { mode, roots: () => recalled(event), containers, before: [] };
   for (const c of commands) {
     if (c.unreadable) return `this hook can't read what is piped into ${c.prog}; run those commands themselves`;
-    const why = writer ? builderRule(c, ctx) : readOnlyRule(c, ctx);
+    const why = acts ? builderRule(c, ctx) : readOnlyRule(c, ctx);
     if (why) return why;
-    const name = writer ? containerStarted(c) : null;
+    const name = acts ? containerStarted(c) : null;
     if (name) started.push(name);
     ctx.before.push(c);
   }

@@ -1,7 +1,17 @@
 import { strict as assert } from "node:assert";
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -830,6 +840,63 @@ describe("agent guard", () => {
     assert.match(tool("capturer", "Write", { file_path: join(repo, "shots", "a.md"), content: "x" }), /git checkout/);
     blocks("capturer", ["git commit -m x", "git push", "git stash", "git -C /tmp/x checkout main", "git add -A", "cat .env"]);
     passes("capturer", ["git status --porcelain", "git log -1", "node cap.mjs almanac http://127.0.0.1:4601"]);
+  });
+
+  it("keeps the brief writer inside corpus/ and off the board and the checkout", () => {
+    const repo = gitRepo();
+    const outside = mkdtempSync(join(scratch, "outside-"));
+    mkdirSync(join(repo, "corpus", "briefs", "todo"), { recursive: true });
+    mkdirSync(join(repo, "src"));
+    mkdirSync(join(outside, "corpus"));
+    writeFileSync(join(outside, "real.md"), "x");
+    symlinkSync(outside, join(repo, "corpus", "out"));
+    symlinkSync(join(outside, "real.md"), join(repo, "corpus", "linked.md"));
+    symlinkSync(join(outside, "missing.md"), join(repo, "corpus", "dangling.md"));
+    symlinkSync(repo, join(outside, "way-in"));
+    const write = (file, name = "Write", cwd = repo) =>
+      decide("writer", { agent_id: `agent-${++n}`, cwd, tool_name: name, tool_input: { file_path: file, content: "x" } });
+    assert.equal(write(join(repo, "corpus", "briefs", "todo", "07-x.md")), null);
+    assert.equal(write("corpus/briefs/new-folder/07-x.md", "Edit"), null);
+    assert.equal(write("briefs/todo/07-x.md", "Write", join(repo, "corpus")), null);
+    assert.equal(write(join(outside, "way-in", "corpus", "a.md")), null);
+    for (const file of [
+      join(repo, "src", "a.ts"),
+      join(repo, "corpus"),
+      join(repo, "corpus-notes", "a.md"),
+      join(repo, "src", "corpus", "a.md"),
+      join(repo, "corpus") + "/../src/a.ts",
+      "corpus/../src/a.ts",
+      "corpus/out/a.md",
+      "corpus/linked.md",
+      "corpus/dangling.md",
+      join(outside, "corpus", "a.md"),
+    ])
+      for (const name of ["Write", "Edit"]) assert.match(write(file, name) ?? "", /only under the corpus/, file);
+    blocks("writer", [
+      "echo x > corpus/briefs/todo/07-x.md",
+      "cat <<EOF >> corpus/log.md\nx\nEOF",
+      "sed -i s/a/b/ corpus/index.md",
+      "sort list.txt | tee corpus/a.md",
+      "cp a.md corpus/a.md",
+      "git add corpus",
+      "git commit -m x",
+      "git mv corpus/briefs/todo/07-x.md corpus/briefs/done/07-x.md",
+      "git push",
+      "brief-board create",
+      "brief-board start 29",
+      "brief-board sprint start",
+      "cat .env",
+    ]);
+    passes("writer", [
+      "git log --oneline -5 -- src",
+      "git show HEAD --stat",
+      "rg -n TODO src 2>/dev/null",
+      "sed -n 1,40p src/a.ts",
+      "ls corpus/briefs/todo | sort -n | tail -1",
+      "bash corpus/lint.sh",
+      "brief-board show 29",
+      "brief-board list",
+    ]);
   });
 
   it("keeps the auditor's Bash read only", () => {

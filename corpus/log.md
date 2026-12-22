@@ -858,7 +858,7 @@ built.
   of this library, and no skill loads for it.
 - [Task 93](briefs/todo/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
   58 generic agents did it with every tool in hand.
-- [Task 94](briefs/todo/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
+- [Task 94](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
   28 generic agents, with three versions of the same rules.
 - [Task 95](briefs/todo/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
   write a file that Claude Code refuses.
@@ -938,3 +938,8 @@ stopped in every mode. See [the brief](briefs/done/85-the-builders-fence-covers-
 
 The agent guard lets a builder clean up after itself: it reads docker's own words apart from the program inside the
 container, lets `docker rm -f` through for a container the run started by name, and reads a saved PID out of a file. See [the brief](briefs/done/96-a-builder-can-stop-what-it-started.md).
+
+## [2026-12-22] done | Brief 94 — An agent that writes briefs and nothing else
+
+`brief-writer` writes one brief under the number the caller gives, and the guard's new `writer` mode keeps it inside
+`corpus/`. A trial brief from an old todo cited seven lines, all correct. See [the brief](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md).
