@@ -1025,4 +1025,10 @@ The apps take it with their own tasks. See [the brief](briefs/done/82-push-1-1-0
 ## [2026-12-22] test | Brief 99 — the note reaches a live builder
 
 Three fresh builders on small briefs with low limits got the note at the set call. None ended as a part: each had little left
-and closed the brief 2 to 5 calls later. Whether one stops in the middle of a long brief is still open.
+and closed the brief 2 to 6 calls later. Whether one stops in the middle of a long brief is still open.
+
+## [2026-12-22] test | The first run of the triggering eval
+
+The "before" for briefs 92, 93 and 97, on the commit of brief 89: people's own words load nothing for "continue the briefs",
+"wrap it up" and "it doesn't show up in the list". Four cases can't pass as written, which is brief 106. It cost $5.87 with
+one session to check a typed command, more than the $5 cap. The rows are in [the evals page](wiki/evals.md).

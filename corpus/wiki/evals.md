@@ -45,13 +45,26 @@ A run that hits the cap is recorded as incomplete, not as a pass.
 
 ## Results
 
-No run has been recorded. The brief's builder was told not to make paid model calls, so the
-first run of each eval is an owner step. Fill one row per eval and case after each run, with
-the plugin version and the date.
+The first run is of 2026-12-22, on the commit of brief 89 (`ff6e4e0`), with Opus 5.6. It is the "before" for briefs 92, 93
+and 97. Fill one row per eval and case after each run, with the plugin version and the date.
 
 | Date | Plugin version | Eval | Case | Pass rate (of 3 runs) | Incomplete (cap hit)? |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-22 | 0.99.0 | triggering | fault-missing | 0 | no |
+| 2026-12-22 | 0.99.0 | triggering | fault-stopped | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | backlog-start | 2 | no |
+| 2026-12-22 | 0.99.0 | triggering | backlog-resume | 0 | no |
+| 2026-12-22 | 0.99.0 | triggering | backlog-stop | 0 | no |
+| 2026-12-22 | 0.99.0 | triggering | audit-plain | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | improve-implicit | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | plan-split-dispatch-implicit | 3 | no |
+| 2026-12-22 | 0.99.0 | triggering | improve-explicit, improve-adversarial, plan-split-dispatch-explicit, plan-split-dispatch-adversarial | not measured: these cases can't pass ([brief 106](../briefs/todo/106-the-trigger-cases-can-all-pass.md)) | no |
+| 2026-12-22 | 0.99.0 | triggering | research-plain | not run | yes |
+| 2026-12-22 | 0.99.0 | triggering | the corpus-flow, grill-me and orchestrate cases | not run | left out, to stay near the cap |
+
+**What it costs.** 36 runs cost $5.59, about $0.16 each, so all 63 cost about $10 and don't fit under the $5 cap. The cap is
+looked at before a run starts, and the runs under way still finish: with four at a time and a cap of $4.60, the command cost
+$5.23. Leave room for that.
 
 ## Unchecked until the first run
 
