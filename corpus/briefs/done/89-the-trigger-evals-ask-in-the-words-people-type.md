@@ -56,10 +56,24 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `ls -d evals/triggering/*/ | wc -l` prints 21 (14 on 2026-12-22).
-- [ ] Removing one new case from `cases.json` makes the grader tests fail. Say which test did.
-- [ ] `npm run check` exits 0.
+- [x] `ls -d evals/triggering/*/ | wc -l` prints 21 (14 on 2026-12-22).
+- [x] Removing one new case from `cases.json` makes the grader tests fail. Say which test did.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - One paid run of the triggering eval before 92, 93 or 97 is built, for the before. One after, for the after.
+
+## Outcome (2026-12-22)
+
+Built as decided: seven implicit cases, each with its scenario, 21 in all. No model was called.
+
+- **Removing a case fails `every scenario prompt has a triggering case`.** Tried with `fault-missing` and
+  `research-plain`. The test now reads the scenario files of `diagnose` and `research` too.
+- **`research-plain` accepts `personal-skills:research`,** not a bare `research`: the graders match a part of the call,
+  and a bare name would also pass Claude Code's own `deep-research`.
+- One file outside the list: `evals/scenarios/README.md` said "three prompts per skill", which is no longer true.
+- `brief-board` was skipped, because this repo is not on the board yet.
+
+Owner step: the paid "before" run, `node evals/run.mjs triggering --go`, before 92, 93 or 97 is built. Later commits of the
+same day change descriptions (104), so run it on the commit that closes this brief.

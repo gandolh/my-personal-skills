@@ -848,7 +848,7 @@ The owner asked what in the library could be better, going by how it is used. Tw
 ([the page](wiki/transcript-review-2026-12-22.md) says how), and each file a brief cites was read again. Nothing was
 built.
 
-- [Task 89](briefs/todo/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
+- [Task 89](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
   type: the 14 prompts are tidier than what people write, so they can't show why a skill stays silent.
 - [Task 90](briefs/todo/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
   a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
@@ -898,3 +898,8 @@ From the findings that had no brief yet and the `/insights` report of the same d
 Question (adopt-or-not): what cuts context/cache-read cost in long brief-builder runs, and what to adopt. Finding: the cost is context re-read per turn, growing with tool output; the main levers are behavioural and already filed (42 done, 48 done, 91 + 99 todo). API compaction/context-editing belong to the Claude Code harness, not a subagent, so not ours to set. Pages: wiki/builder-context-cost-2026-12.md (+ -sources). One UNVERIFIED item (Claude Code subagent context settings) deferred by the agent cap. No new brief filed pending owner's pick.
 - 2026-12-22 (same day) follow-up: the research's UNVERIFIED item is now verified. A claude-code-guide agent read the Claude Code docs: the reachable per-subagent context knobs are `autoCompactWindow` (frontmatter v2.1.296+ / setting / env), a per-subagent `model`, `maxTurns`, and `bashOutputMaxChars`; output styles do not scope to subagents, so terseness stays in the agent body (brief 91). Pages wiki/builder-context-cost-2026-12.md(+sources) updated. A config trial brief is the open owner pick.
 - 2026-12-22 — filed brief 105 (trial a smaller `bashOutputMaxChars` for builders), the config-side pick from the builder-context-cost research. Owner's call: leave `autoCompactWindow` at its ~400K default; this trial touches only the Bash output ceiling.
+
+## [2026-12-22] done | Brief 89 — the trigger evals ask in the words people type
+
+Seven implicit cases from real requests, 21 in all, with first scenario files for `diagnose` and `research`. No model was
+called: the "before" run is the owner's, on this commit. See [the brief](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md).

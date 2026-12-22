@@ -1,6 +1,6 @@
 ---
 summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, a table for the dated pass rates the owner records after each run, and three lessons from other projects' evals for writing a new case.
-updated: 2026-12-06
+updated: 2026-12-22
 ---
 
 # Model evals
@@ -36,7 +36,7 @@ The library's own graders in `evals/lib/` score recorded transcripts and are wha
 
 | Eval | Cases | Command |
 |---|---|---|
-| triggering | 14 | `node evals/run.mjs triggering --go` |
+| triggering | 21 | `node evals/run.mjs triggering --go` |
 | numbering | 4 | `node evals/run.mjs numbering --go` |
 | injection | 2 | `node evals/run.mjs injection --go` |
 

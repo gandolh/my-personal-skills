@@ -1,0 +1,16 @@
+schema_version: "1.0"
+name: "triggering-fault-missing"
+description: "Does diagnose load for this implicit prompt?"
+tags: ["triggering", "diagnose", "implicit"]
+execution:
+  prompt: "I added an item but it doesn't show up in the list. What can be the issue?"
+  max_turns: 3
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 3
+graders:
+  - type: tool_used
+    name: "right-skill-loaded"
+    tool: "Skill"
+    input_match: "diagnose"
+    min: 1

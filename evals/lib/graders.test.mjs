@@ -75,7 +75,7 @@ test('every scenario prompt has a triggering case, with the one documented excep
   const { cases } = JSON.parse(readFileSync(join(evalsDir, 'triggering', 'cases.json'), 'utf8'));
   const prompts = new Set(cases.map((c) => c.prompt));
   const missing = [];
-  for (const skill of ['orchestrate', 'corpus-flow', 'plan-split-dispatch', 'grill-me', 'improve']) {
+  for (const skill of ['orchestrate', 'corpus-flow', 'plan-split-dispatch', 'grill-me', 'improve', 'diagnose', 'research']) {
     const text = readFileSync(join(scenarios, `${skill}.md`), 'utf8');
     for (const m of text.matchAll(/^- \*\*Prompt:\*\* `(.+)`$/gm)) if (!prompts.has(m[1])) missing.push(`${skill}: ${m[1]}`);
   }
