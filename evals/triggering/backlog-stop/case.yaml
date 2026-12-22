@@ -1,0 +1,16 @@
+schema_version: "1.0"
+name: "triggering-backlog-stop"
+description: "Does plan-split-dispatch or corpus-flow load for this implicit prompt?"
+tags: ["triggering", "plan-split-dispatch", "implicit"]
+execution:
+  prompt: "Wrap it up after this brief."
+  max_turns: 3
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 3
+graders:
+  - type: tool_used
+    name: "right-skill-loaded"
+    tool: "Skill"
+    input_match: "plan-split-dispatch|corpus-flow"
+    min: 1

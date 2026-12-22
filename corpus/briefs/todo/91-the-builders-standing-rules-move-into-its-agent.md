@@ -64,3 +64,15 @@ All settled. None is open.
 ## Owner steps
 
 - After the plugin update, `node scripts/install-agents.mjs` for the user-level copy.
+
+## Where it stands (2026-12-22)
+
+The agent's half is done, from the list under Decisions: every rule on it is in `agent-sources/brief-builder.md`, and the
+file stays under 11,300 bytes. It now reads `~/.claude/brief-run.md` when it is there, and says what each of the three places
+holds, so an old prompt file no longer beats it by default.
+
+What is left needs the owner's machine:
+
+- the line-by-line marks (step 1), because the common file and the run's addendum are not in this repo;
+- `~/.claude/brief-run.md` itself;
+- a builder run with the local file in place, for the second acceptance line.

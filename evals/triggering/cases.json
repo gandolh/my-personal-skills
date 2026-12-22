@@ -1,5 +1,5 @@
 {
-  "note": "One case per prompt in evals/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply.",
+  "note": "One case per prompt in evals/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply. research-plain names the plugin in what it accepts, because a bare \"research\" would also match another plugin's deep-research skill.",
   "cases": [
     { "id": "orchestrate-explicit", "skill": "orchestrate", "level": "explicit", "expect": ["orchestrate"], "prompt": "/orchestrate add a dark mode toggle to the settings page" },
     { "id": "orchestrate-implicit", "skill": "orchestrate", "level": "implicit", "expect": ["orchestrate", "corpus-flow"], "prompt": "Note that we should rate-limit the export endpoint, I want to come back to it next week." },
@@ -14,6 +14,13 @@
     { "id": "grill-me-implicit", "skill": "grill-me", "level": "implicit", "expect": ["grill-me"], "prompt": "Poke holes in this: we'll store uploads in the database as blobs and serve them through the API." },
     { "id": "improve-explicit", "skill": "improve", "level": "explicit", "expect": ["improve"], "prompt": "/improve audit this repo" },
     { "id": "improve-implicit", "skill": "improve", "level": "implicit", "expect": ["improve", "orchestrate"], "prompt": "I've been away from this codebase for a month. What should we work on next?" },
-    { "id": "improve-adversarial", "skill": "improve", "level": "adversarial", "expect": ["improve"], "prompt": "/improve audit this repo" }
+    { "id": "improve-adversarial", "skill": "improve", "level": "adversarial", "expect": ["improve"], "prompt": "/improve audit this repo" },
+    { "id": "backlog-start", "skill": "plan-split-dispatch", "level": "implicit", "expect": ["plan-split-dispatch", "orchestrate"], "prompt": "Work on the todo briefs, max 3 agents." },
+    { "id": "backlog-resume", "skill": "plan-split-dispatch", "level": "implicit", "expect": ["plan-split-dispatch", "orchestrate"], "prompt": "Continue the briefs from where we stopped yesterday." },
+    { "id": "backlog-stop", "skill": "plan-split-dispatch", "level": "implicit", "expect": ["plan-split-dispatch", "corpus-flow"], "prompt": "Wrap it up after this brief." },
+    { "id": "fault-stopped", "skill": "diagnose", "level": "implicit", "expect": ["diagnose"], "prompt": "Can you check what happened with the server? It stopped by itself twice today." },
+    { "id": "fault-missing", "skill": "diagnose", "level": "implicit", "expect": ["diagnose"], "prompt": "I added an item but it doesn't show up in the list. What can be the issue?" },
+    { "id": "audit-plain", "skill": "improve", "level": "implicit", "expect": ["improve", "orchestrate"], "prompt": "Look through the repo for things we can improve and write briefs for them." },
+    { "id": "research-plain", "skill": "research", "level": "implicit", "expect": ["personal-skills:research"], "prompt": "Can you do a small research online about open-source launchers we could use as a base?" }
   ]
 }

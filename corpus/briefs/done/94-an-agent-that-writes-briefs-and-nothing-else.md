@@ -50,10 +50,28 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] Only the first of those tests passes the hook.
-- [ ] Every `file:line` in the trial brief shows what the brief says it does. List them in the outcome note.
-- [ ] `npm run check` exits 0.
+- [x] Only the first of those tests passes the hook.
+- [x] Every `file:line` in the trial brief shows what the brief says it does. List them in the outcome note.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - After the plugin update, `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-22)
+
+- `agent-sources/brief-writer.md` and the guard's `writer` mode. Write and Edit pass only for a file that really lands
+  under the `corpus/` folder at the top of a git checkout: a link that leads out, a dangling link and any path with `..`
+  are stopped. Bash follows the capturer's rules, and also stops a redirect into a file and the programs that change
+  files (`cp`, `mv`, `tee`, `rm`, `sed -i` and the like), because the hook can't tell where those write.
+- **The trial.** One run on Sonnet, in a scratch copy, from the todo on wiki pages older than their code (brief 49 and its
+  mentions were taken out of the copy first, so the todo read as open). It took 19 tool calls and about 112,000 tokens,
+  wrote one file, `106-…md`, and gave a brief with ten settled choices and an acceptance line that needs a real run.
+  Every line it cites was opened again and shows what the brief says:
+  `query-ingest-lint.md:52` stale claims, `query-ingest-lint.md:42` the §7 heading, `corpus/lint.sh:75` the link
+  pattern, `corpus-flow/SKILL.md:42` the two frontmatter keys, `evals/README.md:38` when to run, `bootstrap.md:35` the
+  `lint.sh` bullet, `ATTRIBUTION.md:296` Influences.
+- The trial changed one line of the agent: it asked for a `corpus/CLAUDE.md`, which this repo doesn't have.
+- **Not done:** the trial ran as a general agent with this file as its instructions, since a running session doesn't pick
+  up a new user-level agent. So the hook was not in the loop there; the tests run the installed copy's own hook command
+  instead (a write in `corpus/` exits 0, one in `src/` exits 2).

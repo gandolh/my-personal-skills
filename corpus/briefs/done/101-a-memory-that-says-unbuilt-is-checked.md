@@ -52,6 +52,21 @@ All settled. None is open.
 
 - [ ] On that copy it reports at least 32 of the 35 wrong claims, and at most 3 of its reports are wrong when checked by
       hand. The outcome note has the two counts and no text from the memory.
-- [ ] It finishes in under 5 seconds on 120 notes and 40 repos.
-- [ ] `wc -c skills/corpus-flow/SKILL.md` is no higher than before.
-- [ ] `npm run check` exits 0.
+- [x] It finishes in under 5 seconds on 120 notes and 40 repos.
+- [x] `wc -c skills/corpus-flow/SKILL.md` is no higher than before.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- `scripts/check-memory.mjs <memory folder> <workspace folder>` reports a brief called unbuilt that is in `done/` or
+  `superseded/`, a dead double-bracket link, and a note and the index that disagree. A list or a range is read number by
+  number, and "51 is done, 52 is not built" counts only 52. A number whose repo isn't named, or isn't in the workspace,
+  goes in the last line's count.
+- **Time:** 0.2 seconds for 120 notes with 2,400 claims against 40 repos of 120 briefs each.
+- `corpus-flow` §4 says what a memory may hold: 10,260 bytes, from 10,263. The words "at move time" and "Never edit it
+  after" went from §4; the Conventions list has the second one as its own rule.
+- **On real prose:** over this repo's own wiki, log and briefs it read 8 sentences as claims. Four are true ones, two are
+  this brief's title, one is about a brief that was closed without being built, and one is a condition ("if brief 45 isn't
+  built yet"). It passed over the 11 look-alikes, such as "30 of its briefs are not built".
+- **Not done:** step 2 and the first acceptance line. The copy of the memory from before the clean-up is on the owner's
+  machine, so how many of the 35 it finds is not known.

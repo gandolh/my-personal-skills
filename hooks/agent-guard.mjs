@@ -1,7 +1,19 @@
 #!/usr/bin/env node
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+  appendFileSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir, tmpdir } from "node:os";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { basename, dirname, join, posix, resolve, sep } from "node:path";
 
 
 export function parseShell(src) {
@@ -17,6 +29,8 @@ function lex(src, start, term, out) {
   let dynamic = false;
   let pending = null;
   let depth = 0;
+  let previous = null;
+  let piped = false;
   const heredocs = [];
 
   const add = (s) => {
@@ -25,8 +39,9 @@ function lex(src, start, term, out) {
   const endWord = () => {
     if (word === null) return;
     if (pending) {
-      if (pending === "<<" || pending === "<<-") heredocs.push({ delim: word, strip: pending === "<<-" });
-      cmd.redirects.push({ op: pending, target: word });
+      const redirect = { op: pending, target: word };
+      if (pending === "<<" || pending === "<<-") heredocs.push(redirect);
+      cmd.redirects.push(redirect);
       pending = null;
     } else {
       cmd.words.push(word);
@@ -37,17 +52,24 @@ function lex(src, start, term, out) {
   };
   const endCmd = () => {
     endWord();
-    if (cmd.words.length || cmd.redirects.length) out.push(cmd);
+    if (cmd.words.length || cmd.redirects.length) {
+      if (piped) cmd.input = previous ?? "a group";
+      piped = false;
+      previous = cmd;
+      out.push(cmd);
+    }
     cmd = { words: [], dyn: [], redirects: [] };
   };
   const skipHeredocs = (k) => {
     for (const h of heredocs.splice(0)) {
+      h.body = "";
       while (k < src.length) {
         const nl = src.indexOf("\n", k);
         const end = nl < 0 ? src.length : nl;
-        const line = src.slice(k, end);
+        const line = h.op === "<<-" ? src.slice(k, end).replace(/^\t+/, "") : src.slice(k, end);
         k = end + 1;
-        if ((h.strip ? line.replace(/^\t+/, "") : line) === h.delim) break;
+        if (line === h.target) break;
+        h.body += `${line}\n`;
       }
     }
     return Math.min(k, src.length);
@@ -67,6 +89,7 @@ function lex(src, start, term, out) {
     }
     if (n === "(") {
       const j = lex(src, k + 2, ")", out);
+      dynamic = src.slice(k + 2, j - 1) || true;
       add("$(...)");
       return j;
     }
@@ -150,6 +173,7 @@ function lex(src, start, term, out) {
       i += pending.length;
     } else if (c === ";" || c === "|" || c === "&") {
       endCmd();
+      piped = c === "|" && src[i + 1] !== "|";
       i += src[i + 1] === c || (c === "|" && src[i + 1] === "&") || (c === ";" && src[i + 1] === "&") ? 2 : 1;
     } else if (c === "(" && word === null) {
       endCmd();
@@ -158,6 +182,7 @@ function lex(src, start, term, out) {
     } else if (c === ")") {
       if (depth > 0) depth--;
       endCmd();
+      previous = null;
       i++;
     } else if ((c === "<" || c === ">") && src[i + 1] === "(") {
       endWord();
@@ -184,12 +209,107 @@ const KEYWORDS = new Set(["!", "{", "}", "if", "then", "else", "elif", "fi", "do
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
+function readsStdin(argv) {
+  for (let k = 1; k < argv.length; k++) {
+    const a = argv[k];
+    if (a === "-" || a === "/dev/stdin" || /^-[a-zA-Z]*s/.test(a)) return true;
+    if (["-o", "+o", "-O", "+O", "--rcfile", "--init-file"].includes(a)) k++;
+    else if (!/^[-+]./.test(a)) return false;
+  }
+  return true;
+}
+
+function commandsFedTo(raw, shell, seen) {
+  const fed = raw.redirects.filter((r) => ["<<", "<<-", "<<<"].includes(r.op));
+  if (fed.length) return fed.flatMap((r) => commandsOf(r.body ?? r.target, seen));
+  if (!raw.input) return [];
+  const text = printedBy(raw.input);
+  const commands = text === null ? [] : commandsOf(text, seen);
+  const readable = text !== null && !commands.some((c) => c.prog.startsWith("$"));
+  return readable ? commands : [{ prog: shell, argv: [shell], dyn: [false], redirects: [], unreadable: true }];
+}
+
+function printedBy(input) {
+  const words = input === "a group" ? [] : input.words.slice(input.words.findIndex((w) => !ASSIGN.test(w)));
+  const unescape = (t) => t.replace(/\\([nt\\])/g, (_, c) => ({ n: "\n", t: "\t", "\\": "\\" })[c]);
+  if (words[0] === "echo") {
+    const from = words.findIndex((w, k) => k > 0 && !/^-[neE]+$/.test(w));
+    return from < 0 ? "" : unescape(words.slice(from).join(" "));
+  }
+  if (words[0] !== "printf") return null;
+  const [format = "", ...args] = words.slice(words[1] === "--" ? 2 : 1);
+  let out = "";
+  do {
+    const left = args.length;
+    out += unescape(format).replace(/%(%|[-+ #0]*[\d.]*[a-zA-Z])/g, (_, s) => (s === "%" ? s : (args.shift() ?? "")));
+    if (args.length === left) break;
+  } while (args.length);
+  return out;
+}
+
+const CONTAINER_TOOLS = new Set(["docker", "docker-compose", "podman", "podman-compose"]);
+const DOCKER_GROUPS = new Set(
+  "builder buildx compose config container context image manifest network plugin pod secret service stack swarm system volume".split(" "),
+);
+const DOCKER_VALUES = new Set("-c --context -H --host -l --log-level --config --tlscacert --tlscert --tlskey".split(" "));
+const COMPOSE_VALUES = new Set(
+  "-f --file -p --project-name --profile --env-file --project-directory --parallel --progress --ansi".split(" "),
+);
+const RUN_SWITCHES = new Set(
+  (
+    "--detach --disable-content-trust --help --init --interactive --no-healthcheck --oom-kill-disable --privileged " +
+    "--publish-all --read-only --rm --sig-proxy --tty --quiet --build --remove-orphans --no-TTY --no-tty --no-deps " +
+    "--quiet-pull --quiet-build --service-ports --use-aliases --use-api-socket --replace"
+  ).split(" "),
+);
+
+function dockerCall(argv) {
+  let k = 1;
+  const skip = (values) => {
+    while (argv[k]?.startsWith("-")) k += values.has(argv[k]) ? 2 : 1;
+  };
+  let group = basename(argv[0]).endsWith("-compose") ? "compose" : "";
+  if (!group) skip(DOCKER_VALUES);
+  const engine = [basename(argv[0]), ...argv.slice(1, k)];
+  if (!group && DOCKER_GROUPS.has(argv[k])) group = argv[k++];
+  if (group === "compose") skip(COMPOSE_VALUES);
+  const sub = argv[k++] ?? "";
+  const at = k;
+  const runs = ["exec", "run"].includes(sub) || (sub === "create" && group !== "compose");
+  if (!runs || !["", "container", "compose"].includes(group)) return { engine, group, sub, at, own: argv.slice(at) };
+  let nameAt;
+  let entry;
+  while (argv[k]?.startsWith("-") && argv[k] !== "--") {
+    const a = argv[k];
+    const next = a.startsWith("--") ? !a.includes("=") && !RUN_SWITCHES.has(a) : /^-[diPqtT]*[^diPqtT]$/.test(a);
+    if (/^--name(=|$)/.test(a)) nameAt = next ? k + 1 : k;
+    if (/^--entrypoint(=|$)/.test(a)) entry = next ? argv[k + 1] : a.slice(a.indexOf("=") + 1);
+    k += next ? 2 : 1;
+  }
+  if (argv[k] === "--") k++;
+  return { engine, group, sub, at, own: argv.slice(at, k), nameAt, entry, innerAt: k + 1 };
+}
+
+function assignedTo(raws, before, word) {
+  const name = /^\$(?:(\w+)|\{(\w+)\})$/.exec(word)?.slice(1).find(Boolean);
+  if (!name) return true;
+  const sets = raws.flatMap((raw, at) =>
+    raw.words.flatMap((w, k) => (w === name || /^\+?=/.test(w.slice(name.length)) && w.startsWith(name) ? [{ raw, at, k }] : [])),
+  );
+  const [set] = sets;
+  if (sets.length !== 1 || set.at >= before || !set.raw.words.every((w) => ASSIGN.test(w))) return true;
+  return set.raw.words[set.k] === `${name}=$(...)` ? set.raw.dyn[set.k] : true;
+}
+
 export function commandsOf(src, seen = 0) {
   const result = [];
-  for (const raw of parseShell(src)) {
+  const raws = parseShell(src);
+  for (const [index, raw] of raws.entries()) {
     let argv = [...raw.words];
-    let dyn = [...raw.dyn];
+    let dyn = raw.dyn.map((d, k) => (d === true ? assignedTo(raws, index, raw.words[k]) : d));
     let viaXargs = false;
+    let inside = false;
+    const nest = (commands) => result.push(...(inside ? commands.map((c) => ({ ...c, inside })) : commands));
     const shift = (n = 1) => {
       argv = argv.slice(n);
       dyn = dyn.slice(n);
@@ -206,7 +326,7 @@ export function commandsOf(src, seen = 0) {
         shift();
         while (argv.length && (argv[0].startsWith("-") || ASSIGN.test(argv[0]))) {
           if ((argv[0] === "-S" || argv[0] === "--split-string") && argv[1] && seen < 5) {
-            result.push(...commandsOf(argv[1], seen + 1));
+            nest(commandsOf(argv[1], seen + 1));
             shift(2);
           } else shift(["-u", "-C", "--unset", "--chdir"].includes(argv[0]) ? 2 : 1);
         }
@@ -229,15 +349,26 @@ export function commandsOf(src, seen = 0) {
         while (argv[0]?.startsWith("-")) shift(["-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a"].includes(argv[0]) ? 2 : 1);
       } else if (SHELLS.has(prog) && seen < 5) {
         const flag = argv.findIndex((a, k) => k > 0 && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
-        if (flag > 0 && argv[flag + 1] !== undefined) result.push(...commandsOf(argv[flag + 1], seen + 1));
+        if (flag > 0 && argv[flag + 1] !== undefined) nest(commandsOf(argv[flag + 1], seen + 1));
+        else if (flag < 0 && readsStdin(argv)) nest(commandsFedTo(raw, prog, seen + 1));
         break;
       } else if (prog === "eval" && seen < 5) {
-        result.push(...commandsOf(argv.slice(1).join(" "), seen + 1));
+        nest(commandsOf(argv.slice(1).join(" "), seen + 1));
         argv = [];
+      } else if (CONTAINER_TOOLS.has(prog)) {
+        const { innerAt, entry } = dockerCall(argv);
+        if (innerAt === undefined) break;
+        result.push({ prog, argv, dyn, redirects: raw.redirects, viaXargs, inside });
+        shift(innerAt);
+        if (entry) {
+          argv = [entry, ...argv];
+          dyn = [false, ...dyn];
+        }
+        inside = true;
       } else break;
     }
     if (!argv.length && !raw.redirects.length) continue;
-    result.push({ prog: argv.length ? basename(argv[0]) : "", argv, dyn, redirects: raw.redirects, viaXargs });
+    result.push({ prog: argv.length ? basename(argv[0]) : "", argv, dyn, redirects: raw.redirects, viaXargs, inside });
   }
   return result;
 }
@@ -304,9 +435,15 @@ const KEEPS_WORK = "throws away uncommitted work that may not be yours; undo you
 const SQL_WIPE = /\b(?:DROP\s+(?:TABLE|DATABASE|SCHEMA|VIEW|INDEX)|TRUNCATE\b)|\bDELETE\s+FROM\s+[\w."`[\]]+\s*(?:;|$)/i;
 const SQL_CLIENTS = new Set(["sqlite3", "psql", "mysql", "mariadb", "duckdb"]);
 
+function fromHome(word) {
+  const home = homedir().replace(/\/+$/, "");
+  const start = ["$HOME", "${HOME}", ...(home ? [home] : [])].find((h) => word === h || word.startsWith(`${h}/`));
+  return start === undefined ? word : `~${word.slice(start.length)}`;
+}
+
 function broadTarget(t) {
-  const p = t.replace(/\/+$/, "") || "/";
-  if (["/", "/*", "~", "~/*", ".", "..", "*", "$HOME", "${HOME}"].includes(p)) return true;
+  const p = posix.normalize(fromHome(t).replace(/(?<=.)\/\*+$/, "")).replace(/\/+$/, "") || "/";
+  if (["/", "/*", "~", ".", "..", "*"].includes(p)) return true;
   if (p.startsWith("../")) return true;
   if (/^\/tmp\/[^/]/.test(p)) return false;
   if (p.startsWith("/")) return p.split("/").filter(Boolean).length <= 2;
@@ -314,7 +451,43 @@ function broadTarget(t) {
   return false;
 }
 
-function destructiveRule(c) {
+const IS_FILE = /\.[a-z][a-z\d]{0,4}$/i;
+
+function checkedOutPath(rest, dirs) {
+  if (rest.some((a) => /^-[a-zA-Z]*[bB]|^--orphan/.test(a))) return undefined;
+  return rest.find((a) => {
+    if (/^-./.test(a)) return a.startsWith("--pathspec-from-file");
+    if (a === "-" || !a) return false;
+    if (/[*?[]|^:/.test(a)) return true;
+    return dirs.some((dir) => {
+      if (dir === null) return IS_FILE.test(a);
+      if (existsSync(resolve(dir, a))) return true;
+      const ask = ["-C", dir, "ls-files", "--error-unmatch", "--", a];
+      return spawnSync("git", ask, { stdio: "ignore", timeout: 3000 }).status === 0;
+    });
+  });
+}
+
+function startedHere(c, { engine, group, sub, at, own }, ctx) {
+  if (c.inside || c.viaXargs || c.dyn.slice(0, at).some(Boolean)) return false;
+  if (sub === "rmi" || !["", "container"].includes(group)) return false;
+  const targets = own.flatMap((a, k) => (a.startsWith("-") ? [] : [{ a, dyn: c.dyn[at + k] }]));
+  if (own.some((a) => a.startsWith("-") && !/^(?:-[fv]+|--force|--volumes)$/.test(a))) return false;
+  return targets.length > 0 && targets.every((t) => !t.dyn && ctx.containers().has([...engine, t.a].join(" ")));
+}
+
+function containerStarted(c) {
+  if (c.inside || c.viaXargs || !CONTAINER_TOOLS.has(c.prog)) return null;
+  const { engine, group, sub, at, nameAt } = dockerCall(c.argv);
+  if (sub !== "run" || group === "compose" || nameAt === undefined) return null;
+  if (c.dyn[nameAt] || c.dyn.slice(0, at).some(Boolean)) return null;
+  const name = (c.argv[nameAt] ?? "").replace(/^--name=/, "");
+  const ask = [...engine.slice(1), "container", "inspect", name];
+  const seen = spawnSync(engine[0], ask, { encoding: "utf8", timeout: 5000 });
+  return /no such (?:container|object)/i.test(seen.stderr ?? "") ? [...engine, name].join(" ") : null;
+}
+
+function destructiveRule(c, ctx) {
   const { prog, argv, dyn } = c;
   const args = argv.slice(1);
   if (prog === "git") {
@@ -322,6 +495,11 @@ function destructiveRule(c) {
     if (sub === "reset" && rest.includes("--hard")) return `git reset --hard ${KEEPS_WORK}`;
     if (sub === "checkout" && (rest.includes("--") || rest.includes(".") || rest.includes("./")))
       return `git checkout of paths ${KEEPS_WORK}`;
+    if (["checkout", "switch"].includes(sub) && rest.some((a) => /^-[qdlmpt]*f|^--(?:force|disc[a-z-]*)$/.test(a)))
+      return `git ${sub} -f ${KEEPS_WORK}`;
+    const path = sub === "checkout" ? checkedOutPath(rest, c.dirs ?? []) : undefined;
+    if (path !== undefined)
+      return `git checkout ${path} checks out a path, which ${KEEPS_WORK}. For a branch of that name, use git switch`;
     if (sub === "restore" && (!rest.some((a) => a === "--staged" || /^-[a-zA-Z]*S/.test(a)) || rest.some((a) => a === "--worktree" || /^-[a-zA-Z]*W/.test(a))))
       return `git restore ${KEEPS_WORK}`;
     if (sub === "clean" && rest.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a))) return `git clean -f ${KEEPS_WORK}`;
@@ -336,21 +514,34 @@ function destructiveRule(c) {
         continue;
       }
       if (flags && a.startsWith("-")) continue;
-      if (dyn[k] ? ["$HOME", "${HOME}"].includes(a) : broadTarget(a))
+      const unknown = dyn[k] && a.includes("$") && !fromHome(a).startsWith("~");
+      if (!unknown && broadTarget(a))
         return `rm -r ${a} is too broad; remove only the folders you made, inside the repo or your scratch folder`;
     }
   }
-  if (["docker", "docker-compose", "podman", "podman-compose"].includes(prog)) {
-    const has = (w) => args.includes(w);
-    const force = args.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a));
-    if (has("prune")) return `${prog} ... prune deletes containers, images or volumes that other work needs`;
-    if ((has("rm") || has("rmi")) && force) return `${prog} rm -f deletes containers that other work may need; stop only what you started`;
-    if (has("volume") && has("rm")) return `${prog} volume rm deletes data; leave volumes to the owner`;
-    if (has("down") && args.some((a) => a === "-v" || a === "--volumes")) return `${prog} down -v deletes volumes; leave volumes to the owner`;
+  if (CONTAINER_TOOLS.has(prog)) {
+    const call = dockerCall(argv);
+    const { group, sub, own } = call;
+    const removes = ["rm", "rmi", "remove"].includes(sub);
+    if (sub === "prune") return `${prog} ... prune deletes containers, images or volumes that other work needs`;
+    if (removes && group === "volume") return `${prog} volume rm deletes data; leave volumes to the owner`;
+    if (removes && own.some((a) => a === "--force" || /^-[a-zA-Z]*f/.test(a)) && !startedHere(c, call, ctx))
+      return `${prog} rm -f deletes containers that other work may need; it passes for a name this run gave with ${prog} run --name`;
+    if (sub === "down" && own.some((a) => a === "-v" || a === "--volumes"))
+      return `${prog} down -v deletes volumes; leave volumes to the owner`;
   }
   if (SQL_CLIENTS.has(prog) && args.some((a) => SQL_WIPE.test(a)))
     return "a DROP, TRUNCATE or DELETE without WHERE wipes data; change data only through the app's migrations or with a WHERE";
   return null;
+}
+
+const CHANGES_FILES = new Set("cp dd install ln mkdir mv patch rm rmdir rsync tee touch truncate unlink".split(" "));
+
+function writerBashRule(c) {
+  const { prog, argv, redirects } = c;
+  if (redirects.some(writesFile) || CHANGES_FILES.has(prog) || (prog === "sed" && sedRule(argv.slice(1), c.dyn.slice(1))))
+    return "a brief is written with the Write or Edit tool, which this hook can check, not with Bash";
+  return prog === "brief-board" ? boardRule(argv.slice(1)) : null;
 }
 
 function builderRule(c, ctx) {
@@ -360,8 +551,14 @@ function builderRule(c, ctx) {
     const { sub, rest } = gitSub(argv);
     if (sub === "push") return "git push is the controller's job: commit locally and report the commits";
     if (sub === "commit" && commitSkipsHooks(rest)) return "git commit -n skips the repo's hooks; fix what the hook reports instead";
-    if (ctx.mode === "capturer" && GIT_CHANGES_CHECKOUT.has(sub))
-      return `git ${sub} changes a checkout; a capture leaves every repo exactly as it found it`;
+    if (ctx.mode !== "builder" && GIT_CHANGES_CHECKOUT.has(sub))
+      return ctx.mode === "writer"
+        ? `git ${sub} changes a checkout; the caller commits the brief after reading it`
+        : `git ${sub} changes a checkout; a capture leaves every repo exactly as it found it`;
+  }
+  if (ctx.mode === "writer") {
+    const why = writerBashRule(c);
+    if (why) return why;
   }
   if (prog === "pkill" || prog === "killall")
     return `${prog} matches other agents' processes too; stop only the PIDs you saved, with kill <pid>`;
@@ -369,15 +566,34 @@ function builderRule(c, ctx) {
     return "pgrep -f matches the calling shell and other agents' commands; use the PID you saved when you started the process";
   if (prog === "fuser" && argv.slice(1).some((a) => /^-[a-zA-Z]*k/.test(a)))
     return "fuser -k kills by port or file, which can hit another agent's process; stop only the PIDs you saved";
-  if (["docker", "docker-compose", "podman", "podman-compose"].includes(prog)) {
-    if (argv.slice(1).some((a) => a === "build" || a === "buildx" || a === "--build" || a.startsWith("--build=")))
+  if (CONTAINER_TOOLS.has(prog)) {
+    const { group, sub, own } = dockerCall(argv);
+    if (group === "buildx" || sub === "build" || own.some((a) => a === "--build" || a.startsWith("--build=")))
       return "no docker builds on this machine (local Docker fails with an I/O error, and builds load the machine)";
   }
   if (prog === "buildah") return "no container builds on this machine";
-  const wipe = destructiveRule(c);
+  const wipe = destructiveRule(c, ctx);
   if (wipe) return wipe;
-  if (prog === "kill") return killRule(c, ctx);
+  if (prog === "kill" && !c.inside) return killRule(c, ctx);
   return null;
+}
+
+function savedPids(source, c, ctx) {
+  const [cat, ...more] = parseShell(source);
+  if (more.length || cat?.words.length !== 2 || cat.words[0] !== "cat" || cat.dyn.some(Boolean)) return null;
+  if (cat.redirects.some((r) => r.op !== ">" || r.target !== "/dev/null")) return null;
+  const file = cat.words[1];
+  const reads = ["cat", "test", "[", "[[", "ls", "echo", "printf", "kill"];
+  const mayWrite = (b) =>
+    b.redirects.some((r) => basename(r.target) === basename(file)) ||
+    (!reads.includes(b.prog) && b.argv.some((a) => a.includes(basename(file))));
+  if (ctx.before.some(mayWrite)) return null;
+  const places = (c.dirs ?? []).map((dir) => placeOf(dir ?? (/^[~/]/.test(file) ? "/" : null), file));
+  if (places.includes(null)) return null;
+  const files = [...new Set(places)].filter((f) => existsSync(f));
+  const pids = files.map((f) => ({ text: readFileSync(f, "utf8").trim(), dyn: false, file: real(f) }));
+  const mine = (p) => /^\d+$/.test(p.text) && ctx.roots().some((r) => under(p.file, r));
+  return pids.length && pids.every(mine) ? pids : null;
 }
 
 function killRule(c, ctx) {
@@ -410,7 +626,9 @@ function killRule(c, ctx) {
   }
   if (probe) return null;
   if (c.viaXargs) return "kill through xargs can't be checked; kill one literal PID you saved";
-  for (const t of targets) {
+  const readable = (t) => typeof t.dyn === "string" && /^(?:\$\(\.\.\.\)|\$\w+|\$\{\w+\})$/.test(t.text);
+  const saved = targets.flatMap((t) => (readable(t) && savedPids(t.dyn, c, ctx)) || [t]);
+  for (const t of saved) {
     if (t.text.startsWith("%")) continue;
     if (t.dyn || !/^-?\d+$/.test(t.text))
       return `kill needs a literal PID it can check ("${t.text}" isn't one): read your saved PID first, then kill <pid>`;
@@ -463,10 +681,185 @@ const RO_GIT = new Set([
 const RO_BOARD = new Set(["show", "list", "guide", "needs", "questions", "runs", "blocked", "sprint", "help", "--help", "-h"]);
 const RO_CLI = new Set(["versions", "status", "history", "--list", "--graph", "--check", "--help", "-h"]);
 const WRITE_REDIRECT = new Set([">", ">>", ">|", "&>", "&>>", "<>"]);
+const HARMLESS_DEVICE = new Set(["/dev/null", "/dev/stdout", "/dev/stderr"]);
+const HARMLESS_GIT_KEY =
+  /^(?:advice\..+|color\..+|column\..+|core\.(?:abbrev|quotepath|whitespace)|diff\.(?:algorithm|context|interhunkcontext|mnemonicprefix|noprefix|renamelimit|renames)|grep\.(?:linenumber|column|fullname)|i18n\.logoutputencoding|log\.(?:abbrevcommit|date|decorate|follow)|safe\.directory)$/;
+
+const writesFile = (r) =>
+  (WRITE_REDIRECT.has(r.op) && r.target !== "/dev/null") ||
+  (r.op === ">&" && r.target !== "/dev/null" && !/^(?:\d+-?|-)$/.test(r.target));
+
+function positionals(args, withValue) {
+  const out = [];
+  for (let k = 0; k < args.length; k++) {
+    if (args[k] === "--") return [...out, ...args.slice(k + 1)];
+    if (withValue.includes(args[k])) k++;
+    else if (args[k] === "-" || !args[k].startsWith("-")) out.push(args[k]);
+  }
+  return out;
+}
+
+const IN_A_FILE = "a program in a file, which this hook can't read; write it in the command";
+
+function awkRule(args) {
+  const programs = [];
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (/^(?:-[fEil]|--(?:file|exec|include|load)(?:=|$))/.test(a)) return `awk ${a} runs ${IN_A_FILE}`;
+    if (/^(?:-[dop]|--(?:dump-variables|pretty-print|profile)(?:=|$))/.test(a)) return `awk ${a} writes a file`;
+    if (a === "-e" || a === "--source") programs.push(args[++k] ?? "");
+    else if (/^-e./.test(a)) programs.push(a.slice(2));
+    else if (a.startsWith("--source=")) programs.push(a.slice(9));
+    else if (["-v", "-F", "--assign", "--field-separator"].includes(a)) k++;
+    else if (a === "--" || !/^-./.test(a)) {
+      if (!programs.length) programs.push((a === "--" ? args[k + 1] : a) ?? "");
+      break;
+    }
+  }
+  return programs.map(awkProgramRule).find(Boolean) ?? null;
+}
+
+function awkProgramRule(program) {
+  let bare = "";
+  let last = "";
+  for (let i = 0; i < program.length; ) {
+    const c = program[i];
+    let j = i + 1;
+    if (c === '"' || (c === "/" && (last === "" || "(,{;}!~&|\n".includes(last)))) {
+      let inClass = false;
+      for (; j < program.length && (program[j] !== c || inClass); j++) {
+        if (program[j] === "\\") j++;
+        else if (c === "/" && program[j] === "[") inClass = true;
+        else if (program[j] === "]") inClass = false;
+      }
+      j++;
+      bare += c + " ".repeat(Math.max(0, Math.min(j, program.length) - i - 2)) + c;
+      last = '"';
+    } else if (c === "#") {
+      while (j < program.length && program[j] !== "\n") j++;
+      bare += " ".repeat(j - i);
+    } else {
+      bare += c;
+      if (c === "\n" || c.trim()) last = c;
+    }
+    i = j;
+  }
+  if (/\bsystem\s*\(/.test(bare)) return "awk's system() runs a command";
+  if (/(?<!\|)\|(?!\|)/.test(bare)) return "awk's | runs a command";
+  if (bare.includes("@")) return "awk's @ loads a file or calls a function by name";
+  for (const m of bare.matchAll(/\bprintf?\b/g)) {
+    let depth = 0;
+    for (let i = m.index; i < bare.length; i++) {
+      const c = bare[i];
+      if (c === "(" || c === "[") depth++;
+      else if (c === ")" || c === "]") depth--;
+      else if (depth <= 0 && (c === ";" || c === "}" || c === "\n")) break;
+      else if (depth <= 0 && c === ">") {
+        const target = /^>>?\s*"([^"]*)"/.exec(program.slice(i));
+        if (!target || !HARMLESS_DEVICE.has(target[1])) return `awk's ${m[0]} > writes a file`;
+        break;
+      }
+    }
+  }
+  return null;
+}
+
+function sedRule(args, dyn) {
+  const scripts = [];
+  let named = false;
+  for (let k = 0; k < args.length; k++) {
+    const a = args[k];
+    if (/^(?:-[a-zA-Z]*f|--file(?:=|$))/.test(a)) return `sed ${a} runs ${IN_A_FILE}`;
+    if (/^-[a-zA-Z]*i|^--in-place/.test(a)) return "no sed -i";
+    const attached = /^(?:-[nErsuz]*e(?=.)|--expression=)/.exec(a);
+    if (attached) scripts.push([a.slice(attached[0].length), dyn[k]]);
+    else if (/^-[nErsuz]*e$|^--expression$/.test(a)) scripts.push([args[++k] ?? "", dyn[k]]);
+    else if (a === "-l" || a === "--line-length") k++;
+    else if (!/^-./.test(a)) {
+      if (!scripts.length && !named) scripts.push([a, dyn[k]]);
+      named = true;
+    }
+  }
+  for (const [script, dynamic] of scripts) {
+    const why = sedScriptRule(dynamic ? script.replace(/\$\(\(?\.\.\.\)\)?|\$\{[^}]*\}|\$\w+/g, "1") : script);
+    if (why) return why;
+  }
+  return null;
+}
+
+function sedScriptRule(script) {
+  let i = 0;
+  const part = (end, isRegex) => {
+    while (i < script.length && script[i] !== end) {
+      if (script[i] === "\\") i++;
+      else if (isRegex && script[i] === "[") {
+        i += script[i + 1] === "^" ? 2 : 1;
+        if (script[i] === "]") i++;
+        while (i < script.length && script[i] !== "]") i += /^\[([:.=]).*?\1\]/.exec(script.slice(i))?.[0].length ?? 1;
+      }
+      i++;
+    }
+    i++;
+  };
+  const rest = (re) => {
+    const m = re.exec(script.slice(i));
+    i += m[0].length;
+    return m[0];
+  };
+  const file = () => rest(/^[^\n]*/).trim();
+  const address = () => {
+    if (script[i] === "/" || (script[i] === "\\" && script[i + 1] !== undefined)) {
+      if (script[i] === "\\") i++;
+      const end = script[i++];
+      part(end, true);
+      rest(/^[IM]*/);
+    } else rest(/^(?:\$|[+~]?\d+(?:~\d+)?)?/);
+    rest(/^[ \t]*/);
+  };
+  while (i < script.length) {
+    rest(/^[\s;{}]*/);
+    address();
+    if (script[i] === ",") {
+      i++;
+      rest(/^[ \t]*/);
+      address();
+    }
+    rest(/^[ \t!]*/);
+    const command = script[i++];
+    if (command === "s" || command === "y") {
+      const end = script[i++];
+      part(end, command === "s");
+      part(end, false);
+      const flags = command === "s" ? rest(/^[gpiIme\d]*/) : "";
+      if (flags.includes("e")) return "sed's s///e runs a command";
+      if (script[i] === "w" && !HARMLESS_DEVICE.has((i++, file()))) return "sed's s///w writes a file";
+    } else if (command === "w" || command === "W") {
+      if (!HARMLESS_DEVICE.has(file())) return `sed's ${command} command writes a file`;
+    } else if (command === "e") return "sed's e command runs a command";
+    else if ("aic".includes(command ?? " ")) rest(/^(?:[^\n\\]|\\[\s\S]?)*/);
+    else if ("rR".includes(command ?? " ")) file();
+    else if ("btTv:".includes(command ?? " ")) rest(/^[ \t]*[^\s;}]*/);
+    else if ("lLqQ".includes(command ?? " ")) rest(/^[ \t]*\d*/);
+    else if (command !== undefined && !"{}=dDgGhHnNpPxzF#".includes(command)) return null;
+    if (command === "#") file();
+  }
+  return null;
+}
+
+function boardRule(args) {
+  let verb;
+  for (let k = 0; k < args.length && verb === undefined; k++) {
+    if (args[k] === "--author" || args[k] === "-m") k++;
+    else if (!args[k].startsWith("-") || RO_BOARD.has(args[k])) verb = args[k];
+  }
+  if (!RO_BOARD.has(verb)) return `read only: brief-board ${verb ?? ""} changes the board; only show, list, guide, needs, questions, runs, blocked and sprint`;
+  if (verb === "sprint" && args.includes("start")) return "read only: never brief-board sprint start";
+  return null;
+}
 
 function readOnlyRule(c, ctx) {
   for (const r of c.redirects)
-    if (WRITE_REDIRECT.has(r.op) && r.target !== "/dev/null")
+    if (writesFile(r))
       return `read only: no redirect into a file (${r.op} ${r.target})`;
   const { prog, argv } = c;
   if (!prog) return null;
@@ -474,8 +867,17 @@ function readOnlyRule(c, ctx) {
   const args = argv.slice(1);
   if (prog === "find" && args.some((a) => /^-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/.test(a)))
     return "read only: find may not delete or run commands";
-  if (prog === "sed" && args.some((a) => a.startsWith("--in-place") || /^-[a-zA-Z]*i/.test(a)))
-    return "read only: no sed -i";
+  if (prog === "awk" || prog === "sed") {
+    const why = prog === "awk" ? awkRule(args) : sedRule(args, c.dyn.slice(1));
+    return why && `read only: ${why}`;
+  }
+  if (prog === "uniq" && positionals(args, ["-f", "-s", "-w", "--skip-fields", "--skip-chars", "--check-chars"]).length > 1)
+    return "read only: uniq writes its second file";
+  if (prog === "xxd" && positionals(args, ["-c", "-g", "-l", "-n", "-o", "-R", "-s"]).length > 1)
+    return "read only: xxd writes its second file";
+  if (prog === "tree" && args.some((a) => /^-[a-zA-Z]*o/.test(a))) return "read only: tree -o writes a file";
+  if (prog === "rg" && args.some((a) => /^--(?:pre|hostname-bin)(?:=|$)/.test(a)))
+    return `read only: rg ${args.find((a) => /^--(?:pre|hostname-bin)/.test(a)).split("=")[0]} runs a command`;
   if (prog === "sort" && args.some((a) => a === "-o" || a.startsWith("--output")))
     return "read only: no sort -o";
   if (prog === "git") return gitReadOnly(argv);
@@ -484,19 +886,10 @@ function readOnlyRule(c, ctx) {
     if (args.includes("--version") || args.includes("-v")) return null;
     if (!["ls", "list", "view", "info", "show", "outdated", "audit", "explain", "why", "help"].includes(verb))
       return `read only: npm ${verb ?? ""} isn't a read-only npm command`;
-    if (verb === "audit" && args.includes("fix")) return "read only: no npm audit fix";
+    if (verb === "audit" && args.some((a) => /^(?:--)?fix(?:=|$)/.test(a))) return "read only: no npm audit fix";
     return null;
   }
-  if (prog === "brief-board") {
-    let verb;
-    for (let k = 0; k < args.length && verb === undefined; k++) {
-      if (args[k] === "--author" || args[k] === "-m") k++;
-      else if (!args[k].startsWith("-") || RO_BOARD.has(args[k])) verb = args[k];
-    }
-    if (!RO_BOARD.has(verb)) return `read only: brief-board ${verb ?? ""} changes the board; only show, list, guide, needs, questions, runs, blocked and sprint`;
-    if (verb === "sprint" && args.includes("start")) return "read only: never brief-board sprint start";
-    return null;
-  }
+  if (prog === "brief-board") return boardRule(args);
   if (prog === "node") {
     if (args.length === 1 && (args[0] === "--version" || args[0] === "-v")) return null;
     if (ctx.mode !== "owner-steps") return "read only: no node scripts";
@@ -509,9 +902,27 @@ function readOnlyRule(c, ctx) {
   return null;
 }
 
+function gitSettingRule(globals) {
+  for (let k = 0; k < globals.length; k++) {
+    const a = globals[k];
+    if (/^--(?:config-env|exec-path=)/.test(a)) return `git ${a.split("=")[0]} can make git run a program`;
+    if (a !== "-c") continue;
+    const [key, value = ""] = (globals[k + 1] ?? "").split(/=(.*)/s);
+    const pager = key.toLowerCase() === "core.pager" && ["", "cat", "less", "more"].includes(value);
+    if (!pager && !HARMLESS_GIT_KEY.test(key.toLowerCase())) return `git -c ${key} isn't on the short list of harmless settings`;
+    k++;
+  }
+  return null;
+}
+
 function gitReadOnly(argv) {
-  const { sub, rest } = gitSub(argv);
+  const { sub, rest, globals } = gitSub(argv);
+  const setting = gitSettingRule(globals);
+  if (setting) return `read only: ${setting}`;
   if (!RO_GIT.has(sub)) return `read only: git ${sub} isn't a read-only git command`;
+  const flags = rest.includes("--") ? rest.slice(0, rest.indexOf("--")) : rest;
+  if (sub === "grep" && flags.some((a) => /^-[a-zA-Z]*O|^--open-files-in-pager/.test(a)))
+    return "read only: git grep -O opens the files in a program";
   if (rest.some((a) => a.startsWith("--output"))) return "read only: no git --output";
   const positional = (valueFlags) => {
     const out = [];
@@ -531,7 +942,7 @@ function gitReadOnly(argv) {
   }
   if (sub === "config" && !rest.some((a) => ["--get", "--get-all", "--get-regexp", "--list", "-l"].includes(a)))
     return "read only: git config only with --get, --get-all, --get-regexp or --list";
-  if (sub === "remote" && rest.length && !["-v", "--verbose", "show", "get-url"].includes(rest[0]))
+  if (sub === "remote" && ![undefined, "show", "get-url"].includes(positional([])[0]))
     return "read only: git remote only lists";
   if (sub === "stash" && !["list", "show"].includes(rest[0])) return "read only: git stash list or show only";
   if (sub === "worktree" && rest[0] !== "list") return "read only: git worktree list only";
@@ -540,10 +951,10 @@ function gitReadOnly(argv) {
 }
 
 
-function stateFile(event) {
+function stateFile(event, kind = "roots") {
   const dir = process.env.AGENT_GUARD_STATE || join(tmpdir(), "agent-guard");
   const key = String(event.agent_id || event.session_id || "main").replace(/[^\w.-]/g, "_");
-  return join(dir, `${key}.roots`);
+  return join(dir, `${key}.${kind}`);
 }
 
 function gitTop(dir) {
@@ -577,19 +988,35 @@ function rootFor(dir) {
   return tooBroad(dir) ? null : resolve(dir);
 }
 
+function placeOf(here, word) {
+  if (here === null) return null;
+  const target = fromHome(word).replace(/^~(?=\/|$)/, homedir());
+  return target.includes("$") ? null : resolve(here, target);
+}
+
 function rootsTouched(event, commands) {
   const found = [];
   let here = event.cwd || process.cwd();
+  const dirs = [here];
   for (const c of commands) {
     const { prog, argv } = c;
     const args = argv.slice(1);
-    if ((prog === "cd" || prog === "pushd") && !c.dyn[1]) {
-      const target = args.find((a) => !a.startsWith("-"));
-      here = resolve(here, target ?? homedir());
-      found.push(here);
+    c.dirs = c.inside ? [null] : [...new Set(dirs)];
+    if (c.inside) continue;
+    if (prog === "cd" || prog === "pushd") {
+      const place = placeOf(here, args.find((a) => !a.startsWith("-")) ?? "~");
+      dirs.push(place);
+      if (place !== null) {
+        here = place;
+        found.push(here);
+      }
     }
     if (prog === "git") {
-      for (let k = 1; k < argv.length - 1; k++) if (argv[k] === "-C") found.push(resolve(here, argv[k + 1]));
+      const at = [];
+      for (let k = 1; k < argv.length - 1 && argv[k].startsWith("-"); k += ["-C", "-c"].includes(argv[k]) ? 2 : 1)
+        if (argv[k] === "-C") at.push(placeOf(at.at(-1) ?? here, argv[k + 1]));
+      if (at.length) c.dirs = [at.at(-1)];
+      found.push(...at.filter((dir) => dir !== null));
     }
     if (["npm", "pnpm", "yarn"].includes(prog)) {
       for (let k = 1; k < argv.length - 1; k++) if (argv[k] === "--prefix" || argv[k] === "-C") found.push(resolve(here, argv[k + 1]));
@@ -600,18 +1027,21 @@ function rootsTouched(event, commands) {
 }
 
 function remember(event, dirs) {
-  const roots = [...new Set(dirs.map(rootFor).filter(Boolean))];
-  if (!roots.length) return;
-  const file = stateFile(event);
+  keep(event, "roots", [...new Set(dirs.map(rootFor).filter(Boolean))]);
+}
+
+function keep(event, kind, lines) {
+  if (!lines.length) return;
+  const file = stateFile(event, kind);
   try {
     mkdirSync(dirname(file), { recursive: true });
-    appendFileSync(file, roots.map((r) => `${r}\n`).join(""));
+    appendFileSync(file, lines.map((line) => `${line}\n`).join(""));
   } catch {}
 }
 
-function recalled(event) {
+function recalled(event, kind = "roots") {
   try {
-    return [...new Set(readFileSync(stateFile(event), "utf8").split("\n").filter(Boolean))];
+    return [...new Set(readFileSync(stateFile(event, kind), "utf8").split("\n").filter(Boolean))];
   } catch {
     return [];
   }
@@ -637,7 +1067,31 @@ function captureWriteRule(file, cwd) {
 }
 
 
-const MODES = new Set(["builder", "capturer", "audit", "owner-steps"]);
+const MODES = new Set(["builder", "capturer", "writer", "audit", "owner-steps"]);
+const READ_ONLY = new Set(["audit", "owner-steps"]);
+
+function landsAt(path) {
+  const rest = [];
+  for (let d = path; ; d = dirname(d)) {
+    if (lstatSync(d, { throwIfNoEntry: false })) {
+      try {
+        return join(realpathSync(d), ...rest);
+      } catch {
+        return null;
+      }
+    }
+    if (dirname(d) === d) return null;
+    rest.unshift(basename(d));
+  }
+}
+
+function corpusWriteRule(file, cwd) {
+  const only = "this agent writes only under the corpus/ folder of a git checkout";
+  if (file.split(/[\\/]/).includes("..")) return `${only}; give the path without ".."`;
+  const target = landsAt(resolve(cwd || process.cwd(), file));
+  const top = target && gitTop(dirname(target));
+  return top && target.startsWith(join(top, "corpus") + sep) ? null : `${only} (${target ?? file} isn't there)`;
+}
 
 const STOP_EVENTS = new Set(["SubagentStop", "Stop"]);
 const REPORT_KEYS = ["Status", "Commits", "Checks"];
@@ -701,18 +1155,21 @@ export function decide(mode, event) {
   if (STOP_EVENTS.has(event.hook_event_name)) return mode === "builder" ? stopRule(event) : null;
   const tool = event.tool_name;
   const input = event.tool_input ?? {};
-  const writer = mode === "builder" || mode === "capturer";
+  const acts = !READ_ONLY.has(mode);
 
   if (["Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep"].includes(tool)) {
     for (const p of [input.file_path, input.notebook_path, input.path, input.glob]) if (isEnvPath(p)) return NO_ENV;
   }
   if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(tool)) {
     const file = input.file_path ?? input.notebook_path;
-    if (!writer) return "read only: this agent edits nothing";
-    if (mode === "capturer" && file) {
-      const why = captureWriteRule(file, event.cwd);
-      if (why) return why;
-    }
+    if (!acts) return "read only: this agent edits nothing";
+    const why =
+      file && mode === "capturer"
+        ? captureWriteRule(file, event.cwd)
+        : file && mode === "writer"
+          ? corpusWriteRule(file, event.cwd)
+          : null;
+    if (why) return why;
     if (file) remember(event, [dirname(resolve(event.cwd || process.cwd(), file))]);
     return null;
   }
@@ -723,19 +1180,58 @@ export function decide(mode, event) {
   try {
     commands = commandsOf(command);
   } catch {
-    return writer ? null : "read only: the command couldn't be read; split it into simpler commands";
+    return acts ? null : "read only: the command couldn't be read; split it into simpler commands";
   }
   for (const c of commands) {
     if (namedEnvFile(c.argv) || c.redirects.some((r) => !["<<", "<<-", "<<<"].includes(r.op) && isEnvPath(r.target)))
       return NO_ENV;
   }
-  if (writer) remember(event, rootsTouched(event, commands));
-  const ctx = { mode, roots: () => recalled(event) };
+  if (acts) remember(event, rootsTouched(event, commands));
+  const started = [];
+  const containers = () => new Set([...recalled(event, "containers"), ...started]);
+  const ctx = { mode, roots: () => recalled(event), containers, before: [] };
   for (const c of commands) {
-    const why = writer ? builderRule(c, ctx) : readOnlyRule(c, ctx);
+    if (c.unreadable) return `this hook can't read what is piped into ${c.prog}; run those commands themselves`;
+    const why = acts ? builderRule(c, ctx) : readOnlyRule(c, ctx);
     if (why) return why;
+    const name = acts ? containerStarted(c) : null;
+    if (name) started.push(name);
+    ctx.before.push(c);
   }
+  keep(event, "containers", started);
   return null;
+}
+
+function callLimits() {
+  const own = (process.env.AGENT_GUARD_CALLS ?? "").split(",").map(Number);
+  return own.every((n) => Number.isInteger(n) && n > 0) ? own : [90, 130];
+}
+
+export function countCall(event) {
+  keep(event, "calls", ["."]);
+  try {
+    return statSync(stateFile(event, "calls")).size / 2;
+  } catch {
+    return 0;
+  }
+}
+
+export function lengthNote(event, calls) {
+  const due = callLimits().filter((limit) => calls >= limit);
+  const isNew = (limit) => {
+    try {
+      writeFileSync(stateFile(event, `told-${limit}`), "", { flag: "wx" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!due.filter(isNew).length) return null;
+  return (
+    `${calls} calls so far in this run, and each one reads the whole conversation again. ` +
+    "If only the closeout is left, go on. If more than the current step is left, finish the step, commit, " +
+    'write the hand-off note ("A part of a brief") and report "part 1 of 2" with the steps that are left.'
+  );
 }
 
 async function main() {
@@ -750,8 +1246,14 @@ async function main() {
     return 0;
   }
   if (!event || typeof event !== "object") return 0;
+  const calls = mode === "builder" && !STOP_EVENTS.has(event.hook_event_name) ? countCall(event) : 0;
   const why = decide(mode, event);
-  if (!why) return 0;
+  if (!why) {
+    const additionalContext = calls ? lengthNote(event, calls) : null;
+    if (additionalContext)
+      console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
+    return 0;
+  }
   const verb = STOP_EVENTS.has(event.hook_event_name) ? "not finished" : "blocked";
   process.stderr.write(`agent-guard (${mode}): ${verb}. ${why}.\n`);
   return 2;

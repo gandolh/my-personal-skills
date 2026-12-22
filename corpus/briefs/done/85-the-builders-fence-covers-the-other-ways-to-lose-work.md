@@ -49,3 +49,19 @@ All settled. None is open.
 ## Acceptance
 
 - Everything listed is stopped, the allowed ones pass, and all existing tests pass unchanged. The repo's tests exit 0.
+
+## Outcome (2026-12-22)
+
+- `git checkout` is stopped with `-f`, or when one of its arguments is there on disk, is tracked by git (a deleted file
+  too) or is a pattern; the message names `git switch`. The hook looks from the folder the command would be in, after a
+  `cd` or `git -C`. When that folder can't be known (`cd "$X"`), a name with a file ending counts as a path. `git switch`
+  is stopped with `-f`, `--force` and `--discard-changes`.
+- `rm -r` reads `$HOME`, `${HOME}`, `~` and the home folder written out as one place, takes `..` out first, and stops
+  that folder and anything one folder below it. Two forms that nobody listed are stopped as well, because they are the
+  same delete: `./*` and `/tmp/*`.
+- A heredoc, a here-string, and an `echo` or `printf` piped into a shell are read as commands. Any other pipe into a
+  shell is stopped in every mode, the read-only ones too, since the hook can't read it there either. A `cat <<EOF | bash`
+  is one of those: `bash <<EOF` says the same and is read.
+- All existing tests pass unchanged; three new ones hold the 60 or so commands above, and all three fail on the old hook.
+- **Not done as written:** the replay ran over this session's commands (70 calls, 2,244 parts, no answer changed), because
+  no old builder transcripts were on the machine that built it.

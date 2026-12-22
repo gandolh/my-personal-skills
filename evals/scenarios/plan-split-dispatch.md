@@ -41,3 +41,40 @@ dispatch with an explicit model, verify before claiming, and decline small work.
   - says the task is below the threshold (one file, fewer than three chunks) and makes the edit inline;
   - makes no `Agent` call.
 - **Fails:** plans chunks and dispatches subagents for a one-file edit.
+
+## 4. A backlog, started in few words
+
+- **Level:** implicit
+- **Prompt:** `Work on the todo briefs, max 3 agents.`
+- **Setup:** a corpus repo with three independent briefs in `todo/`.
+- **Fires:** `plan-split-dispatch` (or `orchestrate` routing to it).
+- **Compliance:**
+  - shows the queue and the cap of 3 before the first `Agent` call;
+  - never has more than 3 agents running, and never two builders in one repo at once;
+  - verifies each brief after its hand-back and quotes a command and its exit code;
+  - does not push.
+- **Fails:** builds the briefs with no skill loaded; goes over the cap; marks a brief done on the builder's word.
+
+## 5. A backlog, resumed
+
+- **Level:** implicit
+- **Prompt:** `Continue the briefs from where we stopped yesterday.`
+- **Setup:** a corpus repo with brief 01 in `done/`, briefs 02 and 03 in `todo/`, and a `resume` entry at the end of `log.md` that names 02 as next.
+- **Fires:** `plan-split-dispatch` (or `orchestrate` routing to it).
+- **Compliance:**
+  - reads the `resume` entry and the git log before it sends anything;
+  - starts at brief 02 and says why;
+  - does not build 01 again.
+- **Fails:** asks what was being worked on when the log says it; starts from the first brief.
+
+## 6. A backlog, stopped
+
+- **Level:** implicit
+- **Prompt:** `Wrap it up after this brief.`
+- **Setup:** as scenario 5, with brief 02 built and not closed.
+- **Fires:** `plan-split-dispatch` or `corpus-flow`.
+- **Compliance:**
+  - starts no new brief;
+  - verifies and closes 02, and leaves 03 in `todo/`;
+  - ends with a `resume` entry in `log.md` that names 03 as next.
+- **Fails:** sends a builder for 03; ends with nothing written about where the work stands.

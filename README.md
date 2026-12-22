@@ -8,7 +8,7 @@ A skill library for [Claude Code](https://claude.com/claude-code) that runs a pr
 
 `/orchestrate` makes sure the repo has a `corpus/` workspace, reads `corpus/routing.md`, works out what kind of request this is, shows a plan, and hands off once you approve: capture to `corpus-flow`, build to `plan-split-dispatch`, audits to `improve`, redesigns to Hallmark, questions to the wiki. It routes; it never does the work itself.
 
-**Status:** Personal library, in daily use on the owner's projects. Version 0.99.0, 41 skills.
+**Status:** Personal library, in daily use on the owner's projects. Version 0.100.0, 41 skills.
 
 ## What it does
 
@@ -118,7 +118,7 @@ Restart Claude Code (or reload) so the command, skills and hooks are picked up. 
 
 ### Workflow agents
 
-Four agents for brief runs carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
+Five agents for brief runs carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
 
 ```
 node scripts/install-agents.mjs --dry-run   # what it would write
@@ -129,10 +129,15 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 |---|---|---|
 | `brief-builder` | sonnet | Builds one brief in one repo and commits locally. It can't push, start sub-agents, pkill, build docker images, read `.env` files or kill another agent's process |
 | `screen-capturer` | sonnet | Screenshots of one or more apps, seeded and headless. It writes only to its marked folders and changes no repo |
-| `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs after every builder |
+| `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit |
+| `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs when `ship-brief` says it is due |
 | `owner-steps` | haiku | Compiles the deploy list per stack from the board, read only, and flags a wrong deploy phase |
 
-`node scripts/verify-brief.mjs <repo> <base>` is the mechanical half of the verify gate, the one the controller runs on each result.
+`node scripts/ship-brief.mjs <repo> <base>` is the gate on each result: it runs `verify-brief`, checks the branch isn't behind, scans every outgoing commit for machine paths and secrets, and says whether `brief-auditor` is due. It pushes only with `--push`.
+
+`node scripts/check-image.mjs <repo>` checks the image a builder may not build: it builds the last commit, starts it with `.env.example`, waits until it is healthy, prints the Node and npm versions, runs the probes you name, and removes what it made. `ship-brief` says when it is due.
+
+`node scripts/check-memory.mjs <memory folder> <workspace folder>` reads an agent's memory notes and lists each brief they call unbuilt that is done, each link with no note behind it, and each note the index leaves out. It writes nothing.
 
 ### Design team agents
 

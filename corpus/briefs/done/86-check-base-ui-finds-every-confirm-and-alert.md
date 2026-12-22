@@ -46,3 +46,17 @@ All settled. None is open.
 
 - Both cases are errors, and the local helpers are silent. The repo's tests exit 0.
 - The repos take it with their next house-style sync.
+
+## Outcome (2026-12-22)
+
+Built as decided, in house-style 1.11.1. `)` before `{` or `:` is a definition only where a class, an object or an interface
+has a member, and only names that a parameter list really binds are the file's own.
+
+- **Two more faults in the same expressions.** A prop renamed away (`{ confirm: sure }`) still silenced the file, and a
+  plain parameter (`(confirm) => confirm("x")`) was reported although it is the repo's own.
+- **The local helpers in the tests are nine shapes, not five files from the estate.** This was built in a cloud session
+  that has only this repo. They follow the `useConfirm` pages of the base-ui skill.
+- **Not done: the run over every repo's `web` folder** (step 3), for the same reason. Each repo's next sync shows it.
+
+Owner steps: the tag `house-style-v1.11.1` on the merged commit. For step 3, from the folder with the checkouts:
+`node my-personal-skills/house-style/bin/check-base-ui.mjs --warn-only <repo>`.

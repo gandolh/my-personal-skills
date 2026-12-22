@@ -829,17 +829,17 @@ before it became a brief. Nothing was built.
 
 - [Task 82](briefs/todo/82-push-1-1-0-turns-notifications-on-and-off.md), push 1.1.0 turns notifications on and off:
   the on, off and sign-out flow that Satchel, Almanac and Orangery each wrote.
-- [Task 83](briefs/todo/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
+- [Task 83](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md), A flaky test does not excuse a failed lint:
   verify-brief passed a gate whose lint had failed.
-- [Task 84](briefs/todo/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
+- [Task 84](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md), The read-only hook sees writes inside
   a command: 13 commands that write or run something passed the hook.
-- [Task 85](briefs/todo/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
+- [Task 85](briefs/done/85-the-builders-fence-covers-the-other-ways-to-lose-work.md), The builder's fence covers the
   other ways to lose work: `git checkout <file>`, `rm -rf $HOME/projects` and a push inside a heredoc passed.
-- [Task 86](briefs/todo/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
+- [Task 86](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md), check-base-ui finds every confirm and
   alert: rule 11 missed a `confirm()` in a ternary and an `alert()` beside an `alert:` key.
-- [Task 87](briefs/todo/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
+- [Task 87](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md), The deploy template takes a bad snippet
   back: a failed validation left the bad file in the shared Caddy.
-- [Task 88](briefs/todo/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
+- [Task 88](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md), The dependency audit names
   the images it could not check: a `FROM` with an unknown variable was dropped in silence.
 
 ## [2026-12-22] todo | Tasks 89 to 98 filed: a read of the session transcripts
@@ -848,9 +848,9 @@ The owner asked what in the library could be better, going by how it is used. Tw
 ([the page](wiki/transcript-review-2026-12-22.md) says how), and each file a brief cites was read again. Nothing was
 built.
 
-- [Task 89](briefs/todo/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
+- [Task 89](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md), The trigger evals ask in the words people
   type: the 14 prompts are tidier than what people write, so they can't show why a skill stays silent.
-- [Task 90](briefs/todo/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
+- [Task 90](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md), One command verifies, scans and pushes
   a built brief: `verify-brief` and `brief-auditor` ran after none of the last 436 builds.
 - [Task 91](briefs/todo/91-the-builders-standing-rules-move-into-its-agent.md), The builder's standing rules move into its
   agent: they lived in files outside the library, written again for each run.
@@ -858,15 +858,15 @@ built.
   of this library, and no skill loads for it.
 - [Task 93](briefs/todo/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
   58 generic agents did it with every tool in hand.
-- [Task 94](briefs/todo/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
+- [Task 94](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
   28 generic agents, with three versions of the same rules.
-- [Task 95](briefs/todo/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
+- [Task 95](briefs/done/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
   write a file that Claude Code refuses.
-- [Task 96](briefs/todo/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
+- [Task 96](briefs/done/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
   `rm` inside a container for the removal of the container.
 - [Task 97](briefs/todo/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
   loaded for a person in two months.
-- [Task 98](briefs/todo/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
+- [Task 98](briefs/done/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
   hand.
 
 ## [2026-12-22] stocktake | The mechanical half, at v0.98.1
@@ -885,11 +885,11 @@ on [decisions-agent-workflow](wiki/decisions-agent-workflow.md).
 
 From the findings that had no brief yet and the `/insights` report of the same day. Nothing was built.
 
-- [Task 99](briefs/todo/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
+- [Task 99](briefs/done/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
   passes 100 calls and reads 69% of the tokens, and the builder can't see its own count.
-- [Task 100](briefs/todo/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
+- [Task 100](briefs/done/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
   scripts.
-- [Task 101](briefs/todo/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
+- [Task 101](briefs/done/101-a-memory-that-says-unbuilt-is-checked.md), A memory that says "unbuilt" is checked: 35 of 50
   such claims were wrong.
 - 89 has a seventh case (`research`), and 92 stops when the usage runs low and picks up a part. Five transcripts had been
   counted twice, so the review page and 90 now say 432 builds, not 436.
@@ -898,3 +898,103 @@ From the findings that had no brief yet and the `/insights` report of the same d
 Question (adopt-or-not): what cuts context/cache-read cost in long brief-builder runs, and what to adopt. Finding: the cost is context re-read per turn, growing with tool output; the main levers are behavioural and already filed (42 done, 48 done, 91 + 99 todo). API compaction/context-editing belong to the Claude Code harness, not a subagent, so not ours to set. Pages: wiki/builder-context-cost-2026-12.md (+ -sources). One UNVERIFIED item (Claude Code subagent context settings) deferred by the agent cap. No new brief filed pending owner's pick.
 - 2026-12-22 (same day) follow-up: the research's UNVERIFIED item is now verified. A claude-code-guide agent read the Claude Code docs: the reachable per-subagent context knobs are `autoCompactWindow` (frontmatter v2.1.296+ / setting / env), a per-subagent `model`, `maxTurns`, and `bashOutputMaxChars`; output styles do not scope to subagents, so terseness stays in the agent body (brief 91). Pages wiki/builder-context-cost-2026-12.md(+sources) updated. A config trial brief is the open owner pick.
 - 2026-12-22 — filed brief 105 (trial a smaller `bashOutputMaxChars` for builders), the config-side pick from the builder-context-cost research. Owner's call: leave `autoCompactWindow` at its ~400K default; this trial touches only the Bash output ceiling.
+
+## [2026-12-22] done | Brief 89 — the trigger evals ask in the words people type
+
+Seven implicit cases from real requests, 21 in all, with first scenario files for `diagnose` and `research`. No model was
+called: the "before" run is the owner's, on this commit. See [the brief](briefs/done/89-the-trigger-evals-ask-in-the-words-people-type.md).
+
+## [2026-12-22] done | Brief 83 — a flaky test does not excuse a failed lint
+
+`verify-brief` runs the check a second time after the flaky tests passed alone, and reads the runner's steps: a failed lint
+or type check in the same output is a failure again. See [the brief](briefs/done/83-a-flaky-test-does-not-excuse-a-failed-lint.md).
+
+## [2026-12-22] done | Brief 88 — the dependency audit names the images it could not check
+
+A `FROM` or `image:` whose variable has no value is listed as unchecked, with its line. The exit code stays as it was. See [the brief](briefs/done/88-the-dependency-audit-names-the-images-it-could-not-check.md).
+
+## [2026-12-22] done | Brief 87 — the deploy template takes a bad snippet back
+
+The deploy template puts the old Caddy snippet back when validation fails, and no longer starts a second pm2 process when a
+reload fails. Its first tests run the real script against stand-ins. See [the brief](briefs/done/87-the-deploy-template-takes-a-bad-snippet-back.md).
+
+## [2026-12-22] done | Brief 86 — check-base-ui finds every confirm and alert
+
+Rule 11 reports a native dialog in a ternary and beside an `alert:` key, in house-style 1.11.1. The run over the estate's
+`web` folders is left to the owner, because only this repo was at hand. See [the brief](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md).
+
+## [2026-12-22] done | Brief 84 — the read-only hook sees writes inside a command
+
+`agent-guard` reads `awk` and `sed` programs, output files given as a plain argument, `>&`, `git -c` and `rg --pre`, and
+names what it refuses. Tested against 20,000 random programs run for real. See [the brief](briefs/done/84-the-read-only-hook-sees-writes-inside-a-command.md).
+
+## [2026-12-22] done | Brief 85 — The builder's fence covers the other ways to lose work
+
+The builder's half of the agent guard now stops a `git checkout` of a path or with `-f`, `git switch -f`, a delete of a
+whole folder under home however home is written, and a push given to a shell as text. An unreadable pipe into a shell is
+stopped in every mode. See [the brief](briefs/done/85-the-builders-fence-covers-the-other-ways-to-lose-work.md).
+
+## [2026-12-22] done | Brief 96 — A builder can stop what it started
+
+The agent guard lets a builder clean up after itself: it reads docker's own words apart from the program inside the
+container, lets `docker rm -f` through for a container the run started by name, and reads a saved PID out of a file. See [the brief](briefs/done/96-a-builder-can-stop-what-it-started.md).
+
+## [2026-12-22] done | Brief 94 — An agent that writes briefs and nothing else
+
+`brief-writer` writes one brief under the number the caller gives, and the guard's new `writer` mode keeps it inside
+`corpus/`. A trial brief from an old todo cited seven lines, all correct. See [the brief](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md).
+
+## [2026-12-22] done | Brief 95 — Long findings go in the report
+
+The builder and the design critic put long findings in their reply instead of a file that Claude Code refuses, and the
+design pipeline's controller saves the critic's. A trial critic returned about 105 lines with no refused call. See [the brief](briefs/done/95-long-findings-go-in-the-report.md).
+
+## [2026-12-22] done | Brief 99 — A long build stops at a clean point
+
+The builder's hook counts its calls and tells it at 90 and at 130 to finish the step and hand over, as a note that blocks
+nothing. The live run with small limits is left for the owner. See [the brief](briefs/done/99-a-long-build-stops-at-a-clean-point.md).
+
+## [2026-12-22] done | Brief 90 — One command verifies, scans and pushes a built brief
+
+`scripts/ship-brief.mjs` is the gate for a built brief in one command: verify, fetch, scan every outgoing commit, say
+whether the auditor is due, and push only with `--push`. The auditor is due by what a brief touches, not after every
+builder: 7 of this repo's last 40 closes. See [the brief](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md).
+
+## [2026-12-22] done | Brief 100 — One script checks a built image
+
+`scripts/check-image.mjs` replaces ten hand-made scripts: build, start, wait, versions, probes, remove. `ship-brief` says
+when it is due. It ran for real on two small apps made for the purpose, not yet on the estate's own. See [the brief](briefs/done/100-one-script-checks-a-built-image.md).
+
+## [2026-12-22] done | Brief 98 — Stocktake counts what is used
+
+`stocktake` counts its own library's use from the transcripts: skills, typed commands and agents, with dates, in seconds.
+The search by hand is gone from the rubric. The owner's transcripts have not been counted with it yet. See [the brief](briefs/done/98-stocktake-counts-what-is-used.md).
+
+## [2026-12-22] done | Brief 101 — A memory that says unbuilt is checked
+
+`scripts/check-memory.mjs` reads the agent's memory and lists each brief it calls unbuilt that is done. `corpus-flow` §4
+now says a memory may name a brief, never its state. The run on the memory from before the clean-up is the owner's. See [the brief](briefs/done/101-a-memory-that-says-unbuilt-is-checked.md).
+
+## [2026-12-22] done | Brief 102 — The three rule skills fit before the compaction cut
+
+`base-ui`, `code-structure` and `house-style` each fit before the 5,000-token compaction cut as a whole. Their rules are
+unchanged; the review lists, checker details, pins and adoption steps moved into `references/`. See [the brief](briefs/done/102-late-rules-fall-past-the-5k-compaction-cut.md).
+
+## [2026-12-22] done | Brief 103 — The design skills name each other
+
+`design-pipeline` names its neighbours' jobs. The same clauses for the vendored `hallmark` and `impeccable` wait for the
+owner in `todos/design-skill-clauses-wait-for-approval.md`. See [the brief](briefs/done/103-design-skills-mutual-not-for-clauses.md).
+
+## [2026-12-22] done | Brief 104 — Four descriptions cost a third less
+
+The descriptions of `improve`, `grill-me`, `plan-split-dispatch` and `design-pipeline` cost 905 tokens a session, from
+1,384, with every trigger phrase kept. Whether they trigger as well is the paid eval's to say, before the merge. See [the brief](briefs/done/104-trim-the-five-largest-always-on-descriptions.md).
+
+## [2026-12-22] resume | v0.100.0 is built on a branch and waits for the paid eval and the merge
+
+18 briefs are in `done/` and 91 is half done. `npm run check` passes on Node 26.15.0 with the working tree clean. The branch
+is `claude/sweet-hamilton-5avlhy`, with a pull request against `main`. brief-board was skipped: this repo is not on it yet.
+What could not be checked without the owner's machine is under "Not done" in the outcome notes of 84 to 86, 90, 94, 96
+and 98 to 101.
+Next, the owner: run the paid triggering eval on the commit of brief 89 and on the branch, then merge; after that the tag
+`house-style-v1.11.1`, the plugin update and `node scripts/install-agents.mjs`.

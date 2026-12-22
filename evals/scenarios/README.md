@@ -1,6 +1,7 @@
 # Scenarios
 
-Three prompts per skill, each with the behaviour that counts as compliance. Brief 26's
+The prompts for each skill, three for a front-door one and more where real requests
+are vaguer than those, each with the behaviour that counts as compliance. Brief 26's
 eval harness runs them; a human can run one by hand in a scratch repo.
 
 Each scenario has:

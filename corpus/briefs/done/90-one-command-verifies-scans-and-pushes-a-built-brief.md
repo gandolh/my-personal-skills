@@ -57,8 +57,26 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] Each scratch case ends as decided, and the bare upstream is unchanged in every case that stops.
+- [x] Each scratch case ends as decided, and the bare upstream is unchanged in every case that stops.
 - [ ] The replay's share is in the outcome note, with the briefs. Under 15% or over 40% means the rule is off: adjust the
       patterns once and say what changed.
-- [ ] `grep -rn "every builder\|on each brief" README.md skills/plan-split-dispatch` finds no rule about the auditor.
-- [ ] `npm run check` exits 0.
+- [x] `grep -rn "every builder\|on each brief" README.md skills/plan-split-dispatch` finds no rule about the auditor.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- `scripts/ship-brief.mjs` runs `verify-brief`, fetches, scans every outgoing commit and says whether the auditor is due,
+  in that order, and stops at the first that fails. With `--push` it sends the commit it scanned, by its hash, to the
+  branch's own upstream, and never a tag, even where git is set to push them along.
+- **Two lines of `verify-brief` don't stop it by themselves.** A test-net loss makes the auditor due, as decided, so it
+  can't also end the run. A diff-grep hit is left to the scan, which reads the same lines and more and takes
+  `--reviewed`; it still stops when that commit is already out. `--reviewed 2` with one hit stops too.
+- The scan reads the message and the added lines of each commit, merges included, and prints the place and the kind, never
+  the text. Files git calls binary are counted and named as not read.
+- With no upstream it scans the brief's own range and exits 0.
+- **The auditor rule, over the last 40 closes of this repo: 7 due (17.5%),** inside the 15 to 40% the brief asks for, so
+  the patterns stayed as they were: 20, 23, 26, 32, 44, 53 and 67. Three touch hooks, four have a test-net loss or a gate-scan
+  hit, one deletes files. Tests, markdown, theme tokens and React's `use…` hooks don't count as risky.
+- **Not done:** the replay over two more repos, which were not on the machine that built it. An app with sign-in and a
+  database will be due more often than this library.
+- "Every builder" is gone from the README, `plan-split-dispatch` and its reference, and the reference is no longer than it was.

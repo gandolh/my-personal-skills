@@ -131,9 +131,9 @@ ssh <host> 'sudo mkdir -p /etc/caddy/sites'
 
 | Phase        | Actions |
 | ------------ | ------- |
-| `pre-deploy` | Check SSH → verify Caddy installed → ensure `REMOTE_DIR` exists (owned by SSH user, so deploys need no sudo) → scp the snippet → install it → `caddy validate` the main Caddyfile → `systemctl reload caddy`. Run on first deploy or after editing `deploy/Caddyfile`. |
+| `pre-deploy` | Check SSH → verify Caddy installed → ensure `REMOTE_DIR` exists (owned by SSH user, so deploys need no sudo) → scp the snippet → keep the old one aside and install the new one → `caddy validate` the main Caddyfile (on a failure the old snippet goes back, or the new one goes if there was none, and the phase ends with an error) → `systemctl reload caddy`. Run on first deploy or after editing `deploy/Caddyfile`. |
 | `deploy`     | Build the client **locally** with `BASE_PATH` baked in → `verifyBuild` asserts emitted HTML references `<base>assets/` and required runtime artifacts exist → refuse if `REMOTE_DIR` absent (run pre-deploy) → `rsync -avz --delete dist/ → REMOTE_DIR/` (exact mirror). |
-| `server`     | Check SSH + `node` + `pm2` → ensure `SERVER_DIR` → `rsync -avzR --delete` the source the box needs to `npm ci` (in a monorepo: root manifests + `packages/` + `tools/`, excluding `node_modules` + `*.map`, keeping any committed runtime artifacts like wasm) → `npm ci` on the box → `pm2 reload PM2_NAME --update-env` if it exists else `pm2 start npm --name PM2_NAME -- run server` with `PORT=SERVER_PORT` → `pm2 save`. Omit this phase entirely if there's no service. |
+| `server`     | Check SSH + `node` + `pm2` → ensure `SERVER_DIR` → `rsync -avzR --delete` the source the box needs to `npm ci` (in a monorepo: root manifests + `packages/` + `tools/`, excluding `node_modules` + `*.map`, keeping any committed runtime artifacts like wasm) → `npm ci` on the box → `pm2 reload PM2_NAME --update-env` if it exists (a reload that fails is an error, not a second start) else `pm2 start npm --name PM2_NAME -- run server` with `PORT=SERVER_PORT` → `pm2 save`. Omit this phase entirely if there's no service. |
 | `all`        | `pre-deploy` → `deploy` → `server`. |
 
 ## Failure modes
@@ -143,7 +143,7 @@ ssh <host> 'sudo mkdir -p /etc/caddy/sites'
 - **Deploy hangs** → inline sudo with `SUDO_NOPASSWD` mis-set (Rule 3).
 - **Proxied route won't connect** → pm2 process down (`ssh host 'pm2 status'` / `pm2 logs`), wrong port vs the Caddy `reverse_proxy`, or the proxy `handle` sits *after* the static `handle_path` in the snippet.
 - **`npm ci` fails on the box** → partial source tree (monorepo lockfile validates against the full workspace set — send all workspace dirs).
-- **Other VPS projects affected** → impossible if the tool only writes the per-project snippet; if it happened, the main Caddyfile was hand-edited — revert.
+- **Other VPS projects affected** → the main Caddyfile was hand-edited (revert it), or a snippet that failed validation was left in place. The scaffold takes a bad snippet back; a `deploy.ts` copied before v0.100.0 doesn't, and starts a second pm2 copy when a reload fails. In such a project take over `apply` in `syncCaddyfile()` and `pm2Cmd` in `deployServer()` from [references/deploy.ts](references/deploy.ts).
 
 ## See Also
 

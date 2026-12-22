@@ -72,8 +72,11 @@ before the critic and ~308k with two fix rounds.
 ## 7. Critique (`design-critic`)
 
 Give it: today's shots at both widths, the build's renders and twins, the
-manifest, `RESULT.md` (who won and on what), the app's recorded decisions,
-and `critiques/<app>.md` to write.
+manifest, `RESULT.md` (who won and on what) and the app's recorded decisions.
+
+Its reply is the findings. Save it word for word as `critiques/<app>.md`: the
+builder of the fixes reads it there. The critic has no Write tool: Claude Code
+turns down an agent that writes its findings out and asks for them in the reply.
 
 The pilot's critic found what the gates missed: at 1280 the build showed one
 lane above the fold where today showed three. The critic now counts the first
@@ -81,7 +84,7 @@ desktop and phone screen against today before anything else.
 
 ## 8. Rulings over the critic
 
-The controller reads the critic's file against `RESULT.md` and writes
+The controller reads the critic's findings against `RESULT.md` and writes
 `critiques/<app>-controller.md`: "take every finding except where these
 override it", then the overrides, then the controller's own notes. Override
 any fix that would bring back what lost the judging or take away what won

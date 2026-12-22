@@ -1,7 +1,7 @@
 ---
 name: design-pipeline
-description: "Runs one app's redesign as a small design competition with the four design-team agents, in a fixed order with fixed hand-offs: two directions from design-director, two sketches, blind pair judging with today's screen as a contestant, the winner built in full with hallmark, a design-critic review against today, and the controller's ruling at each step. Includes the pair maker, the calibration case, the judging rules and the cost the pilot measured (about 1M tokens an app)."
-when_to_use: Use when the user says "run the design pipeline", "design competition", "let the judges pick", "pick the best direction", "/design-pipeline", or a redesign brief says to go through the design pipeline. Not for a small fix to an existing screen (impeccable or hallmark directly), and not for a page with no today to compare against (hallmark's new-build flow).
+description: "Runs one app's redesign as a small design competition: two directions, a sketch of each, blind judging with today's screen as a contestant, then the winner built in full and reviewed against today. About 1M tokens an app."
+when_to_use: Use when the user says "run the design pipeline", "design competition", "let the judges pick", "pick the best direction", "/design-pipeline", or a redesign brief says to go through the design pipeline. Not for improving or fixing an existing screen (impeccable), and not for a new page with no today to compare against (hallmark).
 ---
 
 # The design pipeline
@@ -28,7 +28,7 @@ with the judges unanimous and today losing every pair.
 | `design-director` | opus | one directions file | the app (read only), today's shots, the registry |
 | `design-sketcher` | sonnet | one sketch folder per direction | the directions file, today's shots |
 | `design-judge` | opus, read only | one JSON line per pair, returned | only its folder of pairs |
-| `design-critic` | opus | one findings file | the build's renders, today's shots, the judge result |
+| `design-critic` | opus, writes no file | its findings, returned | the build's renders, today's shots, the judge result |
 
 Dispatch each by its agent type, as the plugin registers it
 (`personal-skills:design-director`, `personal-skills:design-sketcher`,
@@ -52,7 +52,7 @@ winning sketch.
 | 4 | Two judges | 2 × `design-judge`, j2 reversed | one JSON line per pair each, saved by the controller as `verdicts.md` in the judge's folder |
 | 5 | Tally and rulings | the controller | `judge/<app>/RESULT.md`: the table, the wins, the winner, the runner-up, the rulings for the build |
 | 6 | The winner's full build | a builder with hallmark | the key screens at five widths in both themes, the twins, the manifest |
-| 7 | Critique | `design-critic` | `critiques/<app>.md` |
+| 7 | Critique | `design-critic` | its findings, saved by the controller as `critiques/<app>.md` |
 | 8 | Rulings over the critic | the controller | `critiques/<app>-controller.md` |
 | 9 | Fix rounds | the same builder, resumed | the fixed screens; usually one or two rounds |
 | 10 | The controller's look | the controller | a last side-by-side against today at the judged viewports |

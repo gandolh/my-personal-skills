@@ -67,10 +67,32 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] For each of the three skills, the last numbered rule measures before the 5,000-token cut (`measure.mjs --upto`). Quote the three measurements.
-- [ ] No numbered rule was deleted or weakened; moved text is linked from the body.
-- [ ] `npm run check` exits 0.
+- [x] For each of the three skills, the last numbered rule measures before the 5,000-token cut (`measure.mjs --upto`). Quote the three measurements.
+- [x] No numbered rule was deleted or weakened; moved text is linked from the body.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - Push, then re-cache the plugin install so the model sees the restructured skills.
+
+## Outcome (2026-12-22)
+
+- Each of the three bodies now fits before the cut as a whole, so nothing in them is lost after a compaction. Estimated
+  tokens (`measure.mjs --upto` for the rule, the plain table for the body):
+
+  | Skill | Last rule, before | Last rule, now | Whole body, before | Whole body, now |
+  |---|---:|---:|---:|---:|
+  | `base-ui` (rule 18) | 4,624 | 3,824 | 7,270 | 4,989 |
+  | `code-structure` (rule 12) | 4,430 | 4,185 | 8,166 | under 5,000 |
+  | `house-style` (rule 25) | 3,082 | 2,996 | 6,459 | 4,987 |
+
+- **The finding was off:** no numbered rule sat past the cut. What did were the review lists, the list of references,
+  the checker's details and the adoption steps.
+- The 18, 12 and 25 rule rows are byte for byte what they were. Moved, with their text: `base-ui`'s and
+  `code-structure`'s `checking.md` and `review.md`, `in-a-repo.md` (with the upgrade), `pins.md`, `hooks.md`, and the eight
+  steps at the top of `house-style`'s `adoption.md`. The headings that other files name ("What review covers", "Adopting
+  it") stay in the body with a line that links on.
+- Dropped from the bodies because a reference already says it: the two-npm-projects note, the `.gitignore` line, the
+  browser line's detail, and which rule belongs to which tool (the table's last column).
+- The estimate is 2.7 characters a token, and the margin is thin: the next paragraph added to one of these belongs in a
+  reference.

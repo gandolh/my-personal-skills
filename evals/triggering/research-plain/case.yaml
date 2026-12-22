@@ -1,0 +1,16 @@
+schema_version: "1.0"
+name: "triggering-research-plain"
+description: "Does personal-skills:research load for this implicit prompt?"
+tags: ["triggering", "research", "implicit"]
+execution:
+  prompt: "Can you do a small research online about open-source launchers we could use as a base?"
+  max_turns: 3
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 3
+graders:
+  - type: tool_used
+    name: "right-skill-loaded"
+    tool: "Skill"
+    input_match: "personal-skills:research"
+    min: 1

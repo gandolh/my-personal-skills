@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { acceptanceOf, blankCode, countTests, failingTestFiles, gateScan, globToRegExp, isTestFile, ranZeroTests } from "./verify-brief.mjs";
+import { acceptanceOf, beyondFlaky, blankCode, countTests, failingTestFiles, gateScan, globToRegExp, isTestFile, ranZeroTests } from "./verify-brief.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "verify-brief.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "verify-brief-test-"));
@@ -135,17 +135,65 @@ describe("verify-brief", () => {
     assert.equal(verify(dir, ["--gate", "true", "--untouched", "corpus/todos/**"]).code, 0);
   });
 
-  it("re-runs a failing file on the flaky list alone", () => {
-    const gate = `echo ' FAIL  src/slow.test.ts > renders'; exit 1`;
-    const dir = repo({ ".flaky-tests": "# load-sensitive\nsrc/slow.test.ts :: true\n" });
-    const r = verify(dir, ["--gate", gate]);
-    assert.equal(r.code, 0, r.out);
-    assert.match(lineOf(r.out, "gate"), /flaky, passed alone: src\/slow\.test\.ts/);
-    const still = repo({ ".flaky-tests": "src/slow.test.ts :: exit 1\n" });
-    assert.equal(verify(still, ["--gate", gate]).code, 1);
-    const other = verify(dir, ["--gate", `echo ' FAIL  src/other.test.ts'; ${gate}`]);
-    assert.equal(other.code, 1);
-    assert.match(lineOf(other.out, "gate"), /failing: .*other\.test\.ts/);
+  describe("the flaky list", () => {
+    const LISTED = "# load-sensitive\nsrc/slow.test.ts :: true\n";
+    const slow = "echo ' FAIL  src/slow.test.ts > renders'; exit 1";
+    const runner = join(dirname(script), "..", "house-style", "bin", "check.mjs");
+    /** A repo whose `npm run check` is house-style's own runner over these steps. */
+    const checked = (steps, flaky = LISTED) => {
+      const scripts = { check: `node "$CHECK_RUNNER" ${Object.keys(steps).join("+")}`, ...steps };
+      const pkg = JSON.stringify({ name: "x", private: true, scripts });
+      return repo({ ".flaky-tests": flaky, ".gitignore": "node_modules\n*.count\n", "package.json": pkg });
+    };
+    const check = (dir) => {
+      const r = verify(dir, [], { CHECK_RUNNER: runner });
+      return { code: r.code, line: lineOf(r.out, "check"), out: r.out };
+    };
+
+    it("passes a flaky test alone, when the second run passes", () => {
+      const r = check(checked({ lint: "node -e 0", test: `test -f once.count && exit 0; touch once.count; ${slow}` }));
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.line, /flaky, passed alone: src\/slow\.test\.ts; the second run passed/);
+    });
+
+    it("passes a flaky test alone, when it is all that fails in the second run", () => {
+      const r = check(checked({ lint: "node -e 0", typecheck: "node -e 0", test: slow }));
+      assert.equal(r.code, 0, r.out);
+      assert.match(r.line, /the second run failed only there/);
+    });
+
+    for (const step of ["lint", "typecheck"]) {
+      it(`fails a flaky test beside a failed ${step}`, () => {
+        const r = check(checked({ [step]: "echo 'src/a.ts 1:1 error'; exit 1", test: slow }));
+        assert.equal(r.code, 1, r.out);
+        assert.match(r.line, new RegExp(`the second run failed too: ${step} failed`));
+      });
+    }
+
+    it("fails a flaky test beside one that isn't listed", () => {
+      const both = check(checked({ test: `echo ' FAIL  src/other.test.ts'; ${slow}` }));
+      assert.equal(both.code, 1);
+      assert.match(both.line, /failing: .*other\.test\.ts/);
+      const far = check(checked({ test: `echo ' FAIL  src/other.test.ts'; seq 60; ${slow}` }));
+      assert.equal(far.code, 1, "the runner prints 40 lines; its log has the rest");
+      assert.match(far.line, /the second run failed too: failing: src\/other\.test\.ts/);
+    });
+
+    it("fails when the test doesn't pass alone, or the steps can't be read", () => {
+      assert.equal(check(checked({ test: slow }, "src/slow.test.ts :: exit 1\n")).code, 1);
+      const plain = verify(repo({ ".flaky-tests": LISTED }), ["--gate", slow]);
+      assert.equal(plain.code, 1);
+      assert.match(lineOf(plain.out, "gate"), /its steps can't be read/);
+    });
+
+    it("reads a step nobody reported, and a failure beside the tests, as a failure", () => {
+      const listed = (f) => f === "src/slow.test.ts";
+      const head = "check: lint, then test. Full output: node_modules/.cache/check/last.log";
+      const tail = "--- test failed with exit 1. Its last lines:\n FAIL  src/slow.test.ts > renders";
+      assert.equal(beyondFlaky(`${head}\nok   lint (0.1 s)\nFAIL test (2.0 s)\n\n${tail}\n`, listed), null);
+      assert.equal(beyondFlaky(`${head}\nFAIL test (2.0 s)\n\n${tail}\n`, listed), "lint was not reported");
+      assert.equal(beyondFlaky(`${head}\nok   lint (0.1 s)\nFAIL test (2.0 s)\n\n${tail}\nUnhandled Errors\n`, listed), "test failed");
+    });
   });
 
   describe("test net", () => {

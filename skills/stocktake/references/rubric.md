@@ -74,15 +74,16 @@ Two facts from Claude Code's skills documentation set the limits:
 
 ## 6. Last seen used
 
-- Search the owner's session transcripts for `"skill":"<name>"` and
-  `"skill":"personal-skills:<name>"` (a Skill tool call), and for
-  `<command-name>/<name>` (a slash command). Report **counts and the latest
-  transcript date**, never content.
-- Caveats to print with the numbers: the date is the transcript file's last write,
-  not the call; skills read through an instruction ("follow the `codegraph` skill")
-  or loaded by a subagent or a hook leave no Skill call; a new skill has had no time.
-- A zero is a question for the owner. A skill is a prune candidate only when it is
-  zero **and** costs always-on tokens **and** nothing in the library points at it.
+- `scripts/usage.mjs` counts it from the owner's transcripts: Skill calls and typed
+  commands for each skill, runs for each agent, with the dates of the calls. It prints
+  names, counts and dates only.
+- What it can't see: a skill read through an instruction ("follow the `codegraph`
+  skill") or loaded by a hook leaves no Skill call, a new skill has had no time, and
+  nothing before the window it prints.
+- **Due** (loads by name only, no run for 60 days) and **agents with no run** are
+  questions for the owner. A skill is a prune candidate only when it has no use
+  **and** costs always-on tokens **and** nothing in the library points at it. An agent
+  with no run usually has a caller that stopped sending it: name the caller.
 
 ## Advice to drop (check for these in first-party skills)
 

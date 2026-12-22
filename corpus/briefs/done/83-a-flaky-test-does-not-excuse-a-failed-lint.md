@@ -43,3 +43,14 @@ All settled. None is open.
 ## Acceptance
 
 - Only the first passes. The repo's tests exit 0.
+
+## Outcome (2026-12-22)
+
+Built as decided. After the listed tests pass alone the check runs again. That run has to pass, or fail in listed tests
+only, with every step of house-style's runner reported.
+
+- The runner prints the last 40 lines of a failed step, so an unlisted failure further up would be cut off. The full log
+  it names (`node_modules/.cache/check/last.log`) is read instead when it is there.
+- A failed step with an unhandled error or a missed coverage threshold beside the flaky test counts as failed.
+- **A repo whose gate isn't house-style's runner** passes only when the second run passes: its steps can't be read.
+- The old test's gate failed every time and expected a pass, so it was replaced by six that run the real runner.

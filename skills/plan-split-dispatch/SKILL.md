@@ -1,6 +1,6 @@
 ---
 name: plan-split-dispatch
-description: Repo-agnostic implementation orchestrator. The controller (opus) plans a coding task, splits it into independent chunks, classifies each as hard or easy, then dispatches hard chunks to a subagent on opus ("senior") and easy chunks to a subagent on sonnet ("junior") — each a fresh subagent with curated context. Routes cheap tokens to cheap work. Use when the user says "split this into chunks", "implement with subagents", "plan with opus and do the easy parts on sonnet", "route by difficulty", "/plan-split-dispatch", or asks to carry out a multi-step coding task that decomposes into several independent pieces. Also runs a backlog of pre-written briefs in dependency waves with a verify+checkpoint gate between waves — say "build all the briefs", "run the backlog in waves", "be the master orchestrator". NOT for one- or two-file changes — the orchestration tax outweighs the work; just edit those inline.
+description: Implementation orchestrator for any repo. Splits a coding task into independent chunks and gives each to a fresh subagent, hard ones on opus and easy ones on sonnet, or builds a backlog of written briefs in dependency waves with a check between waves. Use when the user says "split this into chunks", "implement with subagents", "plan with opus and do the easy parts on sonnet", "route by difficulty", "build all the briefs", "run the backlog in waves", "be the master orchestrator", "/plan-split-dispatch", or asks for a multi-step coding task that decomposes into several independent pieces. Not for one- or two-file changes, where the orchestration costs more than the work (just edit those inline).
 ---
 
 # Plan, Split, Dispatch — model-routed subagent implementation
@@ -105,8 +105,8 @@ Wave mode in full, the configuration and the failure modes are in
    File each "Noticed, not touched" item as a corpus todo, not a fix.
    Consolidate and dedup yourself, then dispatch **one fix agent whose tier follows
    the fix**, re-verify, and stop. For a brief-backed run the gate is
-   `brief-auditor` on each brief, plus `/security-review` on briefs that touch auth,
-   tokens, cookies or personal data. Skip only a 1–2 file, one-chunk run, and
+   `ship-brief`, `brief-auditor` when it says so, and `/security-review` on briefs that
+   touch auth, tokens, cookies or personal data. Skip only a 1–2 file, one-chunk run, and
    say so. Done when the delivery names each review run and its verdict, or why
    the gate was skipped. **The fix loop is bounded and escalates:** rounds 1–3 the fix tier
    follows the fix, with the gates re-verified after each; rounds 4–5 escalate one
@@ -130,9 +130,9 @@ the integrated tree, between waves and before final delivery.
 > the evidence. A green claim on stale evidence is the most expensive thing in a
 > long run, because every later wave is built on it.
 
-For a brief-backed run, the gate per brief result is three passes, in order:
-`verify-brief` (`node ${CLAUDE_PLUGIN_ROOT}/scripts/verify-brief.mjs <repo> <base>`),
-then `brief-auditor`, then your own pass over the risky diffs. For a chunked run:
+For a brief-backed run, the gate per brief result is
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/ship-brief.mjs <repo> <base>`, then `brief-auditor` if
+it says it is due, then your own pass over the risky diffs. For a chunked run:
 typecheck the workspace, build every package dependents consume, run the touched
 packages' tests, and check the new files are **tracked, not ignored** (`git status
 --porcelain`, and `git check-ignore` empty for a new source directory). Do not

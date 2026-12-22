@@ -51,6 +51,26 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The commands above pass and the near misses are stopped.
+- [x] The commands above pass and the near misses are stopped.
 - [ ] The outcome note lists each old command whose answer changed. Each change is one of the three above.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- The docker rules read the subcommand and docker's own options. What follows the container or image name in `exec` and
+  `run` (and an `--entrypoint`) is a command of its own under the same rules, so `docker exec app rm -rf /` and a
+  `DROP TABLE` in the container's `psql` are stopped, and `docker compose run app npm run build` is no longer "a docker
+  build".
+- `docker rm -f <name>` passes for a name this run gave with `docker run --name`. The hook asks docker whether that name
+  is free before it remembers it: `docker run --name db` fails when somebody's `db` is there, and the next `rm -f db`
+  would have deleted theirs. A name counts for the same tool and context only, and only after the `run`, not before it
+  in the same command.
+- `kill $(cat <file>)` and `P=$(cat <file>); kill $P` pass on the brief's terms. They stay stopped when an earlier part
+  of the same command writes that file, since the hook reads it before the command runs.
+- A `kill` inside a container is not compared with this machine's processes, because the numbers there are the
+  container's. It passes, as before.
+- **Not done as written:** there were no old builder transcripts on the machine that built it. The replay ran over this
+  session's commands (77 calls, no answer changed), and 145 made-up docker commands were put to the old hook and the new
+  one. The answers that changed all come from the first decision: a program inside a container is no longer read as
+  docker's (`run … npm run build`, `exec … rm -rf /tmp/out`), and goes through the rules itself (`exec … pkill`,
+  `exec … sh -c 'cat .env'` are now stopped).

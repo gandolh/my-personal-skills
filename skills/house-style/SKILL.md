@@ -9,8 +9,7 @@ The house style is how the estate's TypeScript is already written. It was
 measured across 23 repos on 2026-11-09 and 2026-11-10 (the numbers are in the
 library's [corpus/wiki/house-style.md](../../corpus/wiki/house-style.md)): strict
 compilers, double quotes, semicolons, trailing commas, no enums, factories
-over classes. Since 2026-12-01 it also has no comments (rule 24). The harness makes that style
-mechanical, so nobody hand-formats and nobody argues about it in review.
+over classes. Since 2026-12-01 it also has no comments (rule 24).
 
 It has two layers:
 
@@ -18,12 +17,11 @@ It has two layers:
   the deploy. `npm run check:fast` is its fast subset.
 - **The Claude Code layer.** This plugin's hooks format each saved file and run
   `check:fast` before an agent can end its turn. `.claude/rules/web.md` and
-  `server.md` carry the area rules (the names are examples: a repo names its
-  rules files after its own folders), and a short root `CLAUDE.md` names the
+  `server.md` carry the area rules, and a short root `CLAUDE.md` names the
   commands.
 
-The configs live in the library's `house-style/` folder, with its own version
-(`house-style/package.json`) and tags `house-style-v<version>`. Each repo holds
+The configs live in the library's `house-style/` folder, tagged
+`house-style-v<version>`. Each repo holds
 a generated copy at `vendor/house-style/`, refreshed by
 `npm run house-style:sync -- <ref>`. Nobody edits the copy by hand.
 
@@ -113,93 +111,32 @@ imbatranimOS's NestJS backend keeps parameter properties and
 - `.claude/rules/web.md` and `.claude/rules/server.md`, each with a `paths:`
   glob (`web/src/**`, `server/src/**`), under about 40 lines, carrying the
   base-ui and code-structure rules where they apply. `web.md` also carries the
-  browser line (Chrome on Android decides what to build; Safari on iPhone,
-  Firefox and desktop Safari must keep working; read the `web-platform` skill
-  before a feature newer than Baseline Widely available). A `.gitignore` that
-  ignores `.claude` or `.claude/*` gets a `!.claude/rules/` line.
-- A repo with two npm projects keeps the tool pins in the `package.json` of the
-  folder that holds `vendor/house-style/` (the vendored ESLint config resolves
-  its plugins from where it sits), and a project inside that folder with its
-  own `package.json` gives knip `ignoreBinaries` for `eslint`, `prettier` and
-  `knip`. The Stop hook finds each project's `check:fast` from the files saved
-  in it.
-
+  browser line (Chrome on Android first; Safari on iPhone, Firefox and desktop
+  Safari keep working; read the `web-platform` skill before a newer feature).
 - Where code holds state that a race can break (money, saved writing, a queue): a model of it in
   `.claude/skills/verify-<subsystem>/`, kept true by `node vendor/house-style/bin/check-models.mjs` in
   `check:conventions`. [references/state-machines.md](references/state-machines.md) says which code qualifies and how.
 
 ## Adopting it
 
-One commit per step, on `main`, each with typecheck, tests, lint and build
-green. [references/adoption.md](references/adoption.md) has the commands and
-the traps each step hit in the repo briefs, and
-[references/recipes.md](references/recipes.md) the recipes the house leaves to
-a repo's own block: a folder's `no-console` or `n/no-process-env`, a NestJS
-folder on `recommendedTypeChecked`, `react-refresh`, and an Astro repo.
-
-1. **Measure.** Run the house configs on a scratch copy and record the counts.
-   A rule with more than about 20 real findings, or mostly false ones, goes to
-   the owner with its counts before it is turned on. Don't loosen it quietly.
-   Put the knip preset's config in before the first measurement.
-2. **Vendor.** `npm run house-style:sync -- house-style-v<version>`, with the
-   newest version in house-style's `CHANGELOG.md`, copies the
-   library's `house-style/` folder at that tag into `vendor/house-style/`
-   (the first time, before the copy exists, run the library checkout's
-   `house-style/bin/sync.mjs house-style-v<version>` from the repo root, or from
-   the app's folder in a multi-project repo: the copy goes to the nearest
-   `package.json`). Pin the
-   devDependencies the house-style README lists; the sync reports any pin that
-   differs.
-3. **Prettier.** Add the config, `.prettierignore`, `format` and
-   `format:check`, and commit that alone.
-4. **The reformat.** `npm run format`, committed alone as
-   `style: format with Prettier`. Its acceptance is the esbuild bundle compare:
-   bundle every file before and after (CSS through esbuild's `css` loader,
-   JSON and YAML compared parsed), and list and explain each difference. The expected
-   one is JSX text Prettier splits with `{" "}`, which renders the same.
-   Then put the commit's full hash in `.git-blame-ignore-revs`, in its own
-   commit. `git config blame.ignoreRevsFile .git-blame-ignore-revs` is an
-   owner step.
-5. **tsconfig.** Extend the vendored base and fix what the new flags find.
-6. **ESLint.** Extend the vendored config with the repo's roots, then fix each
-   finding or list it in the outcome note with its reason.
-7. **The gate.** Add `check`, `check:fast`, `check:conventions`,
-   `house-style:sync`, and `test:clean` or `pretest` where needed. Time
-   `check:fast` warm with one changed file, and `check` in full. The
-   dependency-cruiser preset and `check:conventions` land in one commit: knip
-   reports dependency-cruiser as unused until a script runs it.
-8. **The Claude Code layer.** The root `CLAUDE.md`, the two rules files, the
-   `.gitignore` line.
+Eight steps, one commit each, on `main`, with typecheck, tests, lint and build
+green after each. [references/adoption.md](references/adoption.md) has them in
+order, with the commands and the traps, and
+[references/recipes.md](references/recipes.md) what the house leaves to a repo's
+own block (a folder's `no-console`, a NestJS folder, an Astro repo).
 
 ## Auditing dependencies
 
-The library's `scripts/audit-dependencies.mjs <repo>...` audits a repo's npm,
-Rust and Python lockfiles, its Node and base-image releases, Electron and
-Playwright's Chromium, read-only.
+The library's `scripts/audit-dependencies.mjs <repo>...` reads a repo's
+lockfiles, Node and base images.
 [references/dependency-audit.md](references/dependency-audit.md) says when a
-package moves, the order of the commands, overrides, accepted findings and the
-checklist of what the script can't see.
+package moves, the order of the commands, and what the script can't see.
 
 ## The hooks
 
-This plugin ships them in `hooks/hooks.json`; a repo opts in by having the
-files they look for, and nothing is committed to `.claude/settings.json`.
-
-- **After `Edit` or `Write`:** if the repo has a Prettier config and an
-  installed Prettier, the saved file is formatted with that Prettier, from the
-  config's folder (the nearest one up from the file, which may be the root's),
-  so that folder's `.prettierignore` applies. A formatter error never fails
-  the edit.
-- **At `Stop`:** for each code file this session saved, the nearest
-  `package.json` with a `check:fast` script, from the file's folder up to the
-  repo root, is run (each distinct one once), but only for a package where
-  this session saved a code file since its last green run. Only when no saved
-  file leads to one does it fall back to the session's folder, as it always did. On a failure the
-  tail of the output goes back to Claude, which keeps working. It blocks again
-  only while the failure changes, at most four times a turn; then the turn
-  ends with a note to the user. It never runs a `check:fast` whose scripts run
-  tests.
-
-So `check:fast` must stay a typecheck and a lint: just-a-bot's tests read its
-production `.env`. A repo with no `check:fast` and no Prettier config costs
-nothing.
+After `Edit` or `Write`, the plugin formats the saved file with the repo's own
+Prettier. At `Stop` it runs the nearest `check:fast` for the code files this
+session saved, and a failure goes back to Claude, at most four times a turn. So
+`check:fast` must stay a typecheck and a lint, never tests: just-a-bot's tests
+read its production `.env`. [references/hooks.md](references/hooks.md) says which
+folder's config and script each hook picks.

@@ -45,3 +45,14 @@ All settled. None is open.
 - After a failed validation the old snippet is back and the exit code isn't 0. After a failed reload no second process
   is started.
 - The repo's tests exit 0.
+
+## Outcome (2026-12-22)
+
+Built as decided. `test/deploy-template.test.mjs` runs the template itself: a stand-in `ssh` runs the remote command under
+`sh`, and `caddy` and `pm2` fail on demand. Four of its six tests fail on the old template.
+
+- **The command it prints for a sudo with a password does the same.** That is the default path, and it nests the shell text
+  in two quotings, so the new text uses no shell variable.
+- The old snippet is kept as `.<name>.previous` beside the new one: neither `import sites/*.caddy` nor `import sites/*`
+  takes it in.
+- The skill's "Failure modes" says which two parts an older copy takes over.

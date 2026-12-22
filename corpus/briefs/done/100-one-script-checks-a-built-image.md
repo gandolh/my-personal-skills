@@ -55,7 +55,43 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] In every case of step 2 the stand-in saw the container and the image removed, and nothing else.
-- [ ] `--env-file .env` exits 2 before any docker call.
+- [x] In every case of step 2 the stand-in saw the container and the image removed, and nothing else.
+- [x] `--env-file .env` exits 2 before any docker call.
 - [ ] The session runs it for real on two repos, one with a `--probe`. Quote both outputs.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- `scripts/check-image.mjs <repo>` builds the last commit's image, starts it, waits for its health check, prints the
+  versions, runs the probes and removes the container and the image, on every way out. The hand-made scripts were not on
+  the machine that built this, so it follows the Decisions and there is no line-by-line list (step 1).
+- Settled while building: it asks the health check every 2 seconds and gives the app the whole `--wait` before a failure
+  counts, so an image with a 30-second interval is healthy in seconds. An image with no health check passes when it still
+  runs after 5 seconds, and the line says so. `--probe-js` runs the file with the container's own Node. The last log lines
+  show `[NAME]` where a value from the settings file stood. A link to a `.env` is refused like the file.
+- The tests put a stand-in `docker` on the PATH and cover the cases of step 2; in each one the only removals are the two
+  names the script made.
+- **For real**, on a Docker 29 daemon, with two small apps made for it (the estate's repos were not there):
+
+  ```
+  check-image web-app at bfc1b73 (infrastructure/Dockerfile)
+     0  build     1 s
+     0  healthy   after 5 s
+     0  versions  node v26.15.1, npm 11.21.3
+     0  probe     http://127.0.0.1:18080/health answered 200
+     0  probe-js  probe.mjs
+     0  removed   the container and the image
+  PASS
+
+  check-image worker at e3d2715 (Dockerfile)
+     0  build     0 s
+  skip  healthy   the image has no HEALTHCHECK; it is still running after 5 s
+     0  versions  node v26.15.1, npm 11.21.3
+     0  removed   the container and the image
+  PASS
+  ```
+
+  A third run whose app exits at start failed with its last log line, and a Ctrl-C in the middle ended with exit 130. The
+  daemon had no container, image or volume of theirs afterwards.
+- **Not done:** a run on two of the estate's own repos. That is the third acceptance line as written, so it stays open for
+  the owner's next image check.

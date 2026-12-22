@@ -17,58 +17,20 @@ button nested in a button, a select showing a raw id, a native `confirm()`.
 This skill writes those down once, as numbered rules and as wrappers each
 app copies and restyles with its own tokens.
 
-The verdict and the alternatives it beat are in the library's
-[corpus/wiki/decisions.md](../../corpus/wiki/decisions.md) ("Base UI
-conventions as a skill, not a shared library"). The owner's calls of
-2026-11-10 that shaped the rules are on
+The verdict is in the library's [decisions.md](../../corpus/wiki/decisions.md),
+and the owner's calls, whose Q numbers appear below, are on
 [grilling-2026-11-10.md](../../corpus/wiki/grilling-2026-11-10.md) and
-[grilling-2026-11-10-technical-calls.md](../../corpus/wiki/grilling-2026-11-10-technical-calls.md);
-their Q numbers appear below.
+[its technical page](../../corpus/wiki/grilling-2026-11-10-technical-calls.md).
 
 ## How the rules are checked
 
-The checker ships in the library's `house-style/` folder and reaches each
-repo with the rest of house-style, by `npm run house-style:sync`. Nobody
-copies it by hand.
-
-```sh
-node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version 1.9.0] [repo-root]
-```
-
-- `check:conventions` runs it, with `--warn-only` from the repo's harness
-  brief until its own Base UI brief is done.
-- What it counts: errors are rules 1, 2, 3, 5, 6 (arbitrary colours only),
-  11, 14 (the key only) and 18; warnings are 9 and 10. Rules 4 and 7, inline `style` under 5, and
-  radius, shadow and z literals under 6 are review only. A repo brief's
-  "record the counts for rules 4-7" means counts found in review, not checker
-  output.
-- Each finding is one line, `file:line rule-N error|warning: message`. Exit
-  0 when no error is left, 1 when one is, 2 when it can't check (a bad flag,
-  a malformed `conventions.json`). Warnings never fail the run.
-- The repo's `conventions.json` (root, `scripts/` or `tools/`) names the web
-  roots as source folders (`web/src`, `apps/*/src`, `ui/app`). Inside each
-  root, `ui` lists where Base UI may be imported (default `**/components/ui`
-  and `**/features/*/ui`), and `stylesheet` names the one stylesheet
-  (default `styles/index.css`).
-- A finding the repo accepts is an exception there: the check, the rule
-  number, the path, an optional `match`, and a `reason`. An exception
-  without a reason is an error. An exception may also record a review-only
-  rule's case (Ward's dark-only console under rule 14), so a reviewer finds
-  it.
-- Tests (`*.test.*`, `*.spec.*`, files under `test`, `tests`, `__tests__`,
-  `testing` or `e2e`) are exempt from rules 3, 6, 9, 10, 11, 14 and 18.
-- `ui` and `stylesheet` are per web root, one value each. A kit package whose
-  components folder isn't `components/ui` (imbatranimOS: 18 findings), a
-  token sheet shared by several roots, a lazy route's vendor sheet and a
-  public-pages sheet (ward-auth, churchix's three token sheets) each take an
-  exception with a reason. A repo whose one stylesheet stays at `src/index.css`
-  sets `"stylesheet": "index.css"` (comercial-website) instead of an exception.
-- Rule 9 skips an icon child inside a trigger (postern's `ComposeForm` and
-  `SearchBox` warned on lucide icons until house-style 1.3.0): a name
-  imported from an icon package, or one named `Icon` or `…Icon`. Another
-  icon component still warns; it is a warning and stays one, don't except it.
-
-The house-style package README has the full format.
+House-style brings the checker to each repo; `check:conventions` runs it:
+`node vendor/house-style/bin/check-base-ui.mjs [--warn-only] [--version 1.9.0] [repo-root]`.
+Errors are rules 1, 2, 3, 5, 6 (arbitrary colours only), 11, 14 (the key only)
+and 18; warnings are 9 and 10; the rest is review. A finding the repo accepts
+is an exception with a `reason` in its `conventions.json`.
+[checking.md](references/checking.md) has the exit codes, the web roots, what
+tests are exempt from and when an exception is right.
 
 ## The rules
 
@@ -95,38 +57,15 @@ The house-style package README has the full format.
 
 ## What review covers
 
-A reviewer works through these, skipping what the checker already reports:
-
-- **Rule 4.** Class names on the parts, never a stylesheet selector such as
-  `.dialog__title` or `[data-highlighted] .label`; no `querySelector` into
-  a Base UI part.
-- **Rule 5.** Inline `style` holds only computed geometry or data.
-- **Rule 6.** No literal radius, shadow or z value (`rounded-[6px]`,
-  `z-[999]`) where a token exists; token names say a role.
-- **Rules 7 and 8.** Transitions under `motion-safe:`; every popup portalled
-  and on the z scale. Rule 7 is where the checker is blind and the repos
-  were too: imbatranimOS had 63 `transition` and `animate-` uses and none
-  under `motion-safe:`, imbatranim-apps 20 and none. Grep for them
-  (`transition|animate-|data-starting-style`) and count the ones that aren't
-  under `motion-safe:`. Also grep for `transition-all`, literal `duration-`
-  classes and a missing `--duration-*` token.
-- **Rules 9 and 10 through aliases.** A repo's own `DialogTrigger` or
-  `Select` re-export hides its call sites from the checker. Look at each
-  caller.
-- **Rule 12.** Each dialog: controlled, guarded, focus lands on the field,
-  a title, a labelled X, and a form dialog that ignores outside presses.
-- **Rules 13 to 17.** A hand-built widget, a missing theme switch, a phone
-  menu that isn't a Drawer, an arrow key that saves, a test selected by
-  class.
+[review.md](references/review.md) is the reviewer's list: what to look for under
+each rule the checker can't see.
 
 ## The references
 
-Each page has a wrapper ready to copy, written fresh against the owner's
-code, compiled against 1.9.0 by the library's `test/skill-code` on every
-`npm run check`, and a note on what to
-adapt to the app's tokens. The class names use the small-tools family's
-token names (`surface`, `raised`, `ink`, `line`, `accent`, `danger`);
-substitute the app's own.
+Each page has a wrapper ready to copy, compiled against 1.9.0 on every
+`npm run check` of the library, and a note on what to adapt. The class names use
+the small-tools family's tokens (`surface`, `raised`, `ink`, `line`, `accent`,
+`danger`); substitute the app's own.
 
 - [tailwind.md](references/tailwind.md): the one stylesheet in full, the
   layer order, token naming, the attribute-to-variant table, the positioner
@@ -162,10 +101,8 @@ substitute the app's own.
 - [migrating-from-plain-css.md](references/migrating-from-plain-css.md):
   the method every app's Tailwind brief follows.
 - [conversion-traps.md](references/conversion-traps.md): where Tailwind 4
-  differs from the CSS being converted (what Preflight removes, state order,
-  `translate`, `grid-cols`, `color-mix`, class hooks in code), and what the
-  ten moves measured.
-- Platform features beyond Base UI (browser support, time zones, sanitizing, view transitions) are in the web-platform skill.
+  differs from the CSS being converted, and what the ten moves measured.
+- Platform features beyond Base UI (browser support, time zones) are in the web-platform skill.
 
 The package ships its own docs, one Markdown file per component with the
 full API tables, at `node_modules/@base-ui/react/docs/react/`. Check a prop
@@ -173,54 +110,7 @@ or an attribute there, never from memory.
 
 ## In a repo
 
-A repo meets this skill through two briefs of its own, in the owner's order
-(Q20):
-
-- **Before its Tailwind brief**, a repo not yet on Tailwind writes the
-  wrappers with plain classes and state through `[data-*]` selectors in its
-  one stylesheet: `cn()` and the tokens don't exist yet. Its Tailwind brief
-  then converts them.
-- **Its Tailwind brief** follows
-  [migrating-from-plain-css.md](references/migrating-from-plain-css.md)
-  step by step. A repo already on Tailwind (ro-housing) skips to the token
-  and stylesheet checks.
-- **Its Base UI brief** moves every Base UI import under `ui/` (rule 3),
-  replaces hand-built widgets and native dialogs (rules 11, 13), audits each
-  dialog against rule 12, adds the theme switch and the phone drawer (14,
-  15), sorts its choice controls (16), and drops `--warn-only` from
-  `check:conventions` when `check-base-ui` passes.
-
-What the 2026-11 builds settled (every repo's Base UI and Tailwind briefs):
-
-- **The skill beats a repo brief's wording** where they differ, and the
-  outcome note lists it. It happened for the theme picker (a `RadioGroup`
-  in six repos where the brief said `ToggleGroup`: ro-housing, sports-app,
-  Shelfmark, public-resource-map, SocialEvents, 3D-sandbox), for dark tokens
-  (`light-dark()` pairs with `color-scheme` from `data-theme`, where the
-  brief said a block under `[data-theme="dark"]`) and for the error toast
-  (it stays until dismissed, `timeout: 0`, where a brief said about 5 s).
-- **An error toast stays at every call site, not only in the wrapper.**
-  Almanac added `type: "error"` and left its six callers on the old default;
-  Postern's 17 failure toasts needed `duration: null` one by one. Grep every
-  failure toast after changing the default.
-- **A `Button` wrapper for a repeated look is in scope** for a Tailwind
-  brief (lantern), beside `looks.ts` for the repeated class strings.
-- **Before and after screenshots decide parity.** Two throwaway clones,
-  `pixelmatch`, a pinned clock, seeded data. It found Satchel's lost bubble
-  looks, Lantern's changed grid widths and Almanac's utilities that
-  generated no CSS.
-  [migrating-from-plain-css.md](references/migrating-from-plain-css.md) has
-  the recipe.
-
-The repo's `.claude/rules/web.md` carries a short copy of the rules that
-apply to it, scoped to its web roots, so they load even where this skill
-doesn't. The house-style skill describes that file.
-
-## Upgrading Base UI
-
-A new Base UI version is its own brief: read the release notes in
-`node_modules/@base-ui/react/docs/react/overview/releases/`, bump every
-repo together, and raise `check-base-ui`'s default `--version` in a
-house-style minor version. 1.4 to 1.9 had two breaking renames:
-`OTPFieldPreview` became `OTPField`, and `sanitizeValue()` became
-`normalizeValue()`.
+[in-a-repo.md](references/in-a-repo.md) says what a repo's Tailwind brief and its
+Base UI brief each do, what the builds of 2026-11 settled, and how the estate
+upgrades Base UI. Where this skill and a repo brief's wording differ, the skill
+wins, and the outcome note lists it.

@@ -72,6 +72,23 @@ describe("install-agents", () => {
     assert.equal(run("git status"), 0);
   });
 
+  it("the installed brief-writer can write a brief and nothing beside corpus/", () => {
+    const target = mkdtempSync(join(scratch, "writer-"));
+    install("--target", target);
+    const text = readFileSync(join(target, "agents", "brief-writer.md"), "utf8");
+    const hookCommand = /^ {10}command: '(.*)'$/m.exec(text)[1];
+    const repo = mkdtempSync(join(scratch, "repo-"));
+    mkdirSync(join(repo, ".git"));
+    const write = (file_path) =>
+      spawnSync("bash", ["-c", hookCommand], {
+        input: JSON.stringify({ agent_id: "t", cwd: repo, tool_name: "Write", tool_input: { file_path, content: "x" } }),
+        encoding: "utf8",
+        env: { ...process.env, AGENT_GUARD_STATE: join(scratch, "state") },
+      }).status;
+    assert.equal(write("corpus/briefs/todo/07-x.md"), 0);
+    assert.equal(write("src/a.ts"), 2);
+  });
+
   it("keeps an agent file it didn't write unless --force", () => {
     const target = mkdtempSync(join(scratch, "foreign-"));
     mkdirSync(join(target, "agents"));

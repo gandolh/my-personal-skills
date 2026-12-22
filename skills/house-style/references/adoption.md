@@ -1,9 +1,45 @@
 # Adopting the house-style harness
 
-The steps of SKILL.md's "Adopting it", with the commands and the traps the
-repo briefs of 2026-11-10 found. Each repo's own harness brief holds its
-measured counts; read it first. Work on `main`, one commit per step, with the
-typecheck, tests, lint and build green after each.
+The steps, then each with its commands and the traps the repo briefs of
+2026-11-10 found. Each repo's own harness brief holds its measured counts; read
+it first. Work on `main`, one commit per step, with the typecheck, tests, lint
+and build green after each.
+
+## The steps
+
+1. **Measure.** Run the house configs on a scratch copy and record the counts.
+   A rule with more than about 20 real findings, or mostly false ones, goes to
+   the owner with its counts before it is turned on. Don't loosen it quietly.
+   Put the knip preset's config in before the first measurement.
+2. **Vendor.** `npm run house-style:sync -- house-style-v<version>`, with the
+   newest version in house-style's `CHANGELOG.md`, copies the
+   library's `house-style/` folder at that tag into `vendor/house-style/`
+   (the first time, before the copy exists, run the library checkout's
+   `house-style/bin/sync.mjs house-style-v<version>` from the repo root, or from
+   the app's folder in a multi-project repo: the copy goes to the nearest
+   `package.json`). Pin the
+   devDependencies the house-style README lists; the sync reports any pin that
+   differs.
+3. **Prettier.** Add the config, `.prettierignore`, `format` and
+   `format:check`, and commit that alone.
+4. **The reformat.** `npm run format`, committed alone as
+   `style: format with Prettier`. Its acceptance is the esbuild bundle compare:
+   bundle every file before and after (CSS through esbuild's `css` loader,
+   JSON and YAML compared parsed), and list and explain each difference. The expected
+   one is JSX text Prettier splits with `{" "}`, which renders the same.
+   Then put the commit's full hash in `.git-blame-ignore-revs`, in its own
+   commit. `git config blame.ignoreRevsFile .git-blame-ignore-revs` is an
+   owner step.
+5. **tsconfig.** Extend the vendored base and fix what the new flags find.
+6. **ESLint.** Extend the vendored config with the repo's roots, then fix each
+   finding or list it in the outcome note with its reason.
+7. **The gate.** Add `check`, `check:fast`, `check:conventions`,
+   `house-style:sync`, and `test:clean` or `pretest` where needed. Time
+   `check:fast` warm with one changed file, and `check` in full. The
+   dependency-cruiser preset and `check:conventions` land in one commit: knip
+   reports dependency-cruiser as unused until a script runs it.
+8. **The Claude Code layer.** The root `CLAUDE.md`, the two rules files, the
+   `.gitignore` line.
 
 ## 1. Measure
 

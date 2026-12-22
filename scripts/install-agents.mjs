@@ -4,7 +4,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const WORKFLOW_AGENTS = ["brief-builder", "screen-capturer", "brief-auditor", "owner-steps"];
+export const WORKFLOW_AGENTS = ["brief-builder", "screen-capturer", "brief-writer", "brief-auditor", "owner-steps"];
 const PLACEHOLDER = "${CLAUDE_PLUGIN_ROOT}/hooks/agent-guard.mjs";
 const STAMP = "# Installed by personal-skills scripts/install-agents.mjs. Edit the library's copy and re-run it.";
 
