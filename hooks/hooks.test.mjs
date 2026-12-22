@@ -666,6 +666,135 @@ describe("agent guard", () => {
     assert.match(bash("builder", "kill -9 -1", "kill-a"), /far more/);
   });
 
+  it("lets kill read a saved PID from a file of this run", { skip: !hasProc && "no /proc" }, () => {
+    const mine = gitRepo();
+    const theirs = gitRepo();
+    const file = (dir, name, text) => writeFileSync(join(dir, name), text);
+    file(mine, "dev.pid", `${idle(mine)}\n`);
+    file(theirs, "dev.pid", `${idle(theirs)}\n`);
+    file(mine, "theirs.pid", String(idle(theirs)));
+    file(mine, "two.pid", "123456 123457");
+    file(mine, "word.pid", "vite");
+    file(mine, "one.pid", "1");
+    file(mine, "empty.pid", "");
+    const ask = (command, agent = "pid-a") => bash("builder", `cd ${mine} && ${command}`, agent);
+    for (const c of [
+      "kill $(cat dev.pid)",
+      'kill -TERM "$(cat dev.pid)"',
+      "kill $(cat dev.pid 2>/dev/null) || true; rm -f dev.pid",
+      `kill $(cat ${mine}/dev.pid)`,
+      "[ -f dev.pid ] && kill $(cat dev.pid)",
+      "P=$(cat dev.pid); kill $P",
+      'P="$(cat dev.pid)" && kill -9 "${P}"',
+    ])
+      assert.equal(ask(c), null, `should pass: ${c}`);
+    assert.match(ask("kill $(cat theirs.pid)"), /outside every folder/);
+    assert.match(ask("kill $(cat one.pid)"), /far more/);
+    for (const c of [
+      ...["two", "word", "empty", "missing"].map((name) => `kill $(cat ${name}.pid)`),
+      `kill $(cat ${theirs}/dev.pid)`,
+      "kill -9 -$(cat dev.pid)",
+      "kill 1$(cat dev.pid)",
+      "kill $(cat dev.pid two.pid)",
+      "kill $(cat *.pid)",
+      "kill $(cat $FILE)",
+      "kill $(head -1 dev.pid)",
+      "kill $(cat dev.pid; pgrep vite)",
+      "kill $(pgrep vite)",
+      "pgrep vite > dev.pid; kill $(cat dev.pid)",
+      "pgrep vite | tee dev.pid; kill $(cat dev.pid)",
+      "P=$(pgrep vite); kill $P",
+      "P=$(cat dev.pid); P=$(pgrep vite); kill $P",
+      "P=$(cat dev.pid); read P < two.pid; kill $P",
+      "P=$(cat dev.pid) kill $P",
+      "kill $P; P=$(cat dev.pid)",
+      "P=$(cat dev.pid); kill $Q",
+      'cd "$SOMEWHERE"; kill $(cat dev.pid)',
+    ])
+      assert.match(ask(c) ?? "", /literal PID/, `should block: ${c}`);
+  });
+
+  it("reads docker's own words, and what runs inside a container as a command of its own", () => {
+    passes("builder", [
+      "docker exec app rm -rf /tmp/out",
+      "docker exec app rm -f /tmp/a.log",
+      "docker exec -it -u node -e A=1 app sh -c 'rm -rf /tmp/out'",
+      "docker compose -f dev.yml exec -T app rm -rf /tmp/out",
+      "docker run --rm -v /srv/a:/a -w /a node:26 npm run build",
+      "docker run --rm -dp 80:80 nginx",
+      "docker compose run --rm app npm run build",
+      "docker compose -f dev.yml rm web",
+      "docker compose logs build",
+      "docker exec web kill -HUP 1",
+      "docker exec -i db psql < seed.sql",
+    ]);
+    blocks("builder", [
+      "docker exec app rm -rf /",
+      "docker exec app sh -c 'rm -rf /'",
+      "docker exec -it -u node app rm -rf /",
+      "docker exec -i app sh <<EOF\nrm -rf /\nEOF",
+      "docker compose exec app rm -rf /",
+      "docker run --rm -v /:/host alpine rm -rf /host",
+      "docker run --rm --name x --entrypoint rm alpine -rf /",
+      `docker exec db psql -c "DROP TABLE users"`,
+      "docker exec app cat .env",
+      "docker container rm -f app",
+      "docker rm --force app",
+      "docker rmi -f app",
+      "docker --context prod rm -f app",
+      "docker compose -f dev.yml rm -f web",
+      "docker compose -f dev.yml down -v",
+      "docker image prune",
+      "docker builder prune",
+      "docker volume rm -f data",
+      "docker image build .",
+      "docker compose -f dev.yml build",
+      "docker compose run --build app",
+      "podman build .",
+    ]);
+  });
+
+  it("lets a run remove a container it started, by name", () => {
+    const bin = mkdtempSync(join(scratch, "docker-bin-"));
+    const fake = `#!/bin/sh\nfor last; do :; done\n[ "$last" = db ] || { echo "Error: No such container: $last" >&2; exit 1; }\n`;
+    for (const name of ["docker", "podman"]) writeFileSync(join(bin, name), fake, { mode: 0o755 });
+    const path = process.env.PATH;
+    process.env.PATH = `${bin}:${path}`;
+    try {
+      const ask = (command, agent = "docker-a") => bash("builder", command, agent);
+      assert.match(ask("docker rm -f web"), /run --name/);
+      assert.ok(ask("docker rm -f web; docker run -d --name web nginx"), "a delete before the start");
+      assert.ok(ask("docker rm -f web"), "a stopped command started nothing");
+      for (const c of [
+        "docker run -d --name web -p 80:80 nginx",
+        "docker rm -f web",
+        "docker container rm -fv web",
+        "docker run --name=api -d nginx && docker rm --force web api",
+      ])
+        assert.equal(ask(c), null, `should pass: ${c}`);
+      assert.equal(ask("docker run -d --name db postgres"), null);
+      for (const c of [
+        "docker rm -f db",
+        "docker rm -f web db",
+        "docker rm -f $NAME",
+        "docker rm -f",
+        "docker ps -q | xargs docker rm -f",
+        "docker rmi -f web",
+        "docker volume rm web",
+        "docker compose rm -f web",
+        "docker --context prod rm -f web",
+        "podman rm -f web",
+        "docker exec app docker rm -f web",
+      ])
+        assert.ok(ask(c), `should block: ${c}`);
+      assert.ok(ask("docker rm -f web", "docker-b"), "another run's container");
+      assert.equal(ask("docker compose run --name job app; docker run -d nginx --name late"), null);
+      for (const c of ["docker rm -f job", "docker rm -f late"]) assert.ok(ask(c), `should block: ${c}`);
+    } finally {
+      process.env.PATH = path;
+    }
+  });
+
   it("counts a checkout that holds checkouts, and its nested ones", { skip: !hasProc && "no /proc" }, () => {
     const outer = gitRepo();
     const inner = join(outer, "vendor-lib");

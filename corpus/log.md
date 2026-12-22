@@ -862,7 +862,7 @@ built.
   28 generic agents, with three versions of the same rules.
 - [Task 95](briefs/todo/95-long-findings-go-in-the-report.md), Long findings go in the report: two agents are told to
   write a file that Claude Code refuses.
-- [Task 96](briefs/todo/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
+- [Task 96](briefs/done/96-a-builder-can-stop-what-it-started.md), A builder can stop what it started: the fence takes an
   `rm` inside a container for the removal of the container.
 - [Task 97](briefs/todo/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
   loaded for a person in two months.
@@ -933,3 +933,8 @@ names what it refuses. Tested against 20,000 random programs run for real. See [
 The builder's half of the agent guard now stops a `git checkout` of a path or with `-f`, `git switch -f`, a delete of a
 whole folder under home however home is written, and a push given to a shell as text. An unreadable pipe into a shell is
 stopped in every mode. See [the brief](briefs/done/85-the-builders-fence-covers-the-other-ways-to-lose-work.md).
+
+## [2026-12-22] done | Brief 96 — A builder can stop what it started
+
+The agent guard lets a builder clean up after itself: it reads docker's own words apart from the program inside the
+container, lets `docker rm -f` through for a container the run started by name, and reads a saved PID out of a file. See [the brief](briefs/done/96-a-builder-can-stop-what-it-started.md).
