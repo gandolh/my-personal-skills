@@ -866,7 +866,7 @@ built.
   `rm` inside a container for the removal of the container.
 - [Task 97](briefs/todo/97-diagnose-hears-a-fault-in-plain-words.md), Diagnose hears a fault in plain words: it never
   loaded for a person in two months.
-- [Task 98](briefs/todo/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
+- [Task 98](briefs/done/98-stocktake-counts-what-is-used.md), Stocktake counts what is used: today that is a search by
   hand.
 
 ## [2026-12-22] stocktake | The mechanical half, at v0.98.1
@@ -964,3 +964,8 @@ builder: 7 of this repo's last 40 closes. See [the brief](briefs/done/90-one-com
 
 `scripts/check-image.mjs` replaces ten hand-made scripts: build, start, wait, versions, probes, remove. `ship-brief` says
 when it is due. It ran for real on two small apps made for the purpose, not yet on the estate's own. See [the brief](briefs/done/100-one-script-checks-a-built-image.md).
+
+## [2026-12-22] done | Brief 98 — Stocktake counts what is used
+
+`stocktake` counts its own library's use from the transcripts: skills, typed commands and agents, with dates, in seconds.
+The search by hand is gone from the rubric. The owner's transcripts have not been counted with it yet. See [the brief](briefs/done/98-stocktake-counts-what-is-used.md).

@@ -52,6 +52,19 @@ All settled. None is open.
 ## Acceptance
 
 - [ ] On the real transcripts its counts for three skills match a separate `grep` count. Show both.
-- [ ] It ends in under a minute on 5 GB. Quote the time.
-- [ ] Its output has no path and no project name.
-- [ ] `npm run check` exits 0.
+- [x] It ends in under a minute on 5 GB. Quote the time.
+- [x] Its output has no path and no project name.
+- [x] `npm run check` exits 0.
+
+## Outcome (2026-12-22)
+
+- `skills/stocktake/scripts/usage.mjs` prints a table of the skills and one of the agents that ran, the skills not in the
+  window in one line, then *due* and *agents with no run*. `--json` holds every row. Full mode runs it in step 1.
+- A call counts once: a resumed session copies its earlier lines into a new file, so the call's own id is remembered.
+  Names that aren't this library's (other plugins, a project's own skills and agents) are counted together without a
+  name, because a name can give a project away. Claude Code's own agent types are named.
+- **Time:** 4.7 GB in 20 files (made for the test, the disk cache emptied first) in 2.9 seconds with four workers.
+- **Counts against `grep`:** on those files both give 132, 116 and 111 for three skills. On this machine's own four
+  transcripts both give 2 agent runs and no Skill call.
+- **Not done:** the same comparison on the owner's transcripts, which are the real ones the first acceptance line means.
+  One command there: `node skills/stocktake/scripts/usage.mjs`.

@@ -38,6 +38,8 @@ The measuring facts it relies on, and the rubric itself, are in
      on-invoke figures, which the estimate is calibrated against);
    - `/doctor prompt-audit` when the Claude Code version has it (2.1.283 or later),
      which audits `.claude/` content. Run it first; the rubric adds what it can't see.
+   - `node ${CLAUDE_PLUGIN_ROOT}/skills/stocktake/scripts/usage.mjs` (which skills and
+     agents ran, when, and which are due a question; quick mode leaves it out);
    - `node ${CLAUDE_PLUGIN_ROOT}/skills/stocktake/scripts/check-mcp-pins.mjs`;
    - the pins list: each row of `ATTRIBUTION.md`'s pins table with its pin date and its age in
      days, and "held" for held rows. The report prints it, and it is not a finding. The owner
@@ -46,7 +48,7 @@ The measuring facts it relies on, and the rubric itself, are in
    subagent per batch** (a sonnet-tier agent), one batch at a time. Give each the
    rubric, its five skill folders, and the measure rows. Ask for findings in the
    format below and for no edits.
-3. Add "last seen used" yourself (rubric, item 6), consolidate, de-duplicate, rank.
+3. Read `usage.mjs`'s two lists against rubric item 6, consolidate, de-duplicate, rank.
 4. Write `corpus/wiki/stocktake-<YYYY-MM-DD>.md` (format below), regenerate the
    index with `bash corpus/lint.sh --index`, and say what the owner can pick.
 
@@ -80,8 +82,9 @@ protects. A finding with no line is a note, not a finding.
 - **Descriptions over the limit:** the skills whose `description` passes 1,024
   characters or whose listing passes 1,536, with the measured lengths, or the
   sentence "none, the longest is X at N characters".
-- **Last seen used**, from the transcripts: counts only, with the caveat the rubric
-  gives. A zero is a question for the owner, never a verdict.
+- **Last seen used**: the tables of `usage.mjs` as printed, window line included, since
+  the transcripts they come from are deleted. A zero is a question for the owner, never
+  a verdict.
 - **Not findings:** what was weighed and left alone, so the next run doesn't redo it.
 
 ## MCP pins
