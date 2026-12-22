@@ -55,11 +55,13 @@ SKIP:  .git, node_modules, dist, build, generated, vendored, lockfiles
 If a code graph exists (see `codegraph`), use it here to find the load-bearing
 modules cheaply — audit effort should follow blast radius, not file count.
 
-### Step 2 — Audit (parallel finders, sonnet by default)
+### Step 2 — Audit (parallel finders, opus)
 
 Dispatch **focused finder subagents in parallel, scoped by lens** — not one
-generalist pass, which reliably returns shallow, obvious findings. Each finder gets
-the scope contract, the locked decisions, and **one** lens:
+generalist pass, which reliably returns shallow, obvious findings. Send the
+`code-finder` agent, which can't change a file. Without it installed, use a generic
+agent and put the body of `agent-sources/code-finder.md` (at the plugin's root) in its
+prompt. Each finder gets the scope contract, what else to leave out, and **one** lens:
 
 | Lens | Looks for |
 |---|---|
@@ -71,16 +73,18 @@ the scope contract, the locked decisions, and **one** lens:
 | **dependencies** | unmaintained/duplicated deps, known CVEs, version drift |
 | **DX / docs** | broken setup path, missing scripts, stale docs, silent failure modes |
 
-**Finders default to sonnet** — reading code and pattern-matching is junior work.
-Reserve **opus for at most one finder** on the highest-risk lens for this repo
-(usually correctness or security). Pick only the lenses that fit: a CLI with no
-network surface does not need a security finder. **Five lenses is a normal audit;
-more than seven means the scope is too wide — narrow `READ` instead.**
+**Finders run on opus**, because finding a fault is review, and review runs on opus.
+Run **at most three at once**, and never more than the run's agent cap. Pick only
+the lenses that fit: a CLI with no network surface does not need a security finder.
+**Five lenses is a normal audit; more than seven means the scope is too wide —
+narrow `READ` instead.**
 
 For a dedicated security audit (an auth provider, a server that fetches user-supplied URLs), tell the owner to type `/security-audit` (it runs by name only); the security lens here is a first pass among six.
 
-Each finding must come back as `{file, line, summary, failure_scenario}`. A finding
-with no concrete failure scenario is an opinion, and gets dropped in Step 3.
+Each finding comes back with its place, the quoted lines, the input that breaks it,
+what was read that could disprove it, the smallest fix, a size and a confidence. A
+finding with no concrete failure scenario is an opinion, and gets dropped in Step 3.
+An item marked **unsettled: run this** is yours to run or to drop.
 
 ### Step 3 — Vet (controller, opus) — the step that earns the skill
 
@@ -166,8 +170,7 @@ Then hand off: `brief-run` for a batch, or inline for a 1–2 file fix.
 | Seat | Model | Why |
 |---|---|---|
 | Recon, vetting, ranking, brief-writing | **opus** | judgment — the expensive half is deciding what is *not* real |
-| Finders (per lens) | **sonnet** | reading and pattern-matching is junior work |
-| One highest-risk finder | **opus** | optional; correctness/security only |
+| Finders (per lens) | **opus** | finding a fault is review |
 
 ## Failure modes
 

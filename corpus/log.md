@@ -856,7 +856,7 @@ built.
   agent: they lived in files outside the library, written again for each run.
 - [Task 92](briefs/done/92-a-skill-for-working-through-a-backlog.md), A skill for working through a backlog: the main use
   of this library, and no skill loads for it.
-- [Task 93](briefs/todo/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
+- [Task 93](briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md), A read-only agent that finds faults in code:
   58 generic agents did it with every tool in hand.
 - [Task 94](briefs/done/94-an-agent-that-writes-briefs-and-nothing-else.md), An agent that writes briefs and nothing else:
   28 generic agents, with three versions of the same rules.
@@ -1061,3 +1061,8 @@ so `rows.skip(3)` is not a skipped test. The builder's stop hook takes a brief a
 missing". The skills that sent a backlog to `plan-split-dispatch` now name `brief-run`
 ([todo](todos/three-skills-still-send-a-backlog-to-plan-split-dispatch.md)). Filed:
 [check-models gives each TLC run its own tmpdir](todos/check-models-gives-each-tlc-run-its-own-tmpdir.md).
+
+## [2026-12-22] done | Brief 93 - a read-only agent that finds faults in code
+
+`code-finder`, an Opus agent behind the read-only hook, v0.102.0, sent by `improve` step 2. Its trial run on `scripts/`
+is still to do. See [the brief](briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md).

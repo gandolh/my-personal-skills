@@ -53,9 +53,26 @@ All settled. None is open.
 
 - [ ] The trial's findings are in the outcome note, each marked true or false after reading the code. Its transcript has
       no write and no blocked command it needed.
-- [ ] The agent file is under 5 KB.
-- [ ] `npm run check` exits 0.
+- [x] The agent file is under 5 KB.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - The paid evals before the release, shared with 92. After the update, `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-22)
+
+`code-finder` is in the library, v0.102.0. The commit's subject ends in `(brief 93)`.
+
+- **The agent** is 3.4 KB, Opus, behind the guard's `audit` mode. Its rules are those of the last sweep, without what
+  held only for that run. It runs no code at all, so a single test file is "unsettled: run this" too.
+- **Lockfiles** are skipped unless a lens is about dependencies, because `improve` has that lens.
+- **`improve` step 2** sends it, with the fallback for a machine without it, and its finders are Opus, because finding a
+  fault is review. The routing table lost its "one highest-risk finder" row.
+- **A test** runs the installed hook: a read passes, an edit, a redirect and a commit are refused.
+
+**Not done: the trial on `scripts/`, the controller's.** The first acceptance line stays open. A builder can't start
+agents.
+
+**Also in the release,** in the commit before: the three repairs of the log's "The gate and the stop hook read what is
+there".

@@ -89,6 +89,23 @@ describe("install-agents", () => {
     assert.equal(write("src/a.ts"), 2);
   });
 
+  it("the installed code-finder can read the repo and can change nothing in it", () => {
+    const target = mkdtempSync(join(scratch, "finder-"));
+    install("--target", target);
+    const text = readFileSync(join(target, "agents", "code-finder.md"), "utf8");
+    const hookCommand = /^ {10}command: '(.*)'$/m.exec(text)[1];
+    const run = (tool_name, tool_input) =>
+      spawnSync("bash", ["-c", hookCommand], {
+        input: JSON.stringify({ agent_id: "t", cwd: scratch, tool_name, tool_input }),
+        encoding: "utf8",
+        env: { ...process.env, AGENT_GUARD_STATE: join(scratch, "state") },
+      }).status;
+    assert.equal(run("Bash", { command: "git log --oneline -5" }), 0);
+    assert.equal(run("Edit", { file_path: "src/a.ts" }), 2);
+    assert.equal(run("Bash", { command: "echo x > src/a.ts" }), 2);
+    assert.equal(run("Bash", { command: "git commit -am x" }), 2);
+  });
+
   it("keeps an agent file it didn't write unless --force", () => {
     const target = mkdtempSync(join(scratch, "foreign-"));
     mkdirSync(join(target, "agents"));
