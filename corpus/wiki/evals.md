@@ -66,6 +66,13 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 | 2026-12-22 | 0.99.0 | triggering | orchestrate-explicit, asked in words | 3 | no |
 | 2026-12-22 | 0.99.0 | triggering | orchestrate-implicit | 0 | no |
 | 2026-12-22 | 0.99.0 | triggering | orchestrate-adversarial | 0 | no |
+| 2026-12-22 | 0.102.0 | triggering | backlog-all, backlog-start, backlog-resume, backlog-stop | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | split-plain, plan-split-dispatch-explicit, plan-split-dispatch-adversarial | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | fault-missing, fault-stopped | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | audit-plain, improve-explicit, improve-implicit, research-plain | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | grill-me-explicit, grill-me-implicit, orchestrate-explicit | 3 each | no |
+| 2026-12-22 | 0.102.0 | triggering | orchestrate-implicit, orchestrate-adversarial | 0 each | no |
 
 "Asked in words" means that the prompt named the skill without the slash, as brief 106 decided. `orchestrate` loaded in none
 of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
@@ -76,6 +83,12 @@ of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.m
 case. `split-plain` is new and has no "before": it is the one plain request `plan-split-dispatch` should still hear, now that
 its description is shorter.
 
+**What the "after" run says** (v0.102.0, all 21 cases, 63 runs, $9.84, two at a time, 512 seconds). 19 cases pass three times
+out of three. Briefs 92 and 97 did what they were for: `backlog-resume`, `backlog-stop` and `fault-missing` went from 0 to 3,
+and `backlog-start` from 2 to 3. The two that fail are the ones that failed before, and both want `orchestrate`
+([todo](../todos/orchestrate-does-not-load-by-itself.md)). A case that wants one of several skills doesn't say here which one
+loaded.
+
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with
 four at a time and a cap of $4.60, one command cost $5.23. Leave room for that. A run marked "Reached maximum number of turns"
@@ -85,12 +98,11 @@ still counts: the skill had loaded by then.
 
 The cases were written against the schema in the binary. The run of 2026-12-22 was of the triggering eval only, and it
 settled that a `Skill` call's input holds the skill name and that `input_match` is matched as a regular expression (an
-`a|b` case passed). Still to check, and to fix through `evals/build-cases.mjs`:
+`a|b` case passed). The second run of that day settled that `min: 0` beside `max: 0` works. Still to check, and to fix through `evals/build-cases.mjs`:
 
 - `scaffold_script: scaffold.sh` resolves relative to the case folder and runs in the
   scratch folder the agent works in.
 - `input_match` takes a lookahead (the numbering case uses one).
-- The runner takes `min: 0` beside `max: 0`, which brief 106 added.
 - `evals/lib/transcript.mjs` reads the stream-json shape; check it against a run's `--json` output.
 
 ## Lessons from other projects' evals

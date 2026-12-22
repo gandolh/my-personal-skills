@@ -1066,3 +1066,9 @@ missing". The skills that sent a backlog to `plan-split-dispatch` now name `brie
 
 `code-finder`, an Opus agent behind the read-only hook, v0.102.0, sent by `improve` step 2. Its trial run on `scripts/`
 is still to do. See [the brief](briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md).
+
+## [2026-12-22] eval | The trigger cases after briefs 92, 93 and 97
+
+All 21 triggering cases, three runs each, on v0.102.0: 19 pass three times out of three, and the two that want `orchestrate`
+without naming it still fail. $9.84, with the owner's yes for one run. The rates and what changed since the first run:
+[evals](wiki/evals.md).
