@@ -9,6 +9,8 @@ import {
   readFileSync,
   readlinkSync,
   realpathSync,
+  statSync,
+  writeFileSync,
 } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join, posix, resolve, sep } from "node:path";
@@ -1200,6 +1202,38 @@ export function decide(mode, event) {
   return null;
 }
 
+function callLimits() {
+  const own = (process.env.AGENT_GUARD_CALLS ?? "").split(",").map(Number);
+  return own.every((n) => Number.isInteger(n) && n > 0) ? own : [90, 130];
+}
+
+export function countCall(event) {
+  keep(event, "calls", ["."]);
+  try {
+    return statSync(stateFile(event, "calls")).size / 2;
+  } catch {
+    return 0;
+  }
+}
+
+export function lengthNote(event, calls) {
+  const due = callLimits().filter((limit) => calls >= limit);
+  const isNew = (limit) => {
+    try {
+      writeFileSync(stateFile(event, `told-${limit}`), "", { flag: "wx" });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  if (!due.filter(isNew).length) return null;
+  return (
+    `${calls} calls so far in this run, and each one reads the whole conversation again. ` +
+    "If only the closeout is left, go on. If more than the current step is left, finish the step, commit, " +
+    'write the hand-off note ("A part of a brief") and report "part 1 of 2" with the steps that are left.'
+  );
+}
+
 async function main() {
   const mode = process.argv[2];
   let text = "";
@@ -1212,8 +1246,14 @@ async function main() {
     return 0;
   }
   if (!event || typeof event !== "object") return 0;
+  const calls = mode === "builder" && !STOP_EVENTS.has(event.hook_event_name) ? countCall(event) : 0;
   const why = decide(mode, event);
-  if (!why) return 0;
+  if (!why) {
+    const additionalContext = calls ? lengthNote(event, calls) : null;
+    if (additionalContext)
+      console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
+    return 0;
+  }
   const verb = STOP_EVENTS.has(event.hook_event_name) ? "not finished" : "blocked";
   process.stderr.write(`agent-guard (${mode}): ${verb}. ${why}.\n`);
   return 2;

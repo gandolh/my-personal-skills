@@ -885,7 +885,7 @@ on [decisions-agent-workflow](wiki/decisions-agent-workflow.md).
 
 From the findings that had no brief yet and the `/insights` report of the same day. Nothing was built.
 
-- [Task 99](briefs/todo/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
+- [Task 99](briefs/done/99-a-long-build-stops-at-a-clean-point.md), A long build stops at a clean point: one run in five
   passes 100 calls and reads 69% of the tokens, and the builder can't see its own count.
 - [Task 100](briefs/todo/100-one-script-checks-a-built-image.md), One script checks a built image: 39 runs from ten hand-made
   scripts.
@@ -948,3 +948,8 @@ container, lets `docker rm -f` through for a container the run started by name, 
 
 The builder and the design critic put long findings in their reply instead of a file that Claude Code refuses, and the
 design pipeline's controller saves the critic's. A trial critic returned about 105 lines with no refused call. See [the brief](briefs/done/95-long-findings-go-in-the-report.md).
+
+## [2026-12-22] done | Brief 99 — A long build stops at a clean point
+
+The builder's hook counts its calls and tells it at 90 and at 130 to finish the step and hand over, as a note that blocks
+nothing. The live run with small limits is left for the owner. See [the brief](briefs/done/99-a-long-build-stops-at-a-clean-point.md).

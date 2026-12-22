@@ -1077,6 +1077,52 @@ describe("agent guard", () => {
     assert.equal(stop({ last_assistant_message: "Report sent.", agent_transcript_path: handback }), null);
   });
 
+  it("tells a builder how many calls it has made, at 90 and at 130", async () => {
+    const dir = mkdtempSync(join(scratch, "calls-"));
+    const call = (agent, { mode = "builder", command = "git status", env = {}, ...event } = {}) => {
+      const r = spawnSync(process.execPath, [join(here, "agent-guard.mjs"), mode], {
+        input: JSON.stringify({ agent_id: agent, cwd: scratch, tool_name: "Bash", tool_input: { command }, ...event }),
+        encoding: "utf8",
+        env: { ...process.env, AGENT_GUARD_STATE: dir, AGENT_GUARD_CALLS: "", ...env },
+      });
+      const out = r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null;
+      return { code: r.status, stderr: r.stderr, event: out?.hookEventName, note: out?.additionalContext ?? null };
+    };
+    const made = (agent, n) => writeFileSync(join(dir, `${agent}.calls`), ".\n".repeat(n));
+
+    made("a", 88);
+    assert.deepEqual(call("a"), { code: 0, stderr: "", event: undefined, note: null });
+    const first = call("a");
+    assert.deepEqual([first.code, first.event], [0, "PreToolUse"]);
+    assert.match(first.note, /^90 calls so far .*only the closeout is left, go on.*part 1 of 2/);
+    assert.equal(call("a").note, null);
+    made("a", 129);
+    assert.match(call("a").note, /^130 calls so far/);
+    assert.equal(call("a").note, null);
+
+    made("b", 88);
+    made("c", 5);
+    assert.equal(call("b").note, null);
+    assert.equal(call("c").note, null);
+    assert.match(call("b").note, /^90 calls/);
+
+    made("d", 89);
+    const stopped = call("d", { command: "git push" });
+    assert.equal(stopped.code, 2);
+    assert.match(stopped.stderr, /blocked\. git push/);
+    assert.equal(stopped.note, null);
+    assert.match(call("d").note, /^91 calls/, "a blocked call does not swallow the note");
+
+    const limits = { env: { AGENT_GUARD_CALLS: "2,3" } };
+    assert.deepEqual([1, 2, 3, 4].map(() => call("e", limits).note !== null), [false, true, true, false]);
+    for (const mode of ["capturer", "writer", "audit", "owner-steps"])
+      assert.equal(call(`f-${mode}`, { mode, env: { AGENT_GUARD_CALLS: "1,2" } }).note, null, mode);
+
+    writeFileSync(join(dir, "a-file"), "");
+    const nowhere = { env: { AGENT_GUARD_CALLS: "1,2", AGENT_GUARD_STATE: join(dir, "a-file", "state") } };
+    assert.deepEqual(call("g", nowhere), { code: 0, stderr: "", event: undefined, note: null });
+  });
+
   it("speaks the hook protocol: exit 2 with the reason on stderr", () => {
     const run = (mode, event) => {
       const r = spawnSync(process.execPath, [join(here, "agent-guard.mjs"), mode], {

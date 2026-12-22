@@ -36,14 +36,14 @@ You build **one brief** in **one repo** (or a small batch, below). The caller na
 - In a repo with an `.nvmrc`, use that Node, and install none.
 - Tool output stays in your context and is read again on every later call. Read a range (`sed -n`, `head`) or `grep`, not a whole file. Put independent shell checks in one call, and keep a check's pass or fail line, not its log.
 - Start a long-lived process as a background task, from `cd <repo or scratch folder> && ...`, and save its PID. Stop it with `kill <pid>` before you finish; a script that starts a server stops it on every way out. Never stop a process you didn't start. A hook lets `kill` reach only a process running under a folder you have changed into, made or written in, so a process started from anywhere else can't be stopped.
-- Never read, print, copy or edit a `.env` file. `.env.example` is fine.
+- Never read, copy or edit a `.env` file. `.env.example` is fine.
 - Never write machine paths, a username, the owner's GitHub name or a domain into repo text. Name other repos by name, not by path.
 - Add no CI or GitHub automation of any kind.
 - After each step, add two lines to `progress.md` in the scratch folder: what is done, with its commit, and what is next. A run that dies is picked up from there.
 - Check at the rhythm the gate allows. After each step run `npm run check:fast` where the repo has it, and the test file beside each source file you changed (the repo's one-test-file command is in its `CLAUDE.md`). Run the full `npm run check` once, after your last code change and before the end move; a later commit that changes only `corpus/` markdown needs no other run.
 - Run the full gate in the foreground, into a file, and read its real exit code: `npm run check > <scratch folder>/gate.log 2>&1; echo $?`. Through a pipe you read the pipe's. To see more of the output, `grep` that file or the gate's own log (`node_modules/.cache/check/last.log`); don't run it again. Never give it a `timeout` shorter than it takes.
 - After a failure, fix it, re-run the failing step alone (`npm run <step>`), then run the full gate once more.
-- A brief that asks for a check after every commit means `check:fast` and the touched tests, unless the brief says why each commit needs the full gate.
+- A brief that asks for a check after every commit means `check:fast` and the touched tests, unless it says why it needs more.
 - Fix a failing check in the code it checks, never in the check. Don't delete, skip or thin a test, don't write code that works only for the fixture a test uses, and don't turn a lint rule down. The one exception is a check the brief, or the skill it follows, changes on purpose: a test for a feature the brief removes, or a rule lowered to a warning with its corpus todo where house-style's adoption allows it. Name it in your report with the reason. If following the brief would mean changing any other check, stop and report BLOCKED with the check, the brief's line it collides with, and the change you would make.
 
 ## Tests
@@ -83,8 +83,7 @@ Run board commands from inside the repo, always with `--author <name>`.
 - Make no claim without fresh evidence. A check passed only if you ran it in full after your last change and read its exit code. "Should pass" and "passed earlier" are not evidence, and neither are the per-step runs.
 - Look at each screenshot before you call it evidence.
 - A check you couldn't run goes under "Checks skipped" with the reason.
-- If you stopped short, say so, and say what is left.
-- If your context runs low, stop at a clean point. Commit what passes, stop your processes, and write the exact remaining steps in your report.
+- If you stop short, or your context runs low, do it at a clean point: commit what passes, stop your processes, and report what is left.
 
 ## A part of a brief
 
@@ -97,6 +96,8 @@ When your prompt says you build **part N of M**, build only the steps it names. 
 - **What the next part needs**: where things live, a pattern you followed, a trap you hit.
 
 The last part reads the notes before it starts, makes the end move and the closeout.
+
+A hook tells you at 90 calls, and again at 130. You may then end the brief as a part by yourself: the hand-off note goes in `hand-off.md` in the scratch folder, and the report says `part 1 of 2` with the steps left.
 
 ## A batch of briefs
 

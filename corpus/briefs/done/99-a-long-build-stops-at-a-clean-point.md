@@ -60,12 +60,28 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The tests of step 1 pass, and each fails when its line in the hook is taken out by hand.
-- [ ] The count adds under 5 ms to a call. Quote the measurement.
+- [x] The tests of step 1 pass, and each fails when its line in the hook is taken out by hand.
+- [x] The count adds under 5 ms to a call. Quote the measurement.
 - [ ] A live builder in a scratch repo, with the two limits set to 5 and 8 for the run, gets the note and ends with a part
       report and a clean tree. The session runs this; quote the note and the report's first lines.
-- [ ] `npm run check` exits 0.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - After the plugin update, `node scripts/install-agents.mjs` for the user-level copy.
+
+## Outcome (2026-12-22)
+
+- The builder's hook counts its calls and adds a note at 90 and at 130. The count is in `<agent id>.calls` beside the
+  guard's other state, and `AGENT_GUARD_CALLS="5,8"` changes the two limits. A note that is due on a call the fence
+  blocks comes with the next call instead, so the block keeps its own message and the note isn't lost.
+- The agent may end a brief as a part when it gets the note: the hand-off goes in `hand-off.md` in the scratch folder.
+- The tests cover step 1's list. Eight parts of the count were taken out one at a time, and the test failed for each.
+- **Time:** the count itself takes 0.04 ms at the median and 0.9 ms at most over 200 calls with one agent id. The whole
+  hook takes 42.4 ms with it and 42.2 ms without (medians of 200 runs each, almost all of it Node starting).
+- **Not done: the live builder.** The machine that built this had no logged-in Claude Code outside its own session, and a
+  running session doesn't load a new agent with its hooks. So no model has been seen to act on the note yet.
+
+**Owner step:** after `node scripts/install-agents.mjs`, start Claude Code with `AGENT_GUARD_CALLS=5,8` set, and send
+`brief-builder` at a small brief in a scratch repo. It should get the note at its fifth call and end with
+`part 1 of 2` and a clean tree.
