@@ -20,7 +20,8 @@ export type AgentGroup = {
   rows: readonly GroupRow[];
 };
 
-export type MainState = { group: GroupName; line: string };
+/** `tab` holds what it waits for; without one its own page does. */
+export type MainState = { group: GroupName; line: string; tab?: "questions" };
 
 type GroupLook = { title: string; tone: Tone; mark: string };
 
@@ -75,7 +76,7 @@ export function mainState(status: SessionState | undefined, questions: number): 
   }
   if (questions > 0) {
     const line = questions === 1 ? "1 open question" : `${questions} open questions`;
-    return { group: "needs", line };
+    return { group: "needs", line, tab: "questions" };
   }
   return { group: "idle", line: "" };
 }

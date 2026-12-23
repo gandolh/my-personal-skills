@@ -13,7 +13,7 @@ import type { AgentGroup, GroupName } from "./agent-groups";
 import { agentGroups, groupLook, rowCount } from "./agent-groups";
 import type { AgentsView } from "./agents.context";
 import { loadAgentsView, usesOf } from "./agents.context";
-import { openAgent } from "./agents.actions";
+import { openMain, openQuestions } from "./agents.actions";
 
 const MAX_ROWS = 60;
 
@@ -23,10 +23,11 @@ const LIVE_GROUPS: ReadonlySet<GroupName> = new Set(["needs", "working"]);
 
 export async function drawAgents($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
   const context = await loadAgentsView($, view);
-  if (context.open.id === "main") {
+  const viewed = context.all.find((node) => node.id === context.viewedAgent);
+  if (viewed === undefined && context.open.id === "main") {
     return mainDetail($, context);
   }
-  const shown = context.all.find((node) => node.id === context.open.id);
+  const shown = viewed ?? context.all.find((node) => node.id === context.open.id);
   return shown === undefined ? agentList($, context) : agentDetail($, context, shown);
 }
 
@@ -101,6 +102,6 @@ function mainCard($: EngineInterface, context: AgentsView): Card {
     tone: look.tone,
     isBright: main.group !== "idle",
     depth: 0,
-    onOpen: openAgent($, "main"),
+    onOpen: main.tab === "questions" ? openQuestions($) : openMain($),
   };
 }

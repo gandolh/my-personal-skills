@@ -1244,7 +1244,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
 [the live trial of presses](wiki/session-panel-press-2026-12.md). Nothing was built.
 
 - To do, in this order: [120](briefs/done/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
-  frames a second for less than five cost, [121](briefs/todo/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
+  frames a second for less than five cost, [121](briefs/done/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
   agent opens it in Claude, [122](briefs/todo/122-small-corrections-in-the-session-pane.md) ten small corrections,
   [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
   kept one.
@@ -1278,3 +1278,9 @@ are in `briefs/todo/` and run in number order, after 122.
 session-panel 1.5.0. A changed tile stores each art row once in its PNG, and the walking beat goes from 200 to 150 ms: 6.7
 frames a second for the CPU time of five. The 125 ms of the plan cost more in a live session. See
 [the brief](briefs/done/120-the-terrarium-walks-at-eight-frames-a-second.md).
+
+## [2026-12-23] done | Brief 121 - a press on an agent opens it in Claude
+
+session-panel 1.6.0. A press anywhere on an agent's block shows its transcript in Claude and its page in the Agents tab, the page
+follows Claude's own view, and `‹ Back` leaves both without stopping the agent. See
+[the brief](briefs/done/121-a-press-on-an-agent-opens-it-in-claude.md).

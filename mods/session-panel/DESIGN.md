@@ -114,7 +114,9 @@ Full strength means active, or ended less than three minutes ago. The mark diffe
 
 Other surfaces draw each row as a card under the same headings.
 
-Pressing an agent opens its details: its state, type and model on one line, its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended), then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed, a button opens its transcript.
+In the terminal the whole block of an agent is one button: its name, its time and the lines under them. The block stands one column in from its heading, because the engine keeps that column for the bar it draws under the pointer. Pressing it shows the agent's transcript in Claude and its page in the tab. The page follows Claude: it is there while Claude shows that agent, however Claude got there. Where Claude can't show an agent, the page opens alone. `‹ Back` leaves both, and stops nothing. The main conversation's row opens the Questions tab while open questions are what it waits for, and its page otherwise.
+
+An agent's page has its state, type and model on one line, its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended), then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed and Claude shows something else, a button opens its transcript.
 
 The main conversation's page has two sections of its own above its calls:
 

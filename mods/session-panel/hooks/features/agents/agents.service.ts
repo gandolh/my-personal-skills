@@ -113,6 +113,10 @@ export async function loadAgentTree($: EngineInterface): Promise<AgentNode[]> {
 export async function showAgent($: EngineInterface, id: string): Promise<void> {
   await changeOpenAgent($, () => ({ id, isPromptOpen: false, isReportOpen: false }));
   await showTab($, "agents");
+  if (id === "main") {
+    // The tab shows the agent that Claude shows, so Claude goes back as well.
+    await $.ui.view({}).catch(() => undefined);
+  }
 }
 
 export async function forgetAgents($: EngineInterface): Promise<void> {

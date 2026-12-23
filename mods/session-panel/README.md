@@ -17,6 +17,10 @@ Under the tabs sit a small terrarium, which makes room for an open file, a row t
 
 Each row has the agent's name, how long it runs or when it ended, its type and model, and what it does now. An agent stands under the one that started it when both are in the same group. Otherwise its row says who started it, such as `by Build the pane`.
 
+Click an agent and Claude shows its transcript, while the tab shows its page: its calls, its prompt and its report. The page also opens when you pick the agent in Claude Code's own list. An agent that Claude Code no longer has, such as one from before a resume, opens its page alone.
+
+`‹ Back` goes back to the main conversation and to the list. Escape in an agent's transcript stops the agent while it runs.
+
 - **Needs you** holds the main conversation while it waits for a permission or an answer, or while questions are open in the Questions tab. Claude Code tells a mod that the session waits, not which agent asked.
 - **Done**, **Failed** and **Idle** show the newest five. Press `12 more` for the rest.
 - An agent that just ended stays bright for three minutes, as long as its character stays in the terrarium. Then it is muted.
@@ -97,7 +101,7 @@ Change them with `/plugin`, on the mod's own page:
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Click the pane or press `ctrl+x tab` to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens its prompt, calls and report.
+- Click the pane or press `ctrl+x tab` to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens it.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions

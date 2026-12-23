@@ -13,6 +13,8 @@ export type PaneView = {
   /** The chosen tab; empty for the first. */
   tab: string;
   folded: readonly string[];
+  /** The agent whose transcript Claude shows now; empty for the main conversation. */
+  viewedAgent: string;
 };
 
 const PANE_ID = "session-panel";
@@ -26,7 +28,8 @@ let beats = 0;
 export async function readPaneView($: EngineInterface, e: RenderInput<"Pane">): Promise<PaneView> {
   await readBeat($);
   const { tab, folded } = await readPane($);
-  return { kit: makeKit($, e), requestId: e.requestId, now: await $.clock.now(), tab, folded };
+  const viewedAgent = e.props.view.agentId ?? "";
+  return { kit: makeKit($, e), requestId: e.requestId, now: await $.clock.now(), tab, folded, viewedAgent };
 }
 
 /** Draws the pane again, and nothing else: an invalidate draws every message too. */

@@ -1,7 +1,7 @@
 # Task 121: A press on an agent opens it in Claude
 
 **Depends on:** 120 (both end in `plugin.json`, so one after the other). The terrarium's half of the wish is
-[task 130](130-a-press-on-a-character-opens-its-agent.md).
+[task 130](../todo/130-a-press-on-a-character-opens-its-agent.md).
 
 **Builder:** Opus, on the owner's word of 2026-12-23 for this batch.
 
@@ -103,3 +103,40 @@ All settled. None is open.
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open. Then press an agent.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.6.0, the commit ending in `(brief 121)`. One press on an agent shows its transcript in Claude and
+its page in the Agents tab, and `‹ Back` leaves both.
+
+- **One plain Button around the block stands.** The engine keeps one column at the left of such a button, and a bar stands
+  in it under the pointer. The captures with and without the pointer differ in that column alone, so no letter moves. For
+  this column the block begins one column further in than its heading, and its text is one column narrower.
+- The block needs a width of its own. Without one it is only as wide as its text, and a press beside `Main conversation` did
+  nothing.
+- The ten new tests ran against the code of before: eight failed. The two that passed are about what must stay as it was: an
+  agent that Claude no longer lists opens in the pane alone, and an unknown agent leaves the list. Then 19 lines were broken
+  one at a time, and a test failed each time. One break had passed at first (the main conversation's page open while Claude
+  shows an agent), so that case joined a test.
+- One older test changed on purpose: `the main conversation needs you while it waits, or while questions are open` expects
+  the new field `tab` of `MainState`.
+
+**One thing more than the brief asked.** The `Context` row opens the main conversation's page. While Claude shows an agent
+the tab draws that agent, so the press changed nothing on the screen. `showAgent` now also takes Claude back when the main
+conversation's page is asked for. When Claude is there already, a scrolled chat stays where it was.
+
+**The private session,** Haiku 5.5 on Claude Code 2.1.357, 170 x 48, one agent that slept 75 seconds:
+
+| Done | Seen |
+| --- | --- |
+| a press on the second line of the running agent's block | its transcript in Claude, its page in the tab, no `Transcript` button |
+| `‹ Back` | the main conversation and the list; the agent went on and ended after 1m 19s |
+| `/tasks`, then `f` on the agent | its page in the tab, with no press in the pane |
+| `Context`, while Claude showed the agent | the main conversation in Claude and its page in the tab |
+| the session resumed, a press on the agent of before | its page in the tab, Claude stays with the main conversation |
+
+Claude's list under the prompt is hidden while the pane is on screen, so the agent was opened from `/tasks`. The session was
+used for brief 122 as well and cost $0.0137 in all.
+
+**Until task 130** a press on a character in the terrarium opens a page in the pane only, and not while Claude shows another
+agent: then the tab stays with the one that Claude shows.

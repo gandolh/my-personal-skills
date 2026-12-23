@@ -38,6 +38,9 @@ const TIME_GAP = 2;
 
 const INDENT = 2;
 
+/** The column that the engine keeps at the left of a button around a box. A bar stands in it under the pointer. */
+const BAR_WIDTH = 1;
+
 const MIN_TITLE_WIDTH = 8;
 
 function cardBox(context: AgentsView, card: Card): RenderElement {
@@ -125,22 +128,25 @@ function terminalRow(context: AgentsView, card: Card): RenderElement {
   const { kit } = context;
   const { Box, Button, Text } = kit.els;
   const indent = card.depth * INDENT;
+  const width = kit.columns - BAR_WIDTH;
   const taken = indent + MARK_WIDTH + TIME_GAP + card.time.length;
-  const room = Math.max(MIN_TITLE_WIDTH, kit.columns - taken);
+  const room = Math.max(MIN_TITLE_WIDTH, width - taken);
   return (
-    <Box flexDirection="column" paddingLeft={indent}>
-      <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between">
-        <Button key={card.key} plain onPress={card.onOpen}>
-          <Text color={card.tone}>{`${card.mark} `}</Text>
-          <Text bold={card.isBright} dimColor={!card.isBright}>
-            {cutEnd(card.title, room)}
+    <Button key={card.key} plain onPress={card.onOpen}>
+      <Box flexDirection="column" paddingLeft={indent} width={width}>
+        <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between">
+          <Text>
+            <Text color={card.tone}>{`${card.mark} `}</Text>
+            <Text bold={card.isBright} dimColor={!card.isBright}>
+              {cutEnd(card.title, room)}
+            </Text>
           </Text>
-        </Button>
-        <Text dimColor>{card.time}</Text>
+          <Text dimColor>{card.time}</Text>
+        </Box>
+        {rowMetaLine(kit, card)}
+        {underLine(kit, card.line, !card.isBright, card.lineTone)}
       </Box>
-      {rowMetaLine(kit, card)}
-      {underLine(kit, card.line, !card.isBright, card.lineTone)}
-    </Box>
+    </Button>
   );
 }
 
@@ -178,7 +184,7 @@ export function rowCard($: EngineInterface, context: AgentsView, { node, depth, 
     tone: look.tone,
     isBright: isActive(node.state) || isFresh(node, now),
     depth,
-    onOpen: openAgent($, node.id),
+    onOpen: openAgent($, node),
   };
 }
 

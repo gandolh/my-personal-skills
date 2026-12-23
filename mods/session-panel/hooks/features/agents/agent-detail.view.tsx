@@ -20,7 +20,7 @@ import type { AgentNode } from "./agent-tree";
 import { isActive, nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
 import type { AgentsView } from "./agents.context";
 import { usesOf } from "./agents.context";
-import { openAgent, openTranscript, togglePrompt, toggleReport } from "./agents.actions";
+import { goBack, openAgent, togglePrompt, toggleReport } from "./agents.actions";
 import { PROMPT_LIMIT, REPORT_LIMIT } from "./agents.service";
 
 type LongText = {
@@ -71,7 +71,7 @@ export function agentDetail($: EngineInterface, context: AgentsView, node: Agent
       tone: stateTone(node.state),
     }),
     Rows(kit, facts(context, node, uses)),
-    ...transcriptButton($, kit, node),
+    ...transcriptButton($, context, node),
     recentCalls($, context, uses),
   ];
   if (node.children.length > 0) {
@@ -198,7 +198,7 @@ function detailHead(
   const { Box, Button, Text } = kit.els;
   return (
     <Box flexDirection="column" gap="xs">
-      <Button key="agents:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={openAgent($, "")}>
+      <Button key="agents:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={goBack($, context.viewedAgent)}>
         ‹ Back
       </Button>
       <Text bold wrap="wrap">
@@ -209,13 +209,13 @@ function detailHead(
   );
 }
 
-function transcriptButton($: EngineInterface, kit: Kit, node: AgentNode): RenderElement[] {
-  if (!node.isListed) {
+function transcriptButton($: EngineInterface, { kit, viewedAgent }: AgentsView, node: AgentNode): RenderElement[] {
+  if (!node.isListed || viewedAgent === node.id) {
     return [];
   }
   const { Button } = kit.els;
   return [
-    <Button key="agent:transcript" dimColor plain={plainOn(kit)} hotkey="t" onPress={openTranscript($, node.id)}>
+    <Button key="agent:transcript" dimColor plain={plainOn(kit)} hotkey="t" onPress={openAgent($, node)}>
       Transcript
     </Button>,
   ];

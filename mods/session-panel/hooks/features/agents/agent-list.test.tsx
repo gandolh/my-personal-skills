@@ -188,6 +188,7 @@ test("the main conversation needs you while it waits, or while questions are ope
   expect(mainState({ status: "idle" }, 2)).toEqual({
     group: "needs",
     line: "2 open questions",
+    tab: "questions",
   });
   expect(mainState({ status: "idle" }, 0).group).toBe("idle");
 });
