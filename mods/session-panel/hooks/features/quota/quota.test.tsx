@@ -1,8 +1,9 @@
-import type { On, SessionRateLimit } from "claude-code";
+import type { On, SessionRateLimit, UsageUnit } from "claude-code";
+import type { Engine } from "claude-code/testing";
 import { expect, mock, test } from "claude-code/testing";
-import { newestWindows } from "./quota.service";
 
 import { SURFACES, paneOf } from "../../../tests/support";
+import type { QuotaWindow } from "../../../types";
 
 const NOW = Date.parse("2026-12-22T10:00:00Z");
 
@@ -26,6 +27,33 @@ function limit(kind: string, percentUsed: number, hours: number) {
     percentUsed,
     resetsAt: new Date(NOW + hours * 3_600_000).toISOString(),
   };
+}
+
+/** A reading in the store, taken some seconds before now; with no seconds, one from before readings had a time. */
+function keptReading(kind: string, percentUsed: number, hours: number, secondsAgo?: number): QuotaWindow {
+  const reading = { kind, percentUsed, resetsAt: NOW + hours * 3_600_000 };
+  return secondsAgo === undefined ? reading : { ...reading, readAt: NOW - secondsAgo * 1000 };
+}
+
+/** One session of several: what they all keep in the store, and what this one's last answer said. */
+function useSession(on: On, { kept, own }: { kept: QuotaWindow[]; own: SessionRateLimit[] }) {
+  mock.clock(on, { now: NOW });
+  mock.store(on, { quota: kept });
+  useLimits(on, own);
+  on("session.measure", (_$, e) => ({ changed: e.changed }));
+}
+
+/** The engine reports the limits of this session's last answer, and which figures moved. */
+function measure($: Engine, rateLimits: SessionRateLimit[], changed: UsageUnit[]): Promise<unknown> {
+  return $.session.measure({ context: { window: 200_000 }, rateLimits, changed });
+}
+
+/** The share on the row of one limit. */
+async function shownShare($: Engine, label: "5h" | "Week"): Promise<string | undefined> {
+  const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+  const drawn = textOf(await ui.drawn());
+  await ui.unmount();
+  return new RegExp(`${label}(\\d+%)`).exec(drawn)?.[1];
 }
 
 function nodesOf(tree: unknown): Drawn[] {
@@ -91,11 +119,55 @@ test("quota: with no reading yet it says so", async ($, on) => {
   await ui.unmount();
 });
 
-test("quota: the newest reading wins, whichever session had it", () => {
-  const kept = [{ kind: "five_hour", percentUsed: 40, resetsAt: NOW }];
-  const older = [{ kind: "five_hour", percentUsed: 12, resetsAt: NOW + 900 }];
-  const later = [{ kind: "five_hour", percentUsed: 3, resetsAt: NOW + 9_000_000 }];
-  expect(newestWindows(kept, older)[0]?.percentUsed).toBe(40);
-  expect(newestWindows(kept, later)[0]?.percentUsed).toBe(3);
-  expect(newestWindows(later, kept)[0]?.percentUsed).toBe(3);
+test("quota: the newest reading wins, whichever session had it", async ($, on) => {
+  const own = [limit("five_hour", 12, 4), limit("seven_day", 20, 80)];
+  const newer = keptReading("five_hour", 40, 2, -5);
+  const older = keptReading("seven_day", 60, 90, 5);
+  useSession(on, { kept: [newer, older], own });
+  await measure($, own, ["rateLimits"]);
+  expect(await shownShare($, "5h")).toBe("40%");
+  expect(await shownShare($, "Week")).toBe("20%");
+});
+
+test("quota: a reset inside the week shows with the next answer", async ($, on) => {
+  const own = [limit("seven_day", 3, 53)];
+  useSession(on, { kept: [keptReading("seven_day", 93, 53, 1)], own });
+  await measure($, own, ["context", "rateLimits"]);
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a kept reading without a time loses against any measured one", async ($, on) => {
+  const own = [limit("seven_day", 3, 53)];
+  useSession(on, { kept: [keptReading("seven_day", 93, 90)], own });
+  await measure($, own, ["rateLimits"]);
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a measure of the context alone keeps nothing", async ($, on) => {
+  const own = [limit("seven_day", 93, 53)];
+  useSession(on, { kept: [keptReading("seven_day", 3, 53, 60)], own });
+  await measure($, own, ["context"]);
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a quiet session shows the stored share, not its own older one", async ($, on) => {
+  useSession(on, { kept: [keptReading("seven_day", 3, 53, 60)], own: [limit("seven_day", 93, 53)] });
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a limit the store lacks is drawn from the session's own reading", async ($, on) => {
+  const own = [limit("five_hour", 18, 2), limit("seven_day", 93, 53)];
+  useSession(on, { kept: [keptReading("seven_day", 3, 53, 60)], own });
+  expect(await shownShare($, "5h")).toBe("18%");
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a stored window that has ended gives way to the session's own later one", async ($, on) => {
+  useSession(on, { kept: [keptReading("five_hour", 80, -1, 7200)], own: [limit("five_hour", 6, 4)] });
+  expect(await shownShare($, "5h")).toBe("6%");
+});
+
+test("quota: a stored window that has ended reads 0% while no later one is known", async ($, on) => {
+  useSession(on, { kept: [keptReading("five_hour", 80, -1, 7200)], own: [] });
+  expect(await shownShare($, "5h")).toBe("0%");
 });

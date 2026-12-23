@@ -96,6 +96,8 @@ export type QuotaWindow = {
   kind: string;
   percentUsed: number;
   resetsAt: number;
+  /** When it was taken. Absent on a reading kept before readings had a time: it is older than any with one. */
+  readAt?: number;
 };
 
 /** The room the main conversation has, from the engine's breakdown: slow to ask for, and it seldom changes. */

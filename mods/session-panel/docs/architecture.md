@@ -80,7 +80,7 @@ They are easy to break, and most of them show only when the mod loads:
 
 - `$` and `on` go to top-level functions by name. A table of functions, or `$` in an object, is refused.
 - `on("session.start")` without a matcher may stand once in the whole mod, so `app.controller.ts` has it and calls `startFeatures`.
-- The same goes for every event: `quota` has the bare `session.measure`, so `fill` adds the matcher `{ changed: "context" }`. `fill` has the bare `tool.call`.
+- The same goes for every event: `fill` has the bare `tool.call`. Two features listen to `session.measure`, each with a matcher: `fill` with `{ changed: "context" }`, `quota` with `{ changed: "rateLimits" }`.
 - A matcher is a literal or a constant of its own file.
 - A drawing hook never writes state.
 - A state value stays under 4 MB. The pane's big parts are cut before they are kept: see the limits in `capture.repository.ts` and `runs.repository.ts`.

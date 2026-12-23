@@ -14,7 +14,7 @@ const LABELS: Readonly<Record<string, string>> = {
 };
 
 export async function drawQuota($: EngineInterface, { kit, now }: PaneView): Promise<RenderElement> {
-  const windows = await loadQuota($);
+  const windows = await loadQuota($, now);
   if (windows.length === 0) {
     return Note(kit, "No quota reading yet.");
   }

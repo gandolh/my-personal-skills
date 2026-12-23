@@ -114,7 +114,7 @@ The list stays with its conversation: a resume brings it back, and `/clear` star
 - Agents from a workflow script are not tested. The engine doesn't list them, so one may stay orange after it ended.
 - After a compaction the `Context` row keeps the old share until Claude's next answer.
 - A resumed conversation counts the results of before the resume under "The rest of the talk", because the pane has not seen them.
-- The quota is the newest reading any session on the machine had. Claude Code gives a mod the 5-hour and weekly limits only, not the per-model ones.
+- The quota is the newest reading any session on the machine had, so a limit that was reset shows its new share after the next answer in any of them. Claude Code gives a mod the 5-hour and weekly limits only, not the per-model ones.
 - [What a session touches](docs/what-a-session-touches.md) has the research behind the Files and Network tabs, and two scripts that show what a Bash command really did.
 - The characters' hats, scarves and headphones are picked by the agent, so an agent keeps its look.
 

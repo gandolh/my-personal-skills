@@ -1226,5 +1226,11 @@ November redesigns went, after each was found in its project's repo. The scripts
 From the owner's report that the session pane kept the weekly limit at 93% after a reset. The cause was read in the code and
 in the stored values the same day. Nothing was built.
 
-- [Task 119](briefs/todo/119-the-limits-follow-a-reset.md), The limits follow a reset: each kept reading carries the time
+- [Task 119](briefs/done/119-the-limits-follow-a-reset.md), The limits follow a reset: each kept reading carries the time
   it was taken and the later one wins, so a reset that lowers the share shows with the next answer.
+
+## [2026-12-23] done | Brief 119 - the limits follow a reset
+
+session-panel 1.4.1. Each kept reading carries the time it was taken and the later one wins, so a reset that lowers the share
+shows with the next answer. In a private session a stored 93% became 11% after one answer, and a second session that sent
+nothing showed the same 11%. See [the brief](briefs/done/119-the-limits-follow-a-reset.md).

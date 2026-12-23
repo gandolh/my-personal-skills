@@ -76,12 +76,46 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The six tests of step 1 pass, and the reset test fails on the code as it is today.
-- [ ] In the private session of step 3 the `Week` row shows the account's real share after one answer. Quote the stored
+- [x] The six tests of step 1 pass, and the reset test fails on the code as it is today.
+- [x] In the private session of step 3 the `Week` row shows the account's real share after one answer. Quote the stored
       93 and the share shown.
-- [ ] A second private session that sent nothing shows the same share as the first, from the store.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] A second private session that sent nothing shows the same share as the first, from the store.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.4.1, the commit ending in `(brief 119)`. On the code of before, five of the six tests failed, and so
+did the rewritten one. The sixth, about a window that has ended, passed: that already worked. Then 14 lines were broken one at
+a time. One break found no failing test: nothing checked the `0%` after the end of a window. It has a test now.
+
+**The private sessions,** with Haiku 5.5 on Claude Code 2.1.357:
+
+| When | In the store, `seven_day` | The `Week` row |
+|---|---|---|
+| first session, nothing sent | 93, no time | 93% |
+| first session, after one answer | 11, with its time | 11% |
+| second session, nothing sent | the same 11 | 11% |
+
+- `/usage` said 12% a minute and a half later, with other sessions at work on the same account.
+- To see that the second session reads the store, 42 was written there by hand. Its row showed 42% about half a minute
+  later.
+- The one answer cost $0.0015 by `/usage`. The second session cost nothing.
+- **Every `--plugin-dir` copy of a mod shares one store file,** because the file is named after `<mod>@inline` and not after
+  the folder. The copy here had another name in its `plugin.json` and its code, so it got a file of its own.
+
+**When a reading is lost.** In both cases the row keeps the share of the reading before, and the next measure that names the
+limits puts it right, from any session. That is a session's first answer, or one after which a limit has moved a whole point,
+so not every answer.
+
+- **Two sessions write at nearly the same time.** Each reads the store and then writes it, so the later write can drop the
+  other's. That costs one reading, and both were taken within the same moment.
+- **The computer's clock steps back.** A reading taken after a step of 25 seconds looks older than one from just before it
+  and is dropped. Tried in a test copy: 93% stayed after the step and also 25 seconds later, and the next measure showed 4%.
+  Only a reading that comes less than the step after another one is hit.
+
+A session that still runs 1.4.0 keeps the higher share by the old rule and writes it without a time. The next measure in a
+session with 1.4.1 replaces it.
