@@ -4,6 +4,9 @@
 
 **Builder:** Opus: a new feature that touches four others.
 
+**Drawing:** [the approved pictures](../../../design/108-the-pane-shows-how-full-the-context-is/README.md). Compare the images
+of step 4 with them, and say in the outcome where they must differ.
+
 **Before you start:** run `brief-board guide`. Read `mods/session-panel/CLAUDE.md`, `docs/architecture.md` and `DESIGN.md`.
 
 Filed 2026-12-22 from [the context-mode research](../../wiki/context-mode-2026-12.md), idea 1, on the owner's yes. The
@@ -35,12 +38,16 @@ All settled. None is open.
 
 - **A row above `5h` and `Week`,** in the same shape: `Context`, a bar, the share, and the room left (`139k`). The share is
   `tokens / autoCompactThreshold`, so 100% is the moment it compacts. When automatic compaction is off, it is of
-  `rawMaxTokens`. Colours as for the quota: from 75% and from 90%.
+  `rawMaxTokens`. Colours as for the quota, from 75% and from 90%,
+  through `writeTone(kit)`: VS Code doesn't know `warning` and draws `Week` at 78% in white today. The shared row mends that
+  for the quota too.
 - **No reading, no row.** Before the first answer nothing is drawn, not even a note.
 - **A cold cache reads `cold`** in place of the room left, and the bar is drawn in `subtle`. The next message then has to
   write the whole conversation into the cache again.
 - **Pressing it opens the main conversation's page** in the Agents tab, with `showAgent($, "main")`. There is no new tab.
-  In the terminal the label is the chrome-less button; elsewhere a dim `›` at the end, as on an agent's card.
+  In the terminal the label is the chrome-less button. **Elsewhere the row has no button:** VS Code paints a plain one as a
+  filled blue button, and a `›` at the end pushes the figures out of line with `5h` and `Week`. There the page opens from
+  the Main conversation card in the Agents tab, as today.
 - **That page gets two sections** above its latest calls:
   - `Context`, with the share and `228k of 367k`, then three rows: `Before the first message` (every `used` category but
     `messages`), `Results`, `The rest of the talk`.
@@ -75,8 +82,9 @@ All settled. None is open.
 1. Move the meter row, with the quota's tests unchanged and green.
 2. Record the size. Then the service, tests first: the share against the threshold and not the window, no threshold, no
    reading, cold, a fall of 8% and of 12%, one doubled reading, a record without a size, five of seven results, `/clear`.
-3. The row, then the page's two sections, then the docs. The label column gets wider for `Context`; below 26 columns the
-   bar goes, as now.
+3. The row, then the page's two sections, then the docs. `LABEL_WIDTH` becomes 8 for `Context`; below 26 columns
+   the bar goes, as now. Dim and coloured parts of a line are `Text` parts beside each other: a dim part inside a dim one
+   gets too faint to read.
 4. Run `node screens/shoot.mjs` and look at the images at 240, 320 and 420 px, dark and light.
 5. Look at it in a private session: compare the tokens with `/context`, then run `/compact` and look again.
 

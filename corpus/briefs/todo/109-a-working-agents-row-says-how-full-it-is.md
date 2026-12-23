@@ -4,6 +4,9 @@
 
 **Builder:** Sonnet: one number on a row that exists.
 
+**Drawing:** [the approved pictures](../../../design/108-the-pane-shows-how-full-the-context-is/README.md), the two of the
+Agents tab.
+
 **Before you start:** run `brief-board guide`. Read `mods/session-panel/CLAUDE.md` and "Agents" in `DESIGN.md`.
 
 Filed 2026-12-22 from [the context-mode research](../../wiki/context-mode-2026-12.md), idea 2, on the owner's yes.
@@ -33,7 +36,7 @@ All settled. None is open.
 - **It stands at the end of the row's second line:** `general 1 · Opus 5.5 · context 62%`. The word is there because a bare
   `62%` beside a running time reads as progress.
 - **Working and waiting agents only.** An agent that ended keeps its tokens on its page.
-- **From 75% the part `context 82%` takes the quota's colours;** the rest of the line stays dim.
+- **From 75% the part `context 82%` takes the quota's colours,** through `writeTone(kit)`; the rest of the line stays dim.
 - **A doubled count is dropped,** by task 108's rule. `tokenCount` may double after an agent asks the advisor; this wasn't
   tried. The reading before it comes from the agent's `tokenSamples`.
 - **No number, no part:** before the agent's first reading, or before the session knows its limit.

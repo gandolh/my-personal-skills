@@ -1141,3 +1141,10 @@ v0.104.0, `draw-first`. A new, moved or restyled part of a screen waits in `bloc
 the approved pictures go into the repo for the builder. The other skills and the two brief agents point to it. Its trial was
 done by hand that morning on gatehouse 23, game-engine 85 and shelfmark 56, and the steps are what worked there. Still open:
 two fresh sessions and the paid evals. See [the brief](briefs/done/112-a-change-to-an-interface-is-drawn-first.md).
+
+## [2026-12-23] decision | The drawing for briefs 108 and 109 is approved
+
+The owner said yes to the `Context` row, the main conversation's page and `context 82%` on an agent, on the design board. The
+pictures are in [design/](../design/108-the-pane-shows-how-full-the-context-is/README.md). Drawing it showed three faults in
+the briefs, now corrected there: a button that VS Code fills blue, a `›` that moves the figures, and a warning colour that VS
+Code doesn't know.
