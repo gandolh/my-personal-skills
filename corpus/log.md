@@ -1109,3 +1109,16 @@ engine tells a mod was tried live first, and the fence's rules were tried on 3,2
 
 Corrected on the page: it said one agent run in ten passes 518,000 tokens. An answer that asks the advisor reports two
 passes as one sum. Counted per request, no run went over 367,047.
+
+## [2026-12-23] todo | Tasks 111 and 112 filed: the design board, and drawing a change first
+
+The owner asked for the estate redesign board to be brought up to date with all the projects, and for a change to an
+interface to be drawn there before it is built. Nothing was built and the board wasn't changed. Its files, pages and
+comments were read for the counts in the briefs.
+
+- [Task 111](briefs/todo/111-the-design-board-shows-every-project-as-it-is-now.md), The design board shows every project as
+  it is now: one "As it is now" sheet for each of 30 projects, eleven of them new on the board. The screens from before the
+  November redesigns go, after a check that each repo has its copy.
+- [Task 112](briefs/todo/112-a-change-to-an-interface-is-drawn-first.md), A change to an interface is drawn first: the brief
+  waits in `blocked/` until the owner says yes to its drawing, and the drawing is copied into the repo for the builder. Its
+  trial is gatehouse 23.

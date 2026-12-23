@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). Then the model-routing review of the same day: review runs on Opus (brief 39, v0.59.0), with the follow-up briefs listed in the last section.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Status
@@ -165,3 +165,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-22: brief 93 done, v0.102.0: `code-finder`, a read-only agent that looks for faults, sent by `improve` ([the outcome](../briefs/done/93-a-read-only-agent-that-finds-faults-in-code.md)). Its trial run on `scripts/` is still to do. Owner steps: the one paid triggering run, the plugin update to 0.102.0, then `node scripts/install-agents.mjs`.
 - 2026-12-22: brief 107 done, v0.102.1 and house-style 1.11.2: the audit, the push gate, the hygiene step and `--untouched` no longer pass what they have not read ([the outcome](../briefs/done/107-the-gate-reads-everything-it-says-it-read.md)). Owner steps: the plugin update, `node scripts/install-agents.mjs`, and the push of `house-style-v1.11.2`.
 - 2026-12-22: briefs 108 to 110 filed, not built, from the context-mode research ([context-mode-2026-12.md](context-mode-2026-12.md)): the pane shows how full the context is, the same for each working agent (after 108), and the builder's fence reads inline scripts. None waits for anything outside.
+- 2026-12-23: briefs 111 and 112 filed, not built, at the owner's word: the estate redesign board shows every project as it is now, and a change to an interface is drawn on it before it is built. 112 needs the paid evals before its release, and its trial is gatehouse 23.
