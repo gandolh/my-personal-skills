@@ -142,4 +142,4 @@ beat's eight breaks ran again at 150 ms.
 
 The sessions cost $0.0675 on Haiku 5.5, and one session before those was closed with its cost unread. The research's
 own page keeps its estimate; this note has the live figures. The full gates ran once for the briefs 133, 120, 121 and 122
-together; [122](../todo/122-small-corrections-in-the-session-pane.md) quotes them.
+together; [122](122-small-corrections-in-the-session-pane.md) quotes them.

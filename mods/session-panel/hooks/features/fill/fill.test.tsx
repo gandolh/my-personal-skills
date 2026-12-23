@@ -204,7 +204,7 @@ eachSurface("the page shows what fills the context, and the five largest results
   const ui = await $.ui.mount({ ...PANE, surface });
   await ui.press({ key: "agent:main" });
   const drawn = drawnText(await ui.drawn());
-  expect(drawn).toMatch(/Context\s*62% · 228k of 367k/);
+  expect(drawn).toMatch(/Context\s*228k of 367kBefore/);
   expect(drawn).toMatch(/Before the first message31kResults28kThe rest of the talk169k/);
   expect(largestResults(await ui.drawn())).toBe(
     ["✓seven7k · 1m ago", "✗six6k · 1m ago", "✓five5k · 1m ago", "✓four4k · 1m ago", "✓three3k · 1m ago"].join(""),

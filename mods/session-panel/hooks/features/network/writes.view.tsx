@@ -5,7 +5,7 @@ import { countOf, joinMeta } from "../../common/format";
 import { toggleFold } from "../../pane/pane.actions";
 import { isFolded } from "../../pane/pane.service";
 import type { Kit, Tone } from "../../ui/components";
-import { Aside, Note, oneRowCut, Section, writeTone } from "../../ui/components";
+import { Aside, oneRowCut, Section, writeTone } from "../../ui/components";
 import type { CallGroup } from "./call-rows";
 import { callRow, callTime } from "./call-rows";
 import { diffable, isCountedWrite, relatedEndpoint } from "./diff-pairs";
@@ -26,7 +26,6 @@ export function writesSections(
       writes: writes.length - unsure,
       unsure,
       denied: context.calls.filter(isDeniedCall).length,
-      reads: context.calls.filter(isShownRead).length,
     }),
   ];
   for (const group of groups) {
@@ -35,10 +34,6 @@ export function writesSections(
       sections.push(writeSection($, context, group.name, own, pairs));
     }
   }
-  const readsOnly = groups.filter((group) => group.calls.every((call) => call.kind === "R")).map((group) => group.name);
-  if (readsOnly.length > 0) {
-    sections.push(Note(kit, `${readsOnly.join(", ")}: reads only`));
-  }
   return sections;
 }
 
@@ -46,7 +41,6 @@ type WriteCounts = {
   writes: number;
   unsure: number;
   denied: number;
-  reads: number;
 };
 
 function writesSummary(kit: Kit, counts: WriteCounts): RenderElement {
@@ -59,7 +53,6 @@ function writesSummary(kit: Kit, counts: WriteCounts): RenderElement {
       </Text>
       <Text>{partWhen(counts.unsure, `${counts.unsure} unsure`)}</Text>
       <Text color="error">{partWhen(counts.denied, `${counts.denied} denied`)}</Text>
-      <Text dimColor>{partWhen(counts.reads, `${countOf(counts.reads, "read", "reads")} hidden`)}</Text>
     </Text>
   );
 }
@@ -84,10 +77,6 @@ function isWriteAttempt(call: CallRecord): boolean {
 
 function isDeniedCall(call: CallRecord): boolean {
   return call.isDenied === true;
-}
-
-function isShownRead(call: CallRecord): boolean {
-  return call.kind === "R" && call.isDenied !== true;
 }
 
 function writeSection(

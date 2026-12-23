@@ -3,9 +3,10 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { mainState } from "./agent-groups";
 import { ago } from "./agent-texts";
-import { agentTree, flatten } from "./agent-tree";
+import { agentTree, flatten, nodeDuration } from "./agent-tree";
 import type { AgentNode } from "./agent-tree";
 
+import type { AgentRun } from "../../../types";
 import { SURFACES, paneOf } from "../../../tests/support";
 
 const NOW = Date.parse("2026-12-22T10:00:00Z");
@@ -37,6 +38,24 @@ function info(id: string, status: AgentInfo["status"], startTime: number, parent
     tokenSamples: [],
     hasRow: true,
     ...(parentId === undefined ? {} : { parentId }),
+  };
+}
+
+function endedRun(id: string, startedAt: number, endedAt: number): AgentRun {
+  return {
+    id,
+    parentId: "",
+    description: `Task ${id}`,
+    type: "general-purpose",
+    model: "claude-opus-5-6",
+    prompt: "",
+    isPromptCut: false,
+    report: "",
+    isReportCut: false,
+    outcome: "completed",
+    tokens: 0,
+    startedAt,
+    endedAt,
   };
 }
 
@@ -104,7 +123,8 @@ test("agents come first: the pane opens on them, and their tab has key 1", async
   mock.clock(on, { now: NOW });
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    expect(await ui.find({ type: "Text", text: /^No agents yet/ })).toBeDefined();
+    expect(textOf(await ui.drawn())).toMatch(/Idle 1○ ?Main conversation/);
+    expect(textOf(await ui.drawn())).not.toContain("No agents yet");
     expect((await ui.find({ key: "tab:agents" }))?.props).toMatchObject({
       hotkey: "1",
     });
@@ -131,6 +151,49 @@ test("an active agent has an orange dot and full text, an ended one is muted", a
     expect(textNode(tree, "✗")?.props?.color).toBe("error");
     await ui.unmount();
   }
+});
+
+test("an agent's page has the mark and the colour of its row", async ($, on) => {
+  mock.clock(on, { now: NOW });
+  listAgents(on, () => [
+    info("busy", "running", NOW - 5000),
+    info("over", "completed", NOW - 9000),
+    info("broken", "failed", NOW - 9500),
+    info("quiet", "killed", NOW - 9900),
+  ]);
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface });
+    for (const [id, mark, color] of [
+      ["busy", "●", "claude"],
+      ["over", "✓", "success"],
+      ["broken", "✗", "error"],
+      ["quiet", "○", "subtle"],
+    ]) {
+      await ui.press({ key: `agent:${id}` });
+      const head = nodesOf(await ui.drawn()).find((node) => textOf(node) === `${mark} Task ${id}`);
+      expect([id, nodesOf(head).find((node) => textOf(node) === `${mark} `)?.props?.color]).toEqual([id, color]);
+      await ui.press({ key: "agents:back" });
+    }
+    await ui.unmount();
+  }
+});
+
+test("a page's list of calls says how many there are, and how many it shows of more", async ($, on) => {
+  mock.clock(on, { now: NOW });
+  on("tool.call", () => ({ result: "ok", text: "ok" }));
+  const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
+  await ui.press({ key: "agent:main" });
+  const heading = async () => (await ui.find({ key: "agent:recent" }))?.text;
+  for (const count of ["1", "2"]) {
+    await $.tool.call({ tool: "Bash", command: "git status" });
+    expect(await heading()).toBe(`▾ Calls  ${count}`);
+  }
+  for (let call = 3; call <= 9; call += 1) {
+    await $.tool.call({ tool: "Bash", command: "git status" });
+  }
+  expect(await heading()).toBe("▾ Calls  8 of 9");
+  await ui.press({ key: "agents:back" });
+  await ui.unmount();
 });
 
 test("agents stand in groups by state, and one started by another agent says so", async ($, on) => {
@@ -195,6 +258,19 @@ test("the main conversation needs you while it waits, or while questions are ope
 
 test("a time since the end reads in one unit", () => {
   expect([9000, 125_000, 7_300_000, 200_000_000].map(ago)).toEqual(["9s ago", "2m ago", "2h ago", "2d ago"]);
+});
+
+test("a clock that runs shows whole seconds, and one that ended keeps its tenths", () => {
+  const timeAfter = (ms: number, status: AgentInfo["status"], run?: AgentRun) =>
+    agentTree(run === undefined ? {} : { [run.id]: run }, [info("a1", status, NOW - ms)]).map((node) =>
+      nodeDuration(node, NOW),
+    )[0];
+  expect([164, 999, 12_900, 59_999].map((ms) => timeAfter(ms, "running"))).toEqual(["0s", "0s", "12s", "59s"]);
+  expect([65_400, 3_725_000].map((ms) => timeAfter(ms, "running"))).toEqual(["1m 5s", "1h 2m"]);
+  // The clock of the computer can step back.
+  expect(timeAfter(-300, "waiting")).toBe("0s");
+  expect(timeAfter(35_600, "completed", endedRun("a1", NOW - 35_600, NOW))).toBe("35.6s");
+  expect(timeAfter(500, "completed", endedRun("a1", NOW - 500, NOW - 336))).toBe("164ms");
 });
 
 test("active branches come first, then the newest", () => {

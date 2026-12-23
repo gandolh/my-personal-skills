@@ -51,12 +51,28 @@ function drawHeading($: EngineInterface, kit: Kit, path: string, file: OpenedFil
           ✕
         </Button>
       </Box>
-      <Text dimColor wrap={oneRowCut(kit, "truncate-middle")}>
-        {joinMeta(file?.part ?? "", shortFolder(path.slice(0, path.lastIndexOf("/")) || "/"))}
-      </Text>
+      {drawPlace(kit, joinMeta(file?.part ?? "", folderOf(path)))}
       {drawMoves($, kit, file)}
     </Box>
   );
+}
+
+function drawPlace(kit: Kit, place: string): RenderElement | null {
+  if (place === "") {
+    return null;
+  }
+  const { Text } = kit.els;
+  return (
+    <Text dimColor wrap={oneRowCut(kit, "truncate-middle")}>
+      {place}
+    </Text>
+  );
+}
+
+/** The folder in few letters; empty for a file in the project root. */
+function folderOf(path: string): string {
+  const end = path.lastIndexOf("/");
+  return end === -1 ? "" : shortFolder(path.slice(0, end) || "/");
 }
 
 function drawMoves($: EngineInterface, kit: Kit, file: OpenedFile | null): RenderElement | null {

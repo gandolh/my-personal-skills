@@ -74,3 +74,28 @@ A patch release.
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.6.1, the commit ending in `(brief 122)`. All ten corrections are in.
+
+- **The whole row is one Button** (number 8). As in [121](121-a-press-on-an-agent-opens-it-in-claude.md), the engine keeps one
+  column at its left for the bar, so a file's row begins one column further in than its folder. The captures with and without
+  the pointer differ in that column alone.
+- The tests of 1 to 8 were written first, and each failed before its correction. Then 14 lines were broken one at a time, and
+  a test failed each time.
+- With no folder and nothing else to say, the line under a file's name is left out. It would be an empty row.
+- `‹ Back`, the state word and its colour on an agent's page are as they were: only the mark in the head changed.
+
+**Older tests that changed on purpose,** because they held what this brief removes: the texts `1 read hidden` and
+`gitlab.com: reads only` in the Writes test, the `62%` in the Context heading, and `No agents yet` in one test of the agents
+and three of the app. Those four now look for the main conversation, or for the agent that has to be gone.
+
+**The private session** (the one of 121): a press on the age of `list.md` opened it, with `2 lines` under its name and no
+folder. The ended agent had `✓` in the list and on its page, and the main conversation's page read `Context  33k of 967k` and
+`Calls  3`. Network had no call to look at. Its rows were whole Buttons before and did not change.
+
+**The full gates** ran once for the briefs 133, 120, 121 and 122 together, after the last change. In
+`mods/` it passed. At the root it failed while both ran at the same time, and passed when it ran again by itself. The test
+that failed gives the builder's fence 3 seconds for one long line, and on the busy laptop it took 4.5. Alone it took 0.9. It
+is in `hooks/`, which these briefs don't touch.

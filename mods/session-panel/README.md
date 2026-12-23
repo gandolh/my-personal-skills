@@ -44,7 +44,7 @@ Each character is a conversation. The terracotta one is the main conversation, a
 - A new agent comes out of the mushroom house, and goes back in three minutes after it ended.
 - One that works sits at a tree stump and types. Its screen has blue lines for files, green for commands and amber for calls to a server. With more workers than stumps, the main conversation gives up its place and walks around.
 - `!` waits for a permission, `?` waits for an answer, a check mark is done and `×` failed.
-- An idle one wanders, kicks the ball, visits the others and wades through the pond. After a quiet minute or two the main conversation naps on the moss bed.
+- An idle one wanders, kicks the ball, visits the others and wades through the pond. After a quiet minute or two the main conversation naps.
 - The light follows the clock: a butterfly by day, fireflies from six in the evening.
 - Point at a character to read its name. Click it to open its agent.
 
@@ -101,7 +101,7 @@ Change them with `/plugin`, on the mod's own page:
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Click the pane or press `ctrl+x tab` to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens it.
+- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions

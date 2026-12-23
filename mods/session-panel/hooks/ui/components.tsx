@@ -49,7 +49,7 @@ type UseRowProps = {
   truncate: OneRowCut;
   detail: Detail | null;
   meta: string;
-  /** Makes the label a button. */
+  /** Makes the whole row a button. */
   press?: Press;
 };
 
@@ -142,7 +142,9 @@ export function Section(kit: Kit, props: SectionProps): RenderElement {
 
 export function UseRow(kit: Kit, props: UseRowProps): RenderElement {
   const { Box, Text } = kit.els;
-  return (
+  return pressable(
+    kit,
+    props.press,
     <Box flexDirection="row" flexWrap="nowrap" gap="sm">
       {leadText(kit, props.lead)}
       <Box flexShrink={0}>
@@ -151,17 +153,13 @@ export function UseRow(kit: Kit, props: UseRowProps): RenderElement {
         </Text>
       </Box>
       <Box flexGrow={labelGrowth(props.detail)} flexShrink={1}>
-        {pressable(
-          kit,
-          props.press,
-          <Text mono wrap={oneRowCut(kit, props.truncate)} color={props.labelTone}>
-            {props.label}
-          </Text>,
-        )}
+        <Text mono wrap={oneRowCut(kit, props.truncate)} color={props.labelTone}>
+          {props.label}
+        </Text>
       </Box>
       {detailText(kit, props.detail)}
       {metaText(kit, props.meta)}
-    </Box>
+    </Box>,
   );
 }
 
@@ -343,14 +341,14 @@ function metaText(kit: Kit, meta: string): RenderElement | null {
   );
 }
 
-function pressable(kit: Kit, press: Press | undefined, label: RenderElement): RenderElement {
+function pressable(kit: Kit, press: Press | undefined, content: RenderElement): RenderElement {
   if (press === undefined) {
-    return label;
+    return content;
   }
   const { Button } = kit.els;
   return (
     <Button key={press.key} plain onPress={press.onPress}>
-      {label}
+      {content}
     </Button>
   );
 }

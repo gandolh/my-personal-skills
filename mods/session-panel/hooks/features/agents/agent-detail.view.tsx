@@ -10,14 +10,15 @@ import { Aside, Note, oneRowCut, plainOn, Rows, rowWidth, Section, UseRow, whole
 import { isSearch } from "../capture/tool-uses";
 import { failedTone, isFailed, useMark } from "../capture/use-marks";
 import type { SizedResult } from "../fill/fill-share";
-import { agentLimit, contextParts, kiloText, resultsSince, sharePercent } from "../fill/fill-share";
+import { agentLimit, contextParts, kiloText, resultsSince } from "../fill/fill-share";
 import type { Fill } from "../fill/fill.service";
 import type { Card } from "./agent-cards";
 import { callCounts, cardOf, joinParts, rowCard } from "./agent-cards";
+import { groupLook, groupOf } from "./agent-groups";
 import { agentName } from "./agent-names";
 import { ago, duration, tokensText } from "./agent-texts";
 import type { AgentNode } from "./agent-tree";
-import { isActive, nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
+import { isActive, nodeDuration, stateTone, stateWord } from "./agent-tree";
 import type { AgentsView } from "./agents.context";
 import { usesOf } from "./agents.context";
 import { goBack, openAgent, togglePrompt, toggleReport } from "./agents.actions";
@@ -63,12 +64,13 @@ export function mainDetail($: EngineInterface, context: AgentsView): RenderEleme
 
 export function agentDetail($: EngineInterface, context: AgentsView, node: AgentNode): RenderElement[] {
   const { kit } = context;
+  const look = groupLook(kit, groupOf(node.state));
   const uses = usesOf(context, node.id);
   const sections: RenderElement[] = [
     detailHead($, context, {
       title: node.title || agentName(context.names, node.id),
-      mark: `${stateMark(node.state)} `,
-      tone: stateTone(node.state),
+      mark: `${look.mark} `,
+      tone: look.tone,
     }),
     Rows(kit, facts(context, node, uses)),
     ...transcriptButton($, context, node),
@@ -110,7 +112,6 @@ function partsSection(
   return Section(kit, {
     foldKey: "fill:parts",
     title: "Context",
-    metaLead: `${sharePercent(fill.tokens, fill.limit)}%`,
     meta: `${kiloText(fill.tokens)} of ${kiloText(fill.limit)}`,
     isFolded: isFolded(context, "fill:parts"),
     onToggle: toggleFold($, "fill:parts"),
@@ -356,7 +357,7 @@ function shownPart(shown: LongText): string {
 
 function shownText(shown: number, total: number): string {
   if (shown === total) {
-    return countOf(total, "call", "calls");
+    return String(total);
   }
   return `${shown} of ${total}`;
 }

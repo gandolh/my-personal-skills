@@ -32,6 +32,11 @@ function outputOf(argv: readonly string[]): string {
   }
 }
 
+/** A path of the project comes from the engine as a whole one, below the folder the test runs in: such a file is known by its name. */
+function fileAt(disk: Disk, path: string): File | undefined {
+  return disk[path] ?? disk[path.slice(path.lastIndexOf("/") + 1)];
+}
+
 /** A session in a terminal with these files, and the programs that the preview runs. */
 async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<string> = nothing()) {
   const opened: string[] = [];
@@ -47,7 +52,7 @@ async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<strin
     return { value: { isPlaced: true } };
   });
   on("fs.stat", (_$, e) => {
-    const file = disk[e.path];
+    const file = fileAt(disk, e.path);
     if (file === undefined) {
       throw new Error("ENOENT");
     }
@@ -55,7 +60,7 @@ async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<strin
     return { value: { kind: file.kind ?? "file", size, mtimeMs: 1, isLink: false } };
   });
   on("fs.read", (_$, e) => {
-    const file = disk[e.path] ?? {};
+    const file = fileAt(disk, e.path) ?? {};
     return { value: file.base64 === undefined ? (file.text ?? "") : { base64: file.base64 } };
   });
   on("fs.remove", () => ({ value: undefined }));
@@ -213,6 +218,37 @@ test("preview: a file in the Files tab opens on a press", async ($, on) => {
   await pane.press({ key: "file:/work/a.txt" });
   await clock.advance(10);
   expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
+  await pane.unmount();
+});
+
+test("preview: a file in the project root has no folder beside its size, and one elsewhere has", async ($, on) => {
+  on("session.root", () => ({ value: "/work" }));
+  on("tool.call", () => ({ result: "ok", text: "ok" }));
+  const disk = { "plan.md": { text: "one\ntwo" }, "b.md": { text: "one" } };
+  const { clock } = await start($, on, disk);
+  await $.tool.call({ tool: "Read", file_path: "/work/plan.md" });
+  await $.tool.call({ tool: "Read", file_path: "/work/docs/b.md" });
+  const pane = await $.ui.mount(PANE);
+  const under = async (path: string, lines: RegExp) => {
+    await showTab(pane, "files");
+    await pane.press({ key: `file:${path}` });
+    await clock.advance(10);
+    return (await pane.find({ type: "Text", text: lines }))?.text;
+  };
+  expect(await under("plan.md", /^2 lines/)).toBe("2 lines");
+  expect(await under("docs/b.md", /^1 line/)).toBe("1 line · docs");
+  await pane.unmount();
+});
+
+test("preview: a press on a file row's mark, name or age opens the file", async ($, on) => {
+  on("tool.call", () => ({ result: "ok", text: "ok" }));
+  const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } });
+  await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
+  await clock.advance(31_000);
+  const pane = await $.ui.mount(PANE);
+  await showTab(pane, "files");
+  const row = await pane.find({ key: "file:/work/a.txt" });
+  expect(row?.text.replace(/\s/g, "")).toBe("Ra.txt31s");
   await pane.unmount();
 });
 

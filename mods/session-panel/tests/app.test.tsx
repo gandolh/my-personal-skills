@@ -99,7 +99,7 @@ test("each view says it is empty", async ($, on) => {
   const notes: Record<string, RegExp> = {
     files: /^No files yet/,
     mcp: /^No MCP servers/,
-    agents: /^No agents yet/,
+    agents: /^Main conversation/,
     network: /^No network calls yet/,
   };
   for (const surface of SURFACES) {
@@ -123,7 +123,7 @@ test("a desktop widget draws the agents and the quota, no tabs", async ($, on) =
     props: { ...PANE.props, placement: "widget" },
   });
   expect(await ui.find({ key: "tab:agents" })).toBeUndefined();
-  expect(await ui.find({ type: "Text", text: /^No agents yet/ })).toBeDefined();
+  expect(await ui.find({ type: "Text", text: /^Main conversation/ })).toBeDefined();
   await ui.unmount();
 });
 
@@ -181,7 +181,7 @@ test("/clear and a resume both forget the agents and the answers", async ($, on)
     await $.tool.call({ tool: "Bash", command });
 
     await showTab(ui, "agents");
-    expect(await ui.find({ type: "Text", text: /^No agents yet/ })).toBeDefined();
+    expect(JSON.stringify(await ui.drawn())).not.toContain("Read a file");
     await showTab(ui, "network");
     await ui.press({ key: "net:diff" });
     expect(

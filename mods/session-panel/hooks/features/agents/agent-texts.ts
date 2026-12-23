@@ -38,6 +38,12 @@ export function duration(ms: number): string {
   return `${Math.floor(seconds / HOUR_SECONDS)}h ${minutes}m`;
 }
 
+/** A clock that still runs, in whole seconds: the pane is only drawn every few. */
+export function runningTime(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / SECOND_MS));
+  return seconds < MINUTE_SECONDS ? `${seconds}s` : duration(ms);
+}
+
 export function ago(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / SECOND_MS));
   if (seconds < MINUTE_SECONDS) {

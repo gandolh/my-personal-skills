@@ -1,7 +1,7 @@
 import { expect, mock, test } from "claude-code/testing";
 
 import type { Drawn, Surface } from "../../../tests/support";
-import { answerInTurn, eachSurface, paneOf, showNetwork, toolKey } from "../../../tests/support";
+import { answerInTurn, drawnText, eachSurface, paneOf, showNetwork, toolKey } from "../../../tests/support";
 
 const PANE = paneOf(70, 40);
 
@@ -79,13 +79,13 @@ eachSurface("writes: only the writes and the unsure calls show, with what came b
   expect(
     await ui.find({
       type: "Text",
-      text: /1 write · 1 unsure · 1 read hidden/,
+      text: /^1 write · 1 unsure$/,
     }),
   ).toBeDefined();
   expect(await ui.find({ type: "Text", text: /201 · report created/ })).toBeDefined();
   expect(await ui.find({ type: "Text", text: /the tool cannot say/ })).toBeDefined();
   expect(await ui.find({ key: "group:gitlab.com" })).toBeUndefined();
-  expect(await ui.find({ type: "Text", text: /gitlab.com: reads only/ })).toBeDefined();
+  expect(drawnText(await ui.drawn())).not.toMatch(/gitlab\.com|reads? only|hidden/);
   await ui.unmount();
 });
 

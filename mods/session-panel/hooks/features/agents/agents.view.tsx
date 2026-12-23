@@ -32,11 +32,7 @@ export async function drawAgents($: EngineInterface, view: PaneView): Promise<Re
 }
 
 function agentList($: EngineInterface, context: AgentsView): RenderElement[] {
-  const sections = agentGroups(context.roots, context.main.group).map((group) => groupSection($, context, group));
-  if (context.all.length === 0) {
-    sections.push(Note(context.kit, "No agents yet."));
-  }
-  return sections;
+  return agentGroups(context.roots, context.main.group).map((group) => groupSection($, context, group));
 }
 
 function groupSection($: EngineInterface, context: AgentsView, group: AgentGroup): RenderElement {

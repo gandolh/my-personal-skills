@@ -1245,7 +1245,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
 
 - To do, in this order: [120](briefs/done/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
   frames a second for less than five cost, [121](briefs/done/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
-  agent opens it in Claude, [122](briefs/todo/122-small-corrections-in-the-session-pane.md) ten small corrections,
+  agent opens it in Claude, [122](briefs/done/122-small-corrections-in-the-session-pane.md) ten small corrections,
   [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
   kept one.
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
@@ -1284,3 +1284,9 @@ frames a second for the CPU time of five. The 125 ms of the plan cost more in a 
 session-panel 1.6.0. A press anywhere on an agent's block shows its transcript in Claude and its page in the Agents tab, the page
 follows Claude's own view, and `‹ Back` leaves both without stopping the agent. See
 [the brief](briefs/done/121-a-press-on-an-agent-opens-it-in-claude.md).
+
+## [2026-12-23] done | Brief 122 - small corrections in the session pane
+
+session-panel 1.6.1. Ten small faults and repeated words are gone: a file in the project root has no made-up folder, a done agent
+has one mark, a clock that runs shows whole seconds, a file's whole row presses. See
+[the brief](briefs/done/122-small-corrections-in-the-session-pane.md).

@@ -3,7 +3,7 @@ import type { AgentInfo } from "claude-code";
 import type { AgentRun } from "../../../types";
 import type { Tone } from "../../ui/components";
 import { heldReading } from "../fill/fill-share";
-import { duration, modelName } from "./agent-texts";
+import { duration, modelName, runningTime } from "./agent-texts";
 import type { Runs } from "./agents.repository";
 
 export type AgentState = "working" | "waiting" | "idle" | "done" | "failed" | "stopped";
@@ -83,16 +83,6 @@ export function stateTone(state: AgentState): Tone {
   return "subtle";
 }
 
-export function stateMark(state: AgentState): string {
-  if (isActive(state)) {
-    return "●";
-  }
-  if (state === "failed") {
-    return "✗";
-  }
-  return "○";
-}
-
 function isEnded(state: AgentState): boolean {
   return state === "done" || state === "failed" || state === "stopped";
 }
@@ -115,7 +105,7 @@ function spanText(startedAt: number, endedAt: number, now: number): string {
   if (endedAt > 0) {
     return duration(endedAt - startedAt);
   }
-  return duration(now - startedAt);
+  return runningTime(now - startedAt);
 }
 
 function nodeOf(run: AgentRun | null, info: AgentInfo | null): AgentNode {
