@@ -66,3 +66,41 @@ A patch release.
 - `verify-brief` reports the tests of `1ccbba4..914eed8` as held.
 - `npm run check` exits 0.
 - **Owner:** the plugin update, then `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-23)
+
+Built in v0.104.1, the commit ending in `(brief 113)`. Each of the seven rules had a test that failed on 0.104.0 before the
+code was written, and so had `blankCode`.
+
+**Real commands:** 39,335 Bash calls of 429 agent runs of 14 days went through the old hook and the new one, in builder
+mode and in order, the work project left out. 2,893 of them name `mise exec`. **No command changes its answer:** none is
+newly stopped and none newly let through, so there is no list. The old hook stopped 269 of them, for the same reasons.
+
+**Time,** a made-up script of 200 lines, the whole hook in fresh processes, 200 runs each, medians, on a loaded machine:
+with 25 commands in it, 81.7 ms before and 82.7 ms after, then 50.9 and 51.0; with none, 56.2 and 56.5, then 63.7 and 64.8.
+
+**`verify-brief`:** `1ccbba4..914eed8` is now held (cases 50 to 54, assertions 174 to 181). Before, it counted 4 and 26
+cases there. Over the repo's test files two counts changed, both now equal to the number of `it(` lines.
+
+Settled while building:
+
+- `mise` stays a command of its own beside the one it starts, so a read-only agent is refused as before: `mise exec`
+  installs a tool that is missing.
+- `Kernel.system "…"` counts as a call at a statement's start: the receiver belongs to the call.
+- `-c'…'` and `-e'…'` count as a script when something in them isn't a letter, so `-cw` stays a cluster of switches.
+- The script's own `kill` is a target with `$`, `%` or `{` in it. A shell's `kill $PID` is judged as before.
+- `blankCode` reads nested templates and regular expressions, and takes a quote stuck to a word for an apostrophe.
+
+After the audit, `do`, `then`, `else`, `begin` and a Ruby block's `|i|` count as a statement's start too, with five cases:
+the old hook stopped `3.times { |i| system "git push" }`.
+
+What the rules now let through, as decided: a Perl or Ruby call without a bracket after `if`, `unless`, `||`, `&&` or `!`,
+after another word (`puts system "…"`, `return system "…"`) or an open bracket, and `kill $(pgrep …)` inside an inline
+script. A shell's own is still stopped.
+
+Still out of reach: an interpreter or a `git push` behind a wrapper script or a tool the hook doesn't unwrap, and the
+folder that `mise -C` or `env -C` moves to.
+
+`claude plugin eval` was not run: a patch.
+
+Owner steps: the plugin update to 0.104.1, then `node scripts/install-agents.mjs`.

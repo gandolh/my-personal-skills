@@ -745,6 +745,143 @@ describe("agent guard", () => {
     }
   });
 
+  it("reads the command behind mise exec", () => {
+    blocks("builder", [
+      "mise exec -- git push",
+      "mise x -- git push",
+      "/opt/bin/mise exec -- git push",
+      "mise exec node@26 -- git push",
+      "mise x node@26 python@3.13 -- pkill -f vite",
+      "mise -C /srv/app exec -- git push",
+      "mise -q exec --jobs 2 -- git commit --no-verify",
+      "sudo mise exec -- env A=1 git push",
+      "mise exec -- bash -c 'git push'",
+      `mise exec -- python3 -c 'os.system("git push")'`,
+      "mise exec -c 'git push'",
+      "mise x node@26 --command 'cd app; git push'",
+      "mise exec --command='git push'",
+      "mise x -c'git push'",
+      "mise exec -- kill 1",
+    ]);
+    passes("builder", [
+      "mise exec -- npm test",
+      "cd app && mise exec -- npm run check > gate.log 2>&1; echo $?",
+      "mise exec node@26 -- node a.mjs",
+      "mise x -- npx turbo build --concurrency=2",
+      "mise exec -- git status",
+      "mise exec -- git commit -m 'stop git push'",
+      "mise exec -- node -e 'console.log(1)'",
+      "mise exec -c 'npm run lint && npm test'",
+      "mise exec -- npm ci",
+      "mise install",
+      "mise run push",
+      "mise ls",
+    ]);
+    for (const mode of ["audit", "owner-steps"]) {
+      for (const c of ["mise exec -- ls", "mise exec -c 'cat a.txt'"])
+        assert.match(bash(mode, c), /"mise" is not on this agent's list/, `${mode}: ${c}`);
+    }
+  });
+
+  it("asks for a statement's start before a Perl or Ruby call without a bracket", () => {
+    blocks("builder", [
+      `perl -e 'system "git push"'`,
+      `perl -e 'print 1; system "git push"'`,
+      `perl -e 'if (1) { system "git push" }'`,
+      `perl - <<'EOF'\nprint 1;\n    system "git push";\nEOF`,
+      `perl -e 'ok() and system "git push"'`,
+      `ruby -e 'false or system "git push"'`,
+      `ruby -e 'done = system "git push"'`,
+      `ruby -e 'Kernel.system "git push"'`,
+      `ruby -e '3.times { |i| system "git push" }'`,
+      `ruby -e 'files.each do |f| system "git push" end'`,
+      `ruby -e 'if ok then system "git push" else exec "ls" end'`,
+      `ruby -e 'loop do system "git push" end'`,
+      `ruby -e 'begin system "git push" end'`,
+    ]);
+    passes("builder", [
+      "perl -pi -e 's/run `git push`/run `git commit`/' README.md",
+      `perl -pi -e 's/call "git push"/call "git commit"/' README.md`,
+      `perl -e 'print "then system \\"git push\\""'`,
+      `ruby -e 'puts s.sub(/exec "git push"/, "x")'`,
+      `ruby -e 'puts "do system \\"git push\\""'`,
+      `ruby -e 'puts 1 # then system "git push"'`,
+    ]);
+  });
+
+  it("lets a script kill a process whose number is put in while it runs", () => {
+    passes("builder", [
+      `python3 -c 'os.system(f"kill {pid}")'`,
+      `python3 -c 'os.system(f"kill -TERM {child.pid}")'`,
+      `python3 -c 'os.system("kill -9 %s" % pid)'`,
+      "node -e 'execSync(`kill ${child.pid}`)'",
+      `perl -e 'system "kill $pid"'`,
+      `python3 -c 'os.system("kill $(cat dev.pid)")'`,
+    ]);
+    const why = (c) => bash("builder", c) ?? "passed";
+    assert.match(why(`python3 -c 'os.system("kill 1")'`), /far more/);
+    assert.match(why(`python3 -c 'os.system(f"kill {pid} 1")'`), /far more/);
+    assert.match(why(`python3 -c 'os.system("kill node")'`), /literal PID/);
+    assert.match(why("kill $PID"), /literal PID/);
+    assert.match(why("bash -c 'kill $PID'"), /literal PID/);
+  });
+
+  it("doesn't take a regular expression's exec for a process", () => {
+    passes("builder", [
+      `node -e '/git push/.exec("git push origin")'`,
+      `node -e 'const m = /^git (\\w+)/gi.exec("git push")'`,
+    ]);
+    blocks("builder", [
+      `node -e 'require("child_process").exec("git push")'`,
+      `node -e 'cp.exec("git push")'`,
+      `node -e 'const half = a / b; cp.exec("git push")'`,
+    ]);
+  });
+
+  it("puts the folder back after a script or a shell that changed it", () => {
+    const repo = mkdtempSync(join(scratch, "left-"));
+    assert.equal(spawnSync("git", ["init", "-q"], { cwd: repo }).status, 0);
+    writeFileSync(join(repo, "notes"), "x");
+    for (const first of [
+      `python3 -c 'os.system("cd ${repo} && ls")'`,
+      `bash -c "cd ${repo} && ls"`,
+      `bash <<'EOF'\ncd ${repo}\nEOF`,
+      `mise exec -c 'cd ${repo}'`,
+    ])
+      assert.equal(bash("builder", `${first}\ngit checkout notes`), null, first);
+    for (const c of [
+      `cd ${repo}; git checkout notes`,
+      `eval 'cd ${repo}'; git checkout notes`,
+      `bash -c "cd ${repo} && git checkout notes"`,
+      `python3 -c 'os.system("cd ${repo} && git checkout notes")'`,
+      `cd ${repo} && bash -c ls && git checkout notes`,
+    ])
+      assert.match(bash("builder", c) ?? "passed", /git checkout notes/, c);
+  });
+
+  it("still judges the shell's commands when the reader of scripts throws", () => {
+    const tooDeep = `python3 -c 'os.system("true ${"$(".repeat(50000)}")'`;
+    assert.match(bash("builder", `git push; ${tooDeep}`) ?? "passed", /git push/);
+    assert.equal(bash("builder", `git status; ${tooDeep}`), null);
+  });
+
+  it("reads a script joined to its option, and one on /dev/stdin", () => {
+    blocks("builder", [
+      `node --eval='execSync("git push")'`,
+      `node --print='execSync("git push")'`,
+      `python3 -c'import os; os.system("git push")'`,
+      `node -e'execSync("git push")'`,
+      `perl -e'system "git push"'`,
+      `python3 /dev/stdin <<'EOF'\nimport os\nos.system("git push")\nEOF`,
+    ]);
+    passes("builder", [
+      `node --eval='console.log("git push")'`,
+      `python3 -c'print("never git push")'`,
+      `python3 /dev/stdin <<'EOF'\nprint("never git push")\nEOF`,
+      `perl -cw script.pl`,
+    ]);
+  });
+
   const hasProc = existsSync("/proc/self/cwd");
 
   it("lets kill reach only processes under folders the agent worked in", { skip: !hasProc && "no /proc" }, () => {

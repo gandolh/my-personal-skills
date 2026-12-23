@@ -369,6 +369,16 @@ describe("helpers", () => {
     assert.match(blank, /^a\(/);
   });
 
+  it("blankCode keeps its place through nested templates and regular expressions", () => {
+    const kept = (text) => blankCode(text).replace(/\s+/g, " ").trim();
+    assert.equal(kept("a(`x ${b(`y ${c}`, { d: '}' })} z`); e()"), "a( b( c , { d: }) ); e()");
+    assert.equal(kept('a(/["`\'/]+/g, 1); e("x")'), "a( , 1); e( )");
+    assert.equal(kept("f = () => /'/.test(s); return /`/; e()"), "f = () => .test(s); return ; e()");
+    assert.equal(kept("half = (a) / 2 + b / c; e('x')"), "half = (a) / 2 + b / c; e( )");
+    assert.equal(kept("<p>it's {n}</p>; e('x')"), "<p>it's {n}</p>; e( )");
+    assert.equal(kept("<b>x</b> {expect(1)}<br />"), "<b>x</b> {expect(1)}<br />");
+  });
+
   it("countTests counts cases, assertions, skips and early exits", () => {
     const text = [
       'it("a", () => { expect(1).toBe(1); assert.strict.equal(1, 1); assert(true); });',

@@ -301,6 +301,36 @@ function assignedTo(raws, before, word) {
   return set.raw.words[set.k] === `${name}=$(...)` ? set.raw.dyn[set.k] : true;
 }
 
+const MISE_VALUES = new Set(
+  "-C --cd -E --env -j --jobs --allow-env --allow-net --allow-connect-port --allow-read --allow-write --allow-unix --secrets".split(
+    " ",
+  ),
+);
+
+// Where `mise exec` puts the command: after `--`, or in the shell line of `-c`.
+function miseCall(argv) {
+  let exec = false;
+  for (let k = 1; k < argv.length; k++) {
+    const a = argv[k];
+    if (exec && a === "--") return { at: k + 1 };
+    if (exec && (a === "-c" || a === "--command")) return { line: argv[k + 1] ?? "" };
+    const joined = exec && /^(?:--command=|-[qvy]*c=?)([^]+)$/.exec(a);
+    if (joined) return { line: joined[1] };
+    if (MISE_VALUES.has(a)) k++;
+    else if (!exec && !a.startsWith("-")) {
+      if (a !== "exec" && a !== "x") return null;
+      exec = true;
+    }
+  }
+  return null;
+}
+
+// Commands a shell of their own runs: a folder one of them moves to is left behind with that shell.
+function apart(commands) {
+  const shell = {};
+  return commands.map((c) => ({ ...c, shells: [shell, ...(c.shells ?? [])] }));
+}
+
 export function commandsOf(src, seen = 0) {
   const result = [];
   const raws = parseShell(src);
@@ -349,9 +379,19 @@ export function commandsOf(src, seen = 0) {
         while (argv[0]?.startsWith("-")) shift(["-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a"].includes(argv[0]) ? 2 : 1);
       } else if (SHELLS.has(prog) && seen < 5) {
         const flag = argv.findIndex((a, k) => k > 0 && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
-        if (flag > 0 && argv[flag + 1] !== undefined) nest(commandsOf(argv[flag + 1], seen + 1));
-        else if (flag < 0 && readsStdin(argv)) nest(commandsFedTo(raw, prog, seen + 1));
+        if (flag > 0 && argv[flag + 1] !== undefined) nest(apart(commandsOf(argv[flag + 1], seen + 1)));
+        else if (flag < 0 && readsStdin(argv)) nest(apart(commandsFedTo(raw, prog, seen + 1)));
         break;
+      } else if (prog === "mise" && seen < 5) {
+        const call = miseCall(argv);
+        if (!call) break;
+        // `mise` stays a command of its own: it installs what is missing, so a read-only agent may not run it.
+        result.push({ prog, argv, dyn, redirects: raw.redirects, viaXargs, inside });
+        if (call.line === undefined) shift(call.at);
+        else {
+          nest(apart(commandsOf(call.line, seen + 1)));
+          argv = [];
+        }
       } else if (prog === "eval" && seen < 5) {
         nest(commandsOf(argv.slice(1).join(" "), seen + 1));
         argv = [];
@@ -400,9 +440,12 @@ const INPUT_VALUES = new Set("-W -X -r --require --import --input-type".split(" 
 function inlineScripts({ argv, redirects }) {
   const scripts = [];
   let fromInput = true;
-  for (let k = 1; k < argv.length && argv[k] !== "-"; k++) {
+  for (let k = 1; k < argv.length && argv[k] !== "-" && argv[k] !== "/dev/stdin"; k++) {
     const takesScript = /^(?:-[a-zA-Z]*[cep]|--eval|--print)$/.test(argv[k]);
-    if (takesScript && /^[^-]/.test(argv[k + 1] ?? "")) scripts.push(argv[++k]);
+    // `--eval=code`, and `-c'code'` as the shell hands it over: one word, told from a cluster by what isn't a letter.
+    const joined = /^(?:--(?:eval|print)=|-[ce](?=[^]*[^a-zA-Z]))([^]+)$/.exec(argv[k]);
+    if (joined) scripts.push(joined[1]);
+    else if (takesScript && /^[^-]/.test(argv[k + 1] ?? "")) scripts.push(argv[++k]);
     else if (INPUT_VALUES.has(argv[k])) k++;
     else if (!argv[k].startsWith("-") && argv[k] !== "run") fromInput = false;
   }
@@ -416,12 +459,17 @@ const LITERAL = [
   String.raw`"""(?:[^\\]|\\[^])*?"""|'''(?:[^\\]|\\[^])*?'''`,
   String.raw`"(?:[^\\"\n]|\\[^])*"|'(?:[^\\'\n]|\\[^])*'|\x60(?:[^\\\x60]|\\[^])*\x60`,
 ].join("|");
-const reader = (comment, open) => ({
+const PREFIX = "[rbfuRBFU]{0,2}";
+// A call with its bracket, unless a regular expression is what it is called on: `/x/.exec(...)`.
+const BRACKETED = String.raw`(?<!\/[dgimsuvy]*\.)\b(?:${STARTS})\s*\(\s*[[(]?\s*${PREFIX}`;
+// Perl and Ruby call without a bracket, at a statement's start: elsewhere the words are part of a text.
+const BARE = String.raw`(?:^|[;{\n=]|\b(?:and|or|do|then|else|begin)|(?:\{|\bdo)[ \t]*\|[^|\n]*\|)[ \t]*(?:\w+(?:\.|::))*\b(?:${STARTS})\s*\[?\s*${PREFIX}`;
+const reader = (comment, ...calls) => ({
   tokens: new RegExp(String.raw`\\[^]|${comment}|${LITERAL}`, "g"),
-  startsAt: new RegExp(String.raw`(?<=\b(?:${STARTS})\s*${open}\s*[[(]?\s*[rbfuRBFU]{0,2})`, "y"),
+  startsAt: new RegExp(`(?<=${calls.join("|")})`, "y"),
 });
-const JS = reader(String.raw`\/\/.*|\/\*[^]*?\*\/`, String.raw`\(`);
-const OTHER = reader("#.*", String.raw`\(?`);
+const JS = reader(String.raw`\/\/.*|\/\*[^]*?\*\/`, BRACKETED);
+const OTHER = reader("#.*", BRACKETED, BARE);
 const READERS = new Map(Object.entries({ node: JS, bun: JS, deno: JS, python: OTHER, perl: OTHER, ruby: OTHER }));
 const NEXT_ARGUMENT = /^[\s,[\]]*[rbfuRBFU]{0,2}$/;
 
@@ -452,9 +500,12 @@ function withInlineScripts(c, seen = 0) {
   const language = READERS.get(c.prog.replace(/^python[\d.]+$/, "python"));
   if (!language || seen >= 5) return [c];
   const scripts = inlineScripts(c).map((code) => readScript(code, language));
-  const started = scripts
-    .flatMap(({ commands }) => commands)
-    .flatMap((inner) => withInlineScripts({ ...inner, inside: c.inside || inner.inside }, seen + 1));
+  const started = apart(scripts.flatMap(({ commands }) => commands)).flatMap((inner) =>
+    withInlineScripts(
+      { ...inner, shells: [...(c.shells ?? []), ...inner.shells], inScript: true, inside: c.inside || inner.inside },
+      seen + 1,
+    ),
+  );
   return [...started, { ...c, namesEnv: scripts.some(({ namesEnv }) => namesEnv) }];
 }
 
@@ -685,6 +736,8 @@ function killRule(c, ctx) {
         continue;
       }
     }
+    // A script's own value, put in while it runs: there is no number to read, and it is mostly the script's child.
+    if (c.inScript && /[$%{]/.test(a)) continue;
     targets.push({ text: a, dyn: c.dyn[k + 1] });
   }
   if (probe) return null;
@@ -1061,9 +1114,18 @@ function rootsTouched(event, commands) {
   const found = [];
   let here = event.cwd || process.cwd();
   const dirs = [here];
+  const entered = [];
   for (const c of commands) {
-    const { prog, argv } = c;
+    const { prog, argv, shells = [] } = c;
     const args = argv.slice(1);
+    let same = 0;
+    while (same < entered.length && entered[same].shell === shells[same]) same++;
+    if (same < entered.length) {
+      here = entered[same].here;
+      dirs.length = entered[same].known;
+      entered.length = same;
+    }
+    for (const shell of shells.slice(same)) entered.push({ shell, here, known: dirs.length });
     c.dirs = c.inside ? [null] : [...new Set(dirs)];
     if (c.inside) continue;
     if (prog === "cd" || prog === "pushd") {
@@ -1257,10 +1319,17 @@ export function decide(mode, event) {
   let commands;
   try {
     commands = commandsOf(command);
-    if (acts) commands = commands.flatMap((c) => withInlineScripts(c));
   } catch {
     return acts ? null : "read only: the command couldn't be read; split it into simpler commands";
   }
+  if (acts)
+    commands = commands.flatMap((c) => {
+      try {
+        return withInlineScripts(c);
+      } catch {
+        return [c];
+      }
+    });
   for (const c of commands) {
     if (c.namesEnv || namedEnvFile(c.argv) || c.redirects.some((r) => !["<<", "<<-", "<<<"].includes(r.op) && isEnvPath(r.target)))
       return NO_ENV;

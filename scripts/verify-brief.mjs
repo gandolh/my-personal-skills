@@ -115,11 +115,71 @@ export function isTestFile(path) {
   return TEST_NAME.test(basename(path)) || TEST_DIR.test(path);
 }
 
+const QUOTED = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/y;
+const TEMPLATE_PART = /[`}](?:[^`\\$]|\\[\s\S]|\$(?!\{))*(?:`|\$\{)/y;
+const REGEX = /\/(?![*/])(?:[^\\/[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/[a-z]*/y;
+const COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?\*\//y;
+const WORD = /[\w$]+/y;
+// After these a slash opens a regular expression; after a name, a number or a `)` it divides. `<` and `}` are left
+// out: in JSX they stand before the slash of a closing tag or of text.
+const BEFORE_REGEX = new Set([
+  "",
+  "=>",
+  ..."(,=:[!&|?{;+-*%~^",
+  ..."return typeof case in of delete void throw new else do yield await instanceof".split(" "),
+]);
+
 export function blankCode(text) {
-  return text.replace(
-    /\/\*[\s\S]*?\*\/|\/\/[^\n]*|`(?:[^`\\]|\\[\s\S])*`|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,
-    (m) => m.replace(/[^\n]/g, " "),
-  );
+  const out = text.split("");
+  const open = []; // the braces open inside each `${` we are in
+  let last = "";
+  let i = 0;
+  const at = (re) => {
+    re.lastIndex = i;
+    return re.exec(text)?.[0];
+  };
+  const blank = (found) => {
+    for (const end = i + found.length; i < end; i++) if (out[i] !== "\n") out[i] = " ";
+  };
+  while (i < text.length) {
+    const c = text[i];
+    const comment = c === "/" && at(COMMENT);
+    if (comment) {
+      blank(comment);
+      continue;
+    }
+    if (c === "`" || (c === "}" && open.at(-1) === 0)) {
+      const part = at(TEMPLATE_PART);
+      if (part) {
+        if (c === "}") open.pop();
+        const goesOn = part.endsWith("${");
+        if (goesOn) open.push(0);
+        last = goesOn ? "(" : "a";
+        blank(part);
+        continue;
+      }
+    }
+    // A quote stuck to a word is the apostrophe of a text, as in JSX: `it's`.
+    const apostrophe = c === "'" && /\w/.test(text[i - 1] ?? "") && !BEFORE_REGEX.has(last);
+    const quoted = c === '"' || (c === "'" && !apostrophe);
+    const literal = quoted ? at(QUOTED) : c === "/" && BEFORE_REGEX.has(last) ? at(REGEX) : undefined;
+    if (literal) {
+      blank(literal);
+      last = "a";
+      continue;
+    }
+    const word = at(WORD);
+    if (word) {
+      last = word;
+      i += word.length;
+      continue;
+    }
+    if (open.length && c === "{") open[open.length - 1]++;
+    if (open.length && c === "}") open[open.length - 1]--;
+    if (!/\s/.test(c)) last = c === ">" && text[i - 1] === "=" ? "=>" : c;
+    i++;
+  }
+  return out.join("");
 }
 
 const count = (text, re) => (text.match(re) ?? []).length;

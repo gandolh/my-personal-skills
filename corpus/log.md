@@ -1133,7 +1133,7 @@ the shell, in the three modes that act. None of 3,460 real scripts from 14 days 
 
 `mise exec -- git push` passes the builder's fence, and builders are told to use that prefix. The review of brief 110 found
 six smaller cases, and `verify-brief` a miscount. All seven, with the miscount, stand in
-[task 113](briefs/todo/113-the-fence-reads-behind-mise-exec.md). It waits for the owner's yes.
+[task 113](briefs/done/113-the-fence-reads-behind-mise-exec.md). It waits for the owner's yes.
 
 ## [2026-12-23] done | Brief 112 - a change to an interface is drawn first
 
@@ -1148,3 +1148,9 @@ The owner said yes to the `Context` row, the main conversation's page and `conte
 pictures are in [design/](../design/108-the-pane-shows-how-full-the-context-is/README.md). Drawing it showed three faults in
 the briefs, now corrected there: a button that VS Code fills blue, a `›` that moves the figures, and a warning colour that VS
 Code doesn't know.
+
+## [2026-12-23] done | Brief 113 - the fence reads behind mise exec
+
+v0.104.1. `mise exec` and `mise x` are unwrapped, the script reader's six loose ends are settled, and `verify-brief` counts
+a test file with nested quotes. None of 39,335 real commands from 14 days of agent runs changes its answer. See
+[the brief](briefs/done/113-the-fence-reads-behind-mise-exec.md).
