@@ -1220,3 +1220,11 @@ quota's colours from 75%, and its page reads `301k of 367k tokens`. In a private
 November redesigns went, after each was found in its project's repo. The scripts and pictures are in the run's folder. See
 [the brief](briefs/done/111-the-design-board-shows-every-project-as-it-is-now.md) and
 [the page about the board](wiki/design-board.md).
+
+## [2026-12-23] todo | Task 119 filed: the limits follow a reset
+
+From the owner's report that the session pane kept the weekly limit at 93% after a reset. The cause was read in the code and
+in the stored values the same day. Nothing was built.
+
+- [Task 119](briefs/todo/119-the-limits-follow-a-reset.md), The limits follow a reset: each kept reading carries the time
+  it was taken and the later one wins, so a reset that lowers the share shows with the next answer.
