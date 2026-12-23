@@ -5,7 +5,7 @@ import { turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
 import type { Kit } from "../../ui/components";
 import type { ListGroup } from "../../ui/pages";
-import { NEWEST_FIRST, noteGroup, PagedList } from "../../ui/pages";
+import { NEWEST_FIRST, PagedList } from "../../ui/pages";
 import type { Card } from "./agent-cards";
 import { callCounts, cardOf, cardRows, rowCard, runningCall } from "./agent-cards";
 import { agentDetail, mainDetail } from "./agent-detail.view";
@@ -32,7 +32,8 @@ function agentList($: EngineInterface, context: AgentsView): RenderElement[] {
   const groups = agentGroups(context.roots, context.main.group);
   const hidden = groups.reduce((sum, { rows }) => sum + Math.max(0, rows.length - MAX_ROWS), 0);
   return PagedList(context.kit, {
-    groups: [...groups.map((group) => groupOnPage($, context, group)), ...olderNote(context.kit, hidden)],
+    groups: groups.map((group) => groupOnPage($, context, group)),
+    note: hidden === 0 ? "" : `${countOf(hidden, "older agent", "older agents")} not shown`,
     room: context.room,
     page: context.page,
     words: NEWEST_FIRST,
@@ -66,10 +67,6 @@ function groupSection(kit: Kit, group: AgentGroup, cards: readonly RenderElement
       {cards}
     </Box>
   );
-}
-
-function olderNote(kit: Kit, count: number): ListGroup[] {
-  return count === 0 ? [] : [noteGroup(kit, `${countOf(count, "older agent", "older agents")} not shown`)];
 }
 
 function mainCard($: EngineInterface, context: AgentsView): Card {

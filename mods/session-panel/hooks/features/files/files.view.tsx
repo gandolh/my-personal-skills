@@ -6,7 +6,7 @@ import type { PaneView } from "../../pane/pane.service";
 import { isFolded } from "../../pane/pane.service";
 import { Aside, BAR_WIDTH, Note, Rows, rowWidth, UseRow } from "../../ui/components";
 import type { Block, ListGroup } from "../../ui/pages";
-import { foldingGroup, NEWEST_FIRST, noteGroup, PagedList } from "../../ui/pages";
+import { foldingGroup, NEWEST_FIRST, PagedList } from "../../ui/pages";
 import type { AgentNames } from "../agents/agent-names";
 import { agentTag, loadAgentNames } from "../agents/agent-names";
 import { readUses } from "../capture/capture.service";
@@ -35,9 +35,9 @@ export async function drawFiles($: EngineInterface, view: PaneView): Promise<Ren
     folderRank,
   );
   const hidden = newestFiles.length - FILE_ROWS;
-  const note = hidden > 0 ? [noteGroup(view.kit, `${countOf(hidden, "older file", "older files")} not shown`)] : [];
   return PagedList(view.kit, {
-    groups: [...folders.map((folder) => folderGroup($, context, folder)), ...note],
+    groups: folders.map((folder) => folderGroup($, context, folder)),
+    note: hidden > 0 ? `${countOf(hidden, "older file", "older files")} not shown` : "",
     room: view.room,
     page: view.page,
     words: NEWEST_FIRST,

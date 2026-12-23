@@ -23,6 +23,8 @@ type Part = { group: ListGroup; shown: readonly { block: Block; rows: number }[]
 
 type PagedList = {
   groups: readonly ListGroup[];
+  /** What the list leaves out. It never stands alone on a page; empty where nothing is left out. */
+  note?: string;
   /** The rows the list has. */
   room: number;
   /** The page the person turned to, from 0. */
@@ -49,18 +51,21 @@ const GAP_ROWS = 1;
 const LEAST_ROOM = 3;
 
 /** A list by pages in the terminal, where nothing scrolls. Other surfaces scroll the whole pane, and get all of it. */
-export function PagedList(kit: Kit, { groups, room, page, words, onTurn }: PagedList): RenderElement[] {
+export function PagedList(kit: Kit, { groups, note = "", room, page, words, onTurn }: PagedList): RenderElement[] {
+  const noteRow = note === "" ? [] : [Note(kit, note)];
   if (!kit.isTerminal) {
-    return groups.map(({ blocks, draw }) => draw(blocks.map(({ element }) => element)));
+    return [...groups.map(({ blocks, draw }) => draw(blocks.map(({ element }) => element))), ...noteRow];
   }
-  const pages = pagesOf(groups, room);
+  const noteRows = noteRow.length * (GAP_ROWS + 1);
+  const pages = pagesOf(groups, room, noteRows);
   const at = Math.min(page, pages.length - 1);
-  const parts = (pages[at] ?? []).map((part) => drawPart(kit, part));
-  if (pages.length === 1) {
-    return parts;
+  const shown = pages[at] ?? [];
+  const parts = shown.map((part) => drawPart(kit, part));
+  const rows = Math.max(LEAST_ROOM, room);
+  if (pages.length === 1 && rowsOf(shown) + noteRows <= rows) {
+    return [...parts, ...noteRow];
   }
   const { Box } = kit.els;
-  const rows = Math.max(LEAST_ROOM, room);
   const later = pages.slice(at + 1).flat();
   return [
     <Box flexDirection="column" height={rows} flexShrink={0}>
@@ -73,7 +78,7 @@ export function PagedList(kit: Kit, { groups, room, page, words, onTurn }: Paged
         <Box>{at === 0 ? null : turnButton(kit, "newer", "p", `‹ ${words.back}`, () => onTurn(at - 1))}</Box>
         <Box>
           {later.length === 0
-            ? null
+            ? noteRow
             : turnButton(kit, "older", "n", `${countBlocks(later)} ${words.on} ›`, () => onTurn(at + 1))}
         </Box>
       </Box>
@@ -93,15 +98,15 @@ export function foldingGroup(
   };
 }
 
-/** One row of text that stands alone in a list. */
+/** One row of text that is all there is of a list. */
 export function noteGroup(kit: Kit, text: string): ListGroup {
   return { headingRows: 0, blocks: [{ element: Note(kit, text), rows: 1 }], draw: (blocks) => Rows(kit, blocks) };
 }
 
 /** Fills one page after the other. A heading starts a page again for the rest of its group, and never ends one alone. */
-export function pagesOf(groups: readonly ListGroup[], room: number): Part[][] {
+export function pagesOf(groups: readonly ListGroup[], room: number, noteRows = 0): Part[][] {
   const whole = groups.map(wholePart);
-  if (rowsOf(whole) <= room) {
+  if (rowsOf(whole) + noteRows <= room) {
     return [whole];
   }
   const limit = Math.max(LEAST_ROOM, room) - TURN_ROWS;

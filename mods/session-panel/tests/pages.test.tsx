@@ -232,16 +232,87 @@ test("agents: more than fit turn by page, and Back from one leads to its page of
   await ui.unmount();
 });
 
-test("agents: past 60 of a group a note says how many are left out, as the last row of the last page", async ($, on) => {
-  openSession(on);
-  on("agent.list", () => ({ value: agentsOf(0, 63) }));
-  const ui = await $.ui.mount(PANE);
-  for (let page = 0; page < 9 && (await ui.find({ key: "page:older" })) !== undefined; page += 1) {
-    expect(drawnText(await ui.drawn())).not.toContain("not shown");
+/** A pane whose list has this many rows. */
+function paneWithRoom(rows: number) {
+  return { ...paneOf(44, rows + 4), surface: "terminal" } as const;
+}
+
+/** What the row that turns says on each page, from the first. */
+async function turnRows(ui: Ui & Pick<Drawn, "press">): Promise<string[][]> {
+  const rows = [await turnRow(ui)];
+  while ((await ui.find({ key: "page:older" })) !== undefined) {
     await ui.press({ key: "page:older" });
+    rows.push(await turnRow(ui));
   }
-  expect(drawnText(await ui.drawn())).toContain("Main conversation3 older agents not shown");
-  expect(await turnRow(ui)).toEqual(["‹ newer", ""]);
+  return rows;
+}
+
+/** The texts in the row that turns, without its buttons. */
+function besideTurns(tree: unknown): string {
+  const rows = drawnElements(tree).filter(({ props }) => props?.justifyContent === "space-between");
+  return drawnText(rows.at(-1));
+}
+
+test("agents: a note about those left out never stands alone on a page, and is not counted", async ($, on) => {
+  openSession(on);
+  on("agent.list", () => ({ value: agentsOf(0, 70) }));
+  // 22 rows on a page: 21 agents, 21 more, then 18, a blank row and the two of the main conversation.
+  const ui = await $.ui.mount(paneWithRoom(23));
+  expect(besideTurns(await ui.drawn())).toBe("");
+  expect(await turnRows(ui)).toEqual([
+    ["", "40 older ›"],
+    ["‹ newer", "19 older ›"],
+    ["‹ newer", ""],
+  ]);
+  const last = await ui.drawn();
+  expect(drawnText(last)).toContain("Main conversation");
+  expect(besideTurns(last)).toBe("10 older agents not shown");
+  await ui.unmount();
+});
+
+test("agents: with one page the note is a row under the list, or the last row where that is all there is", async ($, on) => {
+  openSession(on);
+  on("agent.list", () => ({ value: agentsOf(0, 61) }));
+  // 61 rows of agents, a blank one, two of the main conversation, a blank one and the note.
+  const ui = await $.ui.mount(paneWithRoom(66));
+  expect(pageBox(await ui.drawn())).toEqual([undefined, undefined]);
+  expect(drawnText(await ui.drawn())).toContain("Main conversation1 older agent not shown");
+  await ui.unmount();
+  const lower = await $.ui.mount(paneWithRoom(65));
+  expect(await turnRow(lower)).toEqual(["", ""]);
+  expect(pageBox(await lower.drawn())).toEqual([65, 64]);
+  expect(besideTurns(await lower.drawn())).toBe("1 older agent not shown");
+  await lower.unmount();
+  // The list alone fits these 64 rows, but the row with the note takes one of them.
+  const lowest = await $.ui.mount(paneWithRoom(64));
+  expect(await turnRows(lowest)).toEqual([
+    ["", "1 older ›"],
+    ["‹ newer", ""],
+  ]);
+  expect(besideTurns(await lowest.drawn())).toBe("1 older agent not shown");
+  await lowest.unmount();
+});
+
+test("files: a note about those left out stands in the row that turns, on the last page", async ($, on) => {
+  const clock = openSession(on);
+  answerTools(on);
+  for (let number = 1; number <= 153; number += 1) {
+    await clock.advance(1000);
+    await $.tool.call({ tool: "Read", file_path: `/repo/data/data-${number}.json` });
+  }
+  // 150 files at 25 on a page fill six pages.
+  const ui = await $.ui.mount(paneWithRoom(27));
+  await showTab(ui, "files");
+  expect((await turnRows(ui)).map(([, older]) => older)).toEqual([
+    "125 older ›",
+    "100 older ›",
+    "75 older ›",
+    "50 older ›",
+    "25 older ›",
+    "",
+  ]);
+  expect(await filesOn(ui)).toHaveLength(25);
+  expect(besideTurns(await ui.drawn())).toBe("3 older files not shown");
   await ui.unmount();
 });
 

@@ -90,6 +90,7 @@ p: ‹ newer                  n: 12 older ›
 
 - A group that goes on repeats its heading on the next page, and a heading never ends a page alone. A folded group is its heading alone, and counts as one in the number.
 - A block taller than the room is cut to it, and its last row ends in `…`.
+- What a list leaves out, such as `10 older agents not shown`, is a dim row under a list that fits. On a list by pages it stands on the last one, at the right end of the row that turns. It is not counted, and never stands alone on a page.
 - A tab, and Activity and Writes in Network, open on their first page when they are chosen. `‹ Back` from a file, a call or an agent leads to the page the press came from.
 - The rows are counted, never measured. So everything in a list takes one row, or goes through `cutToRows` first: a failed file's reason is cut to one row, and a question is broken at the width it has.
 - Fewer than three rows, five in Network, are no room for a list. In such a low pane it scrolls.

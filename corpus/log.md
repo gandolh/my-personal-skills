@@ -1326,3 +1326,9 @@ session-panel 1.12.0. In the terminal Agents, Files, Network and Questions show 
 `12 older ›` and `‹ newer` on the last row of the room, or `n` and `p`. The buttons `12 more` of Agents are gone. A pane too low for
 a heading, one row and the row that turns still scrolls. See
 [the brief](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md).
+
+## [2026-12-24] fix | session-panel 1.12.1 - a note about what is not shown never stands alone on a page
+
+The row `10 older agents not shown` in Agents, and the one in Files, could be all there was on a list's last page, and the page before
+counted it. It now stands at the right end of the row that turns, on the last page, and is not counted. A list that fits keeps it as
+a row under it.
