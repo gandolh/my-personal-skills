@@ -1166,3 +1166,8 @@ The brief's open acceptance line is met. Two fresh sessions at v0.104.0, in a co
 
 No eval case is worse than before ([evals](wiki/evals.md)). v0.104.2 corrects one line in the builder's text, about the board's exit codes. The overview's
 number of skills and the docs' list of flows are right again.
+
+## [2026-12-23] todo | Brief 114 - the fence reads behind a wrapper script
+
+From the audit of 113, with the owner's yes: `heavy.sh git push` passes, because the script is taken for the command. A
+wrapper is known by its shape, not by its name. See [the brief](briefs/todo/114-the-fence-reads-behind-a-wrapper-script.md).
