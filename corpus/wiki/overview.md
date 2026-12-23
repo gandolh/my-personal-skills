@@ -21,7 +21,7 @@ front door, `/orchestrate`.
 - **Code and delivery:** `codegraph`, `ui-test-plans`, `bootstrap-vps-deploy`,
   `thermo-nuclear-review`, `stocktake` (the library audit and the MCP pin check).
 
-43 skills as of v0.104.2. The first-party ones are listed in
+43 skills as of v0.104.3. The first-party ones are listed in
 [ATTRIBUTION.md](../../ATTRIBUTION.md); the rest are vendored with a pinned
 upstream and license. [README.md](../../README.md) is the public description
 and [docs/history.md](../../docs/history.md) says how the library got here.

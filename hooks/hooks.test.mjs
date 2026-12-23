@@ -762,6 +762,8 @@ describe("agent guard", () => {
       "mise exec --command='git push'",
       "mise x -c'git push'",
       "mise exec -- kill 1",
+      "mise --log-level debug exec -- git push",
+      "mise exec -qc 'git push'",
     ]);
     passes("builder", [
       "mise exec -- npm test",
@@ -772,6 +774,8 @@ describe("agent guard", () => {
       "mise exec -- git commit -m 'stop git push'",
       "mise exec -- node -e 'console.log(1)'",
       "mise exec -c 'npm run lint && npm test'",
+      "mise --log-level debug exec -- npm test",
+      "mise exec -qc 'git status'",
       "mise exec -- npm ci",
       "mise install",
       "mise run push",
@@ -781,6 +785,215 @@ describe("agent guard", () => {
       for (const c of ["mise exec -- ls", "mise exec -c 'cat a.txt'"])
         assert.match(bash(mode, c), /"mise" is not on this agent's list/, `${mode}: ${c}`);
     }
+  });
+
+  it("reads the command behind a wrapper script", () => {
+    blocks("builder", [
+      "heavy.sh git push",
+      "heavy.sh bash -c 'git push'",
+      "heavy.sh pkill node",
+      "heavy.sh mise exec -- git push",
+      "./tools/heavy.sh git push",
+      '"$TOOLS/heavy.sh" git push',
+      "HEAVY_WAIT=300 heavy.sh git push",
+      "slot.sh 2 git push",
+      "slot.sh -q 2.5 CI=1 git push",
+      "bash heavy.sh git push",
+      "sh ./heavy.sh git push",
+      "bash -euo pipefail heavy.sh git push",
+      "bash heavy.sh git -c user.name=a push",
+      "heavy.sh ./slot.sh 2 git push",
+      "nohup heavy.sh git push > push.log 2>&1 &",
+      "heavy.sh /usr/bin/git push",
+      "heavy.sh bash <<'EOF'\ngit push\nEOF",
+      "heavy.sh python3 - <<'EOF'\nos.system(\"git push\")\nEOF",
+      `heavy.sh python3.13 -c 'open(".env")'`,
+      `node -e 'execFileSync("./heavy.sh", ["git", "push"])'`,
+    ]);
+    passes("builder", [
+      "heavy.sh npm run check > log 2>&1; echo $?",
+      "heavy.sh mise exec -- npx vitest run a.test.ts",
+      "heavy.sh bash -c 'npm run build && npm test'",
+      "heavy.sh bash ./walk.sh git",
+      `commit.sh "git push is the controller's"`,
+      "lint.sh git-hooks",
+      "heavy.sh git status",
+      "bash heavy.sh git status",
+      "slot.sh 2 npm test",
+      "count.sh git",
+      "which.sh docker",
+      "which.sh pkill",
+      "ps aux | count.sh bash",
+      "push.sh repo go",
+      "walk.sh home",
+      "sync.sh infrastructure/docker build",
+      "node notes.mjs git push",
+      "bash -s heavy.sh git push <<'EOF'\nls\nEOF",
+      "heavy.sh python3 - <<'EOF'\nprint(\"never git push\")\nEOF",
+    ]);
+    for (const mode of ["audit", "owner-steps"]) {
+      assert.match(bash(mode, "heavy.sh git status"), /"heavy.sh" is not on this agent's list/, mode);
+      assert.match(bash(mode, "bash heavy.sh git status"), /"bash" is not on this agent's list/, mode);
+    }
+  });
+
+  it("judges each program behind a wrapper script as it does without one", () => {
+    const stopped = {
+      builder: [
+        "git commit -nm x",
+        "killall node",
+        "pgrep -f vite",
+        "fuser -k 3000/tcp",
+        "kill 1",
+        "docker build .",
+        "docker-compose up --build",
+        "podman system prune",
+        "buildah bud .",
+        "rm -rf ~",
+        "sqlite3 a.db 'DROP TABLE t'",
+        "psql -c 'TRUNCATE t'",
+        ...["dash", "zsh"].map((shell) => `${shell} -c 'git push'`),
+        ...["time", "sudo", "env A=1", "nohup", "command", "builtin", "setsid -w", "exec", "nice -n 10", "ionice -c 3", "timeout 60"].map(
+          (prefix) => `${prefix} git push`,
+        ),
+        ...["stdbuf -oL", "xargs", "flock a.lock", "eval"].map((prefix) => `${prefix} git push`),
+        ...["node -e", "bun -e"].map((runs) => `${runs} 'execSync("git push")'`),
+        ...["python -c", "perl -e", "ruby -e"].map((runs) => `${runs} 'system("git push")'`),
+      ],
+      writer: ["sed -i s/a/b/ a.md", "cp a.md b.md", "tee a.md", "brief-board done 5"],
+    };
+    const neighbours = {
+      builder: [
+        "git commit -m n",
+        "pgrep vite",
+        "fuser 3000/tcp",
+        "kill -0 1",
+        "docker compose up -d",
+        "rm -rf dist",
+        "sqlite3 a.db 'SELECT 1'",
+        "timeout 60 git log",
+        "xargs git show",
+        "node -e 'console.log(1)'",
+      ],
+      writer: ["sed -n 1p a.md", "brief-board show 5"],
+    };
+    for (const mode of ["builder", "writer"]) {
+      for (const c of stopped[mode]) {
+        const why = bash(mode, c);
+        assert.ok(why, `${mode} should be stopped: ${c}`);
+        assert.equal(bash(mode, `heavy.sh ${c}`), why, `${mode}: heavy.sh ${c}`);
+      }
+      passes(mode, neighbours[mode].map((c) => `heavy.sh ${c}`));
+    }
+  });
+
+  it("answers a line that sets one variable hundreds of times, and still reads the sets before a call", () => {
+    const started = performance.now();
+    blocks("builder", [`${"H=npm & $H x; ".repeat(750)}H=heavy.sh; $H git push`]);
+    assert.ok(performance.now() - started < 3000);
+  });
+
+  it("reads a program that stands in a variable", () => {
+    blocks("builder", [
+      "H=/opt/tools/heavy.sh; $H git push",
+      '\nH="/opt/tools/heavy.sh"\n"$H" git push',
+      "H=heavy.sh && ${H} git push",
+      "H=$HOME/tools/heavy.sh; $H git push",
+      "H=$(pwd)/heavy.sh; $H git push",
+      "export H=heavy.sh; $H git push",
+      "readonly H=heavy.sh; $H git push",
+      "deploy() { local H=heavy.sh; $H git push; }",
+      "declare -r H=heavy.sh; $H git push",
+      "CI=1 H=heavy.sh; $H git push",
+      "H=npm; H=heavy.sh; $H git push",
+      "H=heavy.sh; export H; $H git push",
+      'G="git push"; $G',
+      'RUN="bash heavy.sh"; $RUN git push',
+      "DRY=; $DRY git push",
+      "H=heavy.sh; nice $H git push",
+      "H=heavy.sh; bash $H git push",
+      "H=heavy.sh; $H mise exec -- git push",
+      'H=heavy.sh; M="mise exec --"; $H $M git push',
+      'M="mise exec --"; R="$M git"; $R push',
+      "G=git; heavy.sh $G push",
+      'G="git push"; heavy.sh $G',
+      "H=heavy.sh; cd app && $H pkill node",
+      "H=heavy.sh; (cd app && $H git push)",
+      "H=heavy.sh; (cd app && ls); $H git push",
+      "H=heavy.sh; out=$($H git push)",
+      "if [ -d app ]; then H=heavy.sh; fi; $H git push",
+      "H=heavy.sh; for b in a b; do $H git push; done",
+      "cat list | while read l; do H=heavy.sh; $H git push; done",
+      "true | { H=heavy.sh; $H git push; }",
+      "bash -c 'H=heavy.sh; $H git push'",
+      `P=python3; $P -c 'os.system("git push")'`,
+    ]);
+    passes("builder", [
+      "H=/opt/tools/heavy.sh; $H npm run check",
+      "H=/opt/tools/heavy.sh; $H mise exec -- npx vitest run a.test.ts > log 2>&1; echo $?",
+      "H=heavy.sh; $H git status",
+      "T=/opt/tools; $T/heavy.sh npm run check",
+      "D=apps/docker; cd $D && npm run build",
+      "D=apps/docker; heavy.sh $D build",
+      "H=git; H=heavy.sh; $H push",
+      "DRY=echo; $DRY git push",
+      'G="git push"; echo $G',
+      'G="git push"; "$G"',
+      'G="git push"; nice "$G"',
+      "G='git push'; count.sh $G.txt",
+    ]);
+  });
+
+  it("doesn't guess at a variable whose value it can't know", () => {
+    passes("builder", [
+      "$H git push",
+      "${H:-heavy.sh} git push",
+      "H=$(cat name); $H git push",
+      "for H in a.sh b.sh; do $H git push; done",
+      "H=heavy.sh; read -r H < name; $H git push",
+      "H=heavy.sh; unset H; $H git push",
+      "H=heavy.sh; H+=.bak; $H git push",
+      'H="$H x"; $H git push',
+      "H=heavy.sh npm test; $H git push",
+      "H=heavy.sh $H git push",
+      "$H git push; H=heavy.sh",
+      "make H=heavy.sh; $H git push",
+      "(H=heavy.sh); $H git push",
+      "bash -c 'H=heavy.sh'; $H git push",
+      "x=$(H=heavy.sh); $H git push",
+      "H=heavy.sh | cat; $H git push",
+      "true | H=heavy.sh; $H git push",
+      "H=heavy.sh & $H git push",
+      "cat list | while read l; do H=heavy.sh; done; $H git push",
+      "{ H=heavy.sh; } | cat; $H git push",
+    ]);
+    assert.match(bash("builder", "P=1; kill $P") ?? "passed", /literal PID/);
+    for (const mode of ["audit", "owner-steps"])
+      for (const c of ["G=git; $G status", 'G="git log"; $G', "H=heavy.sh; $H ls"])
+        assert.match(bash(mode, c), /"\$[GH]" is not on this agent's list/, `${mode}: ${c}`);
+  });
+
+  it("reads the command behind flock", () => {
+    blocks("builder", [
+      "flock push.lock git push",
+      "flock -n push.lock git push",
+      "flock -x push.lock git push",
+      "flock -w 30 push.lock git push",
+      "flock -xnw 30 -E 2 push.lock git push",
+      "flock --timeout 30 push.lock git push",
+      "flock push.lock -c 'cd app && git push'",
+      "flock -n push.lock --command 'git push'",
+    ]);
+    passes("builder", [
+      "flock -w 30 check.lock npm run check",
+      "flock check.lock -c 'npm run build && npm test'",
+      "flock -n git.lock git status",
+      "exec 9> push.lock; flock -n 9 || exit 1",
+      "flock 9",
+    ]);
+    for (const mode of ["audit", "owner-steps"])
+      for (const c of ["flock a.lock ls", "flock a.lock -c 'cat a.txt'"])
+        assert.match(bash(mode, c), /"flock" is not on this agent's list/, `${mode}: ${c}`);
   });
 
   it("asks for a statement's start before a Perl or Ruby call without a bracket", () => {
@@ -865,6 +1078,15 @@ describe("agent guard", () => {
     assert.equal(bash("builder", `git status; ${tooDeep}`), null);
   });
 
+  it("reads a shell's input when an option with a value stands before it", () => {
+    blocks("builder", ["bash -euo pipefail <<'EOF'\ngit push\nEOF", "bash -o pipefail -s <<'EOF'\ngit push\nEOF"]);
+    passes("builder", [
+      "bash -euo pipefail <<'EOF'\ngit status\nEOF",
+      "bash -euo pipefail run.sh <<'EOF'\ngit push\nEOF",
+      "bash -eu run.sh <<'EOF'\ngit push\nEOF",
+    ]);
+  });
+
   it("reads a script joined to its option, and one on /dev/stdin", () => {
     blocks("builder", [
       `node --eval='execSync("git push")'`,
@@ -895,6 +1117,7 @@ describe("agent guard", () => {
     assert.match(bash("builder", `kill -9 ${theirsId}`, "kill-b"), /none yet/);
     assert.equal(bash("builder", `git -C ${theirs} log -1; kill ${theirsId}`, "kill-b"), null);
     assert.equal(bash("builder", `kill -0 ${theirsId}`, "kill-c"), null);
+    assert.equal(bash("builder", `heavy.sh npm --prefix ${theirs} test; kill ${theirsId}`, "kill-d"), null);
     assert.equal(bash("builder", "kill %1", "kill-c"), null);
     assert.equal(bash("builder", "kill 999999999", "kill-c"), null);
     assert.match(bash("builder", "kill $PID", "kill-a"), /literal PID/);

@@ -18,15 +18,17 @@ import { basename, dirname, join, posix, resolve, sep } from "node:path";
 
 export function parseShell(src) {
   const out = [];
-  lex(src, 0, null, out);
+  lex(src, 0, null, out, {});
   return out;
 }
 
-function lex(src, start, term, out) {
+function lex(src, start, term, out, outer) {
   let i = start;
-  let cmd = { words: [], dyn: [], redirects: [] };
+  let shell = { outer };
+  let cmd = { words: [], dyn: [], quoted: [], redirects: [] };
   let word = null;
   let dynamic = false;
+  let quoted = false;
   let pending = null;
   let depth = 0;
   let previous = null;
@@ -46,9 +48,11 @@ function lex(src, start, term, out) {
     } else {
       cmd.words.push(word);
       cmd.dyn.push(dynamic);
+      cmd.quoted.push(quoted);
     }
     word = null;
     dynamic = false;
+    quoted = false;
   };
   const endCmd = () => {
     endWord();
@@ -56,9 +60,10 @@ function lex(src, start, term, out) {
       if (piped) cmd.input = previous ?? "a group";
       piped = false;
       previous = cmd;
+      cmd.shell = shell;
       out.push(cmd);
     }
-    cmd = { words: [], dyn: [], redirects: [] };
+    cmd = { words: [], dyn: [], quoted: [], redirects: [] };
   };
   const skipHeredocs = (k) => {
     for (const h of heredocs.splice(0)) {
@@ -88,7 +93,7 @@ function lex(src, start, term, out) {
       return j + 1;
     }
     if (n === "(") {
-      const j = lex(src, k + 2, ")", out);
+      const j = lex(src, k + 2, ")", out, shell);
       dynamic = src.slice(k + 2, j - 1) || true;
       add("$(...)");
       return j;
@@ -122,9 +127,11 @@ function lex(src, start, term, out) {
       if (c === "\\" && '$`"\\\n'.includes(src[k + 1] ?? "")) {
         if (src[k + 1] !== "\n") add(src[k + 1]);
         k += 2;
-      } else if (c === "$") k = dollar(k);
-      else if (c === "`") {
-        k = lex(src, k + 1, "`", out);
+      } else if (c === "$") {
+        k = dollar(k);
+        quoted = true;
+      } else if (c === "`") {
+        k = lex(src, k + 1, "`", out, shell);
         add("$(...)");
         dynamic = true;
       } else {
@@ -156,7 +163,7 @@ function lex(src, start, term, out) {
     } else if (c === '"') i = double(i + 1);
     else if (c === "$") i = dollar(i);
     else if (c === "`") {
-      i = lex(src, i + 1, "`", out);
+      i = lex(src, i + 1, "`", out, shell);
       add("$(...)");
       dynamic = true;
     } else if (c === "#" && word === null) {
@@ -172,21 +179,26 @@ function lex(src, start, term, out) {
       pending = src[i + 2] === ">" ? "&>>" : "&>";
       i += pending.length;
     } else if (c === ";" || c === "|" || c === "&") {
+      if (c !== ";" && src[i + 1] !== c) cmd.forked = true;
       endCmd();
       piped = c === "|" && src[i + 1] !== "|";
       i += src[i + 1] === c || (c === "|" && src[i + 1] === "&") || (c === ";" && src[i + 1] === "&") ? 2 : 1;
     } else if (c === "(" && word === null) {
       endCmd();
       depth++;
+      shell = { outer: shell };
       i++;
     } else if (c === ")") {
-      if (depth > 0) depth--;
       endCmd();
+      if (depth > 0) {
+        depth--;
+        shell = shell.outer;
+      }
       previous = null;
       i++;
     } else if ((c === "<" || c === ">") && src[i + 1] === "(") {
       endWord();
-      i = lex(src, i + 2, ")", out);
+      i = lex(src, i + 2, ")", out, shell);
     } else if (c === "<" || c === ">") {
       if (word !== null && /^\d+$/.test(word) && !dynamic) word = null;
       else endWord();
@@ -209,11 +221,13 @@ const KEYWORDS = new Set(["!", "{", "}", "if", "then", "else", "elif", "fi", "do
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 
+const SHELL_VALUES = /^(?:[-+][a-zA-Z]*[oO]|--rcfile|--init-file)$/;
+
 function readsStdin(argv) {
   for (let k = 1; k < argv.length; k++) {
     const a = argv[k];
     if (a === "-" || a === "/dev/stdin" || /^-[a-zA-Z]*s/.test(a)) return true;
-    if (["-o", "+o", "-O", "+O", "--rcfile", "--init-file"].includes(a)) k++;
+    if (SHELL_VALUES.test(a)) k++;
     else if (!/^[-+]./.test(a)) return false;
   }
   return true;
@@ -290,21 +304,71 @@ function dockerCall(argv) {
   return { engine, group, sub, at, own: argv.slice(at, k), nameAt, entry, innerAt: k + 1 };
 }
 
-function assignedTo(raws, before, word) {
+// The words that set the variable `word` stands for, or only name it, as in `read H`. `text` is what follows the name.
+function settersOf(raws, word) {
   const name = /^\$(?:(\w+)|\{(\w+)\})$/.exec(word)?.slice(1).find(Boolean);
-  if (!name) return true;
-  const sets = raws.flatMap((raw, at) =>
-    raw.words.flatMap((w, k) => (w === name || /^\+?=/.test(w.slice(name.length)) && w.startsWith(name) ? [{ raw, at, k }] : [])),
+  if (!name) return [];
+  return raws.flatMap((raw, at) =>
+    raw.words.flatMap((w, k) => {
+      const text = w.slice(name.length);
+      return w.startsWith(name) && /^(?:$|\+?=)/.test(text) ? [{ raw, at, k, text }] : [];
+    }),
   );
+}
+
+const OPENS = new Set(["{", "if", "while", "until", "for", "select", "case"]);
+const CLOSES = new Set(["}", "fi", "done", "esac"]);
+
+// Whether what one command sets is still set at a later one: a subshell, a pipe's part and the background keep it.
+function reaches(raws, from, to) {
+  let shell = raws[to].shell;
+  while (shell && shell !== raws[from].shell) shell = shell.outer;
+  if (!shell) return false;
+  const groups = [];
+  for (let at = 0; at < to; at++) {
+    const { words, input, forked } = raws[at];
+    const opened = groups.length;
+    for (const word of words) {
+      if (OPENS.has(word)) groups.push({ at, piped: input !== undefined });
+      else if (CLOSES.has(word)) {
+        const group = groups.pop();
+        if (group?.at <= from && from <= at && (group.piped || forked)) return false;
+      } else if (!KEYWORDS.has(word)) break;
+    }
+    if (at === from && (forked || (input !== undefined && groups.length === opened))) return false;
+  }
+  return true;
+}
+
+const DECLARES = new Set(["export", "readonly", "local", "declare", "typeset"]);
+// Each set that is looked at costs a walk through the whole line, and the hook has ten seconds.
+const SETS_TRIED = 8;
+
+// What a variable holds at a command: the last text set before it in the same shell, or null when that can't be read.
+function valueOf(raws, before, word) {
+  const sets = settersOf(raws, word).filter((set) => set.at < before);
+  for (const { raw, at, text } of sets.slice(-SETS_TRIED).reverse()) {
+    if (!reaches(raws, at, before)) continue;
+    const words = raw.words.slice(raw.words.findIndex((w) => !KEYWORDS.has(w)));
+    const declares = DECLARES.has(words[0]);
+    if (text.startsWith("=") ? !declares && !words.every((w) => ASSIGN.test(w)) : declares && !text) continue;
+    return text.startsWith("=") ? text.slice(1) : null;
+  }
+  return null;
+}
+
+function assignedTo(raws, before, word) {
+  const sets = settersOf(raws, word);
   const [set] = sets;
   if (sets.length !== 1 || set.at >= before || !set.raw.words.every((w) => ASSIGN.test(w))) return true;
-  return set.raw.words[set.k] === `${name}=$(...)` ? set.raw.dyn[set.k] : true;
+  return set.text === "=$(...)" ? set.raw.dyn[set.k] : true;
 }
 
 const MISE_VALUES = new Set(
-  "-C --cd -E --env -j --jobs --allow-env --allow-net --allow-connect-port --allow-read --allow-write --allow-unix --secrets".split(
-    " ",
-  ),
+  (
+    "-C --cd -E --env -j --jobs --log-level --allow-env --allow-net --allow-connect-port --allow-read --allow-write " +
+    "--allow-unix --secrets"
+  ).split(" "),
 );
 
 // Where `mise exec` puts the command: after `--`, or in the shell line of `-c`.
@@ -313,7 +377,7 @@ function miseCall(argv) {
   for (let k = 1; k < argv.length; k++) {
     const a = argv[k];
     if (exec && a === "--") return { at: k + 1 };
-    if (exec && (a === "-c" || a === "--command")) return { line: argv[k + 1] ?? "" };
+    if (exec && /^(?:-[qvy]*c|--command)$/.test(a)) return { line: argv[k + 1] ?? "" };
     const joined = exec && /^(?:--command=|-[qvy]*c=?)([^]+)$/.exec(a);
     if (joined) return { line: joined[1] };
     if (MISE_VALUES.has(a)) k++;
@@ -323,6 +387,38 @@ function miseCall(argv) {
     }
   }
   return null;
+}
+
+// Where `flock` puts it: after the lock's file, or in the shell line of `-c`.
+function flockCall(argv) {
+  let k = 1;
+  while (argv[k]?.startsWith("-")) k += /^(?:-[a-zA-Z]*[wE]|--(?:wait|timeout|conflict-exit-code))$/.test(argv[k]) ? 2 : 1;
+  if (/^(?:-c|--command)$/.test(argv[k + 1] ?? "")) return { line: argv[k + 2] ?? "" };
+  return argv.length > k + 1 ? { at: k + 1 } : null;
+}
+
+const SCRIPT = /\.sh$/;
+
+function scriptAt(argv, textAt) {
+  let k = 0;
+  if (SHELLS.has(basename(argv[0])))
+    for (k = 1; /^[-+]./.test(argv[k] ?? ""); k++) {
+      if (/^-[a-zA-Z]*[cs][a-zA-Z]*$/.test(argv[k])) return -1;
+      if (SHELL_VALUES.test(argv[k])) k++;
+    }
+  return SCRIPT.test(textAt(k)[0] ?? "") ? k : -1;
+}
+
+// Where a script that runs its arguments puts the command: at its first word that isn't an option, a number or
+// `NAME=value`, when that names a program. A name with nothing behind it is a plain word, as in `count.sh git`.
+function wrappedAt(argv, redirects, textAt) {
+  let k = scriptAt(argv, textAt) + 1;
+  if (!k) return 0;
+  while (/^(?:-|\d[\d.]*$)/.test(argv[k] ?? "") || ASSIGN.test(argv[k] ?? "")) k++;
+  const [word = "", ...more] = textAt(k);
+  const name = word.replace(/^.*\/s?bin\//, "").replace(/^python[\d.]+$/, "python");
+  if (!SCRIPT.test(word) && !PROGRAMS.has(name)) return 0;
+  return more.length || argv.length > k + 1 || redirects.some((r) => r.op.startsWith("<<")) ? k : 0;
 }
 
 // Commands a shell of their own runs: a folder one of them moves to is left behind with that shell.
@@ -337,16 +433,36 @@ export function commandsOf(src, seen = 0) {
   for (const [index, raw] of raws.entries()) {
     let argv = [...raw.words];
     let dyn = raw.dyn.map((d, k) => (d === true ? assignedTo(raws, index, raw.words[k]) : d));
+    let quoted = raw.quoted;
     let viaXargs = false;
     let inside = false;
     const nest = (commands) => result.push(...(inside ? commands.map((c) => ({ ...c, inside })) : commands));
     const shift = (n = 1) => {
       argv = argv.slice(n);
       dyn = dyn.slice(n);
+      quoted = quoted.slice(n);
     };
+    // A program's word as the shell reads it: a variable that is set on the same line gives its text.
+    const textAt = (k) => {
+      const value = dyn[k] === true ? valueOf(raws, index, argv[k]) : null;
+      if (value === null) return argv.slice(k, k + 1);
+      return quoted[k] ? [value] : value.split(/\s+/).filter(Boolean);
+    };
+    // The outer program stays a command of its own: a read-only agent may not run it.
+    const keepOuter = () => result.push({ prog: basename(argv[0]), argv, dyn, redirects: raw.redirects, viaXargs, inside });
     for (let guard = 0; guard < 20 && argv.length; guard++) {
       const head = argv[0];
       const prog = basename(head);
+      const words = textAt(0);
+      if (words.length !== 1 || words[0] !== head) {
+        keepOuter();
+        shift();
+        argv = [...words, ...argv];
+        dyn = [...words.map((w) => w.includes("$")), ...dyn];
+        quoted = [...words.map(() => false), ...quoted];
+        continue;
+      }
+      const wrapped = wrappedAt(argv, raw.redirects, textAt);
       if (KEYWORDS.has(head) || head === "time") shift();
       else if (ASSIGN.test(head)) shift();
       else if (prog === "sudo") {
@@ -377,16 +493,18 @@ export function commandsOf(src, seen = 0) {
         viaXargs = true;
         shift();
         while (argv[0]?.startsWith("-")) shift(["-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a"].includes(argv[0]) ? 2 : 1);
+      } else if (wrapped) {
+        keepOuter();
+        shift(wrapped);
       } else if (SHELLS.has(prog) && seen < 5) {
         const flag = argv.findIndex((a, k) => k > 0 && /^-[a-zA-Z]*c[a-zA-Z]*$/.test(a));
         if (flag > 0 && argv[flag + 1] !== undefined) nest(apart(commandsOf(argv[flag + 1], seen + 1)));
         else if (flag < 0 && readsStdin(argv)) nest(apart(commandsFedTo(raw, prog, seen + 1)));
         break;
-      } else if (prog === "mise" && seen < 5) {
-        const call = miseCall(argv);
+      } else if ((prog === "mise" || prog === "flock") && seen < 5) {
+        const call = prog === "mise" ? miseCall(argv) : flockCall(argv);
         if (!call) break;
-        // `mise` stays a command of its own: it installs what is missing, so a read-only agent may not run it.
-        result.push({ prog, argv, dyn, redirects: raw.redirects, viaXargs, inside });
+        keepOuter();
         if (call.line === undefined) shift(call.at);
         else {
           nest(apart(commandsOf(call.line, seen + 1)));
@@ -398,11 +516,12 @@ export function commandsOf(src, seen = 0) {
       } else if (CONTAINER_TOOLS.has(prog)) {
         const { innerAt, entry } = dockerCall(argv);
         if (innerAt === undefined) break;
-        result.push({ prog, argv, dyn, redirects: raw.redirects, viaXargs, inside });
+        keepOuter();
         shift(innerAt);
         if (entry) {
           argv = [entry, ...argv];
           dyn = [false, ...dyn];
+          quoted = [false, ...quoted];
         }
         inside = true;
       } else break;
@@ -650,6 +769,13 @@ function destructiveRule(c, ctx) {
 }
 
 const CHANGES_FILES = new Set("cp dd install ln mkdir mv patch rm rmdir rsync tee touch truncate unlink".split(" "));
+
+// What a rule below judges, what `commandsOf` looks behind, and what names a folder the run works in.
+const PROGRAMS = new Set([
+  ...[SHELLS, CONTAINER_TOOLS, SQL_CLIENTS, CHANGES_FILES, READERS.keys()].flatMap((list) => [...list]),
+  ..."git kill pkill killall pgrep fuser buildah sed brief-board npm pnpm yarn".split(" "),
+  ..."time sudo env nohup command builtin setsid exec nice ionice timeout stdbuf xargs mise flock eval".split(" "),
+]);
 
 function writerBashRule(c) {
   const { prog, argv, redirects } = c;

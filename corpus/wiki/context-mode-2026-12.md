@@ -92,6 +92,10 @@ on 2026-12-22 with invented input. context-mode matches its rules against string
   killed a process, one ran `git rm`, and two named a `.env` path. So it closes a gap before it costs something.
 - **Cost:** a rule and its tests in `agent-guard.mjs`. Only a string that is a command or a path counts, or a script that
   writes documentation about `.env` would be stopped. A command the script puts together while it runs stays out of reach.
+- **Built** in briefs 110, 113 and 114. As of v0.104.3 the fence reads inline scripts, `mise exec`, `flock`, a `.sh`
+  script that is given a command, and a program in a variable that the same line sets (`H=heavy.sh; $H git push`). It can't
+  see a variable inside `bash -c "…"` or `eval`, what a script does inside itself, a wrapper that isn't a `.sh` file, or
+  `watch`, `parallel` and `find -exec`.
 
 ## Weighed and left
 

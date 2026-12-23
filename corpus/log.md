@@ -1170,4 +1170,12 @@ number of skills and the docs' list of flows are right again.
 ## [2026-12-23] todo | Brief 114 - the fence reads behind a wrapper script
 
 From the audit of 113, with the owner's yes: `heavy.sh git push` passes, because the script is taken for the command. A
-wrapper is known by its shape, not by its name. See [the brief](briefs/todo/114-the-fence-reads-behind-a-wrapper-script.md).
+wrapper is known by its shape, not by its name. See [the brief](briefs/done/114-the-fence-reads-behind-a-wrapper-script.md).
+
+## [2026-12-23] done | Brief 114 - the fence reads behind a wrapper script
+
+v0.104.3. `heavy.sh git push` is stopped like `git push`, and so is any call to a `.sh` file that is given a program the
+fence knows. A program in a variable that the same line sets is read too (`H=heavy.sh; $H git push`), and so are `flock` and
+two rare forms of `mise exec`. Of 20,489 real calls from 14 days of agent runs, three change their answer, all image builds
+behind `$H`. Brief 113's count is about twice the real one, because a transcript holds most calls twice. See
+[the brief](briefs/done/114-the-fence-reads-behind-a-wrapper-script.md).
