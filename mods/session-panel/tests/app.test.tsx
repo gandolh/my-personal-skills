@@ -255,6 +255,8 @@ test("no view draws maxLines on any surface, so a CLI that refuses the prop stil
       "call:back",
       "tab:agents",
       "agent:a1",
+      // The prompt folds in the terminal only.
+      ...(surface === "terminal" ? ["prompt:open"] : []),
       "agent:prompt",
       "agent:report",
     ]) {

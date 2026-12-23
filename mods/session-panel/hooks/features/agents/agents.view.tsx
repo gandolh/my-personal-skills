@@ -97,6 +97,7 @@ function mainCard($: EngineInterface, context: AgentsView): Card {
     mark: look.mark,
     tone: look.tone,
     isBright: main.group !== "idle",
+    isEnded: false,
     depth: 0,
     onOpen: main.tab === "questions" ? openQuestions($) : openMain($),
   };

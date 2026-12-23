@@ -112,9 +112,13 @@ test("agents: each stands under its state with the one that started it, and › 
     expect(drawn.indexOf("Working")).toBeLessThan(drawn.indexOf("Review round 2"));
     expect(drawn.indexOf("Review round 2")).toBeLessThan(drawn.indexOf('"Done"'));
     expect(drawn.indexOf('"Done"')).toBeLessThan(drawn.indexOf("Find pane code"));
-    expect(drawn).toContain("by Review round 2");
+    // Its row says it outside the terminal only.
+    expect(drawn.includes("by Review round 2")).toBe(surface !== "terminal");
 
     await ui.press({ key: "agent:a1" });
+    if (surface === "terminal") {
+      await ui.press({ key: "prompt:open" });
+    }
     drawn = JSON.stringify(await ui.drawn());
     expect(drawn).toContain("Opus 5.5");
     expect(drawn).toContain("Review the diff.");
@@ -125,6 +129,7 @@ test("agents: each stands under its state with the one that started it, and › 
     drawn = JSON.stringify(await ui.drawn());
     expect(drawn).toContain("Found it in hooks/pane.");
     expect(drawn).toContain("1m 5s");
+    expect(drawn).toContain("by Review round 2");
 
     await ui.press({ key: "agents:back" });
     await ui.unmount();
@@ -293,7 +298,7 @@ test("agents: a stop with no spawn record takes its start, task and parent from 
   expect(drawn).toContain("ran 30.0s");
 });
 
-test("agents: a resumed agent keeps its first prompt and its report, and works again", async ($, on) => {
+test("agents: a resumed agent keeps its first prompt, and its report shows again once it ended", async ($, on) => {
   const clock = mock.clock(on, { now: 1_000_000 });
   on("classic.SubagentStop", () => ({}));
   spawnIds(on, ["r1", "r1"]);
@@ -319,8 +324,11 @@ test("agents: a resumed agent keeps its first prompt and its report, and works a
   const drawn = await drawnAgents($, "r1");
   expect(drawn).toContain("Find the bug.");
   expect(drawn).not.toContain("Now fix it.");
-  expect(drawn).toContain("Found it in pane.ts.");
+  expect(drawn).not.toContain("Found it in pane.ts.");
   expect(drawn).toContain("Working");
+  await $.classic.SubagentStop(stopInput("r1", ""));
+  // Its page is still open.
+  expect(await drawnAgents($, "")).toContain("Found it in pane.ts.");
 });
 
 test("agents: a stop that lands before its spawn is recorded keeps its report and its end", async ($, on) => {

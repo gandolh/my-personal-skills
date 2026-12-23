@@ -13,9 +13,9 @@ const runs = atom({ plugin: "session-panel", key: "runs" } as const, {});
 
 const restoredSession = atom({ plugin: "session-panel", key: "restoredSession" } as const, "");
 
-const NONE: OpenAgent = { id: "", isPromptOpen: false, isReportOpen: false };
+const NONE: OpenAgent = { id: "", isPromptOpen: false, isPromptWhole: false, isReportWhole: false };
 
-const openAgent = atom({ plugin: "session-panel", key: "openAgent" } as const, NONE);
+const openAgent = atom({ plugin: "session-panel", key: "openAgent" } as const, NONE, { shape: "open-agent-2" });
 
 export function readOpenAgent($: EngineInterface): Promise<OpenAgent> {
   return read($, openAgent);
@@ -26,6 +26,11 @@ export async function changeOpenAgent(
   change: (open: OpenAgent) => Partial<OpenAgent>,
 ): Promise<void> {
   await update($, openAgent, (open) => ({ ...open, ...change(open) }));
+}
+
+/** Another page starts anew: its prompt folded, and its texts at their first rows. */
+export async function saveOpenAgent($: EngineInterface, id: string): Promise<void> {
+  await update($, openAgent, () => ({ ...NONE, id }));
 }
 
 export function readRuns($: EngineInterface): Promise<Runs> {

@@ -145,8 +145,10 @@ export type PaneState = {
 /** The agent the Agents tab shows in full: empty for the list, `main` for the main conversation. */
 export type OpenAgent = {
   id: string;
+  /** Whether the prompt is unfolded, and whether all of it shows then. */
   isPromptOpen: boolean;
-  isReportOpen: boolean;
+  isPromptWhole: boolean;
+  isReportWhole: boolean;
 };
 
 /** The one file open in the Files tab. */
@@ -181,7 +183,7 @@ declare module "claude-code" {
       agents: Readonly<Record<string, string>>;
       // agents
       runs: Readonly<Record<string, AgentRun>>;
-      openAgent: OpenAgent;
+      openAgent: Shaped<OpenAgent>;
       /** The session whose earlier agents were read back from disk. */
       restoredSession: string;
       // fill

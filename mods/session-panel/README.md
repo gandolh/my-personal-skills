@@ -14,9 +14,9 @@ Under the tabs sit a row that says how full the conversation is, and the account
 
 ## Agents
 
-Each row has the agent's name, how long it runs or when it ended, its type and model, and what it does now. An agent stands under the one that started it when both are in the same group. Otherwise its row says who started it, such as `by Build the pane`.
+An agent at work has its name, how long it runs, its type and model, and what it does now. One that ended takes a single row, its name and when it ended, and a failed or stopped one says why under it when it told. An agent stands under the one that started it when both are in the same group. Otherwise its page says who started it, such as `by Build the pane`, and so does its row while it works.
 
-Click an agent and Claude shows its transcript, while the tab shows its page: its calls, its prompt and its report. The page also opens when you pick the agent in Claude Code's own list. An agent that Claude Code no longer has, such as one from before a resume, opens its page alone.
+Click an agent and Claude shows its transcript, while the tab shows its page: its report once it ended, its calls, and its prompt behind a fold. The page also opens when you pick the agent in Claude Code's own list. An agent that Claude Code no longer has, such as one from before a resume, opens its page alone.
 
 `‹ Back` goes back to the main conversation and to the list. Escape in an agent's transcript stops the agent while it runs.
 

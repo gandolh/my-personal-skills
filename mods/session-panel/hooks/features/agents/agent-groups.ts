@@ -83,7 +83,6 @@ export function mainState(status: SessionState | undefined, questions: number): 
 
 export function agentGroups(roots: readonly AgentNode[], main: GroupName | null): AgentGroup[] {
   const all = flatten(roots);
-  const titles = new Map(all.map((node) => [node.id, node.title]));
   return GROUP_ORDER.map((name) => {
     const members = all.filter((node) => groupOf(node.state) === name);
     const ids = new Set(members.map((node) => node.id));
@@ -91,9 +90,15 @@ export function agentGroups(roots: readonly AgentNode[], main: GroupName | null)
     return {
       name,
       hasMain: name === main,
-      rows: tops.flatMap((node) => nested(node, name, 0, titles.get(node.parentId) ?? "")),
+      rows: tops.flatMap((node) => nested(node, name, 0, starterOf(all, node))),
     };
   }).filter((group) => group.hasMain || group.rows.length > 0);
+}
+
+/** The name of the agent that started this one, when that one stands in another group; empty otherwise. */
+export function starterOf(all: readonly AgentNode[], node: AgentNode): string {
+  const parent = all.find(({ id }) => id === node.parentId);
+  return parent === undefined || groupOf(parent.state) === groupOf(node.state) ? "" : parent.title;
 }
 
 export function rowCount(group: AgentGroup): number {

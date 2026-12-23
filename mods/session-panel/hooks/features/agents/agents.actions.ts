@@ -35,15 +35,23 @@ export function goBack($: EngineInterface, viewedAgent: string): () => Promise<v
   };
 }
 
+/** Folds the prompt or unfolds it. */
 export function togglePrompt($: EngineInterface): () => Promise<void> {
   return function onPress() {
     return changeOpenAgent($, (open) => ({ isPromptOpen: !open.isPromptOpen }));
   };
 }
 
-export function toggleReport($: EngineInterface): () => Promise<void> {
+/** Shows all of the prompt, or its first rows again. */
+export function toggleWholePrompt($: EngineInterface): () => Promise<void> {
   return function onPress() {
-    return changeOpenAgent($, (open) => ({ isReportOpen: !open.isReportOpen }));
+    return changeOpenAgent($, (open) => ({ isPromptWhole: !open.isPromptWhole }));
+  };
+}
+
+export function toggleWholeReport($: EngineInterface): () => Promise<void> {
+  return function onPress() {
+    return changeOpenAgent($, (open) => ({ isReportWhole: !open.isReportWhole }));
   };
 }
 

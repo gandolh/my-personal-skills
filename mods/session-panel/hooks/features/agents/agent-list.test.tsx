@@ -309,9 +309,10 @@ test("an agent that left the list with no report is stopped, not active for ever
   expect(textOf(await ui.drawn())).toContain("● Task a1");
   listed = [];
   await clock.advance(6000);
-  const drawn = textOf(await ui.drawn());
-  expect(drawn).toContain("○ Task a1");
-  expect(drawn).toContain("stopped");
+  expect(textOf(await ui.drawn())).toContain("○ Task a1");
+  await ui.press({ key: "agent:a1" });
+  expect(textOf(await ui.drawn())).toContain("Stopped · general-purpose");
+  await ui.press({ key: "agents:back" });
   await ui.unmount();
 });
 
@@ -353,8 +354,13 @@ test("an agent's report ends its run with the time it took and how it ended", as
   await clock.advance(60_000);
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
   const drawn = textOf(await ui.drawn());
-  expect(drawn).toMatch(/✓ Task ok1m ago.*ran 2\.0s/);
-  expect(drawn).toMatch(/✗ Task bad1m ago.*ran 2\.0s.*Hi\./);
+  expect(drawn).toContain("✓ Task ok1m ago");
+  expect(drawn).toContain("✗ Task bad1m ago  Hi.");
+  for (const id of ["ok", "bad"]) {
+    await ui.press({ key: `agent:${id}` });
+    expect(textOf(await ui.drawn())).toContain("2.0s · ");
+    await ui.press({ key: "agents:back" });
+  }
   await ui.unmount();
 });
 
@@ -383,8 +389,10 @@ test("a resumed session gets its earlier agents back from its files", async ($, 
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
   const drawn = textOf(await ui.drawn());
   expect(drawn).toMatch(/Done 2✓ Build it.*✓ Review it/);
-  expect(drawn).toContain("ran 1m 0s");
   expect(drawn).not.toContain("by Build it");
+  await ui.press({ key: "agent:p1" });
+  expect(textOf(await ui.drawn())).toContain("1m 0s · ");
+  await ui.press({ key: "agents:back" });
   await ui.unmount();
 });
 
@@ -416,9 +424,11 @@ test("agents already running when the mod loads end with their report, not as st
   });
   listed = [];
   await clock.advance(6000);
-  const drawn = textOf(await ui.drawn());
-  expect(drawn).toContain("✓ Review it");
-  expect(drawn).not.toContain("stopped");
-  expect(drawn).toContain("1m 46s");
+  expect(textOf(await ui.drawn())).toContain("✓ Review it");
+  await ui.press({ key: "agent:c1" });
+  const page = textOf(await ui.drawn());
+  expect(page).toContain("Done · Explore");
+  expect(page).toContain("1m 46s");
+  await ui.press({ key: "agents:back" });
   await ui.unmount();
 });

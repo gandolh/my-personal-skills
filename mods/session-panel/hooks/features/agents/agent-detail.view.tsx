@@ -1,7 +1,6 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
 import type { AgentRun, UseRecord } from "../../../types";
-import type { RowsCut } from "../../common/format";
 import { clock, countOf, cutToRows, grouped, shortFolder } from "../../common/format";
 import { toggleFold } from "../../pane/pane.actions";
 import { isFolded } from "../../pane/pane.service";
@@ -14,32 +13,38 @@ import { agentLimit, contextParts, kiloText, resultsSince } from "../fill/fill-s
 import type { Fill } from "../fill/fill.service";
 import type { Card } from "./agent-cards";
 import { callCounts, cardOf, joinParts, rowCard } from "./agent-cards";
-import { groupLook, groupOf } from "./agent-groups";
+import { groupLook, groupOf, starterOf } from "./agent-groups";
 import { agentName } from "./agent-names";
 import { ago, duration, tokensText } from "./agent-texts";
 import type { AgentNode } from "./agent-tree";
 import { isActive, nodeDuration, stateTone, stateWord } from "./agent-tree";
 import type { AgentsView } from "./agents.context";
 import { usesOf } from "./agents.context";
-import { goBack, openAgent, togglePrompt, toggleReport } from "./agents.actions";
+import { goBack, openAgent, togglePrompt, toggleWholePrompt, toggleWholeReport } from "./agents.actions";
 import { PROMPT_LIMIT, REPORT_LIMIT } from "./agents.service";
 
 type LongText = {
+  /** The key of the button for the rest. */
+  key: string;
+  hotkey?: string;
   text: string;
-  preview: RowsCut;
-  isOpen: boolean;
   isMono: boolean;
+  /** Shown whole, not only its first rows. */
+  isWhole: boolean;
+  onToggle: () => Promise<void>;
+  /** The characters the pane kept of it, when that was not all of it. */
+  keptOnly: number | null;
 };
 
 const RECENT_CALLS = 8;
 
 const LARGEST_RESULTS = 5;
 
-const PROMPT_ROWS = 8;
-
-const REPORT_ROWS = 8;
+const TEXT_ROWS = 8;
 
 const TITLE_ROWS = 2;
+
+const FACT_ROWS = 2;
 
 const DOT_WIDTH = 2;
 
@@ -62,28 +67,31 @@ export function mainDetail($: EngineInterface, context: AgentsView): RenderEleme
   return sections;
 }
 
+/** What the person came for stands first: the report of an agent that ended, the calls of one at work. */
 export function agentDetail($: EngineInterface, context: AgentsView, node: AgentNode): RenderElement[] {
   const { kit } = context;
   const look = groupLook(kit, groupOf(node.state));
   const uses = usesOf(context, node.id);
+  const head = detailHead($, context, {
+    title: node.title || agentName(context.names, node.id),
+    mark: `${look.mark} `,
+    tone: look.tone,
+  });
+  const known = Rows(kit, facts(context, node, uses));
   const sections: RenderElement[] = [
-    detailHead($, context, {
-      title: node.title || agentName(context.names, node.id),
-      mark: `${look.mark} `,
-      tone: look.tone,
-    }),
-    Rows(kit, facts(context, node, uses)),
+    // In the terminal the facts stand right under the title.
+    ...(kit.isTerminal ? [Rows(kit, [head, known])] : [head, known]),
     ...transcriptButton($, context, node),
-    recentCalls($, context, uses),
   ];
+  if (node.run !== null && node.run.report !== "" && !isActive(node.state)) {
+    sections.push(reportSection($, context, node.run));
+  }
+  sections.push(recentCalls($, context, uses));
   if (node.children.length > 0) {
     sections.push(childCards($, context, "Agents", node.children));
   }
   if (node.run !== null && node.run.prompt !== "") {
-    sections.push(promptSection($, context, node));
-  }
-  if (node.run !== null && node.run.report !== "") {
-    sections.push(reportSection($, context, node.run));
+    sections.push(promptSection($, context, node.run));
   }
   return sections;
 }
@@ -168,10 +176,13 @@ function resultRow({ kit, now }: AgentsView, { use, tokens }: SizedResult): Rend
 function facts(context: AgentsView, node: AgentNode, uses: readonly UseRecord[]): RenderElement[] {
   const { kit } = context;
   const { Text } = kit.els;
+  const state = stateWord(node.state);
+  const starter = starterOf(context.all, node);
+  const who = joinParts([state, node.type, node.model, starter === "" ? "" : `by ${starter}`]);
   const rows = [
-    <Text wrap={oneRowCut(kit, "truncate-end")}>
-      <Text color={stateTone(node.state)}>{stateWord(node.state)}</Text>
-      <Text dimColor>{` · ${joinParts([node.type, node.model])}`}</Text>
+    <Text wrap="wrap">
+      <Text color={stateTone(node.state)}>{state}</Text>
+      <Text dimColor>{cutToRows(who, kit.columns, FACT_ROWS).text.slice(state.length)}</Text>
     </Text>,
     Note(kit, joinParts([nodeDuration(node, context.now), tokensFact(context, node), callCounts(uses)])),
   ];
@@ -282,77 +293,66 @@ function childCards(
   });
 }
 
-function promptSection($: EngineInterface, context: AgentsView, node: AgentNode): RenderElement {
-  const { kit } = context;
-  const { Box, Button, Text } = kit.els;
-  const prompt = node.run?.prompt ?? "";
-  const isOpen = context.open.isPromptOpen;
-  const preview = cutToRows(prompt, rowWidth(kit), PROMPT_ROWS);
-  const rows: RenderElement[] = [
-    <Box flexDirection="column" paddingLeft="md">
-      {longText(kit, { text: prompt, preview, isOpen, isMono: true })}
-    </Box>,
-  ];
-  if (preview.isCut) {
-    rows.push(
-      <Button key="agent:prompt" dimColor plain={plainOn(kit)} hotkey="o" onPress={togglePrompt($)}>
-        {openToggle(isOpen, "Show all")}
-      </Button>,
-    );
-  }
-  if (node.run?.isPromptCut === true) {
-    rows.push(Note(kit, `Cut at ${grouped(PROMPT_LIMIT)} characters.`));
-  }
-  return (
-    <Box flexDirection="column" gap="xs">
-      <Text weight="semibold">Prompt</Text>
-      {rows}
-    </Box>
-  );
+function promptSection($: EngineInterface, context: AgentsView, run: AgentRun): RenderElement {
+  const { kit, open } = context;
+  return Section(kit, {
+    foldKey: "prompt:open",
+    title: "Prompt",
+    meta: "",
+    isFolded: !open.isPromptOpen,
+    onToggle: togglePrompt($),
+    rows: longText(kit, {
+      key: "agent:prompt",
+      text: run.prompt,
+      isMono: true,
+      isWhole: open.isPromptWhole,
+      onToggle: toggleWholePrompt($),
+      keptOnly: run.isPromptCut ? PROMPT_LIMIT : null,
+    }),
+  });
 }
 
 function reportSection($: EngineInterface, context: AgentsView, run: AgentRun): RenderElement {
-  const { kit } = context;
-  const { Box, Button, Text } = kit.els;
-  const isOpen = context.open.isReportOpen;
-  const preview = cutToRows(run.report, rowWidth(kit), REPORT_ROWS);
-  const rows: RenderElement[] = [
-    <Box flexDirection="column" paddingLeft="md">
-      {longText(kit, { text: run.report, preview, isOpen, isMono: false })}
-    </Box>,
-  ];
-  if (preview.isCut) {
-    rows.push(
-      <Button key="agent:report" dimColor plain={plainOn(kit)} hotkey="r" onPress={toggleReport($)}>
-        {openToggle(isOpen, "Show all")}
-      </Button>,
-    );
-  }
-  if (run.isReportCut === true) {
-    rows.push(Note(kit, `Cut at ${grouped(REPORT_LIMIT)} characters.`));
-  }
+  const { Box, Text } = context.kit.els;
   return (
     <Box flexDirection="column" gap="xs">
       <Text weight="semibold">Report</Text>
-      {rows}
+      {longText(context.kit, {
+        key: "agent:report",
+        hotkey: "r",
+        text: run.report,
+        isMono: false,
+        isWhole: context.open.isReportWhole,
+        onToggle: toggleWholeReport($),
+        // Absent on an older record.
+        keptOnly: run.isReportCut === true ? REPORT_LIMIT : null,
+      })}
     </Box>
   );
 }
 
-function longText(kit: Kit, shown: LongText): RenderElement {
-  const { Text } = kit.els;
-  return (
-    <Text mono={shown.isMono} wrap="wrap">
-      {shownPart(shown)}
-    </Text>
-  );
-}
-
-function shownPart(shown: LongText): string {
-  if (shown.isOpen && shown.preview.isCut) {
-    return shown.text;
+/** The first rows of a text, a button for the rest, and a note when the pane did not keep all of it. */
+function longText(kit: Kit, shown: LongText): RenderElement[] {
+  const { Box, Button, Text } = kit.els;
+  const preview = cutToRows(shown.text, rowWidth(kit), TEXT_ROWS);
+  const rows: RenderElement[] = [
+    <Box flexDirection="column" paddingLeft="md">
+      <Text mono={shown.isMono} wrap="wrap">
+        {shown.isWhole && preview.isCut ? shown.text : preview.text}
+      </Text>
+    </Box>,
+  ];
+  if (preview.isCut) {
+    rows.push(
+      <Button key={shown.key} dimColor plain={plainOn(kit)} hotkey={shown.hotkey} onPress={shown.onToggle}>
+        {shown.isWhole ? "Show less" : "Show all"}
+      </Button>,
+    );
   }
-  return shown.preview.text;
+  if (shown.keptOnly !== null) {
+    rows.push(Note(kit, `Cut at ${grouped(shown.keptOnly)} characters.`));
+  }
+  return rows;
 }
 
 function shownText(shown: number, total: number): string {
@@ -367,11 +367,4 @@ function useTime(use: UseRecord): string {
     return "runs";
   }
   return duration(use.endedAt - use.startedAt);
-}
-
-function openToggle(isOpen: boolean, closed: string): string {
-  if (isOpen) {
-    return "Show less";
-  }
-  return closed;
 }

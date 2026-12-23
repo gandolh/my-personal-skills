@@ -28,6 +28,8 @@ export type Card = {
   mark: string;
   tone: Tone;
   isBright: boolean;
+  /** An ended agent. In the terminal its row leaves out who it is, and its name is not bold. */
+  isEnded: boolean;
   depth: number;
   onOpen: () => Promise<void>;
 };
@@ -137,13 +139,13 @@ function terminalRow(context: AgentsView, card: Card): RenderElement {
         <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between">
           <Text>
             <Text color={card.tone}>{`${card.mark} `}</Text>
-            <Text bold={card.isBright} dimColor={!card.isBright}>
+            <Text bold={card.isBright && !card.isEnded} dimColor={!card.isBright}>
               {cutEnd(card.title, room)}
             </Text>
           </Text>
           <Text dimColor>{card.time}</Text>
         </Box>
-        {rowMetaLine(kit, card)}
+        {card.isEnded ? null : rowMetaLine(kit, card)}
         {underLine(kit, card.line, !card.isBright, card.lineTone)}
       </Box>
     </Button>
@@ -183,6 +185,7 @@ export function rowCard($: EngineInterface, context: AgentsView, { node, depth, 
     mark: look.mark,
     tone: look.tone,
     isBright: isActive(node.state) || isFresh(node, now),
+    isEnded: !isActive(node.state),
     depth,
     onOpen: openAgent($, node),
   };
@@ -212,7 +215,7 @@ function rowLine(context: AgentsView, node: AgentNode): string {
   if (isActive(node.state)) {
     return node.activity || runningCall(context, node.id);
   }
-  if (node.state === "failed") {
+  if (node.state === "failed" || node.state === "stopped") {
     return firstLine(node.run?.report ?? "");
   }
   return "";

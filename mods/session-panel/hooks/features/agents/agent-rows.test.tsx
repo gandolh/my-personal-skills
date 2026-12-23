@@ -1,4 +1,4 @@
-import type { On, OpenPane } from "claude-code";
+import type { On } from "claude-code";
 import type { Engine } from "claude-code/testing";
 import { expect, test } from "claude-code/testing";
 
@@ -17,7 +17,9 @@ function rowOf(props: { isHidden: boolean }, surface = "terminal") {
 /** What Claude Code is told about each row, with the pane on screen or not. */
 function rowsHidden(on: On, isShown: boolean): boolean[] {
   const told: boolean[] = [];
-  on("ui.panes", () => ({ value: [{ id: "session-panel", isShown }] as OpenPane[] }));
+  on("ui.panes", () => ({
+    value: [{ id: "session-panel", title: "Session", isShown, isFocused: false, isPlaced: true }],
+  }));
   on("ui.render", { component: "AgentRow" }, ($, e) => {
     told.push(e.props.isHidden);
     const { Text } = $.ui.resolve(e);

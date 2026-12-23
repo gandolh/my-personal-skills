@@ -98,27 +98,31 @@ Working 2
 ● Build the pane                              1m 12s
   general 1 · Opus 5.5 · context 62%
   Reading the hooks
-  ● Review the pane                            24.1s
+  ● Review the pane                              24s
     Explore 1 · Sonnet 5.5 · context 82%
 
-Done 1
+Failed 1
+✗ Check the links                             2m ago
+  The site did not answer.
+
+Done 2
 ✓ Check the docs                              4m ago
-  general 2 · Opus 5.5 · ran 12.4s · by Build the pane
+✓ List the fonts                              9m ago
 ```
 
-Three lines at most: the name with a time at the right edge, who it is (dim), what it does. A running agent shows how long it runs, an ended one how long ago it ended. Within a group an agent stands indented under the one that started it. When that one is in another group, the row ends in `by` and its name. Working lists the newest start first, the others the newest end first.
+An agent at work has three lines at most: its name with a time at the right edge, who it is (dim), what it does. An agent that ended has one row, its name and how long ago it ended, and only a failed or stopped one that said why has that under it. Its type, model and run time are on its page. The main conversation keeps its three lines. Within a group an agent stands indented under the one that started it. When that one is in another group, the second line of an agent at work ends in `by` and its name, and so does the first line of facts on the page of every agent. Working lists the newest start first, the others the newest end first.
 
 The second line of a working or waiting agent ends in how full its context is. 100% is where it is compacted: as far under its model's window as the main conversation's count is under the session's. From 75% that part takes the quota's colours and the rest of the line stays dim. It has the word `context`, because a bare `62%` beside a running time reads as progress. It is the last part, so a narrow pane loses it first. An agent that ended has no share. Nor has one before its first reading, or before the session knows where it compacts. A count that jumps far above the reading before it waits for the next one, as the main conversation's does.
 
 Needs you comes from the state of the session, which does not say which agent asks, so only the main conversation can stand there. Failed, Done and Idle show five rows and a button for the rest; every group stops at 60 rows and says how many older agents it leaves out.
 
-Full strength means active, or ended less than three minutes ago. The mark differs in every group but one pair: Needs you and Working both have `●`, and the heading tells them apart, so colour is never the only cue.
+Full strength means active, or ended less than three minutes ago. In the terminal only the name of an active agent is bold, so a list of ended ones does not outshine it. The mark differs in every group but one pair: Needs you and Working both have `●`, and the heading tells them apart, so colour is never the only cue.
 
-Other surfaces draw each row as a card under the same headings.
+Other surfaces draw each row as a card under the same headings. A card keeps the line that says who the agent is after it ended.
 
 In the terminal the whole block of an agent is one button: its name, its time and the lines under them. The block stands one column in from its heading, because the engine keeps that column for the bar it draws under the pointer. Pressing it shows the agent's transcript in Claude and its page in the tab. The page follows Claude: it is there while Claude shows that agent, however Claude got there. Where Claude can't show an agent, the page opens alone. `‹ Back` leaves both, and stops nothing. The main conversation's row opens the Questions tab while open questions are what it waits for, and its page otherwise.
 
-An agent's page has its state, type and model on one line, its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended), then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed and Claude shows something else, a button opens its transcript.
+An agent's page has its state, type and model on one line, two when the pane is too narrow for them, and its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended). What a person comes for stands next: the report of an agent that ended, and the calls of one at work, which shows no report. The latest calls, with a failure's error under it, the agents it started and its prompt follow. In the terminal the prompt is a folded section that starts closed, `▸ Prompt`. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed and Claude shows something else, a button opens its transcript.
 
 The main conversation's page has two sections of its own above its calls:
 
@@ -135,7 +139,7 @@ Largest results
 
 The three rows add up to the tokens in use. Largest results lists five, the largest first, and only what came back since the last compaction. Its mark says how the call ended, `✓` or a failure's own, because the list is about size and the kind of call stands under Calls. Only the mark of a failed one is colored. All of these are estimates, so they show in thousands.
 
-The pane keeps 6,000 characters of a prompt and 2,000 of a report, and says so when it cut one. It keeps 400 agents, and the prompt and report of 100 of them. Past that the ended ones go first, so a working agent keeps its row. A resumed agent keeps its first prompt and its last report, and its run time starts again. An agent with no spawn record takes its start, task and parent from the agent list. A stop that lands before its spawn is recorded keeps its report and its end. A stop that another hook blocks does not end the agent, because it keeps working. What a listed agent is doing now, and its task, are masked like every other text.
+The pane keeps 6,000 characters of a prompt and 2,000 of a report, and says so when it cut one. It keeps 400 agents, and the prompt and report of 100 of them. Past that the ended ones go first, so a working agent keeps its row. A resumed agent keeps its first prompt and its last report, which shows again when it ends, and its run time starts again. An agent with no spawn record takes its start, task and parent from the agent list. A stop that lands before its spawn is recorded keeps its report and its end. A stop that another hook blocks does not end the agent, because it keeps working. What a listed agent is doing now, and its task, are masked like every other text.
 
 The MCP servers are the last section of Activity, `MCP servers` with their number. Writes has none, and without a server there is no section. It starts folded. A server that failed or needs a sign-in stands under the heading then too, because the row that needs a look must not be the hidden one. Open, the order is `failed`, `sign in`, the connected ones with the most used first and `×n` calls, `connecting`, `off`. A name loses its `claude.ai` or plugin prefix unless two servers would then read the same.
 
@@ -208,7 +212,7 @@ Keys of pressable elements, which tests find them by:
 - `tab:<name>` and `net:<name>` for `Choice` tabs, and `tabs` for the terminal's row of tabs.
 - `question:<number>` for an open question.
 - `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium of block characters, and `scene-over` for what hears the pointer over a picture.
-- The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent` and `agent:children` in an agent's details.
+- The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent`, `agent:children` and `prompt:open` in an agent's details.
 - `fill:open` for the name of the context row in the terminal, and `fill:parts` and `fill:largest` for the two sections on the main conversation's page.
 - `file:<path>` for a row of the Files tab, and `preview:back`, `preview:previous` and `preview:next` in an open file.
 - `row:<endpoint>` and `write:<id>` for a network row, which elsewhere is the `›` at its end; `call:back` and `call:raw` on a call's page.

@@ -8,7 +8,7 @@ import { listedAgents, logRecordingFailure } from "../../common/session";
 import { showTab } from "../../pane/pane.service";
 import type { AgentNode } from "./agent-tree";
 import { agentTree } from "./agent-tree";
-import { changeOpenAgent, changeRun, clearRuns, readRuns } from "./agents.repository";
+import { changeRun, clearRuns, readRuns, saveOpenAgent } from "./agents.repository";
 
 export const PROMPT_LIMIT = 6000;
 
@@ -111,7 +111,7 @@ export async function loadAgentTree($: EngineInterface): Promise<AgentNode[]> {
 
 /** Opens one agent in the Agents tab: `main` for the main conversation, empty for the list. */
 export async function showAgent($: EngineInterface, id: string): Promise<void> {
-  await changeOpenAgent($, () => ({ id, isPromptOpen: false, isReportOpen: false }));
+  await saveOpenAgent($, id);
   await showTab($, "agents");
   if (id === "main") {
     // The tab shows the agent that Claude shows, so Claude goes back as well.
@@ -121,7 +121,7 @@ export async function showAgent($: EngineInterface, id: string): Promise<void> {
 
 export async function forgetAgents($: EngineInterface): Promise<void> {
   await clearRuns($);
-  await changeOpenAgent($, () => ({ id: "" }));
+  await saveOpenAgent($, "");
 }
 
 function newRun(spawn: AgentSpawnInput, started: Started): AgentRun {
