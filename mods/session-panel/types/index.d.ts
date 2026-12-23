@@ -58,6 +58,8 @@ export type UseRecord = {
   summary: string;
   startedAt: number;
   endedAt: number;
+  /** The characters of the result as Claude got it, after any cut. Absent while it runs and on an older record. */
+  size?: number;
 };
 
 export type NetworkViewName = "activity" | "writes" | "diff";
@@ -94,6 +96,28 @@ export type QuotaWindow = {
   kind: string;
   percentUsed: number;
   resetsAt: number;
+};
+
+/** The room the main conversation has, from the engine's breakdown: slow to ask for, and it seldom changes. */
+export type ContextLimits = {
+  /** The tokens at which it is compacted; the whole window when automatic compaction is off. */
+  compactsAt: number;
+  /** The window Claude Code works with, which can be smaller than the model's. */
+  window: number;
+  /** What stands in it before the first message: the prompt, tools, memory and skills. */
+  fixed: number;
+  readAt: number;
+};
+
+/** How full the main conversation is, by the readings that count. */
+export type ContextFill = {
+  /** 0 before the first reading. */
+  tokens: number;
+  /** A reading far over `tokens`, which counts only when the next one is as high; 0 for none. */
+  doubted: number;
+  /** When a fall of `tokens` last showed a compaction; 0 for never. */
+  compactedAt: number;
+  limits: ContextLimits | null;
 };
 
 /** One decision Claude waits for. Its number never changes and is never used again. */
@@ -162,6 +186,8 @@ declare module "claude-code" {
       openAgent: OpenAgent;
       /** The session whose earlier agents were read back from disk. */
       restoredSession: string;
+      // fill
+      fill: Shaped<ContextFill>;
       // network
       network: NetworkState;
       // preview

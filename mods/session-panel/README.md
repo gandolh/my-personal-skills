@@ -11,7 +11,7 @@ A pane for the current Claude Code session.
 | Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
 | Preview   | The file you clicked last: a text, a picture or a PDF                                                          |
 
-Under the tabs sit a small terrarium, which makes room for an open file, and the account's 5-hour and weekly limits.
+Under the tabs sit a small terrarium, which makes room for an open file, a row that says how full the conversation is, and the account's 5-hour and weekly limits.
 
 ## Agents
 
@@ -20,6 +20,14 @@ Each row has the agent's name, how long it runs or when it ended, its type and m
 - **Needs you** holds the main conversation while it waits for a permission or an answer, or while questions are open in the Questions tab. Claude Code tells a mod that the session waits, not which agent asked.
 - **Done**, **Failed** and **Idle** show the newest five. Press `12 more` for the rest.
 - An agent that just ended stays bright for three minutes, as long as its character stays in the terrarium. Then it is muted.
+
+## How full the conversation is
+
+The `Context` row is at 100% when Claude Code compacts the conversation: it writes a summary and goes on from that. `139k` is the room left until then, in tokens. The row comes with the first answer, turns yellow at 75% and red at 90%.
+
+`cold` in place of the room left means that the prompt cache has run out. The next message then writes the whole conversation into the cache again, which counts against your limits.
+
+In the terminal, press `Context` to open the main conversation's page. Elsewhere, open it from its card in the Agents tab. The page shows what the tokens went to, and the five largest results since the last compaction. The sizes are estimates.
 
 ## The terrarium
 
@@ -102,6 +110,8 @@ The list stays with its conversation: a resume brings it back, and `/clear` star
 - Claude Code's own list of agents under the prompt is hidden while the pane is on screen, and comes back a few seconds after the pane goes. `/tasks` lists them always.
 - A resumed session gets its earlier agents back from the session's files, without their prompts and reports.
 - Agents from a workflow script are not tested. The engine doesn't list them, so one may stay orange after it ended.
+- After a compaction the `Context` row keeps the old share until Claude's next answer.
+- A resumed conversation counts the results of before the resume under "The rest of the talk", because the pane has not seen them.
 - The quota is the newest reading any session on the machine had. Claude Code gives a mod the 5-hour and weekly limits only, not the per-model ones.
 - [What a session touches](docs/what-a-session-touches.md) has the research behind the Files and Network tabs, and two scripts that show what a Bash command really did.
 - The characters' hats, scarves and headphones are picked by the agent, so an agent keeps its look.

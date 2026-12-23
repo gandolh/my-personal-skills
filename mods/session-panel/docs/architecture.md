@@ -27,6 +27,7 @@ types/index.d.ts      every value the mod keeps in the session's state
 | `preview`   | The Preview tab, links on files in replies, buttons under pasted pictures              |
 | `replies`   | Easier-to-read replies                                                                 |
 | `terrarium` | The scene under the tabs                                                               |
+| `fill`      | How full the main conversation is: the Context row, and the figures of its page        |
 | `quota`     | The limits under the tabs, and the reading every session of the computer shares        |
 
 ## File names say what a file does
@@ -79,12 +80,25 @@ They are easy to break, and most of them show only when the mod loads:
 
 - `$` and `on` go to top-level functions by name. A table of functions, or `$` in an object, is refused.
 - `on("session.start")` without a matcher may stand once in the whole mod, so `app.controller.ts` has it and calls `startFeatures`.
+- The same goes for every event: `quota` has the bare `session.measure`, so `fill` adds the matcher `{ changed: "context" }`. `fill` has the bare `tool.call`.
 - A matcher is a literal or a constant of its own file.
 - A drawing hook never writes state.
 - A state value stays under 4 MB. The pane's big parts are cut before they are kept: see the limits in `capture.repository.ts` and `runs.repository.ts`.
 - State survives `/reload-plugins`, so new code meets old values. Change the atom's `shape` tag when a value's shape changes.
 - `Text` has no `maxLines` and `Box` has no `maxWidth`: either one makes the whole drawing disappear.
 - There is no compiler for a mod's JavaScript. A function call for every pixel takes 30 times longer than in Node: copy whole runs with `set` and `subarray`.
+
+## How full the context is
+
+What the engine says, tried on Claude Code 2.1.356 and 2.1.357:
+
+- `$.session.usage()` is free. Its `context.percent` is of the model's whole window, so the pane never shows it.
+- The count at which the conversation is compacted is only in `$.session.usage({ breakdown: "summary" })`. That call took 290 ms in a long conversation, so `fill` makes it with the first reading, after a compaction, and otherwise once in ten minutes. The state keeps the figures.
+- `session.measure` comes at the end of a turn, and when a limit moves a whole point. One turn can take hours, so `fill` also reads the free figures when the main conversation calls a tool.
+- `session.compact` never reached a mod. A fall of the tokens by more than 10% is the sign of a compaction.
+- An answer that asked another model may report two passes as one sum. A reading more than 1.8 times the one before it counts only when the next one is as high.
+
+The rules are plain functions in `fill-share.ts`. A result's tokens are its characters divided by 2.4.
 
 ## Cost
 

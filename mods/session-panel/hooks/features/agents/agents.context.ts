@@ -4,6 +4,8 @@ import type { OpenAgent, UseRecord } from "../../../types";
 import { sessionStatus } from "../../common/session";
 import type { PaneView } from "../../pane/pane.service";
 import { readUses } from "../capture/capture.service";
+import type { Fill } from "../fill/fill.service";
+import { loadFill } from "../fill/fill.service";
 import { countQuestions } from "../questions/questions.service";
 import type { MainState } from "./agent-groups";
 import { mainState } from "./agent-groups";
@@ -23,6 +25,8 @@ export type AgentsView = PaneView & {
   names: AgentNames;
   main: MainState;
   open: OpenAgent;
+  /** How full the main conversation is; null before its first answer. */
+  fill: Fill | null;
 };
 
 export async function loadAgentsView($: EngineInterface, view: PaneView): Promise<AgentsView> {
@@ -35,6 +39,7 @@ export async function loadAgentsView($: EngineInterface, view: PaneView): Promis
     names: await loadAgentNames($),
     main: mainState(await sessionStatus($), await countQuestions($)),
     open: await readOpenAgent($),
+    fill: await loadFill($),
   };
 }
 

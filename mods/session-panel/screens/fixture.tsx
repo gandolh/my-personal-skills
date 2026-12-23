@@ -53,6 +53,8 @@ const CLAIMS = "a7d2c4e1f0";
 
 const TESTS = "a5b6c7d8e9";
 
+const ISSUE = '{"key":"AB-1234","fields":{"status":{"name":"In Review"}}}';
+
 const PAIR = "GET localhost:3000/api/v1/inventory-stock-reports/42";
 
 const REVIEW_PROMPT = [
@@ -93,8 +95,14 @@ const SERVERS = [
   { name: "search", scope: "user", state: "failed" },
 ] as const;
 
+/** Characters a token of a result stands for, as the mod counts them. */
+const CHARS_PER_TOKEN = 2.4;
+
+const LONG_LINE = "  at the fixed session of the screens, one line of a long result\n";
+
 const SCREENS: readonly Screen[] = [
   screen("agents", "agents", "activity"),
+  { ...screen("main", "agents", "activity"), open: "main" },
   { ...screen("agent-working", "agents", "activity"), open: REVIEW },
   { ...screen("agent-done", "agents", "activity"), open: TESTS },
   screen("files", "files", "activity"),
@@ -156,6 +164,46 @@ function modPath(file: string): string {
   return `${ROOT}/${MOD}/${file}`;
 }
 
+/** The answers of the reads of `hooks/file-0.ts` to `hooks/file-8.ts`. */
+function sourceFiles(): Record<string, ToolCallResult[]> {
+  const names = Array.from({ length: 9 }, (_, index) => modPath(`hooks/file-${index}.ts`));
+  return Object.fromEntries(names.map((name) => [`Read ${name}`, Array.from({ length: 23 }, () => ok(long("", 460)))]));
+}
+
+/** Text of a size in tokens. */
+function long(first: string, tokens: number): string {
+  const length = Math.round(tokens * CHARS_PER_TOKEN);
+  return `${first}\n${LONG_LINE.repeat(Math.ceil(length / LONG_LINE.length))}`.slice(0, length);
+}
+
+/** A conversation of so many tokens, compacted at 367,000 of a window of 400,000. */
+function useContext(on: On, tokens: number, isWarm: boolean) {
+  const context = { window: 1_000_000, tokens, percent: Math.round(tokens / 10_000) };
+  const breakdown = {
+    categories: [
+      { id: "system_prompt", name: "System prompt", kind: "used", tokens: 9000 },
+      { id: "system_tools", name: "System tools", kind: "used", tokens: 22_000 },
+      { id: "messages", name: "Messages", kind: "used", tokens: tokens - 31_000 },
+    ],
+    totalTokens: tokens,
+    rawMaxTokens: 400_000,
+    autoCompactThreshold: 367_000,
+  };
+  on("session.measure", (_$, e) => ({ changed: e.changed }));
+  on("session.usage", (_$, e) => ({
+    value: {
+      startedAt: 0,
+      context: e.breakdown === undefined ? context : { ...context, breakdown },
+      rateLimits: [
+        limit("five_hour", 23, Date.UTC(2026, 10, 26, 15, 10, 0)),
+        limit("seven_day", 78, Date.UTC(2026, 10, 29, 21, 0, 0)),
+      ],
+      promptCache: { isWarm, ttl: "1h" },
+    } as never,
+  }));
+  return { context, rateLimits: [], changed: ["context" as const] };
+}
+
 function limit(kind: string, percentUsed: number, resetsAt: number) {
   return { kind, percentUsed, resetsAt: new Date(resetsAt).toISOString() };
 }
@@ -169,28 +217,23 @@ async function seed($: Engine, on: On) {
   on("state.get", { plugin: "engine", key: "servers" }, () => ({
     value: { value: SERVERS, version: 1 } as never,
   }));
-  on("session.usage", () => ({
-    value: {
-      startedAt: 0,
-      context: { window: 200_000 },
-      rateLimits: [
-        limit("five_hour", 23, Date.UTC(2026, 10, 26, 15, 10, 0)),
-        limit("seven_day", 78, Date.UTC(2026, 10, 29, 21, 0, 0)),
-      ],
-    },
-  }));
+  const measured = useContext(on, 228_000, true);
   on("agent.spawn", (_$, e) => ({
     model: modelFor(e.subagentType),
     agentId: spawnIds.shift() ?? "spare",
   }));
   on("classic.SubagentStop", () => ({}));
   answer(on, {
+    ...sourceFiles(),
     [`Edit ${modPath("tests/pane.test.tsx")}`]: [failed(STALE_EDIT), ok("ok")],
-    "npm test": [failed(FAILED_TEST), ok("34 pass")],
+    [`Read ${modPath("tests/pane.test.tsx")}`]: [ok(long("", 12_000))],
+    "npm test": [failed(long(FAILED_TEST, 9000)), ok("34 pass"), ok(long("34 pass", 16_000))],
+    "git status": [ok(long("", 5000))],
+    [ISSUE_TOOL]: [ok(ISSUE)],
+    WebFetch: [ok(long("", 8000))],
     "rm -rf node_modules": [denied("Denied by the session's permission rules")],
     [REFRESH]: [ok('{"accepted":3}')],
     [STATUS]: [ok('{"id":42,"status":"PENDING","done":0}'), ok('{"id":42,"status":"DONE","done":3}')],
-    [ISSUE_TOOL]: [ok('{"key":"AB-1234","fields":{"status":{"name":"In Review"}}}')],
   });
 
   await $.tool.call({
@@ -391,6 +434,7 @@ async function seed($: Engine, on: On) {
     agentId: REVIEW,
   });
   await clock.advance(20_000);
+  await $.session.measure(measured);
 }
 
 function modelFor(type: string): string {
@@ -499,6 +543,12 @@ test("screens: one drawn tree per view, for the screenshot harness", { timeoutMs
   for (const screen of SCREENS) {
     await drawAtEveryWidth($, screen);
   }
+});
+
+test("screens: nearly full with a cold cache, for the screenshot harness", async ($, on) => {
+  mock.clock(on, { now: Date.UTC(2026, 10, 26, 13, 0, 0) });
+  await $.session.measure(useContext(on, 341_000, false));
+  await drawAtEveryWidth($, screen("context-cold", "agents", "activity"));
 });
 
 test("screens: the empty states, for the screenshot harness", async ($, on) => {

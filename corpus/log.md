@@ -1100,7 +1100,7 @@ same for each agent, and a builder's fence that reads inline scripts. Evidence a
 The owner said yes to the three ideas of [the research page](wiki/context-mode-2026-12.md). Nothing was built. What the
 engine tells a mod was tried live first, and the fence's rules were tried on 3,296 real inline scripts.
 
-- [Task 108](briefs/todo/108-the-pane-shows-how-full-the-context-is.md), The pane shows how full the context is: a third
+- [Task 108](briefs/done/108-the-pane-shows-how-full-the-context-is.md), The pane shows how full the context is: a third
   row beside the limits, measured against the compaction and not the model's window.
 - [Task 109](briefs/todo/109-a-working-agents-row-says-how-full-it-is.md), A working agent's row says how full it is: the
   same share, after 108.
@@ -1190,3 +1190,10 @@ read again. Task 116 comes from running the sweep itself. Nothing was built.
 - [Task 116](briefs/todo/116-improve-sweeps-several-repos.md), improve sweeps several repos from one page of rules:
   `improve` gets a sweep for several repos: one agent per repo in a copy, every fault proved by a script, a checked
   filing.
+
+## [2026-12-23] done | Brief 108 - the pane shows how full the context is
+
+session-panel 1.3.0. A `Context` row above the limits, at 100% when the conversation is compacted, and two sections on the
+main conversation's page: what the tokens went to, and the five largest results. In a private session the page said 78k where
+`/context` said 77.5k, and after `/compact` 13k and 12.9k. `Week` at 78% is yellow in VS Code now. See
+[the brief](briefs/done/108-the-pane-shows-how-full-the-context-is.md).

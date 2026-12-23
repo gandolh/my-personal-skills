@@ -12,6 +12,9 @@ export type Drawn = {
   find: (query: { type: string; text: RegExp }) => Promise<{ text: string } | undefined>;
 };
 
+/** One element of a drawn tree. */
+export type DrawnElement = { type?: string; props?: Record<string, unknown>; children?: unknown[] };
+
 export type Answer = { text: string; isError?: boolean };
 
 /** The session pane as a surface asks for it, at a size in characters. */
@@ -96,6 +99,33 @@ export function spawnInput(
     fork: false,
     ...fields,
   };
+}
+
+/** Every element of a drawn tree, the outer ones first. */
+export function drawnElements(tree: unknown): DrawnElement[] {
+  if (Array.isArray(tree)) {
+    return tree.flatMap(drawnElements);
+  }
+  if (typeof tree !== "object" || tree === null) {
+    return [];
+  }
+  const element: DrawnElement = tree;
+  return [element, ...drawnElements(element.children ?? [])];
+}
+
+/** What a drawn tree reads, with nothing between its texts. */
+export function drawnText(tree: unknown): string {
+  if (typeof tree === "string") {
+    return tree;
+  }
+  if (Array.isArray(tree)) {
+    return tree.map(drawnText).join("");
+  }
+  if (typeof tree !== "object" || tree === null) {
+    return "";
+  }
+  const element: DrawnElement = tree;
+  return drawnText(element.children ?? []);
 }
 
 function resultOf({ text, isError }: Answer = { text: "ok" }): ToolCallResult {

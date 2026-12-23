@@ -50,11 +50,24 @@ type UseRowProps = {
   detail: Detail | null;
   meta: string;
   /** Makes the label a button. */
-  press?: { key: string; onPress: () => Promise<void> };
+  press?: Press;
 };
+
+type Press = { key: string; onPress: () => Promise<void> };
 
 type Detail = {
   text: string;
+};
+
+type MeterRowProps = {
+  label: string;
+  percent: number;
+  /** What is left, dim at the right edge: a time or a room. */
+  rest: string;
+  /** Draws the bar without its colour. */
+  isMuted?: boolean;
+  /** Makes the label a button. */
+  press?: Press;
 };
 
 type AsideProps = {
@@ -73,6 +86,20 @@ const MIN_TITLE = 10;
 const ROW_MARGIN = 4;
 
 const ERROR_ROWS = 2;
+
+const METER_LABEL_WIDTH = 8;
+
+const PERCENT_WIDTH = 4;
+
+const REST_WIDTH = 7;
+
+const BAR_COLUMNS = 26;
+
+const HIGH_PERCENT = 75;
+
+const CRITICAL_PERCENT = 90;
+
+const THIN_BAR = 0.3;
 
 export const SCROLLBAR_ROOM = 2;
 
@@ -138,6 +165,29 @@ export function UseRow(kit: Kit, props: UseRowProps): RenderElement {
   );
 }
 
+/** A share of something limited: its name, a bar, the share, and what is left. */
+export function MeterRow(kit: Kit, props: MeterRowProps): RenderElement {
+  const { Box, Text } = kit.els;
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" gap="sm" alignItems="center">
+      <Box width={METER_LABEL_WIDTH} flexShrink={0}>
+        {pressable(kit, props.press, <Text wrap={oneRowCut(kit, "truncate-end")}>{props.label}</Text>)}
+      </Box>
+      {meterBar(kit, props)}
+      <Box width={PERCENT_WIDTH} flexShrink={0} justifyContent="flex-end">
+        <Text tabular color={shareTone(kit, props.percent)}>
+          {`${props.percent}%`}
+        </Text>
+      </Box>
+      <Box width={REST_WIDTH} flexShrink={0} justifyContent="flex-end">
+        <Text dimColor tabular>
+          {props.rest}
+        </Text>
+      </Box>
+    </Box>
+  );
+}
+
 export function Rows(kit: Kit, rows: readonly RenderElement[]): RenderElement {
   const { Box } = kit.els;
   return <Box flexDirection="column">{rows}</Box>;
@@ -184,6 +234,52 @@ export function writeTone(kit: Kit): Tone {
     return "warning";
   }
   return "yellow";
+}
+
+function meterBar(kit: Kit, { percent, isMuted }: MeterRowProps): RenderElement {
+  const { Box } = kit.els;
+  if (kit.columns < BAR_COLUMNS) {
+    return <Box flexGrow={1} />;
+  }
+  const height = barHeight(kit);
+  const fill = isMuted === true ? "subtle" : (shareTone(kit, percent) ?? "suggestion");
+  return (
+    <Box
+      flexDirection="row"
+      flexWrap="nowrap"
+      flexGrow={1}
+      flexShrink={1}
+      height={height}
+      backgroundColor={trackTone(kit)}
+    >
+      <Box width={`${Math.min(100, percent)}%`} height={height} backgroundColor={fill} />
+    </Box>
+  );
+}
+
+/** The colour of a share that runs out: none below 75%. */
+function shareTone(kit: Kit, percent: number): Tone {
+  if (percent >= CRITICAL_PERCENT) {
+    return "error";
+  }
+  if (percent >= HIGH_PERCENT) {
+    return writeTone(kit);
+  }
+  return undefined;
+}
+
+function trackTone(kit: Kit): Tone {
+  if (kit.isTerminal) {
+    return "userMessageBackground";
+  }
+  return "promptBorder";
+}
+
+function barHeight(kit: Kit): number {
+  if (kit.isTerminal) {
+    return 1;
+  }
+  return THIN_BAR;
 }
 
 function leadText(kit: Kit, lead: string): RenderElement | null {
@@ -247,7 +343,7 @@ function metaText(kit: Kit, meta: string): RenderElement | null {
   );
 }
 
-function pressable(kit: Kit, press: UseRowProps["press"], label: RenderElement): RenderElement {
+function pressable(kit: Kit, press: Press | undefined, label: RenderElement): RenderElement {
   if (press === undefined) {
     return label;
   }

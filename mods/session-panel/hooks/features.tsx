@@ -8,6 +8,9 @@ import { checkRuns, hasRunningAgents } from "./features/agents/agents.upkeep";
 import { drawAgents } from "./features/agents/agents.view";
 import { registerCapture } from "./features/capture/capture.controller";
 import { forgetRecords } from "./features/capture/capture.service";
+import { registerFill } from "./features/fill/fill.controller";
+import { forgetFill } from "./features/fill/fill.service";
+import { drawFill } from "./features/fill/fill.view";
 import { drawFiles } from "./features/files/files.view";
 import { drawMcp } from "./features/mcp/mcp.view";
 import { registerNetwork } from "./features/network/network.controller";
@@ -27,6 +30,7 @@ import { forgetShow } from "./features/terrarium/show";
 import { registerTerrarium } from "./features/terrarium/terrarium.controller";
 import { restoreScene } from "./features/terrarium/terrarium.service";
 import { drawTerrarium } from "./features/terrarium/terrarium.view";
+import { Rows } from "./ui/components";
 
 /**
  * Every feature of the mod, and where it takes part. A new one is a folder in
@@ -49,6 +53,7 @@ type TabName = (typeof TABS)[number]["name"];
 /** The hooks of each feature. */
 export function registerFeatures(on: On): void {
   registerCapture(on);
+  registerFill(on);
   registerAgents(on);
   registerNetwork(on);
   registerQuestions(on);
@@ -72,6 +77,7 @@ export async function startFeatures($: EngineInterface, isTerminal: boolean): Pr
 /** What a feature forgets when the conversation is cleared or another one is resumed. */
 export async function forgetConversation($: EngineInterface): Promise<void> {
   await forgetRecords($);
+  await forgetFill($);
   await forgetAgents($);
   await forgetNetwork($);
   await closePreview($);
@@ -118,7 +124,8 @@ export async function drawTab($: EngineInterface, view: PaneView): Promise<Rende
 /** The parts that stay under every tab, from top to bottom. */
 export async function drawUnderTabs($: EngineInterface, view: PaneView): Promise<readonly (RenderElement | null)[]> {
   const isFileShown = tabNamed(view.tab) === "preview";
-  return [await drawTerrarium($, view, !isFileShown), await drawQuota($, view)];
+  const limits = [...(await drawFill($, view)), await drawQuota($, view)];
+  return [await drawTerrarium($, view, !isFileShown), Rows(view.kit, limits)];
 }
 
 function tabNamed(name: string): TabName {

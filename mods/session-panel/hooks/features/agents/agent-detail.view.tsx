@@ -9,10 +9,13 @@ import type { Kit } from "../../ui/components";
 import { Aside, Note, oneRowCut, plainOn, Rows, rowWidth, Section, UseRow, wholeDetail } from "../../ui/components";
 import { isSearch } from "../capture/tool-uses";
 import { failedTone, isFailed, useMark } from "../capture/use-marks";
+import type { SizedResult } from "../fill/fill-share";
+import { contextParts, kiloText, resultsSince, sharePercent } from "../fill/fill-share";
+import type { Fill } from "../fill/fill.service";
 import type { Card } from "./agent-cards";
 import { callCounts, cardOf, joinParts, rowCard } from "./agent-cards";
 import { agentName } from "./agent-names";
-import { duration, tokensText } from "./agent-texts";
+import { ago, duration, tokensText } from "./agent-texts";
 import type { AgentNode } from "./agent-tree";
 import { nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
 import type { AgentsView } from "./agents.context";
@@ -28,6 +31,8 @@ type LongText = {
 };
 
 const RECENT_CALLS = 8;
+
+const LARGEST_RESULTS = 5;
 
 const PROMPT_ROWS = 8;
 
@@ -47,6 +52,7 @@ export function mainDetail($: EngineInterface, context: AgentsView): RenderEleme
       tone: undefined,
     }),
     Note(kit, joinParts([callCounts(uses), all.length === 0 ? "" : countOf(all.length, "agent", "agents")])),
+    ...fillSections($, context),
     recentCalls($, context, uses),
   ];
   if (roots.length > 0) {
@@ -78,6 +84,84 @@ export function agentDetail($: EngineInterface, context: AgentsView, node: Agent
     sections.push(reportSection($, context, node.run));
   }
   return sections;
+}
+
+function fillSections($: EngineInterface, context: AgentsView): RenderElement[] {
+  const { fill } = context;
+  if (fill === null) {
+    return [];
+  }
+  const results = resultsSince(context.uses, fill.compactedAt);
+  const sections = [partsSection($, context, fill, results)];
+  if (results.length > 0) {
+    sections.push(largestSection($, context, results));
+  }
+  return sections;
+}
+
+function partsSection(
+  $: EngineInterface,
+  context: AgentsView,
+  fill: Fill,
+  results: readonly SizedResult[],
+): RenderElement {
+  const { kit } = context;
+  const parts = contextParts(fill.tokens, fill.fixed, results);
+  return Section(kit, {
+    foldKey: "fill:parts",
+    title: "Context",
+    metaLead: `${sharePercent(fill.tokens, fill.limit)}%`,
+    meta: `${kiloText(fill.tokens)} of ${kiloText(fill.limit)}`,
+    isFolded: isFolded(context, "fill:parts"),
+    onToggle: toggleFold($, "fill:parts"),
+    rows: [
+      partRow(kit, "Before the first message", parts.fixed),
+      partRow(kit, "Results", parts.results),
+      partRow(kit, "The rest of the talk", parts.talk),
+    ],
+  });
+}
+
+function partRow(kit: Kit, label: string, tokens: number): RenderElement {
+  const { Box, Text } = kit.els;
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" gap="sm">
+      <Box flexGrow={1} flexShrink={1}>
+        <Text wrap={oneRowCut(kit, "truncate-end")}>{label}</Text>
+      </Box>
+      <Box flexShrink={0}>
+        <Text size="caption" dimColor tabular>
+          {kiloText(tokens)}
+        </Text>
+      </Box>
+    </Box>
+  );
+}
+
+function largestSection($: EngineInterface, context: AgentsView, results: readonly SizedResult[]): RenderElement {
+  return Section(context.kit, {
+    foldKey: "fill:largest",
+    title: "Largest results",
+    meta: "",
+    isFolded: isFolded(context, "fill:largest"),
+    onToggle: toggleFold($, "fill:largest"),
+    rows: results.slice(0, LARGEST_RESULTS).map((result) => resultRow(context, result)),
+  });
+}
+
+/** The mark says how it ended: what kind of call it was stands under Calls. */
+function resultRow({ kit, now }: AgentsView, { use, tokens }: SizedResult): RenderElement {
+  const failed = isFailed(use) ? useMark(kit, use) : undefined;
+  return UseRow(kit, {
+    lead: "",
+    mark: failed?.mark ?? "✓",
+    markTone: failed?.tone,
+    isStrong: false,
+    label: use.label,
+    truncate: "truncate-end",
+    detail: null,
+    meta: joinParts([kiloText(tokens), ago(now - use.endedAt)]),
+  });
 }
 
 function facts(context: AgentsView, node: AgentNode, uses: readonly UseRecord[]): RenderElement[] {

@@ -52,7 +52,7 @@ The same author sells a hosted Gateway, which sends every request through their 
 
 ## The judged ideas
 
-All three were filed on the owner's yes, on 2026-12-22: tasks [108](../briefs/todo/108-the-pane-shows-how-full-the-context-is.md),
+All three were filed on the owner's yes, on 2026-12-22: tasks [108](../briefs/done/108-the-pane-shows-how-full-the-context-is.md),
 [109](../briefs/todo/109-a-working-agents-row-says-how-full-it-is.md) and
 [110](../briefs/done/110-the-builders-fence-reads-inline-scripts.md).
 
@@ -72,6 +72,8 @@ the window, by kind and by tool, with the five largest results.
   mode that sends no request. The size of each result has to be added to what `capture` records.
 - **Checked when it became a brief:** the breakdown names the limit itself (`autoCompactThreshold`, 367,000 that day). The
   plain reading's percentage is of the model's full window, so it can't be used.
+- **Built** in brief 108, session-panel 1.3.0. The engine measures a session at the end of a turn and not at each answer, so
+  the pane also reads the count when the main conversation calls a tool.
 
 ### 2. How full each working agent is (adapt)
 

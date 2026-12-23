@@ -227,6 +227,7 @@ function finishUse(use: UseRecord, id: string, outcome: UseRecord["outcome"], en
     outcome,
     summary: failureSummary(outcome, ended.summary),
     endedAt: ended.endedAt,
+    size: ended.text.length,
   };
 }
 
