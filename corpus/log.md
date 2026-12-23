@@ -1128,3 +1128,9 @@ comments were read for the counts in the briefs.
 v0.103.0. A push, a `pkill` or a `.env` read through `python3 -c`, `node -e` or a heredoc is stopped like the same thing in
 the shell, in the three modes that act. None of 3,460 real scripts from 14 days of agent runs is stopped by it. See
 [the brief](briefs/done/110-the-builders-fence-reads-inline-scripts.md).
+
+## [2026-12-23] todo | Task 113 filed: the fence reads behind mise exec
+
+`mise exec -- git push` passes the builder's fence, and builders are told to use that prefix. The review of brief 110 found
+six smaller cases, and `verify-brief` a miscount. All seven, with the miscount, stand in
+[task 113](briefs/todo/113-the-fence-reads-behind-mise-exec.md). It waits for the owner's yes.
