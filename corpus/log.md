@@ -1234,3 +1234,28 @@ in the stored values the same day. Nothing was built.
 session-panel 1.4.1. Each kept reading carries the time it was taken and the later one wins, so a reset that lowers the share
 shows with the next answer. In a private session a stored 93% became 11% after one answer, and a second session that sent
 nothing showed the same 11%. See [the brief](briefs/done/119-the-limits-follow-a-reset.md).
+
+## [2026-12-23] todo | Tasks 120 to 133 filed: the session pane's tabs, pages and terrarium
+
+From the owner's asks of the day for the session pane: the terrarium as a tab, a smoother scene for no more cost, a tab row
+on one line that is easy to click, no scroll, and a click on an agent that opens it in Claude. Three research agents read
+and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
+[the terrarium's cost](wiki/session-panel-terrarium-2026-12.md) and
+[the live trial of presses](wiki/session-panel-press-2026-12.md). Nothing was built.
+
+- To do, in this order: [120](briefs/todo/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
+  frames a second for less than five cost, [121](briefs/todo/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
+  agent opens it in Claude, [122](briefs/todo/122-small-corrections-in-the-session-pane.md) ten small corrections,
+  [133](briefs/todo/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
+  kept one.
+- Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
+  [123](briefs/blocked/123-a-file-opens-inside-files.md) a file opens inside Files,
+  [124](briefs/blocked/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
+  opens as a page, [125](briefs/blocked/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
+  [126](briefs/blocked/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
+  [127](briefs/blocked/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
+  [128](briefs/blocked/128-nothing-scrolls-a-list-turns-by-page.md),
+  [129](briefs/blocked/129-nothing-scrolls-an-open-file-fits-its-room.md) and
+  [132](briefs/blocked/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
+  [130](briefs/blocked/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
+  [131](briefs/blocked/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
