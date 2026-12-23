@@ -10,14 +10,14 @@ import { Aside, Note, oneRowCut, plainOn, Rows, rowWidth, Section, UseRow, whole
 import { isSearch } from "../capture/tool-uses";
 import { failedTone, isFailed, useMark } from "../capture/use-marks";
 import type { SizedResult } from "../fill/fill-share";
-import { contextParts, kiloText, resultsSince, sharePercent } from "../fill/fill-share";
+import { agentLimit, contextParts, kiloText, resultsSince, sharePercent } from "../fill/fill-share";
 import type { Fill } from "../fill/fill.service";
 import type { Card } from "./agent-cards";
 import { callCounts, cardOf, joinParts, rowCard } from "./agent-cards";
 import { agentName } from "./agent-names";
 import { ago, duration, tokensText } from "./agent-texts";
 import type { AgentNode } from "./agent-tree";
-import { nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
+import { isActive, nodeDuration, stateMark, stateTone, stateWord } from "./agent-tree";
 import type { AgentsView } from "./agents.context";
 import { usesOf } from "./agents.context";
 import { openAgent, openTranscript, togglePrompt, toggleReport } from "./agents.actions";
@@ -172,12 +172,21 @@ function facts(context: AgentsView, node: AgentNode, uses: readonly UseRecord[])
       <Text color={stateTone(node.state)}>{stateWord(node.state)}</Text>
       <Text dimColor>{` · ${joinParts([node.type, node.model])}`}</Text>
     </Text>,
-    Note(kit, joinParts([nodeDuration(node, context.now), tokensText(node.tokens), callCounts(uses)])),
+    Note(kit, joinParts([nodeDuration(node, context.now), tokensFact(context, node), callCounts(uses)])),
   ];
   if (node.activity !== "") {
     rows.push(Note(kit, node.activity));
   }
   return rows;
+}
+
+/** While it works, what it holds of where it is compacted. */
+function tokensFact({ limits }: AgentsView, node: AgentNode): string {
+  const limit = agentLimit(node.window, limits);
+  if (!isActive(node.state) || node.held === 0 || limit === null) {
+    return tokensText(node.tokens);
+  }
+  return `${kiloText(node.held)} of ${kiloText(limit)} tokens`;
 }
 
 function detailHead(

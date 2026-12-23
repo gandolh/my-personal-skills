@@ -390,6 +390,7 @@ async function seed($: Engine, on: On) {
       status: "completed",
       taskStatus: "completed",
       tokenCount: 344_100,
+      contextWindowSize: 1_000_000,
     }),
   ];
   await clock.advance(8 * 60_000);
@@ -406,13 +407,15 @@ async function seed($: Engine, on: On) {
       id: REVIEW,
       description: "Round 3: review round 2's diff",
       label: "Running Read how a network row names a call",
-      tokenCount: 244_800,
+      tokenCount: 300_900,
+      contextWindowSize: 1_000_000,
     }),
     listedAgent({
       id: DOCS,
       description: "Round 3: docs drift and final pass",
       label: "Reading DESIGN.md",
       tokenCount: 237_200,
+      contextWindowSize: 1_000_000,
     }),
     listedAgent({
       id: CLAIMS,
@@ -422,6 +425,7 @@ async function seed($: Engine, on: On) {
       status: "waiting",
       taskStatus: "running",
       tokenCount: 41_900,
+      contextWindowSize: 1_000_000,
       model: "claude-sonnet-5-5",
     }),
   ];

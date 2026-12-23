@@ -258,7 +258,7 @@ function meterBar(kit: Kit, { percent, isMuted }: MeterRowProps): RenderElement 
 }
 
 /** The colour of a share that runs out: none below 75%. */
-function shareTone(kit: Kit, percent: number): Tone {
+export function shareTone(kit: Kit, percent: number): Tone {
   if (percent >= CRITICAL_PERCENT) {
     return "error";
   }

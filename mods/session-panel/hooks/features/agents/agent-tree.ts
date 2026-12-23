@@ -2,6 +2,7 @@ import type { AgentInfo } from "claude-code";
 
 import type { AgentRun } from "../../../types";
 import type { Tone } from "../../ui/components";
+import { heldReading } from "../fill/fill-share";
 import { duration, modelName } from "./agent-texts";
 import type { Runs } from "./agents.repository";
 
@@ -18,6 +19,10 @@ export type AgentNode = {
   startedAt: number;
   endedAt: number;
   tokens: number;
+  /** What it holds now, without a doubled count; 0 before its first reading or once it left the list. */
+  held: number;
+  /** The context window of its model; absent when the list does not say. */
+  window: number | undefined;
   activity: string;
   parentId: string;
   children: AgentNode[];
@@ -127,6 +132,8 @@ function nodeOf(run: AgentRun | null, info: AgentInfo | null): AgentNode {
     startedAt: firstNumber([run?.startedAt, info?.startTime]),
     endedAt: run?.endedAt ?? 0,
     tokens: tokensOf(run, info),
+    held: heldOf(info),
+    window: info?.contextWindowSize,
     activity: activityOf(state, info, title),
     parentId: firstText([run?.parentId, info?.parentId]),
     children: [],
@@ -173,6 +180,10 @@ function tokensOf(run: AgentRun | null, info: AgentInfo | null): number {
     return info.tokenCount;
   }
   return run?.tokens ?? 0;
+}
+
+function heldOf(info: AgentInfo | null): number {
+  return info === null ? 0 : heldReading([...info.tokenSamples, info.tokenCount]);
 }
 
 function activityOf(state: AgentState, info: AgentInfo | null, title: string): string {

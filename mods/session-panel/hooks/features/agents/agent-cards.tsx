@@ -3,8 +3,9 @@ import type { EngineInterface, RenderElement } from "claude-code";
 import type { UseRecord } from "../../../types";
 import { countOf, cutEnd } from "../../common/format";
 import type { Kit, Tone } from "../../ui/components";
-import { oneRowCut } from "../../ui/components";
+import { oneRowCut, shareTone } from "../../ui/components";
 import { isFailed } from "../capture/use-marks";
+import { agentLimit, sharePercent } from "../fill/fill-share";
 import type { GroupRow } from "./agent-groups";
 import { groupLook, groupOf } from "./agent-groups";
 import { ago } from "./agent-texts";
@@ -20,6 +21,8 @@ export type Card = {
   title: string;
   time: string;
   meta: string;
+  /** How full its context is, at the end of the meta line. */
+  share?: number | null;
   line: string;
   lineTone: Tone;
   mark: string;
@@ -56,7 +59,7 @@ function cardBox(context: AgentsView, card: Card): RenderElement {
           ›
         </Button>
       </Box>
-      {cardLine(context.kit, card.meta, true)}
+      {cardMeta(context.kit, card)}
       {cardLine(context.kit, card.line, !card.isBright, card.lineTone)}
     </Box>
   );
@@ -88,6 +91,36 @@ function cardLine(kit: Kit, text: string, isDim: boolean, tone?: Tone): RenderEl
   );
 }
 
+function cardMeta(kit: Kit, { meta, share }: Card): RenderElement | null {
+  if (share === undefined || share === null) {
+    return cardLine(kit, meta, true);
+  }
+  const { Text } = kit.els;
+  return (
+    <Text size="caption" wrap={oneRowCut(kit, "truncate-end")}>
+      {shareParts(kit, meta, share)}
+    </Text>
+  );
+}
+
+function rowMetaLine(kit: Kit, { meta, share }: Card): RenderElement | null {
+  if (share === undefined || share === null) {
+    return underLine(kit, meta, true);
+  }
+  const { Text } = kit.els;
+  return <Text wrap="truncate-end">{shareParts(kit, `  ${meta}`, share)}</Text>;
+}
+
+/** Two texts beside each other: a dim part inside a dim one gets too faint to read. */
+function shareParts(kit: Kit, meta: string, percent: number): RenderElement[] {
+  const { Text } = kit.els;
+  const tone = shareTone(kit, percent);
+  return [
+    <Text dimColor>{`${meta} · `}</Text>,
+    <Text dimColor={tone === undefined} color={tone}>{`context ${percent}%`}</Text>,
+  ];
+}
+
 function terminalRow(context: AgentsView, card: Card): RenderElement {
   const { kit } = context;
   const { Box, Button, Text } = kit.els;
@@ -105,7 +138,7 @@ function terminalRow(context: AgentsView, card: Card): RenderElement {
         </Button>
         <Text dimColor>{card.time}</Text>
       </Box>
-      {underLine(kit, card.meta, true)}
+      {rowMetaLine(kit, card)}
       {underLine(kit, card.line, !card.isBright, card.lineTone)}
     </Box>
   );
@@ -138,6 +171,7 @@ export function rowCard($: EngineInterface, context: AgentsView, { node, depth, 
     title: node.title || agentName(context.names, node.id),
     time: isActive(node.state) ? nodeDuration(node, now) : agoOf(node, now),
     meta: rowMeta(context, node, startedBy),
+    share: rowShare(context, node),
     line: rowLine(context, node),
     lineTone: undefined,
     mark: look.mark,
@@ -158,6 +192,14 @@ function rowMeta(context: AgentsView, node: AgentNode, startedBy: string): strin
     isActive(node.state) || ran === "" ? "" : `ran ${ran}`,
     startedBy === "" ? "" : `by ${startedBy}`,
   ]);
+}
+
+function rowShare(context: AgentsView, node: AgentNode): number | null {
+  const limit = agentLimit(node.window, context.limits);
+  if (!isActive(node.state) || node.held === 0 || limit === null) {
+    return null;
+  }
+  return sharePercent(node.held, limit);
 }
 
 function rowLine(context: AgentsView, node: AgentNode): string {

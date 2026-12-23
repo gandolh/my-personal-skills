@@ -1,6 +1,6 @@
 import type { EngineInterface } from "claude-code";
 
-import type { ContextFill } from "../../../types";
+import type { ContextFill, ContextLimits } from "../../../types";
 import { areLimitsOld, limitsOf, withReading } from "./fill-share";
 import { changeFill, clearFill, readFill } from "./fill.repository";
 
@@ -46,6 +46,10 @@ export async function loadFill($: EngineInterface): Promise<Fill | null> {
     return null;
   }
   return { tokens, limit: limits.compactsAt, fixed: limits.fixed, compactedAt };
+}
+
+export async function loadLimits($: EngineInterface): Promise<ContextLimits | null> {
+  return (await readFill($)).limits;
 }
 
 /** Whether the next message has to write the whole conversation into the cache again. */

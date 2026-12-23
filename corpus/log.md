@@ -1102,7 +1102,7 @@ engine tells a mod was tried live first, and the fence's rules were tried on 3,2
 
 - [Task 108](briefs/done/108-the-pane-shows-how-full-the-context-is.md), The pane shows how full the context is: a third
   row beside the limits, measured against the compaction and not the model's window.
-- [Task 109](briefs/todo/109-a-working-agents-row-says-how-full-it-is.md), A working agent's row says how full it is: the
+- [Task 109](briefs/done/109-a-working-agents-row-says-how-full-it-is.md), A working agent's row says how full it is: the
   same share, after 108.
 - [Task 110](briefs/done/110-the-builders-fence-reads-inline-scripts.md), The builder's fence reads inline scripts: a
   push or a `.env` read through `python3 -c` passes today.
@@ -1207,3 +1207,9 @@ was checked again in the code and run again before it became a brief. Nothing wa
   shows in the others: an open tab follows the theme picked in another tab of the same app.
 - [Task 118](briefs/todo/118-a-vendored-copy-is-what-its-version-says.md), A vendored copy is what its version says:
   the vendor script stops at the same version with other code, and the check builds every library.
+
+## [2026-12-23] done | Brief 109 - a working agent's row says how full it is
+
+session-panel 1.4.0. A working or waiting agent's row ends in `context 62%`, at 100% where it would be compacted, in the
+quota's colours from 75%, and its page reads `301k of 367k tokens`. In a private session the row read 7% at 26,181 of
+367,000 tokens. See [the brief](briefs/done/109-a-working-agents-row-says-how-full-it-is.md).

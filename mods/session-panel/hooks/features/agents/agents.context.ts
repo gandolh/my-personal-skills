@@ -1,11 +1,11 @@
 import type { EngineInterface } from "claude-code";
 
-import type { OpenAgent, UseRecord } from "../../../types";
+import type { ContextLimits, OpenAgent, UseRecord } from "../../../types";
 import { sessionStatus } from "../../common/session";
 import type { PaneView } from "../../pane/pane.service";
 import { readUses } from "../capture/capture.service";
 import type { Fill } from "../fill/fill.service";
-import { loadFill } from "../fill/fill.service";
+import { loadFill, loadLimits } from "../fill/fill.service";
 import { countQuestions } from "../questions/questions.service";
 import type { MainState } from "./agent-groups";
 import { mainState } from "./agent-groups";
@@ -27,6 +27,8 @@ export type AgentsView = PaneView & {
   open: OpenAgent;
   /** How full the main conversation is; null before its first answer. */
   fill: Fill | null;
+  /** Where the session is compacted; null before the engine has told. */
+  limits: ContextLimits | null;
 };
 
 export async function loadAgentsView($: EngineInterface, view: PaneView): Promise<AgentsView> {
@@ -40,6 +42,7 @@ export async function loadAgentsView($: EngineInterface, view: PaneView): Promis
     main: mainState(await sessionStatus($), await countQuestions($)),
     open: await readOpenAgent($),
     fill: await loadFill($),
+    limits: await loadLimits($),
   };
 }
 

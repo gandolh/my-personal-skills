@@ -94,10 +94,10 @@ Needs you 1
 
 Working 2
 ● Build the pane                              1m 12s
-  general 1 · Opus 5.5
+  general 1 · Opus 5.5 · context 62%
   Reading the hooks
   ● Review the pane                            24.1s
-    Explore 1 · Sonnet 5.5
+    Explore 1 · Sonnet 5.5 · context 82%
 
 Done 1
 ✓ Check the docs                              4m ago
@@ -106,13 +106,15 @@ Done 1
 
 Three lines at most: the name with a time at the right edge, who it is (dim), what it does. A running agent shows how long it runs, an ended one how long ago it ended. Within a group an agent stands indented under the one that started it. When that one is in another group, the row ends in `by` and its name. Working lists the newest start first, the others the newest end first.
 
+The second line of a working or waiting agent ends in how full its context is. 100% is where it is compacted: as far under its model's window as the main conversation's count is under the session's. From 75% that part takes the quota's colours and the rest of the line stays dim. It has the word `context`, because a bare `62%` beside a running time reads as progress. It is the last part, so a narrow pane loses it first. An agent that ended has no share. Nor has one before its first reading, or before the session knows where it compacts. A count that jumps far above the reading before it waits for the next one, as the main conversation's does.
+
 Needs you comes from the state of the session, which does not say which agent asks, so only the main conversation can stand there. Failed, Done and Idle show five rows and a button for the rest; every group stops at 60 rows and says how many older agents it leaves out.
 
 Full strength means active, or ended less than three minutes ago. The mark differs in every group but one pair: Needs you and Working both have `●`, and the heading tells them apart, so colour is never the only cue.
 
 Other surfaces draw each row as a card under the same headings.
 
-Pressing an agent opens its details: its state, type and model on one line, its run time, tokens and calls on the next, then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed, a button opens its transcript.
+Pressing an agent opens its details: its state, type and model on one line, its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended), then its latest calls with a failure's error under it, its prompt and its report. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed, a button opens its transcript.
 
 The main conversation's page has two sections of its own above its calls:
 

@@ -62,6 +62,25 @@ export function limitsOf(breakdown: SessionContextBreakdown, readAt: number): Co
   };
 }
 
+/** An agent's count as task 108's rule takes it: one that jumps far waits until the next is as high. */
+export function heldReading(samples: readonly number[]): number {
+  const readings = samples.filter((tokens, index) => tokens !== samples[index - 1]);
+  const last = readings.at(-1) ?? 0;
+  const before = readings.at(-2) ?? 0;
+  return before > 0 && last > before * DOUBLED_SHARE ? before : last;
+}
+
+/**
+ * Where an agent is compacted: as far under its own window as the session is under its.
+ * The list does not say whether an agent has an `autoCompactWindow` of its own.
+ */
+export function agentLimit(window: number | undefined, limits: ContextLimits | null): number | null {
+  if (window === undefined || limits === null) {
+    return null;
+  }
+  return Math.min(window, limits.window) - (limits.window - limits.compactsAt);
+}
+
 /** 100 is the moment it is compacted. */
 export function sharePercent(tokens: number, limit: number): number {
   return Math.round((tokens / limit) * PERCENT);

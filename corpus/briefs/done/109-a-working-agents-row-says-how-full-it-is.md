@@ -61,11 +61,54 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] A test with an agent at 300,000 of 1,000,000 tokens shows `context 82%`, in the warning colour.
-- [ ] A row that is too narrow loses the end of the line and never wraps, in the images at 240 px.
-- [ ] In a private session with one running agent, the row's share is its tokens over the limit. Quote the numbers.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] A test with an agent at 300,000 of 1,000,000 tokens shows `context 82%`, in the warning colour.
+- [x] A row that is too narrow loses the end of the line and never wraps, in the images at 240 px.
+- [x] In a private session with one running agent, the row's share is its tokens over the limit. Quote the numbers.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.4.0, the commit ending in `(brief 109)`. Each rule was then broken once, 13 breaks in all. One found
+no failing test, because the line it broke did nothing, and the line is gone.
+
+**The private session,** one Haiku 5.5 agent on Claude Code 2.1.357. The list gave its window as 1,000,000, and the session
+compacts at 367,000 of a window of 400,000, so the agent's limit is 367,000.
+
+| `tokenCount` then | Of 367,000 | The row |
+|---|---|---|
+| 7,303 | 1.99% | `general · Haiku 5.5 · context 2%` |
+| 16,440 | 4.48% | `context 4%` |
+| 26,181 | 7.13% | `context 7%` |
+
+The session cost $0.0081 by `/cost`. The counts are the last entry of `tokenSamples`, read by a throwaway second mod,
+because the debug log blanks a field named `tokenCount`.
+
+**What `tokenSamples` holds,** in that run:
+
+- A 0 before the first answer, and then only the latest count while there was one reading (7,387, then 7,303).
+- One entry more about every five seconds after that, and a 0 stayed first. The 7,000 reading did not stay.
+- The last entry follows `tokenCount` between the five seconds (25,717, then 25,929, in the same place).
+- The same count again and again while the agent waits for a command (26,004 six times).
+
+**While it holds one reading,** the row shows that reading as it is: there is nothing to compare it with. So a doubled first
+reading would show. With a 0 alone, the row has no share.
+
+**The doubled count** is compared with the last different sample, or the same count sampled twice would confirm itself. The
+limit of this: the list keeps 16 samples, about 80 seconds. A doubled count that stands longer than that pushes the reading
+before it out, and then shows. The pane keeps no readings of its own, because the agents' records were not to change. The
+advisor's doubling itself was again not seen.
+
+**The pictures** have the two shares of the drawing, `context 62%` for the main conversation's row and `context 82%` and
+`context 65%` on the agents, dark and light, at all three widths. At 240 px the line loses its end and does not wrap. Nothing
+differs from the drawing that was seen. The drawing had no picture of a working agent's page, which now reads
+`301k of 367k tokens`.
+
+Settled while building:
+
+- **From 90% the part is in the error colour,** as the quota's is: the colour rule is the quota's own, `shareTone`.
+- **An agent that left the list has no share,** because the window comes from the list.
+

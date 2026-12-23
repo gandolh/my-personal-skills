@@ -53,7 +53,7 @@ The same author sells a hosted Gateway, which sends every request through their 
 ## The judged ideas
 
 All three were filed on the owner's yes, on 2026-12-22: tasks [108](../briefs/done/108-the-pane-shows-how-full-the-context-is.md),
-[109](../briefs/todo/109-a-working-agents-row-says-how-full-it-is.md) and
+[109](../briefs/done/109-a-working-agents-row-says-how-full-it-is.md) and
 [110](../briefs/done/110-the-builders-fence-reads-inline-scripts.md).
 
 ### 1. How full the context is, in the pane (adapt)

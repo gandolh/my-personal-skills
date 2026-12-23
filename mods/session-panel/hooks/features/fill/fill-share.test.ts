@@ -1,7 +1,16 @@
 import { expect, test } from "claude-code/testing";
 
 import type { ContextFill, ContextLimits, UseRecord } from "../../../types";
-import { areLimitsOld, contextParts, kiloText, resultsSince, sharePercent, withReading } from "./fill-share";
+import {
+  agentLimit,
+  areLimitsOld,
+  contextParts,
+  heldReading,
+  kiloText,
+  resultsSince,
+  sharePercent,
+  withReading,
+} from "./fill-share";
 
 const NOW = 1_000_000;
 
@@ -98,4 +107,37 @@ test("the parts add up to the tokens in use, also when an estimate is over them"
 
 test("tokens read in thousands", () => {
   expect([0, 499, 500, 228_400, 999_600, 1_250_000].map(kiloText)).toEqual(["0k", "<1k", "1k", "228k", "1M", "1.3M"]);
+});
+
+test("an agent is compacted as far under its own window as the session is under its", () => {
+  expect(agentLimit(1_000_000, LIMITS)).toBe(367_000);
+  expect(agentLimit(200_000, LIMITS)).toBe(167_000);
+});
+
+test("an agent with no window of its own has no limit, nor one before the session knows its own", () => {
+  expect(agentLimit(undefined, LIMITS)).toBe(null);
+  expect(agentLimit(1_000_000, null)).toBe(null);
+});
+
+test("with automatic compaction off, an agent's limit is the smaller window", () => {
+  const off: ContextLimits = { ...LIMITS, compactsAt: 400_000 };
+  expect(agentLimit(1_000_000, off)).toBe(400_000);
+  expect(agentLimit(200_000, off)).toBe(200_000);
+});
+
+test("an agent's doubled count is dropped until the next one is as high", () => {
+  expect(heldReading([150_000, 154_000, 309_000])).toBe(154_000);
+  expect(heldReading([154_000, 309_000, 156_000])).toBe(156_000);
+  expect(heldReading([154_000, 309_000, 310_000])).toBe(310_000);
+});
+
+test("the same doubled count sampled twice does not confirm itself", () => {
+  expect(heldReading([154_000, 309_000, 309_000, 309_000])).toBe(154_000);
+});
+
+test("one reading stands as it is, and none is no number", () => {
+  expect(heldReading([309_000])).toBe(309_000);
+  expect(heldReading([0, 0, 154_000])).toBe(154_000);
+  expect(heldReading([0])).toBe(0);
+  expect(heldReading([])).toBe(0);
 });

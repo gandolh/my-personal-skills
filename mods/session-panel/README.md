@@ -29,6 +29,8 @@ The `Context` row is at 100% when Claude Code compacts the conversation: it writ
 
 In the terminal, press `Context` to open the main conversation's page. Elsewhere, open it from its card in the Agents tab. The page shows what the tokens went to, and the five largest results since the last compaction. The sizes are estimates.
 
+A working agent's row in the Agents tab ends in `context 62%`: how much of its own room it has used, where 100% is when Claude Code compacts it. It takes the colours of the row above from 75%, and its page reads `228k of 367k tokens`. An agent with a lower compaction window of its own isn't told apart, because the agent list doesn't say.
+
 ## The terrarium
 
 The terrarium is a small pixel-art scene in the style of Claude's mascot, seen from far away: hills behind the glass, the mushroom house at the back, big leaves right in front. A character gets larger as it walks towards you.
