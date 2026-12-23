@@ -395,6 +395,69 @@ export function isEnvPath(word) {
   });
 }
 
+const INPUT_VALUES = new Set("-W -X -r --require --import --input-type".split(" "));
+
+function inlineScripts({ argv, redirects }) {
+  const scripts = [];
+  let fromInput = true;
+  for (let k = 1; k < argv.length && argv[k] !== "-"; k++) {
+    const takesScript = /^(?:-[a-zA-Z]*[cep]|--eval|--print)$/.test(argv[k]);
+    if (takesScript && /^[^-]/.test(argv[k + 1] ?? "")) scripts.push(argv[++k]);
+    else if (INPUT_VALUES.has(argv[k])) k++;
+    else if (!argv[k].startsWith("-") && argv[k] !== "run") fromInput = false;
+  }
+  if (scripts.length || !fromInput) return scripts;
+  return redirects.filter((r) => ["<<", "<<-", "<<<"].includes(r.op)).map((r) => r.body ?? r.target);
+}
+
+const STARTS =
+  "run|call|Popen|system|popen|check_call|check_output|getoutput|exec|execSync|execFile|execFileSync|spawn|spawnSync";
+const LITERAL = [
+  String.raw`"""(?:[^\\]|\\[^])*?"""|'''(?:[^\\]|\\[^])*?'''`,
+  String.raw`"(?:[^\\"\n]|\\[^])*"|'(?:[^\\'\n]|\\[^])*'|\x60(?:[^\\\x60]|\\[^])*\x60`,
+].join("|");
+const reader = (comment, open) => ({
+  tokens: new RegExp(String.raw`\\[^]|${comment}|${LITERAL}`, "g"),
+  startsAt: new RegExp(String.raw`(?<=\b(?:${STARTS})\s*${open}\s*[[(]?\s*[rbfuRBFU]{0,2})`, "y"),
+});
+const JS = reader(String.raw`\/\/.*|\/\*[^]*?\*\/`, String.raw`\(`);
+const OTHER = reader("#.*", String.raw`\(?`);
+const READERS = new Map(Object.entries({ node: JS, bun: JS, deno: JS, python: OTHER, perl: OTHER, ruby: OTHER }));
+const NEXT_ARGUMENT = /^[\s,[\]]*[rbfuRBFU]{0,2}$/;
+
+function textOf([literal]) {
+  const quotes = /^(?:"""|''')/.test(literal) ? 3 : 1;
+  return literal.slice(quotes, -quotes).replace(/\\([^])/g, (_, c) => ({ n: "\n", "\n": "" })[c] ?? c);
+}
+
+function readScript(code, { tokens, startsAt }) {
+  const literals = [...code.matchAll(tokens)].filter(([token]) => "\"'`".includes(token[0]));
+  const commands = literals.flatMap((first, k) => {
+    startsAt.lastIndex = first.index;
+    if (!startsAt.test(code)) return [];
+    const words = [textOf(first)];
+    for (let n = k + 1; n < literals.length; n++) {
+      const end = literals[n - 1].index + literals[n - 1][0].length;
+      if (!NEXT_ARGUMENT.test(code.slice(end, literals[n].index))) break;
+      words.push(textOf(literals[n]));
+    }
+    const isLine = /\s/.test(words[0]);
+    return commandsOf((isLine ? words : words.map((w) => `'${w.replaceAll("'", `'\\''`)}'`)).join(" "));
+  });
+  const isEnvFile = (text) => !/\s/.test(text) && isEnvPath(text);
+  return { commands, namesEnv: literals.some((m) => m[0].includes(".env") && isEnvFile(textOf(m))) };
+}
+
+function withInlineScripts(c, seen = 0) {
+  const language = READERS.get(c.prog.replace(/^python[\d.]+$/, "python"));
+  if (!language || seen >= 5) return [c];
+  const scripts = inlineScripts(c).map((code) => readScript(code, language));
+  const started = scripts
+    .flatMap(({ commands }) => commands)
+    .flatMap((inner) => withInlineScripts({ ...inner, inside: c.inside || inner.inside }, seen + 1));
+  return [...started, { ...c, namesEnv: scripts.some(({ namesEnv }) => namesEnv) }];
+}
+
 const EXCLUDE = /^--(exclude|exclude-dir|exclude-from|ignore|ignore-file|ignore-pattern)$/;
 
 function namedEnvFile(argv) {
@@ -1194,11 +1257,12 @@ export function decide(mode, event) {
   let commands;
   try {
     commands = commandsOf(command);
+    if (acts) commands = commands.flatMap((c) => withInlineScripts(c));
   } catch {
     return acts ? null : "read only: the command couldn't be read; split it into simpler commands";
   }
   for (const c of commands) {
-    if (namedEnvFile(c.argv) || c.redirects.some((r) => !["<<", "<<-", "<<<"].includes(r.op) && isEnvPath(r.target)))
+    if (c.namesEnv || namedEnvFile(c.argv) || c.redirects.some((r) => !["<<", "<<-", "<<<"].includes(r.op) && isEnvPath(r.target)))
       return NO_ENV;
   }
   if (acts) remember(event, rootsTouched(event, commands));

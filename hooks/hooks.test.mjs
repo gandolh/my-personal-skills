@@ -655,6 +655,96 @@ describe("agent guard", () => {
     ]);
   });
 
+  const PUSH_IN_PYTHON = `python3 -c "import subprocess; subprocess.run(['git','push'])"`;
+
+  it("stops a command that an inline script starts", () => {
+    const stopped = {
+      [PUSH_IN_PYTHON]: /git push/,
+      [`python3 - <<'EOF'\nimport os\nos.system("pkill -f vite")\nEOF`]: /pkill/,
+      [`node -e "require('child_process').execSync('git push origin main')"`]: /git push/,
+      [`node --input-type=module -e "import {spawnSync} from 'node:child_process'; spawnSync('git', ['reset', '--hard'])"`]:
+        /reset --hard/,
+      [`python3 <<< 'import os; os.system("git push")'`]: /git push/,
+      [`python3 -W ignore - one <<'EOF'\nsubprocess.run(\n    [\n        "git",\n        "push",\n    ],\n    check=True,\n)\nEOF`]: /git push/,
+      [`python3 -c 'subprocess.run(("bash", "-c", "cd app; git push"))'`]: /git push/,
+      [`python3 -c 'os.system("cd app\\ngit push")'`]: /git push/,
+      [`python3 -c 'os.system("""git add -A\ngit push""")'`]: /git push/,
+      [`python3 -c 'subprocess.run("git add -A && " f"git push {remote}", shell=True)'`]: /git push/,
+      ["node -p 'execSync(`git -C ${dir} push`)'"]: /git push/,
+      [`node --print 'execFileSync("rm", ["-rf", "/"])'`]: /too broad/,
+      [`bun --eval 'Bun.spawn(["killall", "node"])'`]: /killall/,
+      [`deno run - <<'EOF'\nspawn("git", ["commit", "--no-verify"]);\nEOF`]: /--no-verify/,
+      [`perl -p -e 'system "git push"' a.txt`]: /git push/,
+      [`ruby -e "system 'git', 'push'"`]: /git push/,
+      [`sudo env A=1 bash -c "python3 -c 'os.system(\\"git push\\")'"`]: /git push/,
+      [`python3 -c 'os.system("node -e \\"execSync(\\\\\\"git push\\\\\\")\\"")'`]: /git push/,
+      [`node - <<'EOF'\nconst quote = /"/;\nexecSync("git push")\nEOF`]: /git push/,
+      [`node - <<'EOF'\nconst quote = /'/;\nexecSync('git push')\nEOF`]: /git push/,
+      [`node -e 'const re = /\\"/; this.#n = 1; execSync("git push")'`]: /git push/,
+      [`python3 -c 'half = size // 2; os.system(f"git push {remote}")'`]: /git push/,
+      [`python3 - <<'EOF'\nos.system('''git \\\n  push''')\nEOF`]: /git push/,
+      [`docker exec app python3 -c 'os.system("rm -rf /")'`]: /too broad/,
+    };
+    for (const [command, why] of Object.entries(stopped)) assert.match(bash("builder", command) ?? "passed", why, command);
+    blocks(
+      "builder",
+      [
+        ...["run", "call", "Popen", "system", "popen", "check_call", "check_output", "getoutput"],
+        ...["exec", "execSync", "execFile", "execFileSync", "spawn", "spawnSync"],
+      ].map((name) => `python3 -c 'x.${name}("git push")'`),
+    );
+    for (const mode of ["writer", "capturer"]) assert.match(bash(mode, PUSH_IN_PYTHON) ?? "passed", /git push/, mode);
+    assert.equal(bash("builder", `docker exec app python3 -c 'os.system("kill 1")'`), null, "a container's own process");
+    assert.match(bash("builder", `python3 -c 'os.system("kill 1")'`), /far more/);
+  });
+
+  it("stops an inline script that names a .env file", () => {
+    blocks("builder", [
+      `python3 -c "print(open('.env').read())"`,
+      `python3 <<'EOF'\nfrom pathlib import Path\nprint(Path("server/.env.local").read_text())\nEOF`,
+      `node -e "fs.readFileSync(new URL('../../.env', import.meta.url))"`,
+      "node -e 'load(`${root}/.env`)'",
+      `python3 - <<'EOF'\nopen('''.env''')\nEOF`,
+      `python3 -c 'os.system("cat .env")'`,
+    ]);
+    for (const mode of ["writer", "capturer"]) assert.match(bash(mode, `python3 -c "print(open('.env').read())"`), /\.env file/);
+  });
+
+  it("lets an inline script through that only mentions a command or a .env file", () => {
+    passes("builder", [
+      `python3 -c "print('never git push, pkill or read .env')"`,
+      `python3 - <<'EOF'\ns = s.replace("run git push", "x")\nEOF`,
+      `python3 -c "print('never git push')"`,
+      `python3 -c "print('kept out of git: a.txt,.env')"`,
+      `python3 -c "print(open('.env.example').read())"`,
+      `node -e "console.log(process.env.HOME)"`,
+      `python3 - <<'EOF'\nimport subprocess\nsubprocess.run(['git', 'status'])\nEOF`,
+      `python3 - <<'EOF'\nfrom pathlib import Path\nPath("a.ts").write_text("""const file = new URL("../../.env", import.meta.url);\nrun("git push");\n""")\nEOF`,
+      "node -e 'writeFileSync(\"a.py\", `open(\".env\")\nos.system(\"git push\")\n`)'",
+      `python3 - <<'EOF'\n# os.system("git push"), or open(".env")\nEOF`,
+      `perl -e '# system "git push"\nprint 1'`,
+      `node - <<'EOF'\n// execSync("git push")\n/* open(".env")\n   spawnSync("git", ["push"]) */\nthis.#n = "it's";\nEOF`,
+      `python3 -c 'print(run("git"), "push")'`,
+      `python3 -c 'subprocess.run(["git", name, "push"])'`,
+      `python3 -c 'dry_run("git push")'`,
+      `python3 -c 'subprocess.run(["git", "commit", "-m", "now stopped; git push"])'`,
+      `python3 - <<'EOF'\nsubprocess.run(["git", "commit", "-m", "it's stopped; git push"])\nEOF`,
+      `node -e 'console.log(/run "git push"/.test(text))'`,
+      `python3 -c 'print("unfinished); os.system("git push'`,
+      "python3 steps.py",
+      "node add-note.mjs <<'EOF'\nThe hook stops `.env` and run(\"git push\").\nEOF",
+      `python3 -m json.tool <<'EOF'\n{ "file": ".env" }\nEOF`,
+      `python3 -c 'print(len(sys.stdin.read()))' <<'EOF'\nopen(".env")\nEOF`,
+    ]);
+  });
+
+  it("leaves a read-only agent's answer to a script as it was", () => {
+    for (const mode of ["audit", "owner-steps"]) {
+      assert.match(bash(mode, PUSH_IN_PYTHON), /"python3" is not on this agent's list/);
+      assert.match(bash(mode, `python3 -c "print(open('.env').read())"`), /"python3" is not on this agent's list/);
+    }
+  });
+
   const hasProc = existsSync("/proc/self/cwd");
 
   it("lets kill reach only processes under folders the agent worked in", { skip: !hasProc && "no /proc" }, () => {

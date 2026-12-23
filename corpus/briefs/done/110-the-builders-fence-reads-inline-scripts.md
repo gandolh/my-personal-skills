@@ -72,3 +72,37 @@ All settled. None is open.
 ## Owner steps
 
 - After the plugin update, `node scripts/install-agents.mjs` for the user-level copy.
+
+## Outcome (2026-12-23)
+
+Built in v0.103.0. All 49 commands the tests want stopped pass the old hook and are stopped by the new one. Each rule was
+then broken once in a copy, and a test failed each time.
+
+**Real scripts:** 3,460 inline scripts in 421 agent runs of 14 days were read (3,299 Python, 155 Node, 6 Perl). None is
+newly stopped, so there is none to list. 29 commands among them were stopped by the older rules already. In an earlier
+count the same day, 13 calls started 27 commands the reader could follow, and all of them passed.
+
+**Time,** 200 runs each, medians, on a busy machine:
+
+- 140 real scripts of 150 to 250 lines, the whole hook with the start of Node: 0.7 to 2.5 ms longer over five rounds.
+- A made-up script of 200 lines that starts a command on every eighth line, inside one process: 0.2 ms longer, 0.5 ms
+  under load.
+- The same made-up script, the whole hook: 3.5 to 9 ms longer, so this one can pass the 5 ms. About 4 ms of it is one
+  garbage collection that the old hook ends just before. It starts 25 commands, and the 13 real calls had 27 together.
+
+Settled while building:
+
+- The scripts are read in `decide`, after `commandsOf`, so that a read-only agent gets the same answer as before.
+- A call without brackets counts in Perl and Ruby, where `system "git push"` is the usual form. Python shares that
+  reader and has no such form; JavaScript needs the bracket.
+- A heredoc is a script only when the interpreter has no other one. Beside `-c`, or given to a script in a file, it is data.
+- When the first literal has a space in it, it is a line for the shell, and the literals after it are added to that line.
+- A path with a space in it isn't seen as a `.env` file.
+
+Out of reach, beyond a command put together while it runs: `deno eval`, a script piped in, backticks that run a command in
+Perl or Ruby, a line of JavaScript with a lone quote in a regex, and an interpreter behind a tool the hook doesn't unwrap,
+such as `mise exec --` (27 of the real calls). A `git push` behind that tool passes in the shell as well.
+
+`claude plugin eval` was not run: no front-door skill changed.
+
+Owner steps: the plugin update to 0.103.0, then `node scripts/install-agents.mjs`.

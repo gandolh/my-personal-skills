@@ -1104,7 +1104,7 @@ engine tells a mod was tried live first, and the fence's rules were tried on 3,2
   row beside the limits, measured against the compaction and not the model's window.
 - [Task 109](briefs/todo/109-a-working-agents-row-says-how-full-it-is.md), A working agent's row says how full it is: the
   same share, after 108.
-- [Task 110](briefs/todo/110-the-builders-fence-reads-inline-scripts.md), The builder's fence reads inline scripts: a
+- [Task 110](briefs/done/110-the-builders-fence-reads-inline-scripts.md), The builder's fence reads inline scripts: a
   push or a `.env` read through `python3 -c` passes today.
 
 Corrected on the page: it said one agent run in ten passes 518,000 tokens. An answer that asks the advisor reports two
@@ -1122,3 +1122,9 @@ comments were read for the counts in the briefs.
 - [Task 112](briefs/todo/112-a-change-to-an-interface-is-drawn-first.md), A change to an interface is drawn first: the brief
   waits in `blocked/` until the owner says yes to its drawing, and the drawing is copied into the repo for the builder. Its
   trial is gatehouse 23.
+
+## [2026-12-23] done | Brief 110 - the builder's fence reads inline scripts
+
+v0.103.0. A push, a `pkill` or a `.env` read through `python3 -c`, `node -e` or a heredoc is stopped like the same thing in
+the shell, in the three modes that act. None of 3,460 real scripts from 14 days of agent runs is stopped by it. See
+[the brief](briefs/done/110-the-builders-fence-reads-inline-scripts.md).
