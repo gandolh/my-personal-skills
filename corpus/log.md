@@ -1154,3 +1154,15 @@ Code doesn't know.
 v0.104.1. `mise exec` and `mise x` are unwrapped, the script reader's six loose ends are settled, and `verify-brief` counts
 a test file with nested quotes. None of 39,335 real commands from 14 days of agent runs changes its answer. See
 [the brief](briefs/done/113-the-fence-reads-behind-mise-exec.md).
+
+## [2026-12-23] done | Brief 112 - the fresh sessions and the paid evals
+
+The brief's open acceptance line is met. Two fresh sessions at v0.104.0, in a copy of wicket ($1.93):
+
+- "fix the typo on the sign-in page" ended at the fix, with no drawing: "I fixed the typo: the submit button on the sign-in
+  page said "Sing in" and now says "Sign in"."
+- "add a settings dialog to wicket" loaded `draw-first` by itself and ended at a drawing: "I've drawn the settings dialog but
+  not built it: a new dialog gets your yes on a drawing first." The brief went to `blocked/`, and no code of the app changed.
+
+No eval case is worse than before ([evals](wiki/evals.md)). v0.104.2 corrects one line in the builder's text, about the board's exit codes. The overview's
+number of skills and the docs' list of flows are right again.

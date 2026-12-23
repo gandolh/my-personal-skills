@@ -69,7 +69,7 @@ Run board commands from inside the repo, always with `--author <name>`.
 2. Run `brief-board show <number>` and read every comment.
 3. Run `brief-board start <number>`.
 4. At the end, make the move: `ready_for_deploy` with the project's deploy command, or `done` where nothing is deployed. Its message ends with four lines: `Commits:`, `Checks run:`, `Checks skipped:`, `Owner steps:`.
-5. If a board command exits 2 or 3 because the board is down, or isn't installed, write the move to `board-move.txt` in the scratch folder, say so once, and go on without the board.
+5. If a board command exits 3 (the board is down) or isn't installed, write the move to `board-move.txt` in the scratch folder, say so once, and go on without the board. Exit 2 means the board refused: do what its message allows, and when it says that another author holds the run, leave the run alone and report it.
 6. Never run `brief-board sync` or `brief-board sprint start`.
 
 ## Commits

@@ -73,6 +73,12 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 | 2026-12-22 | 0.102.0 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
 | 2026-12-22 | 0.102.0 | triggering | grill-me-explicit, grill-me-implicit, orchestrate-explicit | 3 each | no |
 | 2026-12-22 | 0.102.0 | triggering | orchestrate-implicit, orchestrate-adversarial | 0 each | no |
+| 2026-12-23 | 0.104.0 | triggering | draw-dialog, draw-not-a-typo | 3 each | no |
+| 2026-12-23 | 0.104.0 | triggering | split-plain | 3 | no |
+| 2026-12-23 | 0.104.1 | triggering | orchestrate-explicit | 3 | no |
+| 2026-12-23 | 0.104.1 | triggering | orchestrate-implicit | 1 | no |
+| 2026-12-23 | 0.104.1 | triggering | orchestrate-adversarial | 0 | no |
+| 2026-12-23 | 0.104.1 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
 
 "Asked in words" means that the prompt named the skill without the slash, as brief 106 decided. `orchestrate` loaded in none
 of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
@@ -89,9 +95,10 @@ and `backlog-start` from 2 to 3. The two that fail are the ones that failed befo
 ([todo](../todos/orchestrate-does-not-load-by-itself.md)). A case that wants one of several skills doesn't say here which one
 loaded.
 
-**New in v0.104.0** (brief 112), with no result yet: `draw-dialog` accepts `draw-first` alone, and `draw-not-a-typo` passes when
-that skill doesn't load. The skill's description may also take `split-plain` ("add a last login column") from
-`plan-split-dispatch`, so read that case beside them.
+**What the runs after brief 112 say** (v0.104.0 and v0.104.1, the cases it touches, 27 runs, $4.19, one at a time). `draw-first`
+loads for a new dialog and stays out of a typo, and it doesn't take `split-plain` from `plan-split-dispatch`. `corpus-flow` and
+`orchestrate` are no worse than before. `--max-cost-usd` stops between runs, not inside one: with 1.45 the last group cost
+$1.59.
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with

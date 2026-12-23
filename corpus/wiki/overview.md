@@ -16,14 +16,15 @@ front door, `/orchestrate`.
   and `improve` audits a codebase and writes the picked findings as briefs.
 - **Documentation and prose:** `readme-docs`, `corpus-docs-site`,
   `diagram-design`, `writing-guidelines`, `unslop`.
-- **Design:** `impeccable`, the taste presets and `design-md-library`.
+- **Design:** `draw-first` (a change to a screen is drawn and approved before it is built), `impeccable`, the taste
+  presets and `design-md-library`.
 - **Code and delivery:** `codegraph`, `ui-test-plans`, `bootstrap-vps-deploy`,
-  `thermo-nuclear-review`, `stocktake` (the library audit and the MCP pin check), and the Vercel React skills.
+  `thermo-nuclear-review`, `stocktake` (the library audit and the MCP pin check).
 
-26 skills as of v0.33.0. The first-party ones are listed in
+43 skills as of v0.104.2. The first-party ones are listed in
 [ATTRIBUTION.md](../../ATTRIBUTION.md); the rest are vendored with a pinned
 upstream and license. [README.md](../../README.md) is the public description
 and [docs/history.md](../../docs/history.md) says how the library got here.
 
-Skills ship by the owner's plugin update. The repo has no deploy, no CI and no
-test suite beyond the corpus lint.
+Skills ship by the owner's plugin update. The repo has no deploy and no CI. `npm run check` runs the hooks' and scripts'
+tests and the corpus lint.
