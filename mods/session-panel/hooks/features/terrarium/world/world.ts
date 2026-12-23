@@ -18,6 +18,7 @@ export function createWorld(width: number, members: readonly Member[], isStill: 
     seed: 7,
     meetings: {},
     isStill,
+    heldId: "",
     desks: [],
   };
   world.actors = members.map((member) => newActor(world, member));

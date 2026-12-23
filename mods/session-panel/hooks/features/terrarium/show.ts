@@ -2,11 +2,12 @@ import type { EngineInterface, Timer } from "claude-code";
 
 import type { CellSize } from "../../common/session";
 import { redrawPane } from "../../pane/pane.service";
-import { actorNear, lookOf, paintPicture } from "./picture/picture";
+import { actorNear, placeOf, lookOf, paintPicture } from "./picture/picture";
 import type { Picture } from "./picture/sprites";
 import type { Tile, Tiles } from "./picture/tiles";
 import { changedTiles, createTiles } from "./picture/tiles";
-import type { Member, World } from "./world/actors";
+import type { Card, Member, World } from "./world/actors";
+import { CARD_MS, WAKE_MS } from "./world/actors";
 import { createWorld, isMoving, isWorking, poke, resize, setCast, step } from "./world/world";
 
 export type SceneWish = {
@@ -20,7 +21,7 @@ export type SceneWish = {
 
 type SceneView = {
   rows: readonly (readonly Tile[])[];
-  caption: string;
+  card: Card | null;
 };
 
 type Show = {
@@ -38,7 +39,15 @@ type Show = {
   isClosed: boolean;
   /** How long nothing new happened. */
   quietMs: number;
+  /** How long the pointer said nothing, counted from the first beat after its last word: before that it is below 0. */
+  pointedMs: number;
 };
+
+/** The scene of block characters plays in the drawing thread. It says who it has under the pointer, and hears of a press. */
+type BlockScene = { card: Card | null; poke: Poke };
+
+/** `count` goes up with each press, so two on one character are two. */
+export type Poke = { id: string; count: number };
 
 type Pointed = { open: string; isChanged: boolean };
 
@@ -67,6 +76,8 @@ const DRAWS_ALT = /\balt\b/;
 
 let show: Show | null = null;
 
+let blocks: BlockScene = { card: null, poke: { id: "", count: 0 } };
+
 let timer: Timer | null = null;
 
 let isRefused = false;
@@ -90,6 +101,7 @@ export function closeShow(): void {
   if (show !== null) {
     show.isClosed = true;
   }
+  blocks = { ...blocks, card: null };
   presses = 0;
   stopPlaying();
 }
@@ -131,11 +143,17 @@ export function viewScene(wish: SceneWish): SceneView {
     isAway: wish.isAway,
     isClosed: false,
     quietMs: isNewCast ? 0 : (open?.quietMs ?? 0),
+    pointedMs: open?.pointedMs ?? 0,
   };
   if (isNew) {
     paint(show);
   }
-  return { rows: show.tiles?.rows ?? [], caption: captionOf(show) };
+  return { rows: show.tiles?.rows ?? [], card: cardOf(show) };
+}
+
+/** What the pane draws over the scene of block characters, and tells it. */
+export function viewBlocks(): BlockScene {
+  return blocks;
 }
 
 /** Starts the scene's clock where something can move. Each beat asks for the next. */
@@ -171,7 +189,13 @@ function askForBeat($: EngineInterface, requestId: string, lastAt: number): void
 }
 
 function isPlaying(): boolean {
-  if (show === null || show.isClosed || isRefused || isStill || show.isAway) {
+  if (show === null || show.isClosed || isRefused) {
+    return false;
+  }
+  if (show.hovered !== "") {
+    return true;
+  }
+  if (isStill || show.isAway) {
     return false;
   }
   return show.quietMs < PLAY_MS || isWorking(show.world);
@@ -182,20 +206,58 @@ async function playScene($: EngineInterface, requestId: string, ms: number): Pro
     return;
   }
   show.quietMs += ms;
+  show.pointedMs = show.pointedMs < 0 ? 0 : show.pointedMs + ms;
+  const isCardOver = show.hovered !== "" && show.pointedMs >= CARD_MS;
+  if (isCardOver) {
+    hold(show, "");
+  }
   step(show.world, ms);
   const answers = await Promise.all(paint(show).map(({ key, png }) => $.ui.blit({ requestId, key, source: { png } })));
   if (answers.some(({ deny }) => deny !== undefined)) {
     stopPlaying();
   }
-  if (answers.some(isRefusal)) {
-    isRefused = true;
+  isRefused = isRefused || answers.some(isRefusal);
+  if (isRefused || isCardOver) {
     await redrawPane($);
   }
 }
 
+/** Somebody was pressed on the card: a hop, and a scene that plays for a while. `playOn` starts its clock. */
+export function nudge(id: string): void {
+  if (isRefused) {
+    blocks = { ...blocks, poke: { id, count: blocks.poke.count + 1 } };
+  } else if (show !== null) {
+    poke(show.world, id);
+    wake(show);
+    // The next beat can be half a second away, and a hop is over by then.
+    stopPlaying();
+  }
+}
+
+function wake(current: Show): void {
+  current.quietMs = Math.min(current.quietMs, PLAY_MS - WAKE_MS);
+  current.pointedMs = -1;
+}
+
+/** Who the pointer is on stands still under the card. */
+function hold(current: Show, id: string): void {
+  current.hovered = id;
+  current.world.heldId = id;
+}
+
+/** What the program over the scene says of the pointer, or the scene of block characters itself. */
 export function pointAt(data: unknown): Pointed {
   const nothing = { open: "", isChanged: false };
-  if (typeof data !== "object" || data === null || show === null || show.isClosed) {
+  if (typeof data !== "object" || data === null) {
+    return nothing;
+  }
+  if ("card" in data) {
+    const { card, open } = data as { card: Card | null; open?: string };
+    const isChanged = JSON.stringify(card) !== JSON.stringify(blocks.card);
+    blocks = { ...blocks, card };
+    return { open: open ?? "", isChanged };
+  }
+  if (show === null || show.isClosed) {
     return nothing;
   }
   if ("still" in data) {
@@ -207,16 +269,22 @@ export function pointAt(data: unknown): Pointed {
     return nothing;
   }
   const point = pointOf(data.point);
-  const actor = point === null ? undefined : actorNear(show.world, show.rows, point.across, point.down);
+  if (point === null) {
+    // The pointer left the scene. It does so as well when the card comes up under it, so this says nothing.
+    return nothing;
+  }
+  const actor = actorNear(show.world, show.rows, point.across, point.down);
   const isChanged = show.hovered !== (actor?.id ?? "");
-  show.hovered = actor?.id ?? "";
-  const isPress = point !== null && point.presses > 0 && point.presses !== presses;
-  presses = point?.presses ?? presses;
+  hold(show, actor?.id ?? "");
+  const isPress = point.presses > 0 && point.presses !== presses;
+  presses = point.presses;
+  if (actor !== undefined) {
+    wake(show);
+  }
   if (actor === undefined || !isPress) {
     return { open: "", isChanged };
   }
   poke(show.world, actor.id);
-  show.quietMs = 0;
   return { open: actor.id, isChanged };
 }
 
@@ -255,9 +323,9 @@ function isRefusal(answer: { deny?: string }): boolean {
   return DRAWS_ALT.test(answer.deny ?? "");
 }
 
-function captionOf({ world, hovered }: Show): string {
+function cardOf({ world, hovered, rows }: Show): Card | null {
   const actor = world.actors.find((entry) => entry.id === hovered);
-  return actor === undefined ? "" : actor.name;
+  return actor === undefined ? null : { id: actor.id, name: actor.name, ...placeOf(world, rows, actor) };
 }
 
 function fittedCell(cell: CellSize | undefined): CellSize {

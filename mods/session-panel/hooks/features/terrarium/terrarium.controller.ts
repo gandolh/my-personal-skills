@@ -13,19 +13,10 @@ export function registerTerrarium(on: On): void {
     if (pointed.isChanged) {
       await redrawPane($);
     }
-    const id = pointed.open || clickedBlock(e.data);
-    if (id !== "") {
-      await showAgent($, id);
+    if (pointed.open !== "") {
+      await showAgent($, pointed.open);
     }
     playOn($, e.requestId);
     return next(e);
   });
-}
-
-/** The scene drawn with characters names the agent itself. */
-function clickedBlock(data: unknown): string {
-  if (typeof data !== "object" || data === null || !("open" in data)) {
-    return "";
-  }
-  return typeof data.open === "string" ? data.open : "";
 }

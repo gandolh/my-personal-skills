@@ -1257,7 +1257,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [128](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md),
   [129](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md) and
   [132](briefs/todo/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
-  [130](briefs/todo/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
+  [130](briefs/done/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
   [131](briefs/todo/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
 
 ## [2026-12-23] done | Brief 133 - a fresh reading of the limits always replaces the kept one
@@ -1338,3 +1338,9 @@ a row under it.
 session-panel 1.13.0. A text shows as many lines as the pane has rows, one row a line, with `‹ Previous` and `Next ›` in place under
 the name. Markdown is laid out when it surely fits, a picture fits the rows, and a tall page of a PDF comes in two halves. An agent's
 page and a call's still scroll. See [the brief](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md).
+
+## [2026-12-24] done | Brief 130 - a press on a character opens its agent in Claude
+
+session-panel 1.14.0. While the pointer is on a character of the terrarium it stands still under a card with its name and `↗`. A press
+shows that agent's transcript in Claude, or the main conversation again, and the pane stays on the terrarium. The name at the bottom
+left is gone. See [the brief](briefs/done/130-a-press-on-a-character-opens-its-agent.md).

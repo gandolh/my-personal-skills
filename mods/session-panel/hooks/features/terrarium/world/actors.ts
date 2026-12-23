@@ -47,16 +47,34 @@ export type World = {
   seed: number;
   meetings: Record<string, number>;
   isStill: boolean;
+  /** The one the pointer is on, who stands still; empty for nobody. */
+  heldId: string;
   desks: Desk[];
 };
 
 export type Desk = { bornAt: number };
+
+/** Who the pointer is on, and the cells of the scene that character stands in. */
+export type Card = {
+  id: string;
+  name: string;
+  /** The first column of the character. */
+  left: number;
+  /** The row over its head. */
+  top: number;
+};
 
 export const MAIN = "main";
 
 export const DROP_MS = 360;
 
 export const HOP_MS = 600;
+
+/** What a press or the pointer on somebody gives a scene that rests. */
+export const WAKE_MS = 5000;
+
+/** Nothing tells that the pointer left the pane from a card, so without a word for this long the card goes. */
+export const CARD_MS = 3000;
 
 export function sleepsInBed(world: World, actor: Actor): boolean {
   return world.actors.find((entry) => entry.mood === "sleep") === actor;

@@ -13,7 +13,7 @@ import { closePlant, inks, painter, place, toadstool } from "./props";
 import type { Picture } from "./sprites";
 import { DROP, isWadingAt, LIFT, sizeAt, spotOf, TALL, WIDE } from "./sprites";
 import type { View } from "./view";
-import { createView, depthOf, project } from "./view";
+import { CELL_ART, createView, depthOf, project } from "./view";
 
 export function paintPicture(before: Picture | null, world: World, hour: number, rows: number): Picture {
   const sky = skyAt(hour);
@@ -77,6 +77,16 @@ export function actorNear(world: World, rows: number, across: number, down: numb
       const size = sizeAt(spot.scale);
       return Math.abs(x - spot.x) < WIDE[size] / 2 + 2 && y < spot.y + 3 && y > spot.y - TALL[size] - 4;
     });
+}
+
+/** The first column of an actor in the picture, and the row over its head. */
+export function placeOf(world: World, rows: number, actor: Actor): { left: number; top: number } {
+  const spot = spotOf(createView(world.width, rows), world, actor);
+  const size = sizeAt(spot.scale);
+  return {
+    left: Math.max(0, Math.floor((spot.x - WIDE[size] / 2) / CELL_ART.width)),
+    top: Math.floor((spot.y - TALL[size]) / CELL_ART.height) - 1,
+  };
 }
 
 function setUp(key: string, view: View, sky: Sky): Picture {

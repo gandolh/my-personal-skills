@@ -32,8 +32,6 @@ import {
 
 export type Run = { text: string; color: string; background: string };
 
-export type Label = { text: string; x: number; row: number };
-
 /** `above` counts the pixels of sky over the tank. There y is negative. */
 type Canvas = { width: number; above: number; pixels: string[] };
 
@@ -81,7 +79,7 @@ const CODE: Readonly<Record<Doing, readonly string[]>> = {
   think: ["#4A5570", "#3A435A", "#4A5570"],
 };
 
-export function paintScene(world: World, hour: number, label: Label | null, rows: number): Run[][] {
+export function paintScene(world: World, hour: number, rows: number): Run[][] {
   const sky = skyAt(hour);
   const canvas = emptyTank(world.width, (rows - SCENE_ROWS) * 2, AIR[sky]);
   drawScenery(canvas, world, AIR[sky]);
@@ -101,7 +99,7 @@ export function paintScene(world: World, hour: number, label: Label | null, rows
   for (const actor of world.actors) {
     drawMark(canvas, world, actor);
   }
-  return toRows(canvas, label);
+  return toRows(canvas);
 }
 
 /** The ground of the last frame. It only changes with the size and the hour, so a beat takes a copy of it. */
@@ -332,25 +330,21 @@ function put(canvas: Canvas, x: number, y: number, ink: string): void {
   }
 }
 
-function toRows(canvas: Canvas, label: Label | null): Run[][] {
+function toRows(canvas: Canvas): Run[][] {
   const rows: Run[][] = [];
   for (let row = 0; row < SCENE_ROWS + canvas.above / 2; row += 1) {
     const runs: Run[] = [];
     for (let x = 0; x < canvas.width; x += 1) {
-      addCell(runs, cellAt(canvas, row, x, label));
+      addCell(runs, cellAt(canvas, row, x));
     }
     rows.push(runs);
   }
   return rows;
 }
 
-function cellAt(canvas: Canvas, row: number, x: number, label: Label | null): Run {
+function cellAt(canvas: Canvas, row: number, x: number): Run {
   const top = canvas.pixels[row * 2 * canvas.width + x] ?? EDGE;
   const bottom = canvas.pixels[(row * 2 + 1) * canvas.width + x] ?? EDGE;
-  const letter = row === label?.row ? label.text[x - label.x] : undefined;
-  if (letter !== undefined) {
-    return { text: letter, color: LABEL_INK, background: EDGE };
-  }
   if (top === bottom) {
     return { text: " ", color: "", background: top };
   }

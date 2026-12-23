@@ -38,25 +38,25 @@ test("blocks: a frame after many others is the same as one painted on fresh grou
   const world = worldOf(60);
   const other = worldOf(40);
   for (let beat = 0; beat < 100; beat += 1) {
-    paintScene(world, NOON, null, SCENE_ROWS);
+    paintScene(world, NOON, SCENE_ROWS);
     step(world, 200);
-    const next = paintScene(world, NOON, null, SCENE_ROWS);
-    paintScene(other, NOON, null, SCENE_ROWS);
-    expect(paintScene(world, NOON, null, SCENE_ROWS)).toEqual(next);
+    const next = paintScene(world, NOON, SCENE_ROWS);
+    paintScene(other, NOON, SCENE_ROWS);
+    expect(paintScene(world, NOON, SCENE_ROWS)).toEqual(next);
   }
 });
 
 test("blocks: the ground follows the hour", () => {
   const world = worldOf(60);
-  const day = colorsOf(paintScene(world, NOON, null, SCENE_ROWS));
-  const night = colorsOf(paintScene(world, MIDNIGHT, null, SCENE_ROWS));
+  const day = colorsOf(paintScene(world, NOON, SCENE_ROWS));
+  const night = colorsOf(paintScene(world, MIDNIGHT, SCENE_ROWS));
   expect([day.has(AIR.day.moss), day.has(AIR.night.moss)]).toEqual([true, false]);
   expect([night.has(AIR.day.moss), night.has(AIR.night.moss)]).toEqual([false, true]);
 });
 
 test("blocks: the ground follows the width, with soil in its last row", () => {
   for (const width of [72, 40, 60, 57]) {
-    const last = paintScene(worldOf(width), NOON, null, SCENE_ROWS).slice(-1);
+    const last = paintScene(worldOf(width), NOON, SCENE_ROWS).slice(-1);
     const others = [...colorsOf(last)].filter((color) => !["", GLASS, PEBBLE, SOIL, SOIL_DARK].includes(color));
     expect(others).toEqual([]);
   }
@@ -65,8 +65,8 @@ test("blocks: the ground follows the width, with soil in its last row", () => {
 test("blocks: a tall scene has the same ground in its last 12 rows, and only sky over it", () => {
   const world = worldOf(60);
   for (const hour of [NOON, MIDNIGHT]) {
-    const low = paintScene(world, hour, null, SCENE_ROWS);
-    const tall = paintScene(world, hour, null, 21);
+    const low = paintScene(world, hour, SCENE_ROWS);
+    const tall = paintScene(world, hour, 21);
     expect(tall).toHaveLength(21);
     // The lid, the vine and the glint hang at the top, so the first four rows of a low scene differ.
     expect(tall.slice(-8)).toEqual(low.slice(-8));

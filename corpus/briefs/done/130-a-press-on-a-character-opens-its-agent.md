@@ -77,15 +77,67 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The tests of step 1 pass.
-- [ ] In the private session one press on a running agent's character shows its transcript in Claude, and one on the main
+- [x] The tests of step 1 pass.
+- [x] In the private session one press on a running agent's character shows its transcript in Claude, and one on the main
       conversation's character shows the main conversation. The agent still runs.
-- [ ] The card does not blink while the pointer rests on a character, and it is gone three seconds after the pointer left
+- [x] The card does not blink while the pointer rests on a character, and it is gone three seconds after the pointer left
       the pane.
-- [ ] Say what was seen over pictures, and which form of the card stands there.
-- [ ] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] Say what was seen over pictures, and which form of the card stands there.
+- [x] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open. Then press a character.
+
+## Outcome (2026-12-24)
+
+Built in session-panel 1.14.0, the commit ending in `(brief 130)`. A press on a character shows its agent in Claude, and the pane
+stays on the terrarium.
+
+**In a private session** (Claude Code 2.1.357, one agent on Haiku that slept 100 seconds, a pane told that its terminal draws
+pictures):
+
+- The pointer on the agent's character: ` Sort the pears ↗ ` stood over it. One press, and the left side showed the agent's
+  transcript with `Message @general-purpose…` under it. The pane stayed on `✿`.
+- The pointer on the terracotta one and a press: the main conversation again. The agent still ran `sleep 100`.
+- With block characters, in a session without a real agent: a press on an agent that Claude does not know opened its page in Agents,
+  and one on the main conversation left the pane on the terrarium.
+
+**The card and the pointer**, at 40, 44, 48 and 60 columns:
+
+- A pointer that rests: the card stood for 2.8 to 3.3 seconds, went once, and did not come back or blink.
+- A pointer that left the pane from the card: gone as well, for the same reason.
+- A move over empty ground: gone at once.
+- A pointer that keeps moving inside the card says nothing to the scene. So after three seconds the card goes there too, and the next
+  move brings it back. That is one short gap every three seconds.
+- After the card went by itself, a press without a move before it reaches the scene. It opens the agent's page in Agents, as before.
+
+**Over pictures the whole card stands.** Its four empty rows keep the cells of the picture: only its name and the bar at the left take
+some. This was read from the cells that the session kept, and drawn from the pictures it sent. No terminal that draws pictures could
+be used, so nobody has seen it in one.
+
+**Against the drawing.** `terrarium-card.webp`: the same name with `↗`, one row over the head, the bar at the left, the character under
+it. The scene is 18 rows high, not 21 (task 126), and the light is that of the hour. A small character at the back leaves more of the
+card's rows empty than the large one of the drawing.
+
+**What the brief left open, and what was built:**
+
+- **The press does not go through the action of task 121.** That one goes to the Agents tab in every case, and the pane has to stay on
+  the terrarium. The layers also keep one feature's presses from another. `terrarium.actions.ts` asks `$.ui.view` itself and falls
+  back on `showAgent`.
+- The hop starts a beat of its own. At rest the next beat can be half a second away, and a hop takes 0.6 seconds, so it could pass
+  unseen.
+- Under the card the scene plays also where it would rest: after the quiet minute, without the window's focus, and with less motion
+  asked for (where nobody moves). Else the card could not go by itself. The pointer wakes it for five seconds, as a press does.
+- A name too long for the pane is cut with `…` before the `↗`.
+
+**Tests.** 10 more in `terrarium.test.tsx` and 1 more in `show.test.ts`. 29 lines were broken one at a time, and 11 passed at
+first. Nine got a test, and two were code that could never matter, so it is gone. **Older tests that changed on purpose:** the two about
+the name at the bottom left, the one of the block scene's name, and the quiet minute that a press gave, now five seconds.
+
+**File outside the list of the brief:** `docs/architecture.md`, why the pane draws the card, and `blocks/paint.ts`, which drew the name.
+
+**Cost:** one prompt on Haiku, 47,000 tokens written to the cache and 29,000 read. The other sessions had no key and sent nothing.
+
+**The gates** exited 0 in `mods/` and at the root, one after the other.

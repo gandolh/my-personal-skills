@@ -126,7 +126,7 @@ for (const { name, delays, beatMs, beats, arrival } of [
   });
 }
 
-test("show: after a quiet minute nothing waits, and a press gives it another minute", async () => {
+test("show: after a quiet minute nothing waits, and a press gives it five seconds", async () => {
   const { $, sent, waiting, playUntil } = engine();
   view([member("main", "idle"), member("a1", "idle"), member("a2", "idle")]);
   playOn($, PANE);
@@ -142,10 +142,10 @@ test("show: after a quiet minute nothing waits, and a press gives it another min
 
   expect(pressSomebody()).not.toBe("");
   playOn($, PANE);
-  await playUntil(659_000);
+  await playUntil(660_000);
   expect(sent[0]).toBe(600_150);
-  expect(sent.at(-1)).toBeGreaterThan(655_000);
-  await playUntil(661_000);
+  expect(sent.at(-1)).toBeGreaterThan(603_000);
+  expect(sent.at(-1)).toBeLessThan(605_500);
   expect(waiting()).toBe(0);
 });
 
@@ -202,4 +202,35 @@ test("show: the first press after its tab opened again counts, also with no move
   // The program over the scene starts again with its tab, and counts its presses from 1.
   view(members);
   expect(pointAt({ point: { ...onMain, presses: 1 } }).open).toBe("main");
+});
+
+test("show: who the pointer is on stands still, and walks on when the card goes", async () => {
+  const { $, playUntil } = engine();
+  const members = [member("main", "idle"), member("a1", "idle")];
+  view(members);
+  playOn($, PANE);
+  const placeOfCard = () => view(members).card;
+  const point = (): boolean => {
+    for (let place = 0; place < 1600; place += 1) {
+      const { isChanged } = pointAt({
+        point: { across: (place % 40) / 40, down: Math.floor(place / 40) / 40, presses: 0 },
+      });
+      if (isChanged && placeOfCard()?.id === "main") {
+        return true;
+      }
+    }
+    return false;
+  };
+  const places = new Set<number | undefined>();
+  for (let round = 1; round <= 8; round += 1) {
+    expect(point()).toBe(true);
+    const held = placeOfCard();
+    places.add(held?.left);
+    await playUntil(round * 7000 - 4000);
+    expect(placeOfCard()).toEqual(held);
+    await playUntil(round * 7000);
+    expect(placeOfCard()).toBeNull();
+  }
+  // It went about between the rounds.
+  expect(places.size).toBeGreaterThan(2);
 });

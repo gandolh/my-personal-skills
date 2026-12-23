@@ -1,6 +1,5 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
-import { cutEnd } from "../../common/format";
 import { cellSize, isWindowBlurred, sessionStatus } from "../../common/session";
 import type { PaneView } from "../../pane/pane.service";
 import { settings } from "../../settings";
@@ -8,10 +7,11 @@ import type { Kit } from "../../ui/components";
 import { flatten } from "../agents/agent-tree";
 import { loadAgentTree } from "../agents/agents.service";
 import { readUses } from "../capture/capture.service";
+import { drawCard } from "./card";
 import { castOf } from "./cast";
-import type { SceneWish } from "./show";
+import type { Poke, SceneWish } from "./show";
 import { TILE_ROWS } from "./picture/tiles";
-import { canShowPictures, playOn, viewScene } from "./show";
+import { canShowPictures, playOn, viewBlocks, viewScene } from "./show";
 import type { Member } from "./world/actors";
 import { SCENE_ROWS } from "./world/tank";
 
@@ -19,13 +19,7 @@ const MIN_COLUMNS = 40;
 
 const MAX_ROWS = 18;
 
-const CAPTION_MARGIN = 2;
-
-const CAPTION_INK = "#F2EFE6";
-
-const CAPTION_PAPER = "#1C2624";
-
-type BlockProps = { members: readonly Member[]; columns: number; rows: number; hour: number };
+type BlockProps = { members: readonly Member[]; columns: number; rows: number; hour: number; poke: Poke };
 
 /** Whether there is a scene to show here. Its tab is there only then. */
 export function hasTerrarium({ els, isTerminal, bodyColumns }: Kit): boolean {
@@ -45,7 +39,7 @@ export async function drawTerrarium($: EngineInterface, view: PaneView): Promise
     kit.bodyColumns,
   );
   const scene = canShowPictures()
-    ? pictureScene(kit, {
+    ? pictureScene($, view, {
         members,
         columns: kit.bodyColumns,
         rows,
@@ -53,7 +47,13 @@ export async function drawTerrarium($: EngineInterface, view: PaneView): Promise
         cell: await cellSize($),
         isAway: await isWindowBlurred($),
       })
-    : blockScene(kit, { members, columns: kit.bodyColumns, rows, hour: new Date(now).getHours() });
+    : blockScene($, view, {
+        members,
+        columns: kit.bodyColumns,
+        rows,
+        hour: new Date(now).getHours(),
+        poke: viewBlocks().poke,
+      });
   playOn($, requestId);
   return scene === null ? [] : [atTheBottom(view, scene, rows)];
 }
@@ -73,18 +73,18 @@ function atTheBottom({ kit, room }: PaneView, scene: RenderElement, rows: number
   );
 }
 
-function pictureScene(kit: Kit, wish: SceneWish): RenderElement | null {
+function pictureScene($: EngineInterface, { kit, requestId }: PaneView, wish: SceneWish): RenderElement | null {
   const { els, bodyColumns: columns } = kit;
   if (!("Image" in els) || !("Client" in els)) {
     return null;
   }
   const { Box, Client, Image } = els;
   const { rows } = wish;
-  const view = viewScene(wish);
+  const scene = viewScene(wish);
   return (
     <Box width={columns} height={rows} flexShrink={0}>
       <Box flexDirection="column">
-        {view.rows.map((row) => (
+        {scene.rows.map((row) => (
           <Box flexDirection="row">
             {row.map((tile) => (
               <Image key={tile.key} source={{ png: tile.png }} columns={tile.columns} rows={tile.rows} alt=" " />
@@ -95,30 +95,21 @@ function pictureScene(kit: Kit, wish: SceneWish): RenderElement | null {
       <Box position="absolute" top={0} left={0}>
         <Client key="scene-over" module="./over.tsx" width={columns} height={rows} props={{ columns, rows }} />
       </Box>
-      {caption(kit, view.caption, rows - 1)}
+      {drawCard($, kit, scene.card, columns, requestId)}
     </Box>
   );
 }
 
-function caption(kit: Kit, name: string, top: number): RenderElement | null {
-  if (name === "") {
-    return null;
-  }
-  const { Box, Text } = kit.els;
-  const room = kit.bodyColumns - CAPTION_MARGIN * 2 - 2;
-  return (
-    <Box position="absolute" top={top} left={CAPTION_MARGIN}>
-      <Text color={CAPTION_INK} backgroundColor={CAPTION_PAPER}>
-        {` ${cutEnd(name, room)} `}
-      </Text>
-    </Box>
-  );
-}
-
-function blockScene(kit: Kit, props: BlockProps): RenderElement | null {
+function blockScene($: EngineInterface, { kit, requestId }: PaneView, props: BlockProps): RenderElement | null {
   if (!("Client" in kit.els)) {
     return null;
   }
-  const { Client } = kit.els;
-  return <Client key="scene" module="./blocks/scene.tsx" width={props.columns} height={props.rows} props={props} />;
+  const { Box, Client } = kit.els;
+  const { columns, rows } = props;
+  return (
+    <Box width={columns} height={rows} flexShrink={0}>
+      <Client key="scene" module="./blocks/scene.tsx" width={columns} height={rows} props={props} />
+      {drawCard($, kit, viewBlocks().card, columns, requestId)}
+    </Box>
+  );
 }

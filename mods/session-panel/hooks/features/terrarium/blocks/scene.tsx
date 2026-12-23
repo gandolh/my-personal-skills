@@ -1,10 +1,11 @@
 import type { ClientSurface, RenderElement } from "claude-code";
 
-import type { Member, World } from "../world/actors";
+import type { Card, Member, World } from "../world/actors";
+import { CARD_MS, WAKE_MS } from "../world/actors";
 import { SPRITE_HEIGHT } from "../world/art";
 import { SCENE_ROWS } from "../world/tank";
 import { actorAt, createWorld, isMoving, isWorking, poke, resize, setCast, step } from "../world/world";
-import type { Label, Run } from "./paint";
+import type { Run } from "./paint";
 import { paintScene } from "./paint";
 
 type SceneProps = {
@@ -12,6 +13,8 @@ type SceneProps = {
   columns: number;
   rows: number;
   hour: number;
+  /** Who was pressed on its card last, and the number of presses so far. */
+  poke: { id: string; count: number };
 };
 
 type Stage = {
@@ -19,7 +22,10 @@ type Stage = {
   height: number;
   cast: string;
   hour: number;
-  hovered: string;
+  pokes: number;
+  /** What the pane was told of who is under the pointer. */
+  told: string;
+  pointedMs: number;
   drawn: string;
   rows: Run[][];
   quietMs: number;
@@ -60,7 +66,9 @@ function startStage(props: SceneProps, surface: ClientSurface<SceneState>): Stag
     height: props.rows,
     cast: JSON.stringify(props.members),
     hour: props.hour,
-    hovered: "",
+    pokes: props.poke.count,
+    told: "null",
+    pointedMs: 0,
     drawn: "",
     rows: [],
     quietMs: 0,
@@ -69,6 +77,11 @@ function startStage(props: SceneProps, surface: ClientSurface<SceneState>): Stag
   let frame = 0;
   surface.setState({ stage, frame });
   surface.every(TICK_MS, () => {
+    stage.pointedMs += TICK_MS;
+    if (stage.world.heldId !== "" && stage.pointedMs >= CARD_MS) {
+      stage.world.heldId = "";
+      tell(stage, surface);
+    }
     if (!surface.isWindowFocused || stage.world.isStill) {
       return;
     }
@@ -88,17 +101,21 @@ function startStage(props: SceneProps, surface: ClientSurface<SceneState>): Stag
     }
   });
   surface.onPointer((event) => {
-    const actor = event.type === "leave" ? undefined : actorAt(stage.world, event.x, (event.y - skyOver(stage)) * 2);
+    // It leaves the scene as well when the card comes up under it.
+    if (event.type === "leave") {
+      return;
+    }
+    const actor = actorAt(stage.world, event.x, (event.y - skyOver(stage)) * 2);
+    stage.world.heldId = actor?.id ?? "";
+    if (actor !== undefined) {
+      wake(stage);
+    }
     if (event.type === "down" && actor !== undefined) {
       poke(stage.world, actor.id);
-      stage.quietMs = 0;
-      surface.post({ open: actor.id });
+      surface.post({ card: cardOf(stage), open: actor.id });
+      return;
     }
-    stage.hovered = actor?.id ?? "";
-    if (paint(stage)) {
-      frame += 1;
-      surface.setState({ stage, frame });
-    }
+    tell(stage, surface);
   });
   return stage;
 }
@@ -113,6 +130,11 @@ function followProps(stage: Stage, props: SceneProps, surface: ClientSurface<Sce
   resize(stage.world, props.columns);
   stage.hour = props.hour;
   stage.height = props.rows;
+  if (props.poke.count !== stage.pokes) {
+    stage.pokes = props.poke.count;
+    poke(stage.world, props.poke.id);
+    wake(stage);
+  }
   stage.world.isStill = surface.isMotionReduced;
   if (stage.world.isStill) {
     step(stage.world, 0);
@@ -121,7 +143,7 @@ function followProps(stage: Stage, props: SceneProps, surface: ClientSurface<Sce
 }
 
 function paint(stage: Stage): boolean {
-  const rows = paintScene(stage.world, stage.hour, labelOf(stage), stage.height);
+  const rows = paintScene(stage.world, stage.hour, stage.height);
   const drawn = JSON.stringify(rows);
   if (drawn === stage.drawn) {
     return false;
@@ -131,15 +153,28 @@ function paint(stage: Stage): boolean {
   return true;
 }
 
-function labelOf(stage: Stage): Label | null {
-  const actor = stage.world.actors.find((entry) => entry.id === stage.hovered);
+function wake(stage: Stage): void {
+  stage.quietMs = Math.min(stage.quietMs, PLAY_MS - WAKE_MS);
+  stage.pointedMs = 0;
+}
+
+/** The pane draws the card over the scene, so a press on it is the person's own. */
+function tell(stage: Stage, surface: ClientSurface<SceneState>): void {
+  const card = cardOf(stage);
+  const told = JSON.stringify(card);
+  if (told !== stage.told) {
+    stage.told = told;
+    surface.post({ card });
+  }
+}
+
+function cardOf(stage: Stage): Card | null {
+  const actor = stage.world.actors.find((entry) => entry.id === stage.world.heldId);
   if (actor === undefined) {
     return null;
   }
-  const text = ` ${actor.name.slice(0, Math.max(0, stage.world.width - 2))} `;
-  const x = Math.min(Math.round(actor.x), stage.world.width - text.length);
-  const row = Math.floor((actor.y - SPRITE_HEIGHT) / 2) - 1;
-  return { text, x: Math.max(0, x), row: skyOver(stage) + Math.max(0, row) };
+  const top = skyOver(stage) + Math.floor((actor.y - SPRITE_HEIGHT) / 2) - 1;
+  return { id: actor.id, name: actor.name, left: Math.round(actor.x), top };
 }
 
 /** The rows of sky over the tank, whose own rows stand at the bottom. */

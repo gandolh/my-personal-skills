@@ -37,7 +37,7 @@ const FRICTION = 8;
 const BALL_REACH = 2;
 
 export function move(world: World, actor: Actor, seconds: number): void {
-  actor.isWalking = walk(world, actor, seconds);
+  actor.isWalking = actor.id !== world.heldId && walk(world, actor, seconds);
 }
 
 function walk(world: World, actor: Actor, seconds: number): boolean {

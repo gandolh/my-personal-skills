@@ -10,6 +10,7 @@ import type { Picture } from "./picture/sprites";
 import { TILE_COLUMNS, TILE_ROWS } from "./picture/tiles";
 import { PLAY_MS, TICK_MS } from "./show";
 import type { Member, World } from "./world/actors";
+import { CARD_MS } from "./world/actors";
 import { CHARACTER_NAMES, SPRITE_HEIGHT } from "./world/art";
 import { isSeated, poseOf } from "./world/pose";
 import { BACK, FRONT, SCENE_ROWS, TANK_HEIGHT, doorSpot } from "./world/tank";
@@ -215,16 +216,7 @@ test("scene: nobody ever leaves the picture, and each frame has the same size", 
           .map((actor) => `${actor.id} at ${actor.x}, ${actor.y}`),
       );
       if (index % 100 === 0) {
-        const rows = paintScene(
-          world,
-          index % 24,
-          {
-            text: " main ",
-            x: 0,
-            row: 1,
-          },
-          SCENE_ROWS,
-        );
+        const rows = paintScene(world, index % 24, SCENE_ROWS);
         expect(rows).toHaveLength(SCENE_ROWS);
         for (const row of rows) {
           expect(row.map((part) => part.text).join("")).toHaveLength(width);
@@ -254,9 +246,9 @@ test("scene: at rest a character walks around in depth, and is found where it st
 test("scene: with less motion asked for, two moments look the same", () => {
   const world = createWorld(WIDTH, [member("main", { mood: "work" }), member("a", { mood: "sleep" })], true);
   step(world, TICK);
-  const first = JSON.stringify(paintScene(world, 12, null, SCENE_ROWS));
+  const first = JSON.stringify(paintScene(world, 12, SCENE_ROWS));
   run(world, 5);
-  expect(JSON.stringify(paintScene(world, 12, null, SCENE_ROWS))).toBe(first);
+  expect(JSON.stringify(paintScene(world, 12, SCENE_ROWS))).toBe(first);
 });
 
 test("scene: the cast is the main conversation, then the active agents, then those just done", () => {
@@ -359,31 +351,226 @@ test("scene: a closed pane is not given pictures", async ($, on) => {
   expect(sent).toEqual([]);
 });
 
-for (const [rows, pane] of [
-  [12, PANE],
-  [18, TALL_PANE],
+type Ui = {
+  drawn: () => Promise<unknown>;
+  pointer: (event: {
+    type: "move" | "leave" | "down";
+    x: number;
+    y: number;
+    button?: "left";
+    in: string;
+  }) => Promise<void>;
+  resize: (size: { columns: number; rows: number; in: string }) => Promise<void>;
+};
+
+/** The card over a character: its name, its press, and the place and size of its box. */
+async function cardOn(ui: Pick<Ui, "drawn">) {
+  const boxes = drawnElements(await ui.drawn()).filter(({ props }) => props?.["position"] === "absolute");
+  const box = boxes.find((entry) => drawnText(entry).includes("↗"));
+  const inner = drawnElements(box?.children ?? []).find(({ type }) => type === "Box");
+  return box === undefined
+    ? null
+    : {
+        name: drawnText(box),
+        top: box.props?.["top"],
+        left: box.props?.["left"],
+        width: inner?.props?.["width"],
+        height: inner?.props?.["height"],
+      };
+}
+
+/** What Claude is asked to show, and its answer. */
+function views(on: On, answer: { deny?: string } = {}): unknown[] {
+  const asked: unknown[] = [];
+  on("ui.view", (_$, e) => {
+    asked.push(e.agentId ?? "back to the main one");
+    return { value: answer };
+  });
+  return asked;
+}
+
+const OVER = { in: "scene-over" } as const;
+
+/** Points at a character of the picture. */
+async function pointTo(ui: Ui, id: string, rows: number): Promise<{ x: number; y: number }> {
+  const spot = cellOf(id, rows);
+  await ui.resize({ columns: WIDTH, rows, ...OVER });
+  await ui.pointer({ type: "move", ...spot, ...OVER });
+  return spot;
+}
+
+/** Moves the pointer over the floor of the picture until the main conversation has its card. */
+async function findMain(ui: Ui & { find: (query: { key: string }) => Promise<unknown> }): Promise<void> {
+  await ui.resize({ columns: WIDTH, rows: 12, ...OVER });
+  for (let place = 0; place < 168; place += 1) {
+    await ui.pointer({ type: "move", x: (place % 24) * 3, y: 11 - Math.floor(place / 24), ...OVER });
+    if ((await ui.find({ key: "over:main" })) !== undefined) {
+      return;
+    }
+  }
+  throw new Error("the main conversation is not in the picture");
+}
+
+// The agent has the first seat, one step in front of the back wall, where a character is 0.63 of its size: 11 pixels high
+// and 10 wide. Its feet are at 69 across, and at 42 down in 12 rows and 76 in 18. A cell is 4 by 8, and the bar of the card takes one more at the left.
+for (const [rows, pane, top] of [
+  [12, PANE, 2],
+  [18, TALL_PANE, 7],
 ] as const) {
-  test(`scene: at ${rows} rows pointing at a character names it, and a click opens its agent`, async ($, on) => {
+  test(`scene: at ${rows} rows a card with the name and ↗ stands over the character under the pointer`, async ($, on) => {
     on("ui.blit", () => ({ value: {} }));
     const { ui } = await startPane($, on, undefined, pane);
-    const over = { in: "scene-over" } as const;
-    const spot = cellOf("a1", rows);
-    await ui.resize({ columns: WIDTH, rows, ...over });
-    await ui.pointer({ type: "move", ...spot, ...over });
-    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
-    await ui.pointer({ type: "leave", ...spot, ...over });
-    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeUndefined();
-    await ui.pointer({ type: "down", ...spot, button: "left", ...over });
-    expect(await ui.find({ key: "agents:back" })).toBeDefined();
-    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
-    await ui.press({ key: "agents:back" });
-    await showTab(ui, "terrarium");
-    await ui.post({ open: 7 }, over);
-    await ui.post({ point: "here" }, over);
-    expect(await ui.find({ key: "agents:back" })).toBeUndefined();
+    expect(await cardOn(ui)).toBeNull();
+    const spot = await pointTo(ui, "a1", rows);
+    const card = (await cardOn(ui))!;
+    expect(card).toEqual({ name: " Task a1 ↗ ", top, left: 15, width: 11, height: 5 });
+    // The pointer is in it, below the name.
+    expect(spot.y).toBeGreaterThan(top);
+    expect(spot.y).toBeLessThan(top + 5);
+    // The only place that has the name.
+    expect(drawnText(await ui.drawn()).match(/Task a1/g)).toHaveLength(1);
     await ui.unmount();
   });
 }
+
+test("scene: a leave as the card comes up leaves it there, and a move over empty ground takes it away", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const { ui } = await startPane($, on);
+  const spot = await pointTo(ui, "a1", 12);
+  await ui.pointer({ type: "leave", ...spot, ...OVER });
+  expect(await cardOn(ui)).toMatchObject({ name: " Task a1 ↗ " });
+  await ui.pointer({ type: "move", x: 40, y: 0, ...OVER });
+  expect(await cardOn(ui)).toBeNull();
+  await ui.unmount();
+});
+
+test("scene: three seconds after the last word of the pointer the card goes by itself", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  // Nobody works and the minute is over, so the pointer has to wake the scene.
+  const { ui, clock } = await startPane($, on, []);
+  await clock.advance(PLAY_MS * 2);
+  await findMain(ui);
+  expect(await cardOn(ui)).toMatchObject({ name: " Main conversation ↗ " });
+  await clock.advance(CARD_MS);
+  expect(await cardOn(ui)).not.toBeNull();
+  // It goes at a beat, and there are two in a second.
+  await clock.advance(1000);
+  expect(await cardOn(ui)).toBeNull();
+  await ui.unmount();
+});
+
+test("scene: a card goes by itself also where the system asks for less motion", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const { ui, clock } = await startPane($, on);
+  await ui.post({ still: true }, OVER);
+  await pointTo(ui, "a1", 12);
+  expect(await cardOn(ui)).not.toBeNull();
+  await clock.advance(CARD_MS + 1000);
+  expect(await cardOn(ui)).toBeNull();
+  await ui.post({ still: false }, OVER);
+  await ui.unmount();
+});
+
+test("scene: a press on the card shows the agent in Claude, and the pane stays on the scene", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const asked = views(on);
+  const { ui } = await startPane($, on);
+  await pointTo(ui, "a1", 12);
+  await ui.press({ key: "over:a1" });
+  expect(asked).toEqual(["a1"]);
+  expect((await tabRow(ui)).chosen).toBe("✿");
+  await findMain(ui);
+  await ui.press({ key: "over:main" });
+  expect(asked).toEqual(["a1", "back to the main one"]);
+  expect((await tabRow(ui)).chosen).toBe("✿");
+  await ui.unmount();
+});
+
+test("scene: a press on the card makes the character hop at once", async ($, on) => {
+  let sent = 0;
+  on("ui.blit", () => {
+    sent += 1;
+    return { value: {} };
+  });
+  views(on);
+  const { ui, clock } = await startPane($, on, []);
+  await findMain(ui);
+  await clock.advance(1000);
+  await ui.press({ key: "over:main" });
+  // Everybody stands, so without a hop there is one beat in half a second at most.
+  let beats = 0;
+  for (let beat = 0; beat < 3; beat += 1) {
+    sent = 0;
+    await clock.advance(TICK_MS);
+    beats += Number(sent > 0);
+  }
+  expect(beats).toBe(3);
+  await ui.unmount();
+});
+
+test("scene: where Claude refuses, a press on the card opens the agent's page in Agents", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const asked = views(on, { deny: "no agent under that id" });
+  const { ui } = await startPane($, on);
+  await pointTo(ui, "a1", 12);
+  await ui.press({ key: "over:a1" });
+  expect(asked).toEqual(["a1"]);
+  expect((await tabRow(ui)).chosen).toBe("Agents");
+  expect(await ui.find({ key: "agents:back" })).toBeDefined();
+  expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
+  await ui.unmount();
+});
+
+test("scene: a press that reaches the character before its card opens the agent's page, and odd words do nothing", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const { ui } = await startPane($, on);
+  const spot = cellOf("a1", 12);
+  await ui.resize({ columns: WIDTH, rows: 12, ...OVER });
+  await ui.pointer({ type: "down", ...spot, button: "left", ...OVER });
+  expect(await ui.find({ key: "agents:back" })).toBeDefined();
+  await ui.press({ key: "agents:back" });
+  await showTab(ui, "terrarium");
+  await ui.post({ open: 7 }, OVER);
+  await ui.post({ point: "here" }, OVER);
+  expect((await tabRow(ui)).chosen).toBe("✿");
+  expect(await cardOn(ui)).toBeNull();
+  await ui.unmount();
+});
+
+test("scene: a long name is cut so that the card stays in the scene", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const name = "Count the pages of the big book ".repeat(4).trim();
+  const { ui } = await startPane($, on, [{ ...listed("a1"), label: name, description: name }]);
+  await pointTo(ui, "a1", 12);
+  const card = (await cardOn(ui))!;
+  expect(card.name.length).toBeLessThanOrEqual(WIDTH - 1);
+  expect(card.name).toMatch(/^ Count the pages.*… ↗ $/);
+  expect(Number(card.left) + 1 + Number(card.width)).toBeLessThanOrEqual(WIDTH);
+  await ui.unmount();
+});
+
+test("world: who the pointer is on keeps its place over ten beats, and goes on after them", () => {
+  const world = createWorld(WIDTH, [member("main"), member("a1")], false);
+  const [main] = world.actors;
+  const places = () => world.actors.map(({ x, y }) => `${x} ${y}`);
+  // Long enough that both have walked.
+  const start = places();
+  run(world, 20);
+  expect(places()[0]).not.toBe(start[0]);
+  while (!main!.isWalking) {
+    step(world, TICK);
+  }
+  world.heldId = "main";
+  const held = places()[0];
+  for (let beat = 0; beat < 10; beat += 1) {
+    step(world, TICK);
+    expect(places()[0]).toBe(held!);
+    expect(main!.isWalking).toBe(false);
+  }
+  world.heldId = "";
+  step(world, TICK);
+  expect(places()[0]).not.toBe(held!);
+});
 
 /** The rows that the scene of block characters shows. */
 async function blockRows(ui: { drawn: (scope: { in: string }) => Promise<unknown> }): Promise<string[]> {
@@ -391,8 +578,9 @@ async function blockRows(ui: { drawn: (scope: { in: string }) => Promise<unknown
   return (column?.children ?? []).map((row) => drawnText(row));
 }
 
-test("scene: a tall one of block characters names and opens who stands under the pointer", async ($, on) => {
+test("scene: one of block characters has the same card over who stands under the pointer", async ($, on) => {
   on("ui.blit", () => ({ value: { deny: "the Image draws its alt here" } }));
+  const asked = views(on);
   const { ui, clock } = await startPane($, on, undefined, TALL_PANE);
   await clock.advance(TICK_MS * 10);
   expect(await blockRows(ui)).toHaveLength(18);
@@ -401,16 +589,58 @@ test("scene: a tall one of block characters names and opens who stands under the
   // Two pixels a row, and six rows of sky over the tank. The name stands over the six pixels of the body.
   const spot = { x: Math.round(x) + 3, y: 6 + Math.floor((y - 2) / 2) };
   await ui.pointer({ type: "move", ...spot, in: "scene" });
-  const named = (await blockRows(ui)).findIndex((row) => row.includes(" Task a1 "));
-  expect(named).toBe(6 + Math.floor((y - SPRITE_HEIGHT) / 2) - 1);
-  await ui.pointer({ type: "down", x: spot.x, y: spot.y - 6, button: "left", in: "scene" });
+  const top = 6 + Math.floor((y - SPRITE_HEIGHT) / 2) - 1;
+  const card = { name: " Task a1 ↗ ", top, left: Math.round(x) - 1, width: 11, height: 5 };
+  expect(await cardOn(ui)).toEqual(card);
+  await ui.pointer({ type: "leave", x: 40, y: 0, in: "scene" });
+  expect(await cardOn(ui)).toEqual(card);
+
+  await ui.press({ key: "over:a1" });
+  expect(asked).toEqual(["a1"]);
   expect((await tabRow(ui)).chosen).toBe("✿");
-  await ui.redraw(PANE.props);
-  expect(await blockRows(ui)).toHaveLength(12);
-  await ui.redraw(TALL_PANE.props);
+
+  await ui.pointer({ type: "move", x: 40, y: 0, in: "scene" });
+  expect(await cardOn(ui)).toBeNull();
+  await ui.pointer({ type: "move", ...spot, in: "scene" });
+  await ui.advance(CARD_MS + 400);
+  expect(await cardOn(ui)).toBeNull();
+
+  await ui.pointer({ type: "move", ...spot, in: "scene" });
+  await showTab(ui, "files");
+  await showTab(ui, "terrarium");
+  expect(await cardOn(ui)).toBeNull();
+
   await ui.pointer({ type: "down", ...spot, button: "left", in: "scene" });
   expect((await tabRow(ui)).chosen).toBe("Agents");
   expect(await ui.find({ key: "agents:back" })).toBeDefined();
+  await ui.unmount();
+});
+
+test("scene: one of block characters hops at every press on its card", async ($, on) => {
+  on("ui.blit", () => ({ value: { deny: "the Image draws its alt here" } }));
+  views(on);
+  const { ui, clock } = await startPane($, on, []);
+  await clock.advance(TICK_MS * 10);
+  for (let place = 0; place < 168 && (await cardOn(ui)) === null; place += 1) {
+    await ui.pointer({ type: "move", x: (place % 24) * 3, y: 11 - Math.floor(place / 24), in: "scene" });
+  }
+  // The cells of the card, without those of a butterfly beside it.
+  const { left, top } = (await cardOn(ui))!;
+  const rows = async () =>
+    (await blockRows(ui))
+      .slice(Number(top) + 1, Number(top) + 5)
+      .map((row) => row.slice(Number(left) + 1, Number(left) + 7))
+      .join("\n");
+  await ui.advance(1000);
+  for (let press = 0; press < 2; press += 1) {
+    const before = await rows();
+    await ui.advance(200);
+    expect(await rows()).toBe(before);
+    await ui.press({ key: "over:main" });
+    await ui.advance(200);
+    expect(await rows()).not.toBe(before);
+    await ui.advance(600);
+  }
   await ui.unmount();
 });
 

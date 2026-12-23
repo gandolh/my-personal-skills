@@ -46,11 +46,11 @@ Each character is a conversation. The terracotta one is the main conversation, a
 - `!` waits for a permission, `?` waits for an answer, a check mark is done and `×` failed.
 - An idle one wanders, kicks the ball, visits the others and wades through the pond. After a quiet minute or two the main conversation naps.
 - The light follows the clock: a butterfly by day, fireflies from six in the evening.
-- Point at a character to read its name. Click it to open its agent.
+- Point at a character and it stands still under a card with its name. Click the card and Claude shows that agent's transcript, or the main conversation again, while the terrarium stays open. Where Claude can't show an agent, its page opens in the Agents tab.
 
 It has the tab `✿`, and takes the room there, 12 to 18 rows. It needs the terminal and a pane of at least 40 columns. Anywhere else the tab is not there.
 
-The terrarium rests to save the processor: under another tab, when nobody has worked for a minute, and while the terminal window is not focused. New work wakes it, and so does opening its tab again. It also stands still when the system asks for less motion.
+The terrarium rests to save the processor: under another tab, when nobody has worked for a minute, and while the terminal window is not focused. New work wakes it, and so does opening its tab again. A character you point at wakes it for five seconds. It also stands still when the system asks for less motion.
 
 ### Real pictures in Rex
 

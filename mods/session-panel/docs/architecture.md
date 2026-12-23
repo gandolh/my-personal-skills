@@ -130,6 +130,11 @@ The height is a value, from 12 to 18 rows. `picture/view.ts` gives half of what 
 - `picture/` paints real pictures where the terminal draws them. `show.ts` swaps only the tiles that changed. `over.tsx` lies on top and reports the pointer.
 - `blocks/` paints with block characters everywhere else in the terminal. `scene.tsx` runs in the drawing thread with a clock of its own.
 
+The card over a character (`card.tsx`) is drawn by the pane's own hook, over the scene. A press inside a `Client`, or one that comes as a message from it, is not the person's own for Claude Code, and `$.ui.view` refuses it. So the scene says only who the pointer is on, and the button over it opens the agent (`terrarium.actions.ts`). Two things to know:
+
+- The scene gets a `leave` as the card comes up under the pointer, so a `leave` never takes a card away.
+- A press that reaches the scene itself, before the card is drawn or after it went by itself, can't move Claude's view. It opens the agent's page in the Agents tab.
+
 How a real picture stays cheap, since a mod's JavaScript has no compiler and packing a changed tile is most of a beat:
 
 - `png.ts` stores each row of the art once and lets the PNG repeat it on the terminal's larger pixels. Both checksums are worked out from the art, never from the enlarged picture.
