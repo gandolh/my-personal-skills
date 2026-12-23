@@ -1,9 +1,11 @@
 import type { On } from "claude-code";
 import { expect, mock, test } from "claude-code/testing";
 
-import { SURFACES, paneOf } from "../../../tests/support";
+import { drawnText, eachSurface, paneOf, showNetwork, showTab } from "../../../tests/support";
 
 const PANE = paneOf(60, 60);
+
+const HEADING = /▸ MCP servers {2}\d$/;
 
 const SERVERS = [
   { name: "claude.ai Slack", scope: "claudeai", state: "connected" },
@@ -21,36 +23,69 @@ function serveServers(on: On, servers: readonly unknown[]) {
   }));
 }
 
-test("mcp: the connected servers come first, the most used on top, with their calls", async ($, on) => {
+type Drawing = { findAll: (query: { type: string }) => Promise<readonly { text: string }[]> };
+
+/** The rows of servers, from top to bottom: a mark, a name and what stands at the right edge. */
+async function serverRows(ui: Drawing): Promise<string[]> {
+  const boxes = await ui.findAll({ type: "Box" });
+  return boxes.map((box) => box.text).filter((text) => /^[✗○●…](?!Main)[^✗○●…]+$/.test(text));
+}
+
+eachSurface("mcp: the servers stand at the end of Activity, what needs a look first", async ($, on, surface) => {
   mock.clock(on, { now: 1_000_000 });
   serveServers(on, SERVERS);
   on("tool.call", () => ({ result: "ok", text: "ok" }));
   await $.tool.call({ tool: "mcp__claude_ai_Slack__slack_search_channels" });
   await $.tool.call({ tool: "mcp__claude_ai_Slack__slack_search_channels" });
 
-  for (const surface of SURFACES) {
-    const ui = await $.ui.mount({ ...PANE, surface });
-    await ui.press({ key: "tab:mcp" });
-    const drawn = JSON.stringify(await ui.drawn());
-    expect(await ui.find({ type: "Box", text: /^●Slack×2$/ })).toBeDefined();
-    expect(await ui.find({ type: "Box", text: /^●Figma$/ })).toBeDefined();
-    expect(await ui.find({ type: "Text", text: /^session-panel$/ })).toBeUndefined();
-    expect(drawn.indexOf('"Slack"')).toBeLessThan(drawn.indexOf('"Figma"'));
-    expect(await ui.find({ type: "Text", text: /^browser$/ })).toBeDefined();
-    await ui.unmount();
+  const ui = await $.ui.mount({ ...PANE, surface });
+  await showNetwork(ui, "activity");
+  if (surface === "terminal") {
+    await ui.press({ key: "mcp:open" });
   }
+  expect(await serverRows(ui)).toEqual([
+    "✗searchfailed",
+    "○Linearsign in",
+    "●Slack×2",
+    "●Figma",
+    "…browserconnecting",
+    "○oldoff",
+  ]);
+  const drawn = drawnText(await ui.drawn());
+  expect(drawn.indexOf("MCP servers")).toBeGreaterThan(drawn.indexOf("slack_search_channels"));
+  await ui.unmount();
 });
 
-test("mcp: the servers that are not connected stay folded until asked for", async ($, on) => {
+test("mcp: folded, only a server that failed or needs a sign-in shows", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });
   serveServers(on, SERVERS);
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: "tab:mcp" });
-  expect((await ui.find({ key: "mcp:open" }))?.text).toMatch(/▸ Not connected {2}3/);
-  expect(await ui.find({ type: "Text", text: /^Linear$/ })).toBeUndefined();
+  await showTab(ui, "network");
+  expect(await ui.find({ type: "Text", text: /^No network calls yet\.$/ })).toBeDefined();
+  expect((await ui.find({ key: "mcp:open" }))?.text).toMatch(HEADING);
+  expect(await serverRows(ui)).toEqual(["✗searchfailed", "○Linearsign in"]);
   await ui.press({ key: "mcp:open" });
-  expect(await ui.find({ type: "Box", text: /^✗searchfailed$/ })).toBeDefined();
-  expect(await ui.find({ type: "Box", text: /^○Linearsign in$/ })).toBeDefined();
-  expect(await ui.find({ type: "Box", text: /^○oldoff$/ })).toBeDefined();
+  expect(await serverRows(ui)).toHaveLength(6);
+  await ui.press({ key: "mcp:open" });
+  expect(await serverRows(ui)).toHaveLength(2);
+  await ui.unmount();
+});
+
+test("mcp: Writes has no servers, and with none there is no section", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  let servers: readonly unknown[] = SERVERS;
+  on("state.get", { plugin: "engine", key: "servers" }, () => ({ value: { value: servers, version: 1 } }));
+  const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
+  await showNetwork(ui, "writes");
+  expect(await ui.find({ key: "mcp:open" })).toBeUndefined();
+  expect(await serverRows(ui)).toEqual([]);
+  await showNetwork(ui, "activity");
+  expect(await ui.find({ key: "mcp:open" })).toBeDefined();
+
+  servers = SERVERS.filter((server) => server.name === "session-panel");
+  await showTab(ui, "files");
+  await showNetwork(ui, "activity");
+  expect(await ui.find({ key: "mcp:open" })).toBeUndefined();
+  expect(drawnText(await ui.drawn())).not.toContain("MCP");
   await ui.unmount();
 });

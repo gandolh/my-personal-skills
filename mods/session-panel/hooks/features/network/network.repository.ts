@@ -5,7 +5,7 @@ import type { NetworkState } from "../../../types";
 
 const FIRST: NetworkState = { view: "activity", endpoint: "", isRaw: false };
 
-const network = atom({ plugin: "session-panel", key: "network" } as const, FIRST);
+const network = atom({ plugin: "session-panel", key: "network" } as const, FIRST, { shape: "network-2" });
 
 export function readNetwork($: EngineInterface): Promise<NetworkState> {
   return read($, network);

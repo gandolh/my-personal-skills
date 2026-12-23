@@ -5,109 +5,80 @@ import type { PaneView } from "../../pane/pane.service";
 import { toggleFold } from "../../pane/pane.actions";
 import { isFolded } from "../../pane/pane.service";
 import type { Kit, Tone } from "../../ui/components";
-import { Note, Rows, Section, UseRow } from "../../ui/components";
+import { Rows, Section, UseRow } from "../../ui/components";
 import { readCalls } from "../capture/capture.service";
 import type { McpServer } from "./mcp.service";
 import { loadServers } from "./mcp.service";
 
-const OFF_OPEN = "mcp:open";
+/** In the pane's list of folds this key means open: the section starts folded. */
+const OPEN = "mcp:open";
 
-const OFF_WORDS: Record<McpServer["state"], string> = {
-  connected: "",
-  pending: "connecting",
-  failed: "failed",
-  "needs-auth": "sign in",
-  disabled: "off",
+const LOOKS: Record<McpServer["state"], { mark: string; tone: Tone; word: string }> = {
+  connected: { mark: "●", tone: "success", word: "" },
+  pending: { mark: "…", tone: "suggestion", word: "connecting" },
+  failed: { mark: "✗", tone: "error", word: "failed" },
+  "needs-auth": { mark: "○", tone: "subtle", word: "sign in" },
+  disabled: { mark: "○", tone: "subtle", word: "off" },
 };
 
-const OFF_ORDER: readonly McpServer["state"][] = ["failed", "needs-auth", "disabled"];
+const ORDER: readonly McpServer["state"][] = ["failed", "needs-auth", "connected", "pending", "disabled"];
 
-export async function drawMcp($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
+type ServerList = { names: ReadonlyMap<string, string>; calls: ReadonlyMap<string, number> };
+
+/** The servers of the session, for the end of the Network tab. One that needs a look shows while it is folded. */
+export async function serversSection($: EngineInterface, view: PaneView): Promise<RenderElement | null> {
   const { kit } = view;
   const servers = await loadServers($);
   if (servers.length === 0) {
-    return [Note(kit, "No MCP servers.")];
+    return null;
   }
-  const names = shownNames(servers);
-  const calls = callsByServer(await readCalls($));
-  const on = servers
-    .filter((server) => server.state === "connected")
-    .map((server) => ({ server, count: calls.get(plain(server.name)) ?? 0 }))
-    .sort((a, b) => b.count - a.count || byName(names, a.server, b.server));
-  const sections: RenderElement[] = [
-    Rows(kit, [
-      ...on.map((row) =>
-        serverRow(kit, "●", "success", nameOf(names, row.server), {
-          meta: countText(row.count),
-        }),
-      ),
-      ...servers
-        .filter((server) => server.state === "pending")
-        .map((server) =>
-          serverRow(kit, "…", "suggestion", nameOf(names, server), {
-            meta: OFF_WORDS.pending,
-          }),
-        ),
-    ]),
-  ];
-  if (on.length === 0) {
-    sections.unshift(Note(kit, "None connected."));
-  }
-  const off = OFF_ORDER.flatMap((state) =>
-    servers.filter((server) => server.state === state).sort((a, b) => byName(names, a, b)),
+  const list: ServerList = { names: shownNames(servers), calls: callsByServer(await readCalls($)) };
+  const ordered = ORDER.flatMap((state) =>
+    servers.filter((server) => server.state === state).sort((a, b) => byUse(list, a, b)),
   );
-  if (off.length > 0) {
-    sections.push(offSection($, view, off, names));
-  }
-  return sections;
-}
-
-function offSection(
-  $: EngineInterface,
-  view: PaneView,
-  off: readonly McpServer[],
-  names: ReadonlyMap<string, string>,
-): RenderElement {
-  const { kit } = view;
-  return Section(kit, {
-    foldKey: OFF_OPEN,
-    title: "Not connected",
-    meta: String(off.length),
-    isFolded: !isFolded(view, OFF_OPEN),
-    onToggle: toggleFold($, OFF_OPEN),
-    rows: off.map((server) =>
-      serverRow(kit, offMark(server), offTone(server), nameOf(names, server), {
-        meta: OFF_WORDS[server.state],
-      }),
-    ),
+  const isClosed = !isFolded(view, OPEN);
+  const section = Section(kit, {
+    foldKey: OPEN,
+    title: "MCP servers",
+    meta: String(servers.length),
+    isFolded: isClosed,
+    onToggle: toggleFold($, OPEN),
+    rows: ordered.map((server) => serverRow(kit, list, server)),
   });
+  if (!kit.isTerminal || !isClosed) {
+    return section;
+  }
+  return Rows(kit, [section, ...ordered.filter(needsLook).map((server) => serverRow(kit, list, server))]);
 }
 
-function serverRow(kit: Kit, mark: string, markTone: Tone, label: string, row: { meta: string }): RenderElement {
+function needsLook({ state }: McpServer): boolean {
+  return state === "failed" || state === "needs-auth";
+}
+
+function serverRow(kit: Kit, list: ServerList, server: McpServer): RenderElement {
+  const look = LOOKS[server.state];
   return UseRow(kit, {
     lead: "",
-    mark,
-    markTone,
+    mark: look.mark,
+    markTone: look.tone,
     isStrong: false,
-    label,
+    label: nameOf(list.names, server),
     truncate: "truncate-end",
     detail: null,
-    meta: row.meta,
+    meta: server.state === "connected" ? countText(useCount(list, server)) : look.word,
   });
 }
 
-function offMark(server: McpServer): string {
-  if (server.state === "failed") {
-    return "✗";
-  }
-  return "○";
+function countText(count: number): string {
+  return count === 0 ? "" : `×${count}`;
 }
 
-function offTone(server: McpServer): Tone {
-  if (server.state === "failed") {
-    return "error";
-  }
-  return "subtle";
+function useCount(list: ServerList, server: McpServer): number {
+  return list.calls.get(plain(server.name)) ?? 0;
+}
+
+function byUse(list: ServerList, a: McpServer, b: McpServer): number {
+  return useCount(list, b) - useCount(list, a) || nameOf(list.names, a).localeCompare(nameOf(list.names, b));
 }
 
 function callsByServer(calls: readonly CallRecord[]): ReadonlyMap<string, number> {
@@ -123,13 +94,6 @@ function callsByServer(calls: readonly CallRecord[]): ReadonlyMap<string, number
 
 function plain(name: string): string {
   return name.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
-}
-
-function countText(count: number): string {
-  if (count === 0) {
-    return "";
-  }
-  return `×${count}`;
 }
 
 function shownNames(servers: readonly McpServer[]): Map<string, string> {
@@ -152,8 +116,4 @@ function shortName(name: string): string {
 
 function nameOf(names: ReadonlyMap<string, string>, server: McpServer): string {
   return names.get(server.name) ?? server.name;
-}
-
-function byName(names: ReadonlyMap<string, string>, a: McpServer, b: McpServer): number {
-  return nameOf(names, a).localeCompare(nameOf(names, b));
 }

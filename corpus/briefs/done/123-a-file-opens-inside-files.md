@@ -74,7 +74,7 @@ All settled. None is open.
 - [x] The tests of step 1 pass.
 - [x] In the private session the tab row is the same before, while and after a file is open. Quote the row.
 - [x] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
@@ -117,5 +117,5 @@ press.
 picture is of later briefs: one row of tabs with no numbers (125), the flower (126), and one row for a file line, `17` lines a
 page and a dim `‹ Previous` on the first page (129).
 
-The full gates ran once for 123 and 124 together, and [124](../todo/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md)
+The full gates ran once for 123 and 124 together, and [124](124-mcp-servers-in-network-and-a-call-opens-as-a-page.md)
 quotes them.

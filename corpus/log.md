@@ -1250,7 +1250,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   kept one.
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
   [123](briefs/done/123-a-file-opens-inside-files.md) a file opens inside Files,
-  [124](briefs/todo/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
+  [124](briefs/done/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
   opens as a page, [125](briefs/todo/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
   [126](briefs/todo/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
   [127](briefs/todo/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
@@ -1295,3 +1295,9 @@ has one mark, a clock that runs shows whole seconds, a file's whole row presses.
 
 session-panel 1.7.0. A file opens in the Files tab, in place of the list, and `‹ Back` shows the list again. The Preview tab and its
 `✕` are gone, so the row of tabs never changes. See [the brief](briefs/done/123-a-file-opens-inside-files.md).
+
+## [2026-12-23] done | Brief 124 - MCP servers stand in Network, and a call opens as a page
+
+session-panel 1.8.0. The pane has four tabs. The MCP servers are a folded section at the end of Activity, with a failed one showing
+all the time, and a press on a call opens its page with one button, `Raw`. The Diff view and its pair picker are gone. See
+[the brief](briefs/done/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md).

@@ -9,7 +9,7 @@ const PANE = { ...paneOf(60, 44), surface: "terminal" } as const;
 
 const SHOT = "/work/shot.png";
 
-const TABS = ["tab:agents", "tab:files", "tab:network", "tab:mcp", "tab:questions"];
+const TABS = ["tab:agents", "tab:files", "tab:network", "tab:questions"];
 
 type File = { base64?: string; text?: string; size?: number; kind?: "dir" };
 

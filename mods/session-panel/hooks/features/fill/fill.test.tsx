@@ -106,7 +106,7 @@ eachSurface("the row shows the share of where it compacts and the room left", as
   const context = useContext(on, { percent: 23 });
   await measure($, context, 228_000);
   const ui = await $.ui.mount({ ...PANE, surface });
-  for (const tab of ["agents", "mcp"]) {
+  for (const tab of ["agents", "network"]) {
     await showTab(ui, tab);
     expect(meterRow(await ui.drawn())).toBe("Context62%139k");
   }

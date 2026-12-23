@@ -12,7 +12,6 @@ import type { NetworkView } from "./network.context";
 type CallName = {
   name: string;
   place: string;
-  short: string;
 };
 
 export function callName(call: CallRecord): CallName {
@@ -20,14 +19,13 @@ export function callName(call: CallRecord): CallName {
   const parts = (match?.[2] ?? "").split("/").filter((part) => part !== "");
   const last = parts[parts.length - 1];
   if (match === null || last === undefined || isShortPath(parts, last)) {
-    return { name: call.target, place: "", short: call.target };
+    return { name: call.target, place: "" };
   }
   const method = match[1] ?? "";
   const tail = nameTail(parts);
   return {
     name: `${method} ${tail.join("/")}`,
     place: `/${parts.slice(0, parts.length - tail.length).join("/")}`,
-    short: `${method} …/${tail.join("/")}`,
   };
 }
 
@@ -45,7 +43,8 @@ type CallRowProps = {
   onPress: () => Promise<void>;
 };
 
-const ROW_MARGIN = 6;
+/** The mark and its space, and the two spaces before the age. */
+const ROW_MARGIN = 4;
 
 const MIN_LABEL = 10;
 
@@ -65,8 +64,9 @@ export function callRow(context: NetworkView, row: CallRowProps): RenderElement 
   const { kit } = context;
   const mark = callMark(kit, row.call);
   const meta = joinMeta(agentTag(context.names, row.call.agent), row.meta);
+  const { Box, Text, Button } = kit.els;
   if (!kit.isTerminal) {
-    return UseRow(kit, {
+    const line = UseRow(kit, {
       lead: "",
       mark: mark.mark,
       markTone: mark.tone,
@@ -77,8 +77,17 @@ export function callRow(context: NetworkView, row: CallRowProps): RenderElement 
       detail: wholeDetail(callName(row.call).place),
       meta,
     });
+    return (
+      <Box flexDirection="row" flexWrap="nowrap" gap="sm" alignItems="center">
+        <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+          {line}
+        </Box>
+        <Button key={row.pressKey} dimColor onPress={row.onPress}>
+          ›
+        </Button>
+      </Box>
+    );
   }
-  const { Text, Button } = kit.els;
   const shownMeta = terminalRowMeta(kit, meta, row.meta);
   return (
     <Button key={row.pressKey} plain onPress={row.onPress}>

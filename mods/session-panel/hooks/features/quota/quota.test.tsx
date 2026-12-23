@@ -89,7 +89,7 @@ test("quota: a row per limit with its share and the time to its reset, on every 
   useLimits(on, [limit("seven_day", 91, 82), limit("five_hour", 18.4, 2.5)]);
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    for (const view of ["agents", "mcp"]) {
+    for (const view of ["agents", "network"]) {
       await ui.press({ key: `tab:${view}` });
       const tree = await ui.drawn();
       const drawn = textOf(tree);

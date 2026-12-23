@@ -7,7 +7,7 @@ import { Section } from "../../ui/components";
 import type { CallGroup } from "./call-rows";
 import { callRow, callTime, groupCalls, viaOf } from "./call-rows";
 import type { NetworkView } from "./network.context";
-import { openDiff } from "./network.actions";
+import { openCall } from "./network.actions";
 
 export function activitySection($: EngineInterface, context: NetworkView, group: CallGroup): RenderElement {
   const key = `group:${group.name}`;
@@ -24,7 +24,7 @@ export function activitySection($: EngineInterface, context: NetworkView, group:
         call: endpoint.last,
         label: endpoint.last.target,
         meta: joinMeta(repeatText(endpoint.calls.length), callTime(context, endpoint.last)),
-        onPress: openDiff($, endpoint.name),
+        onPress: openCall($, endpoint.name),
       }),
     ),
   });

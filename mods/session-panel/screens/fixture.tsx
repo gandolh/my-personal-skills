@@ -7,7 +7,6 @@ import { listedAgent, paneOf, showNetwork, showTab, spawnInput } from "../tests/
 declare const console: { log: (line: string) => void };
 
 type Picker = {
-  select: (target: { key: string; value: string }) => Promise<unknown>;
   press: (target: { key: string }) => Promise<unknown>;
   find: (query: { type: string; text: RegExp }) => Promise<{ text: string } | undefined>;
   drawn: () => Promise<unknown>;
@@ -17,13 +16,14 @@ type Screen = {
   name: string;
   view: string;
   net: string;
+  /** The agent or the endpoint whose page is open; empty for the list. */
   open: string;
   isRaw: boolean;
 };
 
 type DrawnNode = {
   type?: unknown;
-  props?: { key?: unknown; value?: unknown; dimColor?: unknown };
+  props?: { key?: unknown; dimColor?: unknown };
   children?: unknown[];
 };
 
@@ -55,7 +55,7 @@ const TESTS = "a5b6c7d8e9";
 
 const ISSUE = '{"key":"AB-1234","fields":{"status":{"name":"In Review"}}}';
 
-const PAIR = "GET localhost:3000/api/v1/inventory-stock-reports/42";
+const STATUS_CALL = "GET localhost:3000/api/v1/inventory-stock-reports/42";
 
 const REVIEW_PROMPT = [
   "You review a Claude Code mod read-only, as a senior reviewer doing the last pass",
@@ -108,17 +108,15 @@ const SCREENS: readonly Screen[] = [
   screen("files", "files", "activity"),
   screen("network-activity", "network", "activity"),
   screen("network-writes", "network", "writes"),
-  screen("network-diff", "network", "diff"),
-  { ...screen("network-diff-raw", "network", "diff"), isRaw: true },
-  screen("mcp", "mcp", "activity"),
+  { ...screen("network-call", "network", "activity"), open: STATUS_CALL },
+  { ...screen("network-call-raw", "network", "activity"), open: STATUS_CALL, isRaw: true },
   screen("questions", "questions", "activity"),
 ];
 
 const EMPTY_SCREENS: readonly Screen[] = [
   screen("empty-agents", "agents", "activity"),
   screen("empty-files", "files", "activity"),
-  screen("empty-network-diff", "network", "diff"),
-  screen("empty-mcp", "mcp", "activity"),
+  screen("empty-network", "network", "activity"),
   screen("empty-questions", "questions", "activity"),
 ];
 
@@ -451,19 +449,17 @@ function modelFor(type: string): string {
 async function show(ui: Picker, screen: Screen) {
   await showTab(ui, "agents");
   await ui.press({ key: "agents:back" }).catch(ignore);
-  if (screen.open !== "") {
-    await ui.press({ key: `agent:${screen.open}` });
-  }
   if (screen.view === "network") {
+    await showTab(ui, "network");
+    await ui.press({ key: "call:back" }).catch(ignore);
     await showNetwork(ui, screen.net);
-  } else {
-    await showTab(ui, screen.view);
   }
-  if (screen.net === "diff" && screen.name.startsWith("network")) {
-    await ui.select({ key: "pair", value: PAIR });
+  if (screen.open !== "") {
+    await ui.press({ key: `${screen.view === "network" ? "row" : "agent"}:${screen.open}` });
   }
+  await showTab(ui, screen.view);
   if (screen.isRaw) {
-    await ui.press({ key: "diff:raw" });
+    await ui.press({ key: "call:raw" });
   }
 }
 
@@ -483,11 +479,11 @@ async function drawAtEveryWidth($: Engine, screen: Screen) {
 async function print(ui: Picker, screen: Screen, width: number) {
   const tree = await ui.drawn();
   expectTab(tree, `tab:${screen.view}`, screen.name);
-  if (screen.view === "network") {
+  if (screen.view === "network" && screen.open === "") {
     expectTab(tree, `net:${screen.net}`, screen.name);
   }
-  if (screen.net === "diff" && screen.name.startsWith("network")) {
-    expectChosen(tree, "pair", PAIR, screen.name);
+  if (screen.view === "network" && screen.open !== "" && findKeyed(tree, "Button", "call:back") === undefined) {
+    throw new Error(`${screen.name}: the page of ${screen.open} is not open`);
   }
   console.log(`SCREEN ${screen.name} ${width} ${JSON.stringify(tree)}`);
 }
@@ -517,30 +513,6 @@ function findKeyed(node: unknown, type: string, key: string): DrawnNode | undefi
 }
 
 function ignore(): void {}
-
-function expectChosen(tree: unknown, key: string, value: string, name: string) {
-  const chosen = selectValue(tree, key);
-  if (chosen !== value) {
-    throw new Error(`${name}: the ${key} picker shows ${String(chosen)}, not ${value}`);
-  }
-}
-
-function selectValue(node: unknown, key: string): unknown {
-  if (node === null || typeof node !== "object") {
-    return undefined;
-  }
-  const drawn: DrawnNode = node;
-  if (drawn.type === "Select" && drawn.props?.key === key) {
-    return drawn.props.value;
-  }
-  for (const child of drawn.children ?? []) {
-    const found = selectValue(child, key);
-    if (found !== undefined) {
-      return found;
-    }
-  }
-  return undefined;
-}
 
 test("screens: one drawn tree per view, for the screenshot harness", { timeoutMs: 60_000 }, async ($, on) => {
   await seed($, on);

@@ -21,8 +21,8 @@ types/index.d.ts      every value the mod keeps in the session's state
 | `capture`   | Records each tool call: files, commands, network calls, skills. Draws nothing          |
 | `agents`    | Records each agent from start to stop. The Agents tab. Hides the list under the prompt |
 | `files`     | The Files tab: its list                                                                |
-| `network`   | The Network tab with its writes and diffs, and `/http`                                 |
-| `mcp`       | The MCP tab                                                                            |
+| `network`   | The Network tab: its two lists, the page of a call, and `/http`                        |
+| `mcp`       | The MCP servers, which `features.tsx` hands to the Network tab as its last section     |
 | `questions` | The tool Claude fills the Questions tab with, and the tab                              |
 | `preview`   | A file open in the Files tab, links on files in replies, buttons under pasted pictures |
 | `replies`   | Easier-to-read replies                                                                 |

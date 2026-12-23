@@ -1,305 +1,177 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
-import type { CallRecord } from "../../../types";
+import type { CallRecord, StoredBody } from "../../../types";
 import { clock, countOf, joinMeta, size } from "../../common/format";
 import type { Kit } from "../../ui/components";
-import { Note, oneRowCut, plainOn, UseRow, wholeDetail } from "../../ui/components";
+import { Note, oneRowCut, plainOn, Rows, UseRow } from "../../ui/components";
 import type { BodyDiff } from "./body-diff";
 import { callMark, callName, failedCallTone } from "./call-rows";
 import type { Pair } from "./diff-pairs";
-import { cachedDiff, chosenEndpoint, diffable, pairOf, probeOf, writesBetween } from "./diff-pairs";
+import { cachedDiff, pairOf, probeOf, writesBetween } from "./diff-pairs";
 import { agentTag } from "../agents/agent-names";
 import type { NetworkView } from "./network.context";
-import { selectPair, stepPair, toggleRaw } from "./network.actions";
+import { pressBack, toggleRaw } from "./network.actions";
 
 const DIFF_LINES = 200;
 
 const RAW_LINES = 80;
 
-const MAX_PAIR_OPTIONS = 64;
-
-export function diffSections($: EngineInterface, context: NetworkView): RenderElement[] {
-  const pairs = diffable(context.bodies, context.calls);
-  const asked = context.shown.endpoint;
-  const endpoint = chosenEndpoint(pairs, asked);
-  const pair = pairOf(context.bodies, endpoint);
-  if (endpoint === null || pair === null) {
-    return noPair($, context, pairs, asked);
+/** One endpoint in place of the list: what changed between its last two answers, or the only one it has. */
+export function callPage($: EngineInterface, context: NetworkView): RenderElement[] {
+  const { kit, shown } = context;
+  const answers = context.bodies[shown.endpoint] ?? [];
+  const newest = answers[answers.length - 1];
+  const probe = context.calls.find((call) => call.id === newest?.callId) ?? probeOf(context.calls, shown.endpoint);
+  const pair = pairOf(context.bodies, shown.endpoint);
+  const head = pageHead($, context, probe, answers);
+  if (newest === undefined) {
+    return [head, Note(kit, "No answer kept.")];
   }
-  const probe = context.calls.find((call) => call.id === pair.after.callId) ?? probeOf(context.calls, endpoint);
-  const diff = cachedDiff(pair);
-  return [
-    diffTitle(context.kit, probe, endpoint, pair, diff),
-    diffControls($, context, pairs, endpoint),
-    diffLines(context, diff, pair),
-    ...writesBetweenRows(context, probe, pair),
-  ];
+  if (pair === null) {
+    return [head, answerText(kit, newest)];
+  }
+  const changes = shown.isRaw ? answerText(kit, pair.after) : changedFields(kit, cachedDiff(pair), pair);
+  return [head, changes, ...writesSection(context, probe, pair)];
 }
 
-function noPair($: EngineInterface, context: NetworkView, pairs: readonly string[], asked: string): RenderElement[] {
-  const { kit } = context;
-  if (pairs.length === 0) {
-    return [Note(kit, "Nothing to diff yet. It takes two answers from one endpoint.")];
-  }
-  return [Note(kit, noPairText(context, asked)), diffControls($, context, pairs, asked)];
-}
-
-function noPairText(context: NetworkView, asked: string): string {
-  const label = pairLabel(context, asked);
-  const kept = (context.bodies[asked] ?? []).length;
-  if (kept === 0) {
-    return `${label}: no kept answer. Pick a pair:`;
-  }
-  if (kept >= 2) {
-    return `${label}: its calls are gone from the list. Pick a pair:`;
-  }
-  return `${label}: one answer so far. Pick a pair:`;
-}
-
-function diffTitle(
-  kit: Kit,
+function pageHead(
+  $: EngineInterface,
+  { kit, shown }: NetworkView,
   probe: CallRecord | undefined,
-  endpoint: string,
-  pair: Pair,
-  diff: BodyDiff,
+  answers: readonly StoredBody[],
 ): RenderElement {
-  const { Box, Text } = kit.els;
+  const { Box, Button, Text } = kit.els;
+  const name = probe === undefined ? { name: shown.endpoint, place: "" } : callName(probe);
   return (
     <Box flexDirection="column">
-      <Text weight="semibold" wrap={oneRowCut(kit, "truncate-end")}>
-        {probeName(probe, endpoint)}
+      <Button key="call:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={pressBack($)}>
+        ‹ Back
+      </Button>
+      <Text bold wrap={oneRowCut(kit, "truncate-end")}>
+        {name.name}
       </Text>
-      <Text size="caption" dimColor wrap={oneRowCut(kit, "truncate-end")}>
-        {joinMeta(joinMeta(probeGroup(probe), probePlace(probe)), `${clock(pair.before.at)} → ${clock(pair.after.at)}`)}
-      </Text>
-      <Text size="caption" dimColor wrap={oneRowCut(kit, "truncate-end")}>
-        {`${diffCounts(diff)}${partialNote(diff)} · ${size(pair.before.bytes)} → ${size(pair.after.bytes)}${cutNote(pair)}`}
-      </Text>
+      {factsRow(kit, joinMeta(probe?.group ?? "", name.place))}
+      {factsRow(kit, joinMeta(answers.map(answeredAt).join(" → "), answers.map(answerSize).join(" → ")))}
+      {answers.length < 2 ? null : rawButton($, kit, shown.isRaw)}
     </Box>
   );
 }
 
-function diffControls(
-  $: EngineInterface,
-  context: NetworkView,
-  pairs: readonly string[],
-  endpoint: string,
-): RenderElement {
-  const { kit } = context;
-  const { Box, Button, Select } = kit.els;
-  const raw = (
-    <Button key="diff:raw" plain={plainOn(kit)} dimColor hotkey="r" onPress={toggleRaw($)}>
-      {rawLabel(context.shown.isRaw)}
+function factsRow(kit: Kit, facts: string): RenderElement | null {
+  if (facts === "") {
+    return null;
+  }
+  const { Text } = kit.els;
+  return (
+    <Text size="caption" dimColor wrap={oneRowCut(kit, "truncate-end")}>
+      {facts}
+    </Text>
+  );
+}
+
+function answeredAt(answer: StoredBody): string {
+  return clock(answer.at);
+}
+
+function answerSize(answer: StoredBody): string {
+  return size(answer.bytes);
+}
+
+/** Only for two answers: a single one is shown whole, so there is nothing to change to. */
+function rawButton($: EngineInterface, kit: Kit, isRaw: boolean): RenderElement {
+  const { Button } = kit.els;
+  return (
+    <Button key="call:raw" plain={plainOn(kit)} dimColor={!kit.isTerminal} hotkey="r" onPress={toggleRaw($)}>
+      {isRaw ? "Fields" : "Raw"}
     </Button>
   );
-  if (!kit.isTerminal) {
-    return (
-      <Box flexDirection="row" flexWrap="wrap" columnGap="md">
-        <Select
-          key="pair"
-          label="pair"
-          value={endpoint}
-          options={pairOptions(context, pairs, endpoint)}
-          onSelect={selectPair($)}
-        />
-        {raw}
-      </Box>
-    );
-  }
-  return (
-    <Box flexDirection="row" flexWrap="wrap" columnGap="md">
-      <Button key="diff:newer" plain hotkey="p" onPress={stepPair($, pairs, endpoint, -1)}>
-        newer pair
-      </Button>
-      <Button key="diff:older" plain hotkey="n" onPress={stepPair($, pairs, endpoint, 1)}>
-        older pair
-      </Button>
-      {raw}
-    </Box>
-  );
 }
 
-function diffLines(context: NetworkView, diff: BodyDiff, pair: Pair): RenderElement {
-  const { kit } = context;
-  const { Box, Text } = kit.els;
-  const lines: RenderElement[] = [];
-  if (context.shown.isRaw) {
-    for (const line of rawText(pair.after.text).split("\n").slice(0, RAW_LINES)) {
-      lines.push(
-        <Text mono wrap={oneRowCut(kit, "truncate-end")}>
-          {line}
-        </Text>,
-      );
-    }
-    return <Box flexDirection="column">{lines}</Box>;
-  }
+function answerText(kit: Kit, answer: StoredBody): RenderElement {
+  const { Text } = kit.els;
+  const lines = laidOut(answer.text).split("\n").slice(0, RAW_LINES);
+  return Rows(kit, [
+    ...lines.map((line) => (
+      <Text mono wrap={oneRowCut(kit, "truncate-end")}>
+        {line}
+      </Text>
+    )),
+    ...cutNote(kit, [answer]),
+  ]);
+}
+
+function changedFields(kit: Kit, diff: BodyDiff, pair: Pair): RenderElement {
+  const { Text } = kit.els;
+  const rows: RenderElement[] = [];
   for (const line of diff.lines.slice(0, DIFF_LINES)) {
-    lines.push(
-      <Text mono dimColor wrap="truncate-middle">
-        {`${line.path}${changeSuffix(line.change)}`}
+    rows.push(
+      <Text mono wrap="truncate-middle">
+        {line.path}
+        {line.change === "changed" ? null : <Text dimColor>{` ${line.change}`}</Text>}
       </Text>,
     );
     if (line.before !== undefined) {
-      lines.push(
-        <Text mono color="diffRemoved" wrap={oneRowCut(kit, "truncate-end")}>
-          {`-  ${line.before}`}
-        </Text>,
-      );
+      rows.push(valueRow(kit, "-", line.before));
     }
     if (line.after !== undefined) {
-      lines.push(
-        <Text mono color="diffAdded" wrap={oneRowCut(kit, "truncate-end")}>
-          {`+  ${line.after}`}
-        </Text>,
-      );
+      rows.push(valueRow(kit, "+", line.after));
     }
   }
-  if (diff.lines.length > DIFF_LINES) {
-    lines.push(
-      <Text mono dimColor>
-        {`${countOf(diff.lines.length - DIFF_LINES, "more change", "more changes")} not shown`}
-      </Text>,
-    );
+  if (diff.lines.length === 0) {
+    rows.push(Note(kit, "No change."));
   }
-  return <Box flexDirection="column">{lines}</Box>;
+  if (diff.lines.length > DIFF_LINES) {
+    rows.push(Note(kit, `${countOf(diff.lines.length - DIFF_LINES, "more change", "more changes")} not shown`));
+  }
+  if (diff.isPartial) {
+    rows.push(Note(kit, "Only the first 2,000 differing lines."));
+  }
+  return Rows(kit, [...rows, ...cutNote(kit, [pair.before, pair.after])]);
 }
 
-function writesBetweenRows(context: NetworkView, probe: CallRecord | undefined, pair: Pair): RenderElement[] {
-  if (probe === undefined) {
+function valueRow(kit: Kit, sign: "-" | "+", value: string): RenderElement {
+  const { Text } = kit.els;
+  return (
+    <Text mono wrap={oneRowCut(kit, "truncate-end")}>
+      <Text color={sign === "-" ? "error" : "success"}>{sign}</Text>
+      {`  ${value}`}
+    </Text>
+  );
+}
+
+function cutNote(kit: Kit, answers: readonly StoredBody[]): RenderElement[] {
+  return answers.some((answer) => answer.isCut) ? [Note(kit, "Cut at 64 KB.")] : [];
+}
+
+function writesSection(context: NetworkView, probe: CallRecord | undefined, pair: Pair): RenderElement[] {
+  const { kit } = context;
+  const between = probe === undefined ? [] : writesBetween(context.calls, probe, pair);
+  if (between.length === 0) {
     return [];
   }
-  const { kit } = context;
-  const between = writesBetween(context.calls, probe, pair);
-  if (between.length === 0) {
-    return [Note(kit, "No writes to this between the two calls.")];
-  }
+  const { Text } = kit.els;
   return [
-    Note(kit, "Writes to this between the two calls:"),
-    ...between.map((call) =>
-      UseRow(kit, {
-        lead: clock(call.startedAt),
-        mark: callMark(kit, call).mark,
-        markTone: callMark(kit, call).tone,
-        isStrong: true,
-        label: callName(call).name,
-        labelTone: failedCallTone(call),
-        truncate: "truncate-end",
-        detail: wholeDetail(callName(call).place),
-        meta: agentTag(context.names, call.agent),
-      }),
-    ),
+    Rows(kit, [
+      <Text weight="semibold">Writes between the two</Text>,
+      ...between.map((call) =>
+        UseRow(kit, {
+          lead: clock(call.startedAt),
+          mark: callMark(kit, call).mark,
+          markTone: callMark(kit, call).tone,
+          isStrong: true,
+          label: callName(call).name,
+          labelTone: failedCallTone(call),
+          truncate: "truncate-end",
+          detail: null,
+          meta: agentTag(context.names, call.agent),
+        }),
+      ),
+    ]),
   ];
 }
 
-function pairLabel(context: NetworkView, endpoint: string): string {
-  const probe = probeOf(context.calls, endpoint);
-  if (probe === undefined) {
-    return endpoint;
-  }
-  return callName(probe).short;
-}
-
-function pairOptions(
-  context: NetworkView,
-  pairs: readonly string[],
-  current: string,
-): { value: string; label: string }[] {
-  const options = listedPairs(pairs, current).map((name) => ({
-    value: name,
-    label: joinMeta(pairLabel(context, name), pairTimes(context, name)),
-  }));
-  if (pairs.includes(current)) {
-    return options;
-  }
-  return [{ value: current, label: "pick a pair" }, ...options];
-}
-
-function listedPairs(pairs: readonly string[], current: string): string[] {
-  if (!pairs.includes(current)) {
-    return pairs.slice(0, MAX_PAIR_OPTIONS - 1);
-  }
-  const newest = pairs.slice(0, MAX_PAIR_OPTIONS);
-  if (newest.includes(current)) {
-    return newest;
-  }
-  return [...newest.slice(0, MAX_PAIR_OPTIONS - 1), current];
-}
-
-function pairTimes(context: NetworkView, endpoint: string): string {
-  const pair = pairOf(context.bodies, endpoint);
-  if (pair === null) {
-    return "";
-  }
-  return `${clock(pair.before.at)} → ${clock(pair.after.at)}`;
-}
-
-function probeName(probe: CallRecord | undefined, endpoint: string): string {
-  if (probe === undefined) {
-    return endpoint;
-  }
-  return callName(probe).name;
-}
-
-function probePlace(probe: CallRecord | undefined): string {
-  if (probe === undefined) {
-    return "";
-  }
-  return callName(probe).place;
-}
-
-function probeGroup(probe: CallRecord | undefined): string {
-  if (probe === undefined) {
-    return "";
-  }
-  return probe.group;
-}
-
-function diffCounts(diff: BodyDiff): string {
-  const parts: string[] = [];
-  if (diff.changed > 0) {
-    parts.push(`${diff.changed} changed`);
-  }
-  if (diff.added > 0) {
-    parts.push(`${diff.added} added`);
-  }
-  if (diff.removed > 0) {
-    parts.push(`${diff.removed} removed`);
-  }
-  if (parts.length === 0) {
-    return "no change";
-  }
-  return parts.join(" · ");
-}
-
-function partialNote(diff: BodyDiff): string {
-  if (diff.isPartial) {
-    return " · first 2,000 differing lines only";
-  }
-  return "";
-}
-
-function cutNote(pair: Pair): string {
-  if (pair.before.isCut || pair.after.isCut) {
-    return " · cut at 64 KB";
-  }
-  return "";
-}
-
-function changeSuffix(change: string): string {
-  if (change === "changed") {
-    return "";
-  }
-  return ` ${change}`;
-}
-
-function rawLabel(isRaw: boolean): string {
-  if (isRaw) {
-    return "show fields";
-  }
-  return "show raw";
-}
-
-function rawText(text: string): string {
+/** JSON one field a line; any other text as it came. */
+function laidOut(text: string): string {
   try {
     return JSON.stringify(JSON.parse(text), null, 2);
   } catch {

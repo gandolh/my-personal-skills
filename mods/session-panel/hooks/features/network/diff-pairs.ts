@@ -31,20 +31,7 @@ export function diffable(bodies: Bodies, shownCalls: readonly CallRecord[]): str
     .map(([endpoint]) => endpoint);
 }
 
-export function chosenEndpoint(pairs: readonly string[], asked: string): string | null {
-  if (asked === "") {
-    return pairs[0] ?? null;
-  }
-  if (pairs.includes(asked)) {
-    return asked;
-  }
-  return null;
-}
-
-export function pairOf(bodies: Bodies, endpoint: string | null): Pair | null {
-  if (endpoint === null) {
-    return null;
-  }
+export function pairOf(bodies: Bodies, endpoint: string): Pair | null {
   const list = bodies[endpoint];
   const before = list?.[0];
   const after = list?.[1];

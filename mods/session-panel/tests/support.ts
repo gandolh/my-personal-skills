@@ -50,6 +50,12 @@ export async function showNetwork(ui: Drawn, view: string) {
   await ui.press({ key: `net:${view}` });
 }
 
+/** Opens the page of a call from the list of Activity. */
+export async function openCall(ui: Drawn, endpoint: string) {
+  await showNetwork(ui, "activity");
+  await ui.press({ key: `row:${endpoint}` });
+}
+
 /** Answers every tool call: by its command, or by its tool's name, and with "ok" otherwise. */
 export function answerTools(on: On, answers: Readonly<Record<string, Answer>> = {}) {
   on("tool.call", (_$, e) => resultOf(answers[toolKey(e)]));

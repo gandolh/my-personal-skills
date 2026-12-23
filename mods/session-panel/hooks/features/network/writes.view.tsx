@@ -10,7 +10,7 @@ import type { CallGroup } from "./call-rows";
 import { callRow, callTime } from "./call-rows";
 import { diffable, isCountedWrite, relatedEndpoint } from "./diff-pairs";
 import type { NetworkView } from "./network.context";
-import { openDiff } from "./network.actions";
+import { openCall } from "./network.actions";
 
 export function writesSections(
   $: EngineInterface,
@@ -99,7 +99,7 @@ function writeSection(
         call,
         label: call.target,
         meta: callTime(context, call),
-        onPress: openDiff($, relatedEndpoint(call, pairs, context.bodies, context.calls)),
+        onPress: openCall($, relatedEndpoint(call, pairs, context.bodies, context.calls)),
       }),
       Aside(context.kit, { text: writeReason(call), isDim: !call.isError }),
     ]),

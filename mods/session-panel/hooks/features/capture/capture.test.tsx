@@ -12,11 +12,39 @@ import {
   showTab,
   stateWrites,
   listedAgent,
+  openCall,
 } from "../../../tests/support";
 
 const PANE = paneOf(90, 60);
 
 const ISSUE_TOOL = "mcp__claude_ai_Atlassian__getJiraIssue";
+
+type Pressable = {
+  findAll: (query: { type: string }) => Promise<readonly { props: Record<string, unknown> }[]>;
+  press: (target: { key: string }) => Promise<unknown>;
+  drawn: () => Promise<unknown>;
+};
+
+/** The keys of the rows in the list of Activity. */
+async function callRows(ui: Pressable): Promise<string[]> {
+  const buttons = await ui.findAll({ type: "Button" });
+  return buttons.map((button) => String(button.props.key)).filter((key) => key.startsWith("row:"));
+}
+
+/** The rows whose page has an answer to show. There has to be a row at least. */
+async function answeredCalls(ui: Pressable): Promise<string[]> {
+  const rows = await callRows(ui);
+  expect(rows.length).toBeGreaterThan(0);
+  const answered: string[] = [];
+  for (const key of rows) {
+    await ui.press({ key });
+    if (!JSON.stringify(await ui.drawn()).includes("No answer kept.")) {
+      answered.push(key);
+    }
+    await ui.press({ key: "call:back" });
+  }
+  return answered;
+}
 
 test("the body store: a third answer drops the oldest", async ($, on) => {
   const kept = pushBody(
@@ -32,7 +60,7 @@ test("the body store: a third answer drops the oldest", async ($, on) => {
     await clock.advance(1000);
   }
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await showNetwork(ui, "diff");
+  await openCall(ui, "GET a.example/x");
   expect(await ui.find({ type: "Text", text: /^- {2}2\s*$/ })).toBeDefined();
   expect(await ui.find({ type: "Text", text: /^\+ {2}3\s*$/ })).toBeDefined();
   expect(await ui.find({ type: "Text", text: /^- {2}1\s*$/ })).toBeUndefined();
@@ -54,8 +82,8 @@ test("the body store: an answer over 64 KB is cut and marked as cut", async ($, 
   await $.tool.call({ tool: "Bash", command: "curl https://a.example/big" });
   expect(written.some((line) => line.includes('"isCut":true'))).toBe(true);
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(ui, "diff");
-  expect(await ui.find({ type: "Text", text: /cut at 64 KB/ })).toBeDefined();
+  await openCall(ui, "GET a.example/big");
+  expect(await ui.find({ type: "Text", text: /^Cut at 64 KB/ })).toBeDefined();
   await ui.unmount();
 });
 
@@ -87,14 +115,23 @@ eachSurface("a masked value never reaches the state or the screen", async ($, on
     expect(line).not.toContain("abc123placeholder");
   }
   const ui = await $.ui.mount({ ...PANE, surface });
-  for (const view of ["activity", "writes", "diff"]) {
+  for (const view of ["writes", "activity"]) {
     await showNetwork(ui, view);
     expect(JSON.stringify(await ui.drawn())).not.toContain("abc123placeholder");
   }
-  await ui.press({ key: "diff:raw" });
-  expect(JSON.stringify(await ui.drawn())).not.toContain("abc123placeholder");
-  await ui.press({ key: "diff:raw" });
-  for (const view of ["files", "mcp", "agents"]) {
+  const pages: string[] = [];
+  for (const key of await callRows(ui)) {
+    await ui.press({ key });
+    pages.push(JSON.stringify(await ui.drawn()));
+    if ((await ui.find({ key: "call:raw" })) !== undefined) {
+      await ui.press({ key: "call:raw" });
+      pages.push(JSON.stringify(await ui.drawn()));
+    }
+    await ui.press({ key: "call:back" });
+  }
+  expect(pages.filter((page) => page.includes('"name"') || page.includes("call:raw"))).toHaveLength(2);
+  expect(pages.join("\n")).not.toContain("abc123placeholder");
+  for (const view of ["files", "agents"]) {
     await ui.press({ key: `tab:${view}` });
     expect(JSON.stringify(await ui.drawn())).not.toContain("abc123placeholder");
   }
@@ -186,13 +223,8 @@ test("a webhook URL, a chained secret read and a cookie answer never reach the s
     expect(line).not.toContain("abc123placeholder");
   }
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(ui, "diff");
-  expect(
-    await ui.find({
-      type: "Text",
-      text: /^Nothing to diff yet/,
-    }),
-  ).toBeDefined();
+  await showTab(ui, "network");
+  expect(await answeredCalls(ui)).toEqual(["row:POST hooks.slack.com/services/****"]);
   await ui.unmount();
 });
 
@@ -207,13 +239,8 @@ test("a variables fetch whose path is longer than the kept target still keeps no
   await $.tool.call({ tool: "WebFetch", url, prompt: "List them." });
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(ui, "diff");
-  expect(
-    await ui.find({
-      type: "Text",
-      text: /^Nothing to diff yet/,
-    }),
-  ).toBeDefined();
+  await showTab(ui, "network");
+  expect(await answeredCalls(ui)).toEqual([]);
   await ui.unmount();
 });
 
@@ -226,13 +253,8 @@ test("a call run in the background keeps no answer", async ($, on) => {
   await $.tool.call({ tool: "Bash", command, run_in_background: true });
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(ui, "diff");
-  expect(
-    await ui.find({
-      type: "Text",
-      text: /^Nothing to diff yet/,
-    }),
-  ).toBeDefined();
+  await showTab(ui, "network");
+  expect(await answeredCalls(ui)).toEqual([]);
   await ui.unmount();
 });
 
@@ -251,9 +273,13 @@ test("two MCP searches with the same arguments share one endpoint, whatever thei
   }
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(ui, "diff");
-  expect(await ui.find({ type: "Text", text: /1 changed/ })).toBeDefined();
-  await ui.press({ key: "net:activity" });
+  await showTab(ui, "network");
+  const rows = await callRows(ui);
+  expect(rows).toHaveLength(1);
+  await ui.press({ key: rows[0] ?? "" });
+  expect(await ui.find({ type: "Text", text: /^- {2}1$/ })).toBeDefined();
+  expect(await ui.find({ type: "Text", text: /^\+ {2}2$/ })).toBeDefined();
+  await ui.press({ key: "call:back" });
   await ui.unmount();
 });
 
@@ -277,13 +303,14 @@ test(
 
     const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
     expect(JSON.stringify(await ui.drawn())).not.toContain("Needs a look");
-    await showNetwork(ui, "diff");
-    expect(
-      await ui.find({
-        type: "Text",
-        text: /^Nothing to diff yet/,
-      }),
-    ).toBeUndefined();
+    await openCall(ui, "GET a.example/page/39");
+    expect(await ui.find({ type: "Text", text: /^(\d\d:){2}\d\d · 60\.0 KB$/ })).toBeDefined();
+    await ui.press({ key: "call:back" });
+    await openCall(ui, "GET a.example/page/5");
+    expect(await ui.find({ key: "call:raw" })).toBeDefined();
+    await ui.press({ key: "call:back" });
+    await openCall(ui, "GET a.example/page/0");
+    expect(await ui.find({ type: "Text", text: /^No answer kept/ })).toBeDefined();
     await ui.unmount();
   },
 );
@@ -302,8 +329,8 @@ test("past 100 endpoints with answers, the oldest endpoint's pair goes", { timeo
     await fetch("first");
   }
   const before = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await showNetwork(before, "diff");
-  expect(await before.find({ type: "Text", text: /^Nothing to diff yet/ })).toBeUndefined();
+  await openCall(before, "GET a.example/first");
+  expect(await before.find({ key: "call:raw" })).toBeDefined();
   await before.unmount();
 
   for (let index = 0; index < 100; index += 1) {
@@ -311,7 +338,7 @@ test("past 100 endpoints with answers, the oldest endpoint's pair goes", { timeo
     await fetch(`page/${index}`);
   }
   const after = await $.ui.mount({ ...PANE, surface: "vscode" });
-  expect(await after.find({ type: "Text", text: /^Nothing to diff yet/ })).toBeDefined();
+  expect(await after.find({ type: "Text", text: /^No answer kept/ })).toBeDefined();
   await after.unmount();
 });
 

@@ -60,7 +60,6 @@ Every tool of the first kind records the text of a command, not what the command
 - A write to a sibling path that isn't an action on the same thing, such as `POST …/5/notes` and `GET …/5/discussions`, isn't listed in that read's diff.
 - Two paths that share their first 300 characters count as one, because a call keeps no more.
 - When another hook lets a tool run and then answers with a denial, the call shows as denied.
-- A phone shows no `Select`, so it can't pick a diff pair.
 
 ## Other tools
 

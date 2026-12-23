@@ -12,9 +12,9 @@ import { registerFill } from "./features/fill/fill.controller";
 import { forgetFill } from "./features/fill/fill.service";
 import { drawFill } from "./features/fill/fill.view";
 import { drawFiles } from "./features/files/files.view";
-import { drawMcp } from "./features/mcp/mcp.view";
+import { serversSection } from "./features/mcp/mcp.view";
 import { registerNetwork } from "./features/network/network.controller";
-import { forgetNetwork, offerNetworkCommand } from "./features/network/network.service";
+import { closeCall, offerNetworkCommand } from "./features/network/network.service";
 import { drawNetwork } from "./features/network/network.view";
 import { hearCtrlClicks } from "./features/preview/ctrl-clicks";
 import { registerPreview } from "./features/preview/preview.controller";
@@ -43,7 +43,6 @@ const TABS = [
   { name: "agents", label: "Agents" },
   { name: "files", label: "Files" },
   { name: "network", label: "Network" },
-  { name: "mcp", label: "MCP" },
   { name: "questions", label: "Questions" },
 ] as const;
 
@@ -78,7 +77,7 @@ export async function forgetConversation($: EngineInterface): Promise<void> {
   await forgetRecords($);
   await forgetFill($);
   await forgetAgents($);
-  await forgetNetwork($);
+  await closeCall($);
   await closePreview($);
 }
 
@@ -111,9 +110,7 @@ export async function drawTab($: EngineInterface, view: PaneView): Promise<Rende
     case "files":
       return (await hasPreview($)) ? drawPreview($, view) : drawFiles($, view);
     case "network":
-      return drawNetwork($, view);
-    case "mcp":
-      return drawMcp($, view);
+      return drawNetwork($, view, await serversSection($, view));
     case "questions":
       return drawQuestions($, view);
   }

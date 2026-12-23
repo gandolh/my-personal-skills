@@ -14,7 +14,7 @@ export type CallRecord = {
   /** The HTTP method, or the verb for an MCP tool, `aws` or `twg`. */
   method: string;
   target: string;
-  /** The key two calls share when they hit the same endpoint: what the diff view pairs. */
+  /** The key two calls share when they hit the same endpoint: what a call's page compares. */
   endpoint: string;
   /** The id argument of an MCP call (`AB-1234`), or the resource an aws call names (`s3 bucket-a`); empty otherwise. */
   subject: string;
@@ -29,7 +29,7 @@ export type CallRecord = {
   endedAt: number;
 };
 
-/** A response body kept for the diff view: masked, then cut to 64 KB. */
+/** A response body kept for a call's page: masked, then cut to 64 KB. */
 export type StoredBody = {
   callId: string;
   at: number;
@@ -62,7 +62,7 @@ export type UseRecord = {
   size?: number;
 };
 
-export type NetworkViewName = "activity" | "writes" | "diff";
+export type NetworkViewName = "activity" | "writes";
 
 /** `stopped` is an agent the person or Claude stopped, or one that left the list with no report. */
 export type RunOutcome = "running" | "completed" | "failed" | "stopped";
@@ -161,8 +161,9 @@ export type PreviewState = {
 export type SceneSize = "" | "open" | "folded";
 
 export type NetworkState = {
+  /** The list that shows, and the one that Back leads to. */
   view: NetworkViewName;
-  /** The endpoint the diff shows; empty picks the newest pair. */
+  /** The endpoint whose page is open; empty for the list. */
   endpoint: string;
   isRaw: boolean;
 };
@@ -189,7 +190,7 @@ declare module "claude-code" {
       // fill
       fill: Shaped<ContextFill>;
       // network
-      network: NetworkState;
+      network: Shaped<NetworkState>;
       // preview
       preview: Shaped<PreviewState>;
       // terrarium

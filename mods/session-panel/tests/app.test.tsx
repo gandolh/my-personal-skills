@@ -3,7 +3,7 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 
 import type { Surface } from "./support";
-import { SURFACES, answerTools, paneOf, showTab, spawnInput } from "./support";
+import { SURFACES, answerTools, openCall, paneOf, showTab, spawnInput } from "./support";
 
 const PANE = paneOf(90, 60);
 
@@ -98,7 +98,6 @@ test("each view says it is empty", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });
   const notes: Record<string, RegExp> = {
     files: /^No files yet/,
-    mcp: /^No MCP servers/,
     agents: /^Main conversation/,
     network: /^No network calls yet/,
   };
@@ -176,21 +175,16 @@ test("/clear and a resume both forget the agents and the answers", async ($, on)
     });
     await $.tool.call({ tool: "Bash", command });
     const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
+    await openCall(ui, "GET api.example.com/x");
     await $.session.end({ reason, sessionId: "s1", resume: { id: "s1" } });
     await clock.advance(1000);
     await $.tool.call({ tool: "Bash", command });
 
     await showTab(ui, "agents");
     expect(JSON.stringify(await ui.drawn())).not.toContain("Read a file");
-    await showTab(ui, "network");
-    await ui.press({ key: "net:diff" });
-    expect(
-      await ui.find({
-        type: "Text",
-        text: /^Nothing to diff yet/,
-      }),
-    ).toBeDefined();
-    await ui.press({ key: "net:activity" });
+    await openCall(ui, "GET api.example.com/x");
+    expect(await ui.find({ type: "Text", text: /^\d\d:\d\d:\d\d · 2 B$/ })).toBeDefined();
+    await ui.press({ key: "call:back" });
     await ui.unmount();
   }
 });
@@ -251,14 +245,14 @@ test("no view draws maxLines on any surface, so a CLI that refuses the prop stil
     const ui = await $.ui.mount({ ...PANE, surface });
     const drawn: string[] = [];
     for (const key of [
-      "tab:mcp",
       "tab:files",
       "tab:network",
       "net:writes",
-      "net:diff",
-      "diff:raw",
-      "diff:raw",
       "net:activity",
+      "row:GET api.example.com/v1/items/1",
+      "call:raw",
+      "call:raw",
+      "call:back",
       "tab:agents",
       "agent:a1",
       "agent:prompt",
@@ -267,7 +261,7 @@ test("no view draws maxLines on any surface, so a CLI that refuses the prop stil
       await ui.press({ key });
       drawn.push(JSON.stringify(await ui.drawn()));
     }
-    expect(drawn.join("\n")).toContain("diff:raw");
+    expect(drawn.join("\n")).toContain("call:raw");
     await ui.press({ key: "agents:back" });
     await ui.unmount();
     expect(drawn.join("\n")).not.toContain("maxLines");
