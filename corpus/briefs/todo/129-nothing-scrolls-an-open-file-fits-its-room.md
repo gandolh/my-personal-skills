@@ -1,6 +1,8 @@
 # Task 129: Nothing scrolls: an open file fits its room
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `file-open.webp`. A picture shows the pane after all ten briefs, and this brief builds its own part. Where a
+number here and the drawing differ, the drawing wins.
 
 **Depends on:** 123 (the file opens inside Files) and 128 (the room and the keys `n` and `p` of a page).
 
@@ -11,8 +13,6 @@ and [the sweep](../../wiki/session-panel-sweep-2026-12.md), part 3 ("A long text
 
 Filed 2026-12-23 on the owner's words: "No scroll should be in the mod neither." Line numbers are from commit `864fe14`.
 Pictures and PDFs were read in the code only: the sweep's terminal draws none.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Proposed · a file, inside Files".
 
 ## Context
 
@@ -28,7 +28,7 @@ the width and scrolls (`fit: "width"`, `:123`).
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **One file line is one row.** `Code` takes `wrap="truncate-end"`, so a long line loses its end.
 - **A page of a text is as many lines as fit:** the pane's `room` less the rows of the head (`‹ Back`, the name, the dim

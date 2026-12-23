@@ -44,8 +44,8 @@ All settled. None is open.
 - **Not done, each was checked:** letting the terminal enlarge a small picture (it blurs), raw pixels in place of a PNG
   (three to four times the bytes), other tile shapes, WebAssembly.
 - **The scene stays 12 rows high and stays under the tabs.** Its height and its tab are
-  [task 126](../blocked/126-the-terrarium-is-a-tab-of-its-own.md). The name under the pointer is
-  [task 130](../blocked/130-a-press-on-a-character-opens-its-agent.md).
+  [task 126](126-the-terrarium-is-a-tab-of-its-own.md). The name under the pointer is
+  [task 130](130-a-press-on-a-character-opens-its-agent.md).
 
 ## Files you OWN
 

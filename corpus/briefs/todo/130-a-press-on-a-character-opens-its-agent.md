@@ -1,6 +1,8 @@
 # Task 130: A press on a character opens its agent in Claude
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `terrarium-card.webp`. A picture shows the pane after all ten briefs, and this brief builds its own part.
+Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 121 (the action that opens an agent in Claude) and 126 (the tall scene and its tab).
 
@@ -12,9 +14,6 @@ terrarium"), `DESIGN.md` and [the live trial](../../wiki/session-panel-press-202
 Filed 2026-12-23 on the owner's words: "I would also like when i click on an agent in terarium should open it in claude.
 Same for agents tab." The Agents tab is task 121. What follows was tried that day in a private session whose scene was
 drawn with block characters. Nothing was tried over pictures.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Proposed · Terrarium, pointing at
-an agent".
 
 ## Context
 
@@ -33,7 +32,7 @@ the character walked on under its card.
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **While the pointer is on a character, a card stands over it.** Its first row, one row above the character's head, is
   the name and `↗` on the caption's paper. The rows under it are empty and show the character. The card is as wide as

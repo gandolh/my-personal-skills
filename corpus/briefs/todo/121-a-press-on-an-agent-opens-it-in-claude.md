@@ -1,7 +1,7 @@
 # Task 121: A press on an agent opens it in Claude
 
 **Depends on:** 120 (both end in `plugin.json`, so one after the other). The terrarium's half of the wish is
-[task 130](../blocked/130-a-press-on-a-character-opens-its-agent.md).
+[task 130](130-a-press-on-a-character-opens-its-agent.md).
 
 **Builder:** Opus, on the owner's word of 2026-12-23 for this batch.
 

@@ -1,6 +1,8 @@
 # Task 127: An ended agent takes one row, and its page starts with the report
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `agents.webp` and `agent-page.webp`. A picture shows the pane after all ten briefs, and this brief builds
+its own part. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 121 and 122 (they change the same files of `hooks/features/agents/`), and 126 for the order of the batch.
 
@@ -11,9 +13,6 @@
 
 Filed 2026-12-23 on the owner's words: "Do some improvements sweeps for ui/ux", and for the mod as a whole "keep the mod
 simple, easy to use". Line numbers are from commit `864fe14`.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Today · Agents" beside "Proposed ·
-Agents" and "Proposed · one agent".
 
 ## Context
 
@@ -27,7 +26,7 @@ thing on the page. In the owner's pane the page of a done agent ended in the mid
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **An agent in Done or Idle takes one row:** its mark, its name, and how long ago it ended. The type, the model and the
   run time are on its page.

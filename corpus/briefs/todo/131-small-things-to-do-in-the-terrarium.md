@@ -1,6 +1,6 @@
 # Task 131: Small things to do in the terrarium
 
-**Blocked by:** the owner's yes to the three small things, named in a note on the design board
+**Approved:** the owner said yes to the three on 2026-12-23, with the drawing of tasks 123 to 132.
 
 **Depends on:** 126 (the tall scene) and 130 (the card over a pointed character). It is the last of this batch.
 
@@ -13,8 +13,7 @@ Filed 2026-12-23 on the owner's words about every change to the mod: "keep the m
 little interactions like the terrarium". The three were chosen that day from five because they reuse what the scene
 already has. Their costs were measured in a copy, without a compiler.
 
-**To draw:** nothing. They are motion, and each uses a drawing the scene has already. The note "Also proposed" on the
-design board, page Session panel, row "Proposed: 123 to 132", names them for the owner's yes.
+Nothing was drawn: they are motion, and each uses a drawing the scene has already.
 
 ## Context
 
@@ -26,7 +25,7 @@ seconds, not for the minute a press wakes it today.
 
 ## Decisions
 
-All settled once the owner has said yes to them. None is open.
+All settled. None is open.
 
 1. **Kick the ball.** A press on the ball rolls it away from the pointer, and it bounces off the glass. The kick that an
    idle character gives it today (`world/moves.ts`) becomes a function that both use. The hit test stands beside

@@ -1,6 +1,8 @@
 # Task 125: One line of tabs that takes every press
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `agents.webp`. The tab row is the first row of every picture. A picture shows the pane after all ten briefs,
+and this brief builds its own part. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 124 (after it the tabs are Agents, Files, Network, Questions; task 126 adds the fifth).
 
@@ -12,9 +14,6 @@ and [the live trial](../../wiki/session-panel-press-2026-12.md), parts 1 and 2 a
 Filed 2026-12-23 on the owner's words: "Could you reorganize the tabs logic, it's sometimes hard to click and i don't like
 that it breaks on two lines." Why a press is lost was tried that day in a private session, on Claude Code 2.1.357. Line
 numbers are from commit `864fe14`.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": the first row of every
-"Proposed" picture, beside "Today · Agents".
 
 ## Context
 
@@ -36,7 +35,7 @@ What the trial found about presses:
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **In the terminal the tab row is a `Client`,** a surface module `hooks/pane/tab-strip.tsx` like the terrarium's
   `over.tsx`. It draws the labels and posts `{ tab }` on `down`. A `ui.message` hook of the pane shows that tab.

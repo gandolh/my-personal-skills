@@ -1,6 +1,8 @@
 # Task 126: The terrarium is a tab of its own
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `terrarium.webp`. A picture shows the pane after all ten briefs, and this brief builds its own part. Where a
+number here and the drawing differ, the drawing wins.
 
 **Depends on:** 120 (without its PNG writer a tall scene costs more than today's) and 125 (the tab row).
 
@@ -11,10 +13,6 @@ terrarium"), `DESIGN.md` and [the research](../../wiki/session-panel-terrarium-2
 
 Filed 2026-12-23 on the owner's words: "btw i think we can do terrarium as a tab itself." The numbers were measured that
 day in a copy, without a compiler. Nothing ran in a live session.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Proposed · Terrarium". Its label
-in the tab row is the owner's choice there, the flower `✿` or the word. This line names the chosen one when the brief is
-unblocked.
 
 ## Context
 
@@ -34,9 +32,11 @@ the old picture. The block painter (`blocks/`) counts real rows for its ground.
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **`terrarium` is the fourth tab,** before Questions, so the count on Questions grows into free space.
+- **Its label is the flower `✿`,** the owner's choice of 2026-12-23 over the word. With one space on each side it takes
+  three columns.
 - **The scene fills the tab.** Its height is the room under the tabs, rounded down to a multiple of 3 so no tile is cut:
   at least 12 rows, at most 24. In the owner's pane that is 21. In a pane too short for 12 rows the top of the scene is
   cut.

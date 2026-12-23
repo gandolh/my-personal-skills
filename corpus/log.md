@@ -1249,19 +1249,26 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
   kept one.
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
-  [123](briefs/blocked/123-a-file-opens-inside-files.md) a file opens inside Files,
-  [124](briefs/blocked/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
-  opens as a page, [125](briefs/blocked/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
-  [126](briefs/blocked/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
-  [127](briefs/blocked/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
-  [128](briefs/blocked/128-nothing-scrolls-a-list-turns-by-page.md),
-  [129](briefs/blocked/129-nothing-scrolls-an-open-file-fits-its-room.md) and
-  [132](briefs/blocked/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
-  [130](briefs/blocked/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
-  [131](briefs/blocked/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
+  [123](briefs/todo/123-a-file-opens-inside-files.md) a file opens inside Files,
+  [124](briefs/todo/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
+  opens as a page, [125](briefs/todo/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
+  [126](briefs/todo/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
+  [127](briefs/todo/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
+  [128](briefs/todo/128-nothing-scrolls-a-list-turns-by-page.md),
+  [129](briefs/todo/129-nothing-scrolls-an-open-file-fits-its-room.md) and
+  [132](briefs/todo/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
+  [130](briefs/todo/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
+  [131](briefs/todo/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
 
 ## [2026-12-23] done | Brief 133 - a fresh reading of the limits always replaces the kept one
 
 session-panel 1.4.2. A reading taken when an answer names the limits replaces the kept one of its kind, whatever the two times
 say, so a clock that steps back no longer hides a fresh share. See
 [the brief](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md).
+
+## [2026-12-23] unblocked | Briefs 123 to 132 - the owner's yes to the drawing of the session pane
+
+The owner said "all good" to the row "Proposed: 123 to 132" on the design board, with the flower `✿` as the terrarium's
+tab, a file that opens inside Files in place of the Preview tab, and the three small things of brief 131. The nine
+approved pictures are in [design/](../design/123-the-session-pane-tabs-pages-and-terrarium/README.md). The ten briefs
+are in `briefs/todo/` and run in number order, after 122.

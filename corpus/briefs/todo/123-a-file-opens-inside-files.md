@@ -1,6 +1,8 @@
 # Task 123: A file opens inside Files
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `file-open.webp`. A picture shows the pane after all ten briefs, and this brief builds its own part. Where a
+number here and the drawing differ, the drawing wins.
 
 **Depends on:** 122 (it corrects `preview.view.tsx` too). First of the briefs that change the pane's frame: 123, 124, 125,
 126, then 127 to 132. Each one changes `hooks/features.tsx`, so they are built one after the other.
@@ -13,9 +15,6 @@ and [the sweep](../../wiki/session-panel-sweep-2026-12.md), finding 3 and part 2
 Filed 2026-12-23 on the owner's words about the tab row: "Could you reorganize the tabs logic, it's sometimes hard to
 click and i don't like that it breaks on two lines." Line numbers are from commit `864fe14`.
 
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Today · a file, in the Preview
-tab" beside "Proposed · a file, inside Files".
-
 ## Context
 
 A click on a file's name, in Files or in a reply, adds a sixth tab named Preview (`TABS`, `hooks/features.tsx:48`;
@@ -26,11 +25,11 @@ So the tab row changes its width while the person works, and with six tabs it ta
 in the same column as the pane's own `✕`, four rows lower: one closes the file, the other the pane.
 
 On 2026-12-22 the owner ruled that the preview always shows the file clicked last, and gave it the `✕`. The first half
-stays. The second half changes here, which is why the owner's yes has to cover it: the drawing's note says so.
+stays. The second half changes here, and the owner said yes to that with the drawing on 2026-12-23.
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **A file opens in the Files tab, in place of the list.** The first row is `‹ Back`, key `b`, as on an agent's page. It
   shows the list again. The `✕` goes.

@@ -1,6 +1,8 @@
 # Task 128: Nothing scrolls: a list turns by page
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `files.webp` and `files-last.webp`. A picture shows the pane after all ten briefs, and this brief builds its
+own part. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 126 (it gives the pane its `room`) and 127 (it decides how many rows an agent takes). Tasks 129 and 132 do
 the pages that are not lists, and 132 takes the scroll box away.
@@ -11,9 +13,6 @@ the pages that are not lists, and 132 takes the scroll box away.
 and [the sweep](../../wiki/session-panel-sweep-2026-12.md), part 3.
 
 Filed 2026-12-23 on the owner's words: "No scroll should be in the mod neither." Line numbers are from commit `864fe14`.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Today · Files" beside "Proposed ·
-Files" and "Proposed · Files, the older page".
 
 ## Context
 
@@ -32,7 +31,7 @@ Each list has its own bound, and some have their own way to show more:
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **A list shows the whole blocks that fit the pane's `room`, and no more.** A block is what belongs together: an agent
   with its lines, a file with its reason, a call with its lines, a question with its suggestion.

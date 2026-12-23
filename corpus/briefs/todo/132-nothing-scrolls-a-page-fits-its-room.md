@@ -1,6 +1,8 @@
 # Task 132: Nothing scrolls: a page fits its room, and the scroll box goes
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `agent-page.webp` and `call.webp`. A picture shows the pane after all ten briefs, and this brief builds its
+own part. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 124 (a call's page), 127 (an agent's page), 128 (the paging helper) and 129 (the open file). It is the
 last of the briefs for "nothing scrolls": after it no view needs the box that scrolls.
@@ -12,9 +14,6 @@ and [the sweep](../../wiki/session-panel-sweep-2026-12.md), part 3, with its two
 
 Filed 2026-12-23 on the owner's words: "No scroll should be in the mod neither." Line numbers are from commit `864fe14`.
 The two traps were seen that day in a scratch copy.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Proposed · one agent" and
-"Proposed · one call".
 
 ## Context
 
@@ -38,7 +37,7 @@ In the seat without a dock the pane is as tall as its content, so the tab row mo
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 - **A page is a head and sections.** The head never moves: `‹ Back`, the title, the facts, and a page's own buttons.
 - **When all of a page fits the room, every section is open,** as today. The prompt of an agent stays folded until it is

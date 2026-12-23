@@ -1,6 +1,8 @@
 # Task 124: MCP servers stand in Network, and a call opens as a page
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/123-the-session-pane-tabs-pages-and-terrarium/README.md), approved
+2026-12-23: `network.webp` and `call.webp`. A picture shows the pane after all ten briefs, and this brief builds its own
+part. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 123 (both change `TABS` in `hooks/features.tsx`).
 
@@ -12,9 +14,6 @@ and [the sweep](../../wiki/session-panel-sweep-2026-12.md), findings 5, 8 and 9.
 Filed 2026-12-23 on the owner's words: "Could you reorganize the tabs logic, it's sometimes hard to click and i don't like
 that it breaks on two lines", and for the mod as a whole "keep the mod simple, easy to use". Line numbers are from commit
 `864fe14`.
-
-**To draw:** done. On the design board, page Session panel, row "Proposed: 123 to 132": "Today · Network, on Diff" and
-"Today · MCP" beside "Proposed · Network" and "Proposed · one call".
 
 ## Context
 
@@ -30,7 +29,7 @@ other endpoints, not through this call's answers (`stepPair`, `:41`), `newer pai
 
 ## Decisions
 
-All settled once the drawing has its yes. None is open.
+All settled. None is open.
 
 **The MCP servers**
 
