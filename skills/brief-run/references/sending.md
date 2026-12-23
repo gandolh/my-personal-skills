@@ -15,6 +15,11 @@ page has the detail behind "1. Start or resume" and "2. Send".
    paste the relevant pieces into the prompts of the briefs that depend on it. A dependent
    brief is only as accurate as the contracts you thread in: don't make a builder work out an
    interface again that an earlier brief already pinned down.
+4. **Draw early.** A brief blocked on the owner's yes to a drawing can't join its lane until
+   that yes, and a builder has no artifact tools. So make the drawings that are missing while
+   the first builders run, and ask about them in one message. After the yes the brief takes its
+   place in its repo's lane. One whose drawing the owner has already seen waits like any
+   blocked brief.
 
 ## Size
 

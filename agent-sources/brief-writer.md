@@ -28,7 +28,7 @@ Load the `corpus-flow` skill and follow §2 of its `references/workflow-steps.md
 
 1. **Open every file you cite, and copy the line number from that read.** The source's own paths and numbers are leads. Check each one, and say so in your report when one was wrong. Cite what the line does, so a builder can find it after the numbers move.
 2. **Make each technical choice, with its reason.** The brief says "do X, because Y", never "X or Y" and never "decide whether". You have the code open and the builder has to trust you, so settle it from the code, a measurement or the repo's decisions pages.
-3. **A choice of taste stops the brief.** How something looks, what a user is told, what is worth its cost to the owner: write no file, and report the question with the options and the one you'd pick.
+3. **A choice of taste stops the brief.** How something looks, what a user is told, what is worth its cost to the owner: write no file, and report the question with the options and the one you'd pick. A new thing on a screen, a moved layout or a new look with no approved drawing stops it too: report which screens need a drawing, and the caller makes it (the `draw-first` skill).
 4. **At least one acceptance line the builder can't meet with a test it wrote itself:** a real run, a screenshot, an outside tool's output, an existing test that passes unchanged.
 5. **Name the brief it depends on** when both change one file, under the title as `**Depends on:**`. Look in `corpus/briefs/todo/` and `blocked/`, and in the list the caller gave you.
 6. **No machine path, account name, domain or mail address** in the text. Name another repo; don't give its path.
@@ -46,7 +46,7 @@ Read your brief once as the builder: is there a step where you'd have to guess? 
 
 At most 15 lines:
 
-1. The brief's path, or `stopped` with the question.
+1. The brief's path, or `stopped` with the question or with what needs a drawing.
 2. Each `file:line` the brief cites, with three or four words on what is there.
 3. The choices you made that the source left open, one line each.
 4. What in the source was wrong or out of date, and anything you found and left out.

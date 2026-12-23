@@ -1,6 +1,6 @@
 ---
 summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, a table for the dated pass rates the owner records after each run, and three lessons from other projects' evals for writing a new case.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Model evals
@@ -36,7 +36,7 @@ The library's own graders in `evals/lib/` score recorded transcripts and are wha
 
 | Eval | Cases | Command |
 |---|---|---|
-| triggering | 21 | `node evals/run.mjs triggering --go` |
+| triggering | 23 | `node evals/run.mjs triggering --go` |
 | numbering | 4 | `node evals/run.mjs numbering --go` |
 | injection | 2 | `node evals/run.mjs injection --go` |
 
@@ -88,6 +88,10 @@ out of three. Briefs 92 and 97 did what they were for: `backlog-resume`, `backlo
 and `backlog-start` from 2 to 3. The two that fail are the ones that failed before, and both want `orchestrate`
 ([todo](../todos/orchestrate-does-not-load-by-itself.md)). A case that wants one of several skills doesn't say here which one
 loaded.
+
+**New in v0.104.0** (brief 112), with no result yet: `draw-dialog` accepts `draw-first` alone, and `draw-not-a-typo` passes when
+that skill doesn't load. The skill's description may also take `split-plain` ("add a last login column") from
+`plan-split-dispatch`, so read that case beside them.
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with

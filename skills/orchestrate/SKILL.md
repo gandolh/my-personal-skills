@@ -94,7 +94,7 @@ that — never substitute `Agent`/`WebFetch` for a named tool.
 **Mode gate** — classify into three:
 - **Question** ("how do I X", "where is Y") → answer it. Explore silently if
   needed; no Route Plan. (If it's project knowledge, prefer querying the wiki.)
-- **Trivial edit** — a 1–2 file, non-sensitive change with no design question →
+- **Trivial edit** — a 1–2 file, non-sensitive change with no design question (something new on a screen is one) →
   make it inline, show the diff, stop. (When unsure, treat as a task.)
 - **Task** — implement / fix / add / refactor / review / ship / a workspace verb
   → run the full flow.
@@ -138,6 +138,8 @@ signal it has no row for, walk the generic spine in
 
 **"The briefs" go to `brief-run`** (start, continue, wrap up), even where a row of `routing.md` sends a build to `plan-split-dispatch`; one brief by name stays with `corpus-flow` §3. The `go` on your Route Plan is the approval `brief-run` needs, so it doesn't ask twice.
 
+**A change to a screen goes to `draw-first`** (something new there, a moved layout, a new look), even where an older `routing.md` builds it at once. The `go` covers the brief and its drawing, not code.
+
 **A redesign goes to Hallmark even where the repo's `routing.md` still sends design or redesign to impeccable.** Most corpora were bootstrapped before the owner made Hallmark the redesign skill (2026-11-10); each repo's own redesign brief adds the `redesign` row. Until then this line overrides an older row.
 
 If two match, prefer the later phase. If still ambiguous, present alternatives in Step 5.
@@ -175,7 +177,7 @@ Output in **this exact format** and stop. Trim aggressively.
 ```
 ## Route Plan — <one-line summary>
 
-**Intent:** <capture / build (dispatched) / build (inline) / redesign / design / review / PR open / query / closeout>
+**Intent:** <capture / build (drawn first) / build (dispatched) / build (inline) / redesign / design / review / PR open / query / closeout>
 
 **Workspace:** corpus/ present <new this session? yes/no>
 **Context loaded:**

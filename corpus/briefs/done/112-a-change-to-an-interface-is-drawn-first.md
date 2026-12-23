@@ -86,14 +86,39 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] Gatehouse 23 went through steps 2 to 5 of the flow. Its folder in `design/` is what the owner said yes to.
+- [x] Gatehouse 23 went through steps 2 to 5 of the flow. Its folder in `design/` is what the owner said yes to.
 - [ ] In a fresh session with the new version, "add a settings dialog to <app>" ends at a drawing and not at code, and "fix
       the typo on the sign-in page" ends at the fix. Quote both.
-- [ ] The steps stand in one file: `grep -rln "Proposed: <brief>" skills` finds only `draw-first`.
-- [ ] `npm run check` exits 0.
+- [x] The steps stand in one file: `grep -rln "Proposed: <brief>" skills` finds only `draw-first`.
+- [x] `npm run check` exits 0.
 
 ## Owner steps
 
 - The paid evals before the release (`evals/README.md`, "When to run"), because rules in front-door skills change.
-- Say yes or no to the drawing for Gatehouse.
+- Done 2026-12-23: the yes to the drawing for Gatehouse.
 - After the update, `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-23)
+
+`draw-first` is in the library, v0.104.0, in the commit ending `(brief 112)`.
+
+- **The skill** is 111 lines. Its description is 248 characters, about 62 tokens at 4 characters a token, and 92 by
+  `measure.mjs`, which counts 2.7 and adds the name. The listing grows from 14,814 to 15,072 characters.
+- **The trial came first.** The controller drew three briefs by hand that morning: gatehouse 23, which was approved, built and
+  pushed, and game-engine 85 and shelfmark 56, which were approved and moved to `todo/`. The steps describe what worked:
+  - The drawing is a capture of the app's running page with the change put in.
+  - Only pictures and a README went into the repos. HTML goes in when it opens by itself.
+  - The drawing also corrects the brief. Gatehouse's links stick at 24 px, where the brief had moved them in one look only.
+  - The README names its brief by number and doesn't link it. Gatehouse's had a link, and the build had to edit it.
+- **The `**Drawing:**` line is new.** The three briefs say the same in the first sentence of their Decisions. A line of its own
+  is easier to find, for `brief-run` and the builder.
+- **Where the pointers are:** `corpus-flow` §2 at the sentence that writes the brief, and §2b for the yes. `orchestrate`: a
+  row above the two build rows, a line over an older `routing.md`, and "something new on a screen" is no trivial edit.
+  `brief-run`: at the queue and when a brief comes back. `orchestrate/SKILL.md` is now 4,998 of the 5,000 tokens that survive a
+  compaction, so the next line there has to replace one.
+- **The evals:** `draw-dialog` accepts `draw-first` alone, and `draw-not-a-typo` passes when it doesn't load, which needed a new
+  `never` field and its grader. 23 cases.
+
+**Not done: the fresh sessions and the paid evals, the controller's.** The second acceptance line stays open. The commands
+and their cost are on the ticket: about $6.2 for the triggering cases that this release touches, by `evals/README.md`'s $0.16 a
+run.

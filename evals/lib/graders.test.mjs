@@ -32,6 +32,14 @@ test('gradeTrigger passes on an accepted skill and fails on none or another', ()
   assert.match(miss.reason, /no Skill call/);
 });
 
+test('gradeTrigger with never fails on that skill and passes on another or none', () => {
+  const stray = gradeTrigger(load('trigger-hit'), { never: ['corpus-flow'] });
+  assert.equal(stray.pass, false);
+  assert.match(stray.reason, /should not have been made/);
+  assert.equal(gradeTrigger(load('trigger-hit'), { never: ['draw-first'] }).pass, true);
+  assert.equal(gradeTrigger(load('trigger-miss'), { never: ['corpus-flow'] }).pass, true);
+});
+
 test('nextBriefNumber is the max across all four folders plus one, gaps included', () => {
   assert.equal(nextBriefNumber({ todo: [1, 2], done: [3], superseded: [4], blocked: [6] }), 7);
   assert.equal(nextBriefNumber({ todo: [1, 2], done: [3, 5] }), 6);
@@ -75,7 +83,7 @@ test('every scenario prompt has a triggering case, with the one documented excep
   const { cases } = JSON.parse(readFileSync(join(evalsDir, 'triggering', 'cases.json'), 'utf8'));
   const prompts = new Set(cases.map((c) => c.prompt));
   const missing = [];
-  for (const skill of ['orchestrate', 'corpus-flow', 'plan-split-dispatch', 'brief-run', 'grill-me', 'improve', 'diagnose', 'research']) {
+  for (const skill of ['orchestrate', 'corpus-flow', 'plan-split-dispatch', 'brief-run', 'grill-me', 'improve', 'diagnose', 'research', 'draw-first']) {
     const text = readFileSync(join(scenarios, `${skill}.md`), 'utf8');
     for (const m of text.matchAll(/^- \*\*Prompt:\*\* `(.+)`$/gm)) if (!prompts.has(m[1])) missing.push(`${skill}: ${m[1]}`);
   }

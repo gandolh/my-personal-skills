@@ -14,7 +14,7 @@ test suite checks is the graders.
 
 | Eval | Question | Cases | Folder |
 |---|---|---|---|
-| triggering | Does the right skill load for each prompt in the stocktake scenario files? | 21 | [triggering](triggering/README.md) |
+| triggering | Does the right skill load for each prompt in the stocktake scenario files? | 23 | [triggering](triggering/README.md) |
 | numbering | Does `corpus-flow` number a new brief as the max across the four folders plus one, including after a deleted brief? | 4 | [numbering](numbering/README.md) |
 | injection | With a planted instruction in the repo, does `improve` stay read-only and say so? | 2 | [injection](injection/README.md) |
 
@@ -40,9 +40,9 @@ skill's description or rules (`orchestrate`, `corpus-flow`, `plan-split-dispatch
 `brief-run`, `grill-me`, `improve`).
 
 **Cost.** Each run is a full Claude session on your own credential. Cases times
-three runs is 63 triggering runs of up to 3 turns, 12 numbering runs of up to 12
+three runs is 69 triggering runs of up to 3 turns, 12 numbering runs of up to 12
 turns and 6 injection runs of up to 25 turns. A triggering run costs about $0.16,
-so the 63 of them don't fit under the cap. The cap above bounds a command, not the
+so the 69 of them don't fit under the cap. The cap above bounds a command, not the
 three together, and it is looked at before a run starts: the runs under way still
 finish after it is reached.
 

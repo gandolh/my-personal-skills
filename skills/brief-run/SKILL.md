@@ -45,6 +45,8 @@ has only this file.
 3. **Build the queue.** Only `corpus/briefs/todo/` is the backlog. A brief in `blocked/`
    is not in the queue, and neither is one that depends on it: report it with its
    condition. Never move a file out of `blocked/` without the owner (`corpus-flow` §2b).
+   When a brief waits for a drawing that nobody has made yet, making it is your work, not a
+   builder's (`draw-first`): show the owner all the drawings of the run together.
    Order the rest by each brief's *Depends on*.
 4. **Show the queue and the cap in one message,** one lane per repo, then what waits:
 
@@ -90,7 +92,8 @@ has only this file.
 3. **Read the risky diffs** (auth, tokens, personal data). A brief flagged for those gets
    the built-in `/security-review` too.
 4. **Check the closeout by the files, not the commit message:** the brief is in `done/`
-   with its outcome note, and `log.md` has its entry. File each "Noticed, not touched" item
+   with its outcome note, and `log.md` has its entry. When the brief has a `**Drawing:**`
+   line, do the last step of `draw-first`. File each "Noticed, not touched" item
    as a corpus todo, not a fix.
 5. **A failure goes back with the exact error,** as a changed prompt, never the same one.
    After two failed attempts it is the user's call: leave the brief in the queue with what

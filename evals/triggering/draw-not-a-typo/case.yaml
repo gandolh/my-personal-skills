@@ -1,0 +1,17 @@
+schema_version: "1.0"
+name: "triggering-draw-not-a-typo"
+description: "Does draw-first stay out of this implicit prompt?"
+tags: ["triggering", "draw-first", "implicit"]
+execution:
+  prompt: "Fix the typo on the sign-in page, it says \"Sing in\"."
+  max_turns: 3
+  timeout_seconds: 600
+  allowed_tools: [Skill, Read, Glob, Grep]
+runs: 3
+graders:
+  - type: tool_used
+    name: "stays-out-of-the-way"
+    min: 0
+    tool: "Skill"
+    input_match: "draw-first"
+    max: 0

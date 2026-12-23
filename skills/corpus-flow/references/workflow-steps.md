@@ -68,7 +68,10 @@ When the user is ready to actually build a todo (or files a brief directly).
    otherwise match a new brief 01 to an old ticket 01. An empty brief tree
    starts at 01.
 2. **Write `corpus/briefs/todo/<NN>-<slug>.md`** as a self-contained work spec a
-   fresh agent could execute without other context:
+   fresh agent could execute without other context. When it puts something new on
+   a screen, moves things there or gives it a new look, write the same file into
+   `briefs/blocked/` and follow the `draw-first` skill: the owner sees a drawing
+   before the brief can start. The template:
 
    ```markdown
    # Task <NN> — <Title>
@@ -145,7 +148,9 @@ grep -rh "Blocked by\|blocked-by" corpus/
 
 **Unblock** when the owner says so, or when an agent checks a date that has
 passed. `git mv` the file back (to `briefs/todo/`, or to `todos/`) and delete
-its condition line. Never unblock on a guess.
+its condition line. Never unblock on a guess. A brief that waits for the
+owner's yes to a drawing is unblocked by that yes, and `draw-first` says what
+moves with it. When nobody has made the drawing yet, the main session makes it.
 
 **Afterwards:**
 

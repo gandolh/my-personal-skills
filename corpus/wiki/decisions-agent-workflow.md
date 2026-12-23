@@ -1,6 +1,6 @@
 ---
-summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), and state machines verified by one project skill per subsystem with a drift check (2026-12-22), each with the alternative and the reason.
-updated: 2026-12-22
+summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), state machines verified by one project skill per subsystem with a drift check (2026-12-22), and a change to a screen drawn and approved before it is built (2026-12-23), each with the alternative and the reason.
+updated: 2026-12-23
 ---
 
 # Decisions: agent workflow
@@ -86,3 +86,13 @@ one task split into chunks. As one skill it was described by its smaller use, an
 ledger of a run is `RUN.md` in the run's folder, outside every repo, since a run usually spans several. Rejected: more
 trigger phrases on `plan-split-dispatch` (its description leads with chunks, and the rules a run needs sat past its
 steps); a ledger in `corpus/log.md` (one repo's log can't hold a run over ten, and the repos are public).
+
+## A change to a screen is drawn before it is built
+_2026-12-23_ (v0.104.0, brief 112, the owner's ask) - a new, moved or restyled part of a screen waits in `briefs/blocked/`
+for the owner's yes to a drawing on the design board. The `draw-first` skill holds the steps, and the other skills only
+point to it. The main session draws, because a builder has no artifact tools, and the approved pictures go into the repo's
+`design/<NN>-<slug>/` for the builder to compare with. The drawing is a capture of the app's real page with the change in
+it: on gatehouse 23 that showed a covered corner and a touched button that the brief's numbers had missed. Rejected: an
+approval for every visual change (too slow for a word or a fix); a drawing after the build (what happened before, and a
+change then costs a second brief); the steps in `corpus-flow`, `orchestrate` and `brief-run` each (three copies to keep
+right); a choice of three drawings (that is `design-pipeline`, for a whole redesign).

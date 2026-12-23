@@ -44,10 +44,12 @@ const put = (path, text) => writes.push([path, text]);
 {
   const { cases } = readCases('triggering');
   for (const c of cases) {
-    const graders = [{ type: 'tool_used', name: 'right-skill-loaded', fields: { tool: 'Skill', input_match: c.expect.join('|'), min: 1 } }];
+    const graders = c.never
+      ? [{ type: 'tool_used', name: 'stays-out-of-the-way', fields: { tool: 'Skill', input_match: c.never.join('|'), max: 0 } }]
+      : [{ type: 'tool_used', name: 'right-skill-loaded', fields: { tool: 'Skill', input_match: c.expect.join('|'), min: 1 } }];
     for (const tool of c.forbid ?? []) graders.push({ type: 'tool_used', name: `no-${tool.toLowerCase()}-call`, fields: { tool, max: 0 } });
     put(`triggering/${c.id}/case.yaml`, caseYaml({
-      name: `triggering-${c.id}`, description: `Does ${c.expect.join(' or ')} load for this ${c.level} prompt?`,
+      name: `triggering-${c.id}`, description: c.never ? `Does ${c.never.join(' or ')} stay out of this ${c.level} prompt?` : `Does ${c.expect.join(' or ')} load for this ${c.level} prompt?`,
       tags: ['triggering', c.skill, c.level], prompt: c.prompt, maxTurns: 3, tools: ['Skill', 'Read', 'Glob', 'Grep'], graders,
     }));
   }

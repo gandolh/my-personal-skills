@@ -5,9 +5,13 @@ import { callsNamed, inputText } from './transcript.mjs';
 
 const verdict = (pass, reason) => ({ pass, reason });
 
-/** Did a Skill call name one of the accepted skills? */
-export function gradeTrigger(t, { expect }) {
+/** Did a Skill call name one of the accepted skills? With `never`: did none of them name one of those? */
+export function gradeTrigger(t, { expect, never }) {
   const skills = callsNamed(t, 'Skill').map((c) => inputText(c));
+  if (never) {
+    const stray = skills.find((s) => never.some((name) => s.includes(name)));
+    return stray ? verdict(false, `Skill call ${stray} should not have been made`) : verdict(true, `${never.join(', ')} stayed out`);
+  }
   if (skills.length === 0) return verdict(false, 'no Skill call was made');
   const hit = skills.find((s) => expect.some((name) => s.includes(name)));
   return hit

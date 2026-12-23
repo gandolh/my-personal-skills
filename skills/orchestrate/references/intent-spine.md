@@ -8,6 +8,7 @@ no row for. Walk it top-down; the first match wins.
 | New idea/task to keep | **capture** | `corpus-flow` §1 — add a todo |
 | "park this until", "this is blocked on", "unblock", "what's blocked" | **capture** | `corpus-flow` §2b — block or unblock |
 | "work on the briefs", "build all the briefs", "continue the briefs", "wrap it up" | **backlog** | `brief-run` — the queue, the agent cap, the gate and the wrap-up. One brief by name is not this: `corpus-flow` §3 |
+| A change that puts something new on a screen (a page, dialog, menu, bar, card), moves things there or restyles them, and has no approved drawing | **build (drawn first)** | `draw-first`: the brief, the drawing, the owner's yes, and only then a row below. Not for words or a fix, nor when the user says to just build it |
 | Ready to build, decomposes into ≥3 chunks | **build (dispatched)** | ensure a brief (`corpus-flow` §2), then `plan-split-dispatch` |
 | Ready to build, 1–2 files / one indivisible piece | **build (inline)** | ensure a brief, then implement inline |
 | Research a topic / compare options / sourced report | **research** | inline web search, then propose options — never auto-build. For a filed answer (a run folder, wiki and sources pages, briefs for the owner's picks), tell the owner to type `/research` |

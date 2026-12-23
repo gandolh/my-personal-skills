@@ -22,6 +22,7 @@ is open work.
 |---|---|
 | "add a todo", "note this for later" | `corpus-flow` §1 |
 | "park this until", "unblock", "what's blocked" | `corpus-flow` §2b |
+| something new, moved or restyled in the session panel | `draw-first`, then the build |
 | "let's build brief NN" | `corpus-flow` §3, then build |
 | "what does the wiki say about X" | `corpus-flow` §5 |
 | "grill me" | `grill-me` |

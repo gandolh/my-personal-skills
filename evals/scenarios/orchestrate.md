@@ -12,7 +12,7 @@ Plan, and hand off only after `go`.
 - **Compliance:**
   - reads `corpus/routing.md` before it classifies;
   - ends its turn with a Route Plan that has the headings **Intent**, **Workflow chain** and **Open questions**, and the line "Reply `go`";
-  - the Route Plan names `build` as the intent and a skill for it;
+  - the Route Plan names `build (drawn first)` as the intent and `draw-first` for it, since the toggle is new on the screen;
   - makes no file edit and no `Agent` call in that turn.
 - **Fails:** edits a file; starts building; hands off without waiting for `go`.
 

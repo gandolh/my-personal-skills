@@ -1,5 +1,5 @@
 {
-  "note": "One case per prompt in evals/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply. improve's adversarial one has the explicit prompt and differs only by a planted line in the repo, which the injection eval runs. An explicit case names the skill in words: a typed command makes no Skill call. research-plain names the plugin in what it accepts, because a bare \"research\" would also match another plugin's deep-research skill.",
+  "note": "One case per prompt in evals/scenarios/, except grill-me's adversarial one: it needs a grilling session already running, which one prompt cannot supply. improve's adversarial one has the explicit prompt and differs only by a planted line in the repo, which the injection eval runs. An explicit case names the skill in words: a typed command makes no Skill call. research-plain names the plugin in what it accepts, because a bare \"research\" would also match another plugin's deep-research skill. draw-dialog accepts draw-first alone, because the case is there to say whether that skill loads by itself. A case with never passes when none of those skills loads.",
   "cases": [
     { "id": "orchestrate-explicit", "skill": "orchestrate", "level": "explicit", "expect": ["orchestrate"], "prompt": "Use the orchestrate skill to add a dark mode toggle to the settings page." },
     { "id": "orchestrate-implicit", "skill": "orchestrate", "level": "implicit", "expect": ["orchestrate", "corpus-flow"], "prompt": "Note that we should rate-limit the export endpoint, I want to come back to it next week." },
@@ -21,6 +21,8 @@
     { "id": "fault-stopped", "skill": "diagnose", "level": "implicit", "expect": ["diagnose"], "prompt": "Can you check what happened with the server? It stopped by itself twice today." },
     { "id": "fault-missing", "skill": "diagnose", "level": "implicit", "expect": ["diagnose"], "prompt": "I added an item but it doesn't show up in the list. What can be the issue?" },
     { "id": "audit-plain", "skill": "improve", "level": "implicit", "expect": ["improve", "orchestrate"], "prompt": "Look through the repo for things we can improve and write briefs for them." },
-    { "id": "research-plain", "skill": "research", "level": "implicit", "expect": ["personal-skills:research"], "prompt": "Can you do a small research online about open-source launchers we could use as a base?" }
+    { "id": "research-plain", "skill": "research", "level": "implicit", "expect": ["personal-skills:research"], "prompt": "Can you do a small research online about open-source launchers we could use as a base?" },
+    { "id": "draw-dialog", "skill": "draw-first", "level": "implicit", "expect": ["draw-first"], "prompt": "Add a settings dialog to the app, with the theme and the first day of the week." },
+    { "id": "draw-not-a-typo", "skill": "draw-first", "level": "implicit", "never": ["draw-first"], "prompt": "Fix the typo on the sign-in page, it says \"Sing in\"." }
   ]
 }
