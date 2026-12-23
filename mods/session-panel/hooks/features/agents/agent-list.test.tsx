@@ -7,7 +7,7 @@ import { agentTree, flatten, nodeDuration } from "./agent-tree";
 import type { AgentNode } from "./agent-tree";
 
 import type { AgentRun } from "../../../types";
-import { SURFACES, paneOf } from "../../../tests/support";
+import { SURFACES, paneOf, tabRow } from "../../../tests/support";
 
 const NOW = Date.parse("2026-12-22T10:00:00Z");
 
@@ -119,15 +119,17 @@ function savedText(path: string): string {
   return `{"timestamp":"${new Date(NOW - 100_000).toISOString()}"}\n`;
 }
 
-test("agents come first: the pane opens on them, and their tab has key 1", async ($, on) => {
+test("agents come first: the pane opens on them, and outside the terminal their tab has key 1", async ($, on) => {
   mock.clock(on, { now: NOW });
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
     expect(textOf(await ui.drawn())).toMatch(/Idle 1○ ?Main conversation/);
     expect(textOf(await ui.drawn())).not.toContain("No agents yet");
-    expect((await ui.find({ key: "tab:agents" }))?.props).toMatchObject({
-      hotkey: "1",
-    });
+    const { labels, chosen } = await tabRow(ui);
+    expect([labels[0], chosen]).toEqual(["Agents", "Agents"]);
+    if (surface !== "terminal") {
+      expect((await ui.find({ key: "tab:agents" }))?.props).toMatchObject({ hotkey: "1" });
+    }
     await ui.unmount();
   }
 });

@@ -105,7 +105,7 @@ Change them with `/plugin`, on the mod's own page:
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `4` switch tabs, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
+- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `4` switch tabs by their place in the row, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions

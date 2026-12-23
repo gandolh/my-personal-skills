@@ -2,20 +2,16 @@ import type { On } from "claude-code";
 import type { Engine } from "claude-code/testing";
 import { expect, mock, test } from "claude-code/testing";
 
-import { keptFromBefore, paneOf, showTab } from "../../../tests/support";
+import { keptFromBefore, paneOf, showTab, tabRow } from "../../../tests/support";
 import { pngWriter } from "../terrarium/picture/png";
 
 const PANE = { ...paneOf(60, 44), surface: "terminal" } as const;
 
 const SHOT = "/work/shot.png";
 
-const TABS = ["tab:agents", "tab:files", "tab:network", "tab:questions"];
+const TABS = ["Agents", "Files", "Network", "Questions"];
 
 type File = { base64?: string; text?: string; size?: number; kind?: "dir" };
-
-type Drawing = {
-  findAll: (query: { type: string }) => Promise<readonly { props: Record<string, unknown> }[]>;
-};
 
 type Disk = Readonly<Record<string, File>>;
 
@@ -97,18 +93,6 @@ function reply(text: string) {
   } as const;
 }
 
-async function tabsOf(pane: Drawing): Promise<string[]> {
-  const buttons = await pane.findAll({ type: "Button" });
-  return buttons.map((button) => String(button.props.key)).filter((key) => key.startsWith("tab:"));
-}
-
-async function chosenTab(pane: Drawing): Promise<string[]> {
-  const buttons = await pane.findAll({ type: "Button" });
-  return buttons
-    .filter((button) => String(button.props.key).startsWith("tab:") && button.props.dimColor === false)
-    .map((button) => String(button.props.key));
-}
-
 test("preview: a click on a file in a reply opens the pane on Files with that file, and Back shows the list", async ($, on) => {
   const disk = { [SHOT]: { base64: pngOf(160, 96) } };
   const { opened, ran, clock } = await start($, on, disk);
@@ -118,13 +102,13 @@ test("preview: a click on a file in a reply opens the pane on Files with that fi
     pressableLinks: [`file://${SHOT}`],
   });
   const pane = await $.ui.mount(PANE);
-  expect(await tabsOf(pane)).toEqual(TABS);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
 
   await message.press({ key: "reply:0", link: { href: `file://${SHOT}` } });
   await clock.advance(10);
   expect(opened).toEqual(["session-panel"]);
-  expect(await tabsOf(pane)).toEqual(TABS);
-  expect(await chosenTab(pane)).toEqual(["tab:files"]);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
+  expect((await tabRow(pane)).chosen).toBe("Files");
   expect((await pane.find({ type: "Image" }))?.props).toMatchObject({
     source: { png: disk[SHOT]?.base64 },
     columns: 40,
@@ -135,8 +119,8 @@ test("preview: a click on a file in a reply opens the pane on Files with that fi
 
   expect(await pane.find({ key: "preview:back" })).toMatchObject({ text: "‹ Back", props: { hotkey: "b" } });
   await pane.press({ key: "preview:back" });
-  expect(await tabsOf(pane)).toEqual(TABS);
-  expect(await chosenTab(pane)).toEqual(["tab:files"]);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
+  expect((await tabRow(pane)).chosen).toBe("Files");
   expect(await pane.find({ type: "Text", text: /160 × 96/ })).toBeUndefined();
   expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
   await message.unmount();
@@ -238,13 +222,13 @@ test("preview: a press on a file's row shows the file in place of the list, and 
   const pane = await $.ui.mount(PANE);
   await showTab(pane, "files");
   expect(await pane.find({ key: "preview:back" })).toBeUndefined();
-  expect(await tabsOf(pane)).toEqual(TABS);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
 
   await pane.press({ key: "file:/work/a.txt" });
   await clock.advance(10);
   expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
   expect(await pane.find({ key: "file:/work/b.txt" })).toBeUndefined();
-  expect(await tabsOf(pane)).toEqual(TABS);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
 
   await pane.press({ key: "preview:back" });
   expect(await pane.find({ type: "Code" })).toBeUndefined();
@@ -295,8 +279,8 @@ test("preview: a session that had the Preview tab of 1.6.1 open comes up on the 
   });
   await start($, on, { "/work/a.txt": { text: "hello" } });
   const pane = await $.ui.mount(PANE);
-  expect(await tabsOf(pane)).toEqual(TABS);
-  expect(await chosenTab(pane)).toEqual(["tab:agents"]);
+  expect((await tabRow(pane)).labels).toEqual(TABS);
+  expect((await tabRow(pane)).chosen).toBe("Agents");
   expect(await pane.find({ type: "Text", text: /^Main conversation/ })).toBeDefined();
   await showTab(pane, "files");
   expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();

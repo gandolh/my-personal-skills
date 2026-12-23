@@ -11,6 +11,7 @@ import {
   paneOf,
   showNetwork,
   showTab,
+  tabRow,
   toolKey,
 } from "../../../tests/support";
 
@@ -254,7 +255,7 @@ test("a session that had the Diff view of 1.7.0 or the MCP tab open comes up on 
   });
   await $.tool.call({ tool: "Bash", command: "curl https://a.example/x" });
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  expect(await ui.find({ key: "tab:agents" })).toMatchObject({ props: { dimColor: false } });
+  expect((await tabRow(ui)).chosen).toBe("Agents");
   await showTab(ui, "network");
   expect(await ui.find({ key: "net:activity" })).toMatchObject({ props: { dimColor: false } });
   expect(await ui.find({ key: "row:GET a.example/x" })).toBeDefined();

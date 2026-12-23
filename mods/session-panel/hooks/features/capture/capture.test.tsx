@@ -7,12 +7,12 @@ import {
   answerInTurn,
   answerTools,
   eachSurface,
+  listedAgent,
+  openCall,
   paneOf,
   showNetwork,
   showTab,
   stateWrites,
-  listedAgent,
-  openCall,
 } from "../../../tests/support";
 
 const PANE = paneOf(90, 60);
@@ -129,10 +129,10 @@ eachSurface("a masked value never reaches the state or the screen", async ($, on
     }
     await ui.press({ key: "call:back" });
   }
-  expect(pages.filter((page) => page.includes('"name"') || page.includes("call:raw"))).toHaveLength(2);
+  expect(pages.filter((page) => page.includes('["name"]') || page.includes("call:raw"))).toHaveLength(2);
   expect(pages.join("\n")).not.toContain("abc123placeholder");
   for (const view of ["files", "agents"]) {
-    await ui.press({ key: `tab:${view}` });
+    await showTab(ui, view);
     expect(JSON.stringify(await ui.drawn())).not.toContain("abc123placeholder");
   }
   await ui.unmount();
@@ -161,7 +161,7 @@ test("step 8's four calls land in the right group with the right R or W", async 
   });
 
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: "tab:network" });
+  await showTab(ui, "network");
   const rows = [
     ["group:github.com", "row:GET github.com/data-goblin/claude-code-filetree", "R"],
     ["group:gitlab.com", "row:GET gitlab.com/api/v4/projects/:id/merge_requests/4321/discussions", "R"],

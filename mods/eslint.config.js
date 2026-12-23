@@ -1,7 +1,11 @@
 import { houseStyle } from "../house-style/eslint.config.js";
 
-/** Claude Code draws these two in the terminal itself, and takes them as a default export. */
-const SURFACE_MODULES = ["*/hooks/features/terrarium/over.tsx", "*/hooks/features/terrarium/blocks/scene.tsx"];
+/** Claude Code draws these in the terminal itself, and takes them as a default export. */
+const SURFACE_MODULES = [
+  "*/hooks/pane/tab-strip.tsx",
+  "*/hooks/features/terrarium/over.tsx",
+  "*/hooks/features/terrarium/blocks/scene.tsx",
+];
 
 export default [
   ...houseStyle({

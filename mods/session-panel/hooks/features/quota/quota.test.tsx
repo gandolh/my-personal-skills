@@ -2,7 +2,7 @@ import type { On, SessionRateLimit, UsageUnit } from "claude-code";
 import type { Engine } from "claude-code/testing";
 import { expect, mock, test } from "claude-code/testing";
 
-import { SURFACES, paneOf } from "../../../tests/support";
+import { SURFACES, paneOf, showTab } from "../../../tests/support";
 import type { QuotaWindow } from "../../../types";
 
 const NOW = Date.parse("2026-12-22T10:00:00Z");
@@ -90,13 +90,13 @@ test("quota: a row per limit with its share and the time to its reset, on every 
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
     for (const view of ["agents", "network"]) {
-      await ui.press({ key: `tab:${view}` });
+      await showTab(ui, view);
       const tree = await ui.drawn();
       const drawn = textOf(tree);
       expect(drawn).toMatch(/5h18%2h 30mWeek91%3d 10h$/);
       expect(textNode(tree, "91%")?.props?.color).toBe("error");
     }
-    await ui.press({ key: "tab:agents" });
+    await showTab(ui, "agents");
     await ui.unmount();
   }
 });

@@ -9,7 +9,7 @@ hooks/
   app.controller.ts   session start and end, /panel, the pane's drawing, the slow beat
   features.tsx        the list of features: their hooks, tabs and beats
   features/<name>/    one folder a feature
-  pane/               the pane itself: which tab, what is folded, when to draw again
+  pane/               the pane itself: its row of tabs, which one shows, what is folded, when to draw again
   ui/components.tsx   the parts every tab is built from
   common/             masking, formatting, grouping, reads of the session
 tests/                helpers for every test, and the tests of the app as a whole
@@ -87,6 +87,12 @@ They are easy to break, and most of them show only when the mod loads:
 - State survives `/reload-plugins`, so new code meets old values. Change the atom's `shape` tag when a value's shape changes. A tab that went is taken for the first one (`onKnownTab` in `features.tsx`), and `keptFromBefore` in `tests/support.ts` gives a test the values of an older version.
 - `Text` has no `maxLines` and `Box` has no `maxWidth`: either one makes the whole drawing disappear.
 - There is no compiler for a mod's JavaScript. A function call for every pixel takes 30 times longer than in Node: copy whole runs with `set` and `subarray`.
+
+## The row of tabs
+
+`pane/tab-strip.tsx` draws it in the terminal as a program of its own, a `Client`, because a Button loses two kinds of press there: one whose pointer crosses into another cell before the button comes up, which Claude Code takes for a selection, and a second one within half a second, which it takes for a double-click. The strip hears the button go down and posts the tab, and `pane.controller.ts` shows it. That file also has the digits, as a `ui.key` hook: the test kit can't press a key in a pane, so try them in a session after a change. `tab-places.ts` says which column belongs to which label.
+
+A pane can hold more than one `Client`, and all of them post to `ui.message`. Each hook there names its own `element`.
 
 ## How full the context is
 

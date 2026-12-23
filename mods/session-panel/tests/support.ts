@@ -6,10 +6,13 @@ export const SURFACES = ["terminal", "vscode", "desktop", "mobile"] as const;
 
 export type Surface = (typeof SURFACES)[number];
 
-/** The parts of a mounted drawing that the helpers use. */
+/** The parts of a mounted drawing that the helpers use. Only a terminal's has `post`. */
 export type Drawn = {
+  surface: string;
   press: (target: { key: string }) => Promise<unknown>;
+  post?: (data: { tab: string }, scope: { in: string }) => Promise<void>;
   find: (query: { type: string; text: RegExp }) => Promise<{ text: string } | undefined>;
+  findAll: (query: { type: string; in?: string }) => Promise<{ text: string; props: Record<string, unknown> }[]>;
 };
 
 /** One element of a drawn tree. */
@@ -41,8 +44,32 @@ export function eachSurface(name: string, body: (engine: Engine, on: On, surface
   }
 }
 
+/** Goes to a tab: by what the row of tabs says after a press in the terminal, by its button elsewhere. */
 export async function showTab(ui: Drawn, tab: string) {
+  if (ui.surface === "terminal") {
+    await ui.post?.({ tab }, { in: "tabs" });
+    return;
+  }
   await ui.press({ key: `tab:${tab}` });
+}
+
+/** What the row of tabs reads, label by label, and which of them is the chosen one. */
+export async function tabRow(ui: Drawn): Promise<{ labels: string[]; chosen: string }> {
+  if (ui.surface !== "terminal") {
+    const buttons = (await ui.findAll({ type: "Button" })).filter(({ props }) => String(props.key).startsWith("tab:"));
+    const chosen = buttons.find(({ props }) => props.dimColor === false);
+    return { labels: buttons.map(({ text }) => text), chosen: chosen?.text ?? "" };
+  }
+  const texts = await ui.findAll({ type: "Text", in: "tabs" });
+  const filled = texts.filter(({ props }) => props.backgroundColor === "subtle");
+  const row = texts.map(({ text }) => text).join("");
+  return {
+    labels: row.trim().split(/ {2,}/),
+    chosen: filled
+      .map(({ text }) => text)
+      .join("")
+      .trim(),
+  };
 }
 
 export async function showNetwork(ui: Drawn, view: string) {

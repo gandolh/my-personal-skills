@@ -25,6 +25,9 @@ const SLOW_BEATS = 12;
 
 let beats = 0;
 
+/** The tabs the terminal's pane was last drawn with, in their order. */
+let shownTabs: readonly string[] = [];
+
 export async function readPaneView($: EngineInterface, e: RenderInput<"Pane">): Promise<PaneView> {
   await readBeat($);
   const { tab, folded } = await readPane($);
@@ -63,6 +66,15 @@ export async function togglePaneOn($: EngineInterface, tab: string): Promise<{ t
 
 export async function showTab($: EngineInterface, tab: string): Promise<void> {
   await changePane($, () => ({ tab }));
+}
+
+export function keepShownTabs(names: readonly string[]): void {
+  shownTabs = names;
+}
+
+/** The tab at a place in the row, counted from 1; empty where there is none. */
+export function tabAtPlace(place: number): string {
+  return shownTabs[place - 1] ?? "";
 }
 
 export function isFolded(view: PaneView, key: string): boolean {

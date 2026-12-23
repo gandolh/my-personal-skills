@@ -15,7 +15,7 @@ import { isSeated, poseOf } from "./world/pose";
 import { BACK, FRONT, SCENE_ROWS, TANK_HEIGHT, doorSpot } from "./world/tank";
 import { actorAt, createWorld, setCast, step } from "./world/world";
 
-import { paneOf } from "../../../tests/support";
+import { paneOf, showTab } from "../../../tests/support";
 
 const NOW = 1_000_000_000;
 
@@ -56,6 +56,8 @@ function node(id: string, fields: Partial<AgentNode>): AgentNode {
     state: "working",
     startedAt: NOW - 60_000,
     endedAt: 0,
+    held: 0,
+    window: undefined,
     tokens: 0,
     activity: "",
     parentId: "",
@@ -376,7 +378,7 @@ test("scene: pointing at a character names it, and a click opens its agent", asy
   const { ui } = await startPane($, on);
   const over = { in: "scene-over" } as const;
   const spot = cellOf("a1");
-  await ui.press({ key: "tab:files" });
+  await showTab(ui, "files");
   await ui.resize({ columns: WIDTH, rows: SCENE_ROWS, ...over });
   await ui.pointer({ type: "move", ...spot, ...over });
   expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();

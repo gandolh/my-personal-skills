@@ -11,7 +11,16 @@ import {
   updateFeatures,
 } from "./features";
 import { drawFrame, drawWidget } from "./pane/pane.view";
-import { forgetPane, isDrawingDue, openPane, readPaneView, redrawPane, togglePane } from "./pane/pane.service";
+import { registerPane } from "./pane/pane.controller";
+import {
+  forgetPane,
+  isDrawingDue,
+  keepShownTabs,
+  openPane,
+  readPaneView,
+  redrawPane,
+  togglePane,
+} from "./pane/pane.service";
 
 const BEAT_MS = 5000;
 const PANE_REQUEST = "session-panel";
@@ -20,6 +29,8 @@ let isOpenedAtStart = false;
 
 /** The hooks a mod can have only once: the session's start and end, and the pane. */
 export function registerApp(on: On): void {
+  registerPane(on);
+
   on("session.start", async ($, e, next) => {
     $.clock.every(BEAT_MS, () => {
       void beat($).catch(() => undefined);
@@ -63,7 +74,11 @@ export function registerApp(on: On): void {
     if (e.props.placement === "widget") {
       return drawWidget(view, [...(await drawTab($, { ...view, tab: "" })), ...under]);
     }
-    return drawFrame($, view, { tabs: await listTabs($), body: await drawTab($, view), under });
+    const tabs = await listTabs($);
+    if (view.kit.isTerminal) {
+      keepShownTabs(tabs.map(({ name }) => name));
+    }
+    return drawFrame($, view, { tabs, body: await drawTab($, view), under });
   });
 }
 

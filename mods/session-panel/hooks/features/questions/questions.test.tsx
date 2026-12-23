@@ -2,7 +2,7 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { numbered } from "./questions.service";
 
-import { SURFACES, paneOf } from "../../../tests/support";
+import { SURFACES, paneOf, showTab, tabRow } from "../../../tests/support";
 
 const TOOL = "mcp__session-panel__open_questions";
 
@@ -28,8 +28,8 @@ test("questions: the tab shows what waits for the person, with its number and a 
   expect(sent.text).toBe("Open questions: 2\n1. Publish the mod on GitHub?\n2. Rename the pane to Desk?");
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    expect((await ui.find({ key: "tab:questions" }))?.text).toMatch(/Questions 2/);
-    await ui.press({ key: "tab:questions" });
+    expect((await tabRow(ui)).labels).toContain("Questions 2");
+    await showTab(ui, "questions");
     const drawn = JSON.stringify(await ui.drawn());
     expect(drawn).toContain(PUBLISH.question);
     expect(drawn).toContain(PUBLISH.suggestion);
@@ -44,9 +44,9 @@ test("questions: a new list replaces the old one, and an empty list clears the t
   expect((await send($, [RENAME])).text).toBe("Open questions: 1\n2. Rename the pane to Desk?");
   await send($, []);
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: "tab:questions" });
+  await showTab(ui, "questions");
   expect(await ui.find({ type: "Text", text: /^Nothing waits for you\.$/ })).toBeDefined();
-  expect((await ui.find({ key: "tab:questions" }))?.text).not.toMatch(/\d$/);
+  expect((await tabRow(ui)).labels).toContain("Questions");
 });
 
 test("questions: a call with no list reads it back", async ($, on) => {
@@ -79,7 +79,7 @@ test("questions: pressing one starts a reply in the prompt box", async ($, on) =
   await send($, [PUBLISH, RENAME]);
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    await ui.press({ key: "tab:questions" });
+    await showTab(ui, "questions");
     await ui.press({ key: "question:2" });
     await ui.unmount();
   }
@@ -90,7 +90,7 @@ test("questions: the call isn't listed as a network call", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });
   await send($, [PUBLISH]);
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  await ui.press({ key: "tab:network" });
+  await showTab(ui, "network");
   expect(await ui.find({ type: "Text", text: /^No network calls yet\.$/ })).toBeDefined();
 });
 

@@ -83,14 +83,58 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The tests of step 1 pass.
-- [ ] In the private session all presses of step 3 are taken. Quote the counts.
-- [ ] The row is one line at 44 columns with a two-digit count on Questions. Quote it.
-- [ ] A press on a tab does not start the terrarium's clock.
-- [ ] Say which way the digits arrive: the `ui.key` hook or the hidden Buttons.
-- [ ] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
+- [x] The tests of step 1 pass.
+- [x] In the private session all presses of step 3 are taken. Quote the counts.
+- [x] The row is one line at 44 columns with a two-digit count on Questions. Quote it.
+- [x] A press on a tab does not start the terrarium's clock.
+- [x] Say which way the digits arrive: the `ui.key` hook or the hidden Buttons.
+- [x] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
 - [ ] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open. Then press the tabs fast.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.9.0, the commit ending in `(brief 125)`. In the terminal the tabs are one line at every width, and a
+press counts when the button goes down.
+
+**The presses,** in private sessions on Claude Code 2.1.357, sent as raw mouse bytes and counted by a line in the debug log:
+
+| Press | At 40 columns, idle | At 40 columns, Claude and an agent at work | At 44 columns |
+| --- | --- | --- | --- |
+| plain, two tabs in turn | 20/20 | 20/20 | 20/20 |
+| the first and last cell of each label, its spaces | 8/8 | 8/8 | 8/8 |
+| moves one column while held | 10/10 | 10/10 | 10/10 |
+| moves one row while held | 10/10 | not tried | 10/10 |
+| pairs 0.2 s apart on neighbouring tabs | 20/20 | 20/20 | 20/20 |
+| the blank row under each label | 4/4 | 4/4 | 4/4 |
+| a digit, the keyboard in the pane | 4/4 | 4/4 | 4/4 |
+
+Every press after the first lands right after a drawing, because the press before it changed the tab.
+
+- The sessions took one prompt, $0.0127 on Haiku 5.5. The one at 44 columns had a configuration folder of its own, where the
+  count of 12 was written into the trial copy.
+- **The digits arrive through the `ui.key` hook.** No hidden Buttons were needed. The hook names the keys `1` to `9`, so no
+  other key waits for it.
+- **The row at 44 columns with a two-digit count:** ` Agents  Files  Network  Questions 12 `, 38 columns. It keeps its spaces
+  down to 38 columns with that count and to 35 without one. Below that the labels stand one space apart, 33 and 30 columns
+  wide. Below that the row is cut. The flower of task 126 adds three columns: 41 with a two-digit count.
+- The space between two labels that stand close presses the label before it, and is not filled with the chosen one.
+- Only the left button presses a tab.
+- A press on a tab starts no clock of the scene. A test counts the timers that the mod asks for.
+
+**Tests.** 11 new ones. 23 lines were broken one at a time. Two breaks passed at first. One was a rule nothing needed, so it is
+gone: the tab's name is always known when the row is drawn. The other was the scene's own check of who posted, and its test
+now counts timers in place of pictures. Now a test fails for each. The test kit can't press a key in a pane, so the hook of the
+digits is called by hand in its test, and the way from the drawn row to the digit was only tried in the sessions.
+
+**Against the drawing.** The first row of `agents.webp` matches in place, weight and fill at 40, 44, 48 and 60 columns, dark
+and light. The flower is of task 126.
+
+**Older tests that changed on purpose:** those that pressed a tab's Button in the terminal, or read it, go through two helpers
+in `tests/support.ts`. One filter in `capture.test.tsx` looked for `"name"` anywhere in the drawn tree. The row of tabs now has
+a field of that name, so the filter looks for the text a page shows.
+
+**Files outside the list of the brief:** `mods/eslint.config.js` and `mods/knip.json` name each surface module, and now this one.

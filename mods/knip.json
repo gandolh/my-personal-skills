@@ -2,6 +2,7 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
     "*/hooks/register.tsx",
+    "*/hooks/pane/tab-strip.tsx",
     "*/hooks/features/terrarium/over.tsx",
     "*/hooks/features/terrarium/blocks/scene.tsx",
     "*/screens/*.{mjs,tsx}",

@@ -195,9 +195,9 @@ test("tabs: every view is a button on every surface, and the chosen one is full 
     const ui = await $.ui.mount({ ...PANE, surface });
     const drawn = JSON.stringify(await ui.drawn());
     expect(drawn).not.toContain('"Select"');
-    await ui.press({ key: "tab:files" });
+    await showTab(ui, "files");
     expect(await ui.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
-    await ui.press({ key: "tab:agents" });
+    await showTab(ui, "agents");
     await ui.unmount();
   }
 });
@@ -258,7 +258,7 @@ test("no view draws maxLines on any surface, so a CLI that refuses the prop stil
       "agent:prompt",
       "agent:report",
     ]) {
-      await ui.press({ key });
+      await (key.startsWith("tab:") ? showTab(ui, key.slice(4)) : ui.press({ key }));
       drawn.push(JSON.stringify(await ui.drawn()));
     }
     expect(drawn.join("\n")).toContain("call:raw");

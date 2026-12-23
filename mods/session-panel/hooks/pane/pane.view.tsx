@@ -1,16 +1,12 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
 import type { Kit } from "../ui/components";
-import { Choice, SCROLLBAR_ROOM } from "../ui/components";
-import { selectTab } from "./pane.actions";
+import { SCROLLBAR_ROOM } from "../ui/components";
 import type { PaneView } from "./pane.service";
+import type { Tab } from "./tab-places";
+import { drawTabRow } from "./tab-row.view";
 
-export type Tab = {
-  name: string;
-  label: string;
-  /** A count next to the name; 0 shows none. */
-  badge: number;
-};
+export type { Tab } from "./tab-places";
 
 export type Frame = {
   tabs: readonly Tab[];
@@ -21,11 +17,21 @@ export type Frame = {
 /** The pane: tabs on top, a part that scrolls, and the parts that stay under it. */
 export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, under }: Frame): RenderElement {
   const { Box } = view.kit.els;
+  if (!view.kit.isTerminal) {
+    return (
+      <Box flexDirection="column" gap="md">
+        {drawTabRow($, view, tabs)}
+        {drawBody(view.kit, body)}
+        {under}
+      </Box>
+    );
+  }
+  // The row of tabs ends in a blank row of its own, so there is no gap under it.
   return (
-    <Box flexDirection="column" gap="md">
-      {drawTabs($, view, tabs)}
+    <Box flexDirection="column">
+      {drawTabRow($, view, tabs)}
       {drawBody(view.kit, body)}
-      {under}
+      {under.map((part) => (part === null ? null : <Box paddingTop="md">{part}</Box>))}
     </Box>
   );
 }
@@ -38,20 +44,6 @@ export function drawWidget({ kit }: PaneView, parts: readonly (RenderElement | n
       {parts}
     </Box>
   );
-}
-
-function drawTabs($: EngineInterface, view: PaneView, tabs: readonly Tab[]): RenderElement {
-  return Choice(view.kit, {
-    name: "tab",
-    value: view.tab || (tabs[0]?.name ?? ""),
-    options: tabs.map(({ name, label, badge }, index) => ({
-      value: name,
-      label,
-      hotkey: String(index + 1),
-      badge: badge === 0 ? undefined : String(badge),
-    })),
-    onSelect: selectTab($),
-  });
 }
 
 function drawBody(kit: Kit, sections: readonly RenderElement[]): RenderElement {

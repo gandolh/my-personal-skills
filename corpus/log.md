@@ -1251,7 +1251,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
   [123](briefs/done/123-a-file-opens-inside-files.md) a file opens inside Files,
   [124](briefs/done/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
-  opens as a page, [125](briefs/todo/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
+  opens as a page, [125](briefs/done/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
   [126](briefs/todo/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
   [127](briefs/todo/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
   [128](briefs/todo/128-nothing-scrolls-a-list-turns-by-page.md),
@@ -1301,3 +1301,9 @@ session-panel 1.7.0. A file opens in the Files tab, in place of the list, and `â
 session-panel 1.8.0. The pane has four tabs. The MCP servers are a folded section at the end of Activity, with a failed one showing
 all the time, and a press on a call opens its page with one button, `Raw`. The Diff view and its pair picker are gone. See
 [the brief](briefs/done/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md).
+
+## [2026-12-23] done | Brief 125 - one line of tabs that takes every press
+
+session-panel 1.9.0. In the terminal the tabs are one line at every width, the chosen one filled. The row hears the button go
+down, so a press with a moving hand or a quick second press counts, on every cell of a label and on the blank row under it. See
+[the brief](briefs/done/125-one-line-of-tabs-that-takes-every-press.md).

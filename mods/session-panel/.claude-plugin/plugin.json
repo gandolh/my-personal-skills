@@ -1,6 +1,6 @@
 {
   "name": "session-panel",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "description": "A tabbed pane for one session: its agents, files, network calls, MCP servers and the questions Claude waits on, a preview of the file you click, a small terrarium where the agents live, the account's quota, and replies that are easier to read",
   "license": "MIT",
   "types": "./types/index.d.ts",

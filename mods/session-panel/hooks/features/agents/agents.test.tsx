@@ -32,7 +32,7 @@ function stopInput(agentId: string, message: string) {
 
 async function drawnAgents($: Engine, open: string): Promise<string> {
   const ui = await $.ui.mount(VSCODE);
-  await ui.press({ key: "tab:agents" });
+  await showTab(ui, "agents");
   if (open !== "") {
     await ui.press({ key: `agent:${open}` });
   }
@@ -105,7 +105,7 @@ test("agents: each stands under its state with the one that started it, and › 
 
   for (const surface of SURFACES) {
     const ui = await $.ui.mount({ ...PANE, surface });
-    await ui.press({ key: "tab:agents" });
+    await showTab(ui, "agents");
     let drawn = JSON.stringify(await ui.drawn());
     expect(drawn).toContain("Review round 2");
     expect(drawn).toContain("Find pane code");
@@ -158,7 +158,7 @@ test("agents: a long report opens in full, and the map counts only the agents it
   });
 
   const ui = await $.ui.mount({ ...PANE, surface: "vscode" });
-  await ui.press({ key: "tab:agents" });
+  await showTab(ui, "agents");
   expect(JSON.stringify(await ui.drawn())).not.toContain("not drawn");
   await ui.press({ key: "agent:a0" });
   const closed = await ui.find({ type: "Text", text: /^The report starts/ });
@@ -362,7 +362,7 @@ test("agents: a stop that lands before its spawn is recorded keeps its report an
   );
 
   const ui = await $.ui.mount(VSCODE);
-  await ui.press({ key: "tab:agents" });
+  await showTab(ui, "agents");
   const map = JSON.stringify(await ui.drawn());
   expect(map).toContain("ran 2.0s");
   expect(map).not.toContain("Working");
@@ -478,7 +478,7 @@ test("agents: a short report draws one blank row for each run of blank lines", a
   await $.classic.SubagentStop(stopInput("a1", "\n\nFirst.\n\n\n\nSecond.\n\n"));
 
   const ui = await $.ui.mount(VSCODE);
-  await ui.press({ key: "tab:agents" });
+  await showTab(ui, "agents");
   await ui.press({ key: "agent:a1" });
   const report = await ui.find({ type: "Text", text: /^First\./ });
   expect(report?.text).toBe("First.\n\nSecond.");
@@ -501,7 +501,7 @@ test("a pane narrower than 240 px cuts a prompt into rows of its real width", as
     ...VSCODE,
     props: { ...PANE.props, bodyColumns: 24 },
   });
-  await ui.press({ key: "tab:agents" });
+  await showTab(ui, "agents");
   await ui.press({ key: "agent:a1" });
   const prompt = await ui.find({ type: "Text", text: /^word/ });
   const rows = prompt?.text.split("\n") ?? [];
