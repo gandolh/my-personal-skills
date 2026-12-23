@@ -1179,3 +1179,14 @@ fence knows. A program in a variable that the same line sets is read too (`H=hea
 two rare forms of `mise exec`. Of 20,489 real calls from 14 days of agent runs, three change their answer, all image builds
 behind `$H`. Brief 113's count is about twice the real one, because a transcript holds most calls twice. See
 [the brief](briefs/done/114-the-fence-reads-behind-a-wrapper-script.md).
+
+## [2026-12-23] todo | Tasks 115 to 116 filed: the third improvements sweep
+
+Task 115 comes from the quick stocktake of 2026-12-23 (43 skills, none failing the limits), and each line it cites was
+read again. Task 116 comes from running the sweep itself. Nothing was built.
+
+- [Task 115](briefs/todo/115-a-builder-makes-one-commit-per-brief.md), A builder makes one commit per brief: the
+  builder's definition and the router say one commit per brief, and improve hands building to brief-run.
+- [Task 116](briefs/todo/116-improve-sweeps-several-repos.md), improve sweeps several repos from one page of rules:
+  `improve` gets a sweep for several repos: one agent per repo in a copy, every fault proved by a script, a checked
+  filing.
