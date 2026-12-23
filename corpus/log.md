@@ -1116,7 +1116,7 @@ The owner asked for the estate redesign board to be brought up to date with all 
 interface to be drawn there before it is built. Nothing was built and the board wasn't changed. Its files, pages and
 comments were read for the counts in the briefs.
 
-- [Task 111](briefs/todo/111-the-design-board-shows-every-project-as-it-is-now.md), The design board shows every project as
+- [Task 111](briefs/done/111-the-design-board-shows-every-project-as-it-is-now.md), The design board shows every project as
   it is now: one "As it is now" sheet for each of 30 projects, eleven of them new on the board. The screens from before the
   November redesigns go, after a check that each repo has its copy.
 - [Task 112](briefs/done/112-a-change-to-an-interface-is-drawn-first.md), A change to an interface is drawn first: the brief
@@ -1213,3 +1213,10 @@ was checked again in the code and run again before it became a brief. Nothing wa
 session-panel 1.4.0. A working or waiting agent's row ends in `context 62%`, at 100% where it would be compacted, in the
 quota's colours from 75%, and its page reads `301k of 367k tokens`. In a private session the row read 7% at 26,181 of
 367,000 tokens. See [the brief](briefs/done/109-a-working-agents-row-says-how-full-it-is.md).
+
+## [2026-12-23] done | Brief 111 - the design board shows every project as it is now
+
+30 sheets "As it is now", eleven of them on new pages, and an overview with every project's state. 118 screens from before the
+November redesigns went, after each was found in its project's repo. The scripts and pictures are in the run's folder. See
+[the brief](briefs/done/111-the-design-board-shows-every-project-as-it-is-now.md) and
+[the page about the board](wiki/design-board.md).

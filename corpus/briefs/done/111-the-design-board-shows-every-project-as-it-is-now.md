@@ -80,14 +80,66 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] 30 sheets, each with a date and a commit. A list in the outcome note: project, commit, pictures taken new or reused.
-- [ ] The files on the board, listed after the last publish: under 400.
-- [ ] Each removed "Today" artboard was found in its repo first. Quote the count per app.
+- [x] 30 sheets, each with a date and a commit. A list in the outcome note: project, commit, pictures taken new or reused.
+- [x] The files on the board, listed after the last publish: under 400.
+- [x] Each removed "Today" artboard was found in its repo first. Quote the count per app.
 - [ ] Opened in a browser: Overview and five pages, two of them new. No frame covers another, and no picture is missing.
-- [ ] No picture shows personal data. Each was looked at in full size.
-- [ ] `git status` is clean in every repo that was captured, and each server that was started is stopped.
-- [ ] `bash corpus/lint.sh` passes.
+- [x] No picture shows personal data. Each was looked at in full size.
+- [x] `git status` is clean in every repo that was captured, and each server that was started is stopped.
+- [x] `bash corpus/lint.sh` passes.
 
 ## Owner steps
 
 - Look at the board once.
+
+## Outcome (2026-12-23)
+
+All 30 sheets are on the board, each with its date and commit, and the overview says what is true now.
+
+| Project | Commit | Pictures |
+| --- | --- | --- |
+| Almanac | `470cdf9` | 6 new |
+| Atrium | `a837567` | 6 new |
+| AXA Tractări | `a14c75e` | 4 new |
+| BavAuto Gorj | `1c749bf` | 4 new |
+| Churchix | `4a7373b` | 4 new |
+| Games | `3fbb777e` | 5 kept, 23 December 2026 |
+| Gatehouse | `b720687` | 6 new |
+| Gazette | `8436110` | 6 new |
+| imbatranim-apps | `bc3d82d` | 6 new |
+| imbatranimOS | `a63d5738` | 5 kept, 22 December 2026 |
+| Lantern | `592821c` | 6 new |
+| Lectern | `7d002af` | 6 new |
+| Mercatus | `9df5895` | 6 new |
+| Newspapper | `f4851f7` | 6 new |
+| Nineteen Renderings | `7ce3b48` | 4 new |
+| Orangery | `aa6e2c9` | 6 new |
+| Oriel | `64339c1` | 3 new |
+| Saloon | `849ed1d` | 4 new |
+| Satchel | `b97cb72` | 6 new |
+| School site (Ramna) | `e7fd31f` | 6 new |
+| Session panel | `2f2cae5` | 5 kept, 23 December 2026 |
+| Shelfmark | `5a61bc9` | 6 new |
+| Solstice | `ed7c337` | 3 kept, 7 December 2026 |
+| Subcort | `b2c9c95` | 4 new |
+| Tavi | `4869891` | 4 new |
+| The board | `d8f4ad5` | 6 new |
+| The ImbatranimOS page | `dd912cc` | 4 new |
+| Trips | `10f7b9f` | 4 new |
+| Ward | `d8d03d8` | 6 new |
+| Wicket | `033b0d7` | 6 new |
+
+"Kept" pictures come from the projects' own `docs/images/` or from the run's folder, because nothing on those screens had
+changed since.
+
+- **The board has 388 files, 343 artboards and 37 pages.** 118 of the 158 "Today" artboards are gone. Each one's picture was
+  first found by name in its project's `design/estate-redesign/`. The other 40 belong to the paused apps and to Postern,
+  whose pages stay as they were.
+- **The overview has 38 rows:** the 30 sheets and eight projects without one. Fourteen Renderings has nineteen by now, and
+  is called that.
+- **All pictures were taken with invented data**, from copies of the repos, and looked at in full size. Atrium shows fourteen
+  public-domain books, Oriel a terminal that was made up in the test.
+- **How a sheet is made and retaken** is in [design-board.md](../../wiki/design-board.md), with what went wrong on the way.
+
+**Not done: the look in a browser.** The board opens only for its owner, so each sheet was drawn from the same file outside
+the board and looked at there, and a script found no frame that covers another. The owner step below is the real look.
