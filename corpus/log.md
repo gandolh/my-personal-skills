@@ -1254,7 +1254,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   opens as a page, [125](briefs/done/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
   [126](briefs/done/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
   [127](briefs/done/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
-  [128](briefs/todo/128-nothing-scrolls-a-list-turns-by-page.md),
+  [128](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md),
   [129](briefs/todo/129-nothing-scrolls-an-open-file-fits-its-room.md) and
   [132](briefs/todo/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
   [130](briefs/todo/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
@@ -1319,3 +1319,10 @@ stored size are gone. See [the brief](briefs/done/126-the-terrarium-is-a-tab-of-
 session-panel 1.11.0. In the terminal an ended agent is one row, its name and how long ago it ended, and a failed or stopped one
 says why under it. Its page starts with the report and ends with the prompt, a fold that starts closed. An agent at work keeps its
 three lines, and its page shows no report. See [the brief](briefs/done/127-an-ended-agent-takes-one-row.md).
+
+## [2026-12-24] done | Brief 128 - nothing scrolls, a list turns by page
+
+session-panel 1.12.0. In the terminal Agents, Files, Network and Questions show the whole blocks that fit and turn by page, with
+`12 older ›` and `‹ newer` on the last row of the room, or `n` and `p`. The buttons `12 more` of Agents are gone. A pane too low for
+a heading, one row and the row that turns still scrolls. See
+[the brief](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md).

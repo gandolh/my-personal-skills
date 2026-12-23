@@ -69,7 +69,7 @@ All settled. None is open.
 - [x] The tests of step 1 pass.
 - [x] In the private session, the report of a done agent starts on the first screen of its page. Quote the page.
 - [x] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
@@ -158,3 +158,6 @@ tests pass the type check again.
 
 **Files outside the list of the brief:** `types/index.d.ts` (the stored value), `agents.service.ts` (it saves that value) and
 `agent-groups.ts` (one rule for `by`, used by the row and the page).
+
+**The gates** exited 0 in `mods/` and at the root, one after the other. They ran once for this brief and 128 together, with the
+changes of 128 in the tree.

@@ -140,6 +140,8 @@ export type PaneState = {
   tab: string;
   /** The keys of the sections the person folded, or opened where a section starts folded. */
   folded: readonly string[];
+  /** The page the tab's list is turned to, from 0. Absent on an older value. */
+  page?: number;
 };
 
 /** The agent the Agents tab shows in full: empty for the list, `main` for the main conversation. */

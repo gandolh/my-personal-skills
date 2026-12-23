@@ -14,6 +14,8 @@ export type PaneView = {
   /** The chosen tab; empty for the first. */
   tab: string;
   folded: readonly string[];
+  /** The page the tab's list is turned to, from 0. It can be past the last one. */
+  page: number;
   /** The rows a tab's content has, between the tabs and what stands under them; 0 until those are counted. */
   room: number;
   /** The agent whose transcript Claude shows now; empty for the main conversation. */
@@ -34,9 +36,10 @@ let shownTabs: readonly string[] = [];
 
 export async function readPaneView($: EngineInterface, e: RenderInput<"Pane">): Promise<PaneView> {
   await readBeat($);
-  const { tab, folded } = await readPane($);
+  const { tab, folded, page = 0 } = await readPane($);
   const viewedAgent = e.props.view.agentId ?? "";
-  return { kit: makeKit($, e), requestId: e.requestId, now: await $.clock.now(), tab, folded, room: 0, viewedAgent };
+  const now = await $.clock.now();
+  return { kit: makeKit($, e), requestId: e.requestId, now, tab, folded, page, room: 0, viewedAgent };
 }
 
 /** What is left for a tab's content, with the blank row over what stands under it taken off. */
@@ -73,8 +76,19 @@ export async function togglePaneOn($: EngineInterface, tab: string): Promise<{ t
     : openPaneOn($, tab, `Session pane opened on ${tab}.`);
 }
 
+/** Goes to a tab. The one that shows already keeps the page of its list, so Back from a file or an agent leads there. */
 export async function showTab($: EngineInterface, tab: string): Promise<void> {
-  await changePane($, () => ({ tab }));
+  await changePane($, (state) => (state.tab === tab ? {} : { tab, page: 0 }));
+}
+
+/** What the person does with a tab: its list opens on the first page, also when the tab shows already. */
+export async function chooseTab($: EngineInterface, tab: string): Promise<void> {
+  await changePane($, () => ({ tab, page: 0 }));
+}
+
+/** Turns the list of the tab that shows to another page. */
+export async function savePage($: EngineInterface, tab: string, page: number): Promise<void> {
+  await changePane($, () => ({ tab, page }));
 }
 
 export function keepShownTabs(names: readonly string[]): void {
@@ -96,11 +110,11 @@ export async function changeFold($: EngineInterface, key: string): Promise<void>
 
 export async function forgetPane($: EngineInterface): Promise<void> {
   beats = 0;
-  await changePane($, () => ({ folded: [] }));
+  await changePane($, () => ({ folded: [], page: 0 }));
 }
 
 async function openPaneOn($: EngineInterface, tab: string, text: string): Promise<{ text: string }> {
-  await showTab($, tab);
+  await chooseTab($, tab);
   await openPane($);
   return { text };
 }

@@ -5,6 +5,7 @@ import type { PaneView } from "../../pane/pane.service";
 import { toggleFold } from "../../pane/pane.actions";
 import { isFolded } from "../../pane/pane.service";
 import type { Kit, Tone } from "../../ui/components";
+import type { ListGroup } from "../../ui/pages";
 import { Rows, Section, UseRow } from "../../ui/components";
 import { readCalls } from "../capture/capture.service";
 import type { McpServer } from "./mcp.service";
@@ -26,7 +27,7 @@ const ORDER: readonly McpServer["state"][] = ["failed", "needs-auth", "connected
 type ServerList = { names: ReadonlyMap<string, string>; calls: ReadonlyMap<string, number> };
 
 /** The servers of the session, for the end of the Network tab. One that needs a look shows while it is folded. */
-export async function serversSection($: EngineInterface, view: PaneView): Promise<RenderElement | null> {
+export async function serversGroup($: EngineInterface, view: PaneView): Promise<ListGroup | null> {
   const { kit } = view;
   const servers = await loadServers($);
   if (servers.length === 0) {
@@ -36,19 +37,24 @@ export async function serversSection($: EngineInterface, view: PaneView): Promis
   const ordered = ORDER.flatMap((state) =>
     servers.filter((server) => server.state === state).sort((a, b) => byUse(list, a, b)),
   );
-  const isClosed = !isFolded(view, OPEN);
-  const section = Section(kit, {
+  const isClosed = kit.isTerminal && !isFolded(view, OPEN);
+  const section = {
     foldKey: OPEN,
     title: "MCP servers",
     meta: String(servers.length),
     isFolded: isClosed,
     onToggle: toggleFold($, OPEN),
-    rows: ordered.map((server) => serverRow(kit, list, server)),
-  });
-  if (!kit.isTerminal || !isClosed) {
-    return section;
-  }
-  return Rows(kit, [section, ...ordered.filter(needsLook).map((server) => serverRow(kit, list, server))]);
+  };
+  return {
+    headingRows: 1,
+    blocks: (isClosed ? ordered.filter(needsLook) : ordered).map((server) => ({
+      element: serverRow(kit, list, server),
+      rows: 1,
+    })),
+    // A section that is folded draws no rows of its own.
+    draw: (rows) =>
+      isClosed ? Rows(kit, [Section(kit, { ...section, rows: [] }), ...rows]) : Section(kit, { ...section, rows }),
+  };
 }
 
 function needsLook({ state }: McpServer): boolean {

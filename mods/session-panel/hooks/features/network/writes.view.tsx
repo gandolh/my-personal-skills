@@ -5,36 +5,35 @@ import { countOf, joinMeta } from "../../common/format";
 import { toggleFold } from "../../pane/pane.actions";
 import { isFolded } from "../../pane/pane.service";
 import type { Kit, Tone } from "../../ui/components";
-import { Aside, oneRowCut, Section, writeTone } from "../../ui/components";
+import { Aside, asideRows, oneRowCut, Rows, writeTone } from "../../ui/components";
+import type { Block, ListGroup } from "../../ui/pages";
+import { foldingGroup } from "../../ui/pages";
 import type { CallGroup } from "./call-rows";
 import { callRow, callTime } from "./call-rows";
 import { diffable, isCountedWrite, relatedEndpoint } from "./diff-pairs";
 import type { NetworkView } from "./network.context";
 import { openCall } from "./network.actions";
 
-export function writesSections(
-  $: EngineInterface,
-  context: NetworkView,
-  groups: readonly CallGroup[],
-): RenderElement[] {
+export function writesGroups($: EngineInterface, context: NetworkView, groups: readonly CallGroup[]): ListGroup[] {
   const { kit } = context;
   const writes = context.calls.filter(isCountedWrite);
   const pairs = diffable(context.bodies, context.calls);
   const unsure = writes.filter((call) => call.kind === "?").length;
-  const sections = [
-    writesSummary(kit, {
-      writes: writes.length - unsure,
-      unsure,
-      denied: context.calls.filter(isDeniedCall).length,
-    }),
+  const summary = writesSummary(kit, {
+    writes: writes.length - unsure,
+    unsure,
+    denied: context.calls.filter(isDeniedCall).length,
+  });
+  const list: ListGroup[] = [
+    { headingRows: 0, blocks: [{ element: summary, rows: 1 }], draw: (blocks) => Rows(kit, blocks) },
   ];
   for (const group of groups) {
     const own = group.calls.filter(isWriteAttempt);
     if (own.length > 0) {
-      sections.push(writeSection($, context, group.name, own, pairs));
+      list.push(writeGroup($, context, group.name, own, pairs));
     }
   }
-  return sections;
+  return list;
 }
 
 type WriteCounts = {
@@ -79,31 +78,38 @@ function isDeniedCall(call: CallRecord): boolean {
   return call.isDenied === true;
 }
 
-function writeSection(
+function writeGroup(
   $: EngineInterface,
   context: NetworkView,
   name: string,
   own: readonly CallRecord[],
   pairs: readonly string[],
-): RenderElement {
+): ListGroup {
   const key = `group:${name}`;
-  return Section(context.kit, {
+  return foldingGroup(context.kit, {
     foldKey: key,
     title: name,
     meta: writeMeta(own),
     isFolded: isFolded(context, key),
     onToggle: toggleFold($, key),
-    rows: [...own].reverse().flatMap((call) => [
-      callRow(context, {
-        pressKey: `write:${call.id}`,
-        call,
-        label: call.target,
-        meta: callTime(context, call),
-        onPress: openCall($, relatedEndpoint(call, pairs, context.bodies, context.calls)),
-      }),
-      Aside(context.kit, { text: writeReason(call), isDim: !call.isError }),
-    ]),
+    blocks: [...own].reverse().map((call) =>
+      writeBlock(context.kit, call, [
+        callRow(context, {
+          pressKey: `write:${call.id}`,
+          call,
+          label: call.target,
+          meta: callTime(context, call),
+          onPress: openCall($, relatedEndpoint(call, pairs, context.bodies, context.calls)),
+        }),
+      ]),
+    ),
   });
+}
+
+/** A write with what came back under it. */
+function writeBlock(kit: Kit, call: CallRecord, row: readonly RenderElement[]): Block {
+  const reason = { text: writeReason(call), isDim: !call.isError };
+  return { element: Rows(kit, [...row, Aside(kit, reason)]), rows: 1 + asideRows(kit, reason) };
 }
 
 function writeReason(call: CallRecord): string {

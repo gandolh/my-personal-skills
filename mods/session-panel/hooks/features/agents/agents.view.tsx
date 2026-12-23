@@ -1,25 +1,22 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
 import { countOf } from "../../common/format";
-import { toggleFold } from "../../pane/pane.actions";
+import { turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
-import { isFolded } from "../../pane/pane.service";
 import type { Kit } from "../../ui/components";
-import { Note, plainOn } from "../../ui/components";
+import type { ListGroup } from "../../ui/pages";
+import { NEWEST_FIRST, noteGroup, PagedList } from "../../ui/pages";
 import type { Card } from "./agent-cards";
-import { callCounts, cardOf, rowCard, runningCall } from "./agent-cards";
+import { callCounts, cardOf, cardRows, rowCard, runningCall } from "./agent-cards";
 import { agentDetail, mainDetail } from "./agent-detail.view";
-import type { AgentGroup, GroupName } from "./agent-groups";
+import type { AgentGroup } from "./agent-groups";
 import { agentGroups, groupLook, rowCount } from "./agent-groups";
 import type { AgentsView } from "./agents.context";
 import { loadAgentsView, usesOf } from "./agents.context";
 import { openMain, openQuestions } from "./agents.actions";
 
+/** Of each group. */
 const MAX_ROWS = 60;
-
-const SHORT_ROWS = 5;
-
-const LIVE_GROUPS: ReadonlySet<GroupName> = new Set(["needs", "working"]);
 
 export async function drawAgents($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
   const context = await loadAgentsView($, view);
@@ -32,20 +29,32 @@ export async function drawAgents($: EngineInterface, view: PaneView): Promise<Re
 }
 
 function agentList($: EngineInterface, context: AgentsView): RenderElement[] {
-  return agentGroups(context.roots, context.main.group).map((group) => groupSection($, context, group));
+  const groups = agentGroups(context.roots, context.main.group);
+  const hidden = groups.reduce((sum, { rows }) => sum + Math.max(0, rows.length - MAX_ROWS), 0);
+  return PagedList(context.kit, {
+    groups: [...groups.map((group) => groupOnPage($, context, group)), ...olderNote(context.kit, hidden)],
+    room: context.room,
+    page: context.page,
+    words: NEWEST_FIRST,
+    onTurn: turnPage($, context.tab),
+  });
 }
 
-function groupSection($: EngineInterface, context: AgentsView, group: AgentGroup): RenderElement {
-  const { kit } = context;
-  const { Box, Text } = kit.els;
-  const look = groupLook(kit, group.name);
-  const foldKey = `agents:all:${group.name}`;
-  const isWhole = LIVE_GROUPS.has(group.name) || isFolded(context, foldKey);
-  const shown = group.rows.slice(0, isWhole ? MAX_ROWS : SHORT_ROWS);
-  const cards = shown.map((row) => rowCard($, context, row));
+function groupOnPage($: EngineInterface, context: AgentsView, group: AgentGroup): ListGroup {
+  const cards = group.rows.slice(0, MAX_ROWS).map((row) => rowCard($, context, row));
   if (group.hasMain) {
     cards.unshift(mainCard($, context));
   }
+  return {
+    headingRows: 1,
+    blocks: cards.map((card) => ({ element: cardOf(context, card), rows: cardRows(card) })),
+    draw: (shown) => groupSection(context.kit, group, shown),
+  };
+}
+
+function groupSection(kit: Kit, group: AgentGroup, cards: readonly RenderElement[]): RenderElement {
+  const { Box, Text } = kit.els;
+  const look = groupLook(kit, group.name);
   return (
     <Box flexDirection="column" gap={kit.isTerminal ? undefined : "xs"}>
       <Text>
@@ -54,33 +63,13 @@ function groupSection($: EngineInterface, context: AgentsView, group: AgentGroup
         </Text>
         <Text dimColor>{` ${rowCount(group)}`}</Text>
       </Text>
-      {cards.map((card) => cardOf(context, card))}
-      {isWhole ? olderNote(kit, group.rows.length - shown.length) : null}
-      {moreButton($, context, group, foldKey)}
+      {cards}
     </Box>
   );
 }
 
-function olderNote(kit: Kit, count: number): RenderElement | null {
-  if (count === 0) {
-    return null;
-  }
-  const older = countOf(count, "older agent", "older agents");
-  return Note(kit, `${older} not shown`);
-}
-
-function moreButton($: EngineInterface, context: AgentsView, group: AgentGroup, foldKey: string): RenderElement | null {
-  const hidden = group.rows.length - SHORT_ROWS;
-  if (LIVE_GROUPS.has(group.name) || hidden <= 0) {
-    return null;
-  }
-  const { Button } = context.kit.els;
-  const isOpen = isFolded(context, foldKey);
-  return (
-    <Button key={foldKey} dimColor plain={plainOn(context.kit)} onPress={toggleFold($, foldKey)}>
-      {isOpen ? "  Show less" : `  ${hidden} more`}
-    </Button>
-  );
+function olderNote(kit: Kit, count: number): ListGroup[] {
+  return count === 0 ? [] : [noteGroup(kit, `${countOf(count, "older agent", "older agents")} not shown`)];
 }
 
 function mainCard($: EngineInterface, context: AgentsView): Card {

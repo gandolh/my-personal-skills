@@ -3,7 +3,7 @@ import type { EngineInterface, RenderElement } from "claude-code";
 import type { UseRecord } from "../../../types";
 import { countOf, cutEnd } from "../../common/format";
 import type { Kit, Tone } from "../../ui/components";
-import { oneRowCut, shareTone } from "../../ui/components";
+import { BAR_WIDTH, oneRowCut, shareTone } from "../../ui/components";
 import { isFailed } from "../capture/use-marks";
 import { agentLimit, sharePercent } from "../fill/fill-share";
 import type { GroupRow } from "./agent-groups";
@@ -39,9 +39,6 @@ const MARK_WIDTH = 2;
 const TIME_GAP = 2;
 
 const INDENT = 2;
-
-/** The column that the engine keeps at the left of a button around a box. A bar stands in it under the pointer. */
-const BAR_WIDTH = 1;
 
 const MIN_TITLE_WIDTH = 8;
 
@@ -162,6 +159,12 @@ function underLine(kit: Kit, text: string, isDim: boolean, tone?: Tone): RenderE
       {`  ${text}`}
     </Text>
   );
+}
+
+/** The rows of an agent in the terminal: its name, who it is, and what it does or why it ended. */
+export function cardRows({ isEnded, meta, line }: Card): number {
+  const hasMeta = !isEnded && meta !== "";
+  return 1 + Number(hasMeta) + Number(line !== "");
 }
 
 export function cardOf(context: AgentsView, card: Card): RenderElement {

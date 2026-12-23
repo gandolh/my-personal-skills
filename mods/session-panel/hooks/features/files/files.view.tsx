@@ -1,10 +1,12 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
-import { countOf, joinMeta, repeatText, shortFolder } from "../../common/format";
-import { toggleFold } from "../../pane/pane.actions";
+import { countOf, cutToRows, joinMeta, repeatText, shortFolder } from "../../common/format";
+import { toggleFold, turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
 import { isFolded } from "../../pane/pane.service";
-import { Aside, Note, Rows, Section, UseRow } from "../../ui/components";
+import { Aside, BAR_WIDTH, Note, Rows, rowWidth, UseRow } from "../../ui/components";
+import type { Block, ListGroup } from "../../ui/pages";
+import { foldingGroup, NEWEST_FIRST, noteGroup, PagedList } from "../../ui/pages";
 import type { AgentNames } from "../agents/agent-names";
 import { agentTag, loadAgentNames } from "../agents/agent-names";
 import { readUses } from "../capture/capture.service";
@@ -25,42 +27,56 @@ export async function drawFiles($: EngineInterface, view: PaneView): Promise<Ren
   }
   const newestFiles = groupUses(files, (use) => use.target);
   const shown = new Set(newestFiles.slice(0, FILE_ROWS).map((file) => file.key));
-  const sections = byRank(
+  const folders = byRank(
     groupUses(
       files.filter((use) => shown.has(use.target)),
       (use) => use.folder,
     ),
     folderRank,
-  ).map((folder) => folderSection($, context, folder));
+  );
   const hidden = newestFiles.length - FILE_ROWS;
-  if (hidden > 0) {
-    sections.push(Note(context.kit, `${countOf(hidden, "older file", "older files")} not shown`));
-  }
-  return sections;
+  const note = hidden > 0 ? [noteGroup(view.kit, `${countOf(hidden, "older file", "older files")} not shown`)] : [];
+  return PagedList(view.kit, {
+    groups: [...folders.map((folder) => folderGroup($, context, folder)), ...note],
+    room: view.room,
+    page: view.page,
+    words: NEWEST_FIRST,
+    onTurn: turnPage($, view.tab),
+  });
 }
 
-function folderSection($: EngineInterface, context: FilesView, folder: UseGroup): RenderElement {
+function folderGroup($: EngineInterface, context: FilesView, folder: UseGroup): ListGroup {
   const key = `folder:${folder.key}`;
-  return Section(context.kit, {
+  return foldingGroup(context.kit, {
     foldKey: key,
     title: folderTitle(folder.key),
     meta: joinMeta(String(fileCount(folder.uses)), timeText(context.now, folder.last)),
     isFolded: isFolded(context, key),
     onToggle: toggleFold($, key),
-    rows: byRank(
+    blocks: byRank(
       groupUses(folder.uses, (use) => use.label),
       (file) => fileRank(file.uses),
-    ).map((file) => fileRow($, context, file)),
+    ).map((file) => fileBlock($, context, file)),
   });
 }
 
-function fileRow($: EngineInterface, context: FilesView, file: UseGroup): RenderElement {
+function fileBlock($: EngineInterface, context: FilesView, file: UseGroup): Block {
+  const { kit } = context;
   const newest = file.uses[file.uses.length - 1] ?? file.last;
   const row = fileLine($, context, file);
   if (!isFailed(newest) || newest.summary === "") {
-    return row;
+    return { element: row, rows: 1 };
   }
-  return Rows(context.kit, [row, Aside(context.kit, { text: newest.summary, isDim: false })]);
+  if (!kit.isTerminal) {
+    return { element: Rows(kit, [row, Aside(kit, { text: newest.summary, isDim: false })]), rows: 2 };
+  }
+  const { Box } = kit.els;
+  const reason = Aside(kit, { text: cutToRows(newest.summary, rowWidth(kit), 1).text, isDim: false });
+  // Under the name, which stands one column in because its row is a button.
+  return {
+    element: Rows(kit, [row, <Box paddingLeft={canOpen(context, file) ? BAR_WIDTH : 0}>{reason}</Box>]),
+    rows: 2,
+  };
 }
 
 function fileLine($: EngineInterface, context: FilesView, file: UseGroup): RenderElement {

@@ -1,0 +1,182 @@
+import type { RenderElement } from "claude-code";
+
+import type { Kit, SectionProps } from "./components";
+import { Note, plainOn, Rows, Section } from "./components";
+
+/** What belongs together in a list, such as an agent with its lines. It stands on one page. */
+export type Block = {
+  element: RenderElement;
+  /** The rows it takes in the terminal. */
+  rows: number;
+};
+
+/** A heading with its blocks. A folded group has none, and a group of blocks alone has no heading. */
+export type ListGroup = {
+  headingRows: 0 | 1;
+  blocks: readonly Block[];
+  /** Draws the group with these of its blocks, which is how a heading stands on every page the group is on. */
+  draw: (blocks: readonly RenderElement[]) => RenderElement;
+};
+
+/** What a page shows of a group. A block taller than a page gets fewer rows than it takes. */
+type Part = { group: ListGroup; shown: readonly { block: Block; rows: number }[] };
+
+type PagedList = {
+  groups: readonly ListGroup[];
+  /** The rows the list has. */
+  room: number;
+  /** The page the person turned to, from 0. */
+  page: number;
+  words: TurnWords;
+  onTurn: (page: number) => Promise<void>;
+};
+
+type TurnWords = { back: string; on: string };
+
+/** For a list that starts with the newest. */
+export const NEWEST_FIRST: TurnWords = { back: "newer", on: "older" };
+
+/** For a list that starts with the oldest. */
+export const OLDEST_FIRST: TurnWords = { back: "earlier", on: "later" };
+
+/** The row that turns the page, always the last one of the room. */
+const TURN_ROWS = 1;
+
+/** The blank row between two groups. */
+const GAP_ROWS = 1;
+
+/** A heading, one row under it, and the row that turns the page. */
+const LEAST_ROOM = 3;
+
+/** A list by pages in the terminal, where nothing scrolls. Other surfaces scroll the whole pane, and get all of it. */
+export function PagedList(kit: Kit, { groups, room, page, words, onTurn }: PagedList): RenderElement[] {
+  if (!kit.isTerminal) {
+    return groups.map(({ blocks, draw }) => draw(blocks.map(({ element }) => element)));
+  }
+  const pages = pagesOf(groups, room);
+  const at = Math.min(page, pages.length - 1);
+  const parts = (pages[at] ?? []).map((part) => drawPart(kit, part));
+  if (pages.length === 1) {
+    return parts;
+  }
+  const { Box } = kit.els;
+  const rows = Math.max(LEAST_ROOM, room);
+  const later = pages.slice(at + 1).flat();
+  return [
+    <Box flexDirection="column" height={rows} flexShrink={0}>
+      <Box flexDirection="column" height={rows - TURN_ROWS} flexShrink={0} overflow="hidden">
+        <Box flexDirection="column" gap="md" flexShrink={0}>
+          {parts}
+        </Box>
+      </Box>
+      <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between">
+        <Box>{at === 0 ? null : turnButton(kit, "newer", "p", `‹ ${words.back}`, () => onTurn(at - 1))}</Box>
+        <Box>
+          {later.length === 0
+            ? null
+            : turnButton(kit, "older", "n", `${countBlocks(later)} ${words.on} ›`, () => onTurn(at + 1))}
+        </Box>
+      </Box>
+    </Box>,
+  ];
+}
+
+/** A section of a list. Folded, it has its heading alone, which only the terminal does. */
+export function foldingGroup(
+  kit: Kit,
+  { blocks, ...section }: Omit<SectionProps, "rows"> & { blocks: readonly Block[] },
+): ListGroup {
+  return {
+    headingRows: 1,
+    blocks: kit.isTerminal && section.isFolded ? [] : blocks,
+    draw: (rows) => Section(kit, { ...section, rows }),
+  };
+}
+
+/** One row of text that stands alone in a list. */
+export function noteGroup(kit: Kit, text: string): ListGroup {
+  return { headingRows: 0, blocks: [{ element: Note(kit, text), rows: 1 }], draw: (blocks) => Rows(kit, blocks) };
+}
+
+/** Fills one page after the other. A heading starts a page again for the rest of its group, and never ends one alone. */
+export function pagesOf(groups: readonly ListGroup[], room: number): Part[][] {
+  const whole = groups.map(wholePart);
+  if (rowsOf(whole) <= room) {
+    return [whole];
+  }
+  const limit = Math.max(LEAST_ROOM, room) - TURN_ROWS;
+  const pages: Part[][] = [];
+  for (const part of groups.flatMap((group) => piecesOf(group, limit))) {
+    const page = pages.at(-1);
+    const last = page?.at(-1);
+    const joined = last?.group === part.group ? { ...part, shown: [...last.shown, ...part.shown] } : null;
+    const longer = joined === null ? [...(page ?? []), part] : [...(page ?? []).slice(0, -1), joined];
+    if (page === undefined || rowsOf(longer) > limit) {
+      pages.push([part]);
+    } else {
+      pages[pages.length - 1] = longer;
+    }
+  }
+  return pages;
+}
+
+/** The smallest parts a group can be split into: each block under its heading. */
+function piecesOf(group: ListGroup, limit: number): Part[] {
+  if (group.blocks.length === 0) {
+    return [wholePart(group)];
+  }
+  return group.blocks.map((block) => ({
+    group,
+    shown: [{ block, rows: Math.min(block.rows, limit - group.headingRows) }],
+  }));
+}
+
+function wholePart(group: ListGroup): Part {
+  return { group, shown: group.blocks.map((block) => ({ block, rows: block.rows })) };
+}
+
+function rowsOf(parts: readonly Part[]): number {
+  const gaps = Math.max(0, parts.length - 1) * GAP_ROWS;
+  return parts.reduce((sum, part) => sum + partRows(part), gaps);
+}
+
+function partRows({ group, shown }: Part): number {
+  return group.headingRows + shown.reduce((sum, { rows }) => sum + rows, 0);
+}
+
+/** A folded group counts as one: its heading is all there is of it. */
+function countBlocks(parts: readonly Part[]): number {
+  return parts.reduce((sum, { shown }) => sum + Math.max(1, shown.length), 0);
+}
+
+function drawPart(kit: Kit, { group, shown }: Part): RenderElement {
+  return group.draw(shown.map(({ block, rows }) => (rows < block.rows ? cutBlock(kit, block, rows) : block.element)));
+}
+
+/** The top rows of a block, with `…` at the end of the last one. */
+function cutBlock(kit: Kit, { element }: Block, rows: number): RenderElement {
+  const { Box, Text } = kit.els;
+  return (
+    <Box flexDirection="column" height={rows} flexShrink={0} overflow="hidden">
+      <Box flexShrink={0}>{element}</Box>
+      <Box position="absolute" top={rows - 1} right={0}>
+        <Text>…</Text>
+      </Box>
+    </Box>
+  );
+}
+
+function turnButton(
+  kit: Kit,
+  name: string,
+  hotkey: string,
+  label: string,
+  onPress: () => Promise<void>,
+): RenderElement {
+  const { Button } = kit.els;
+  return (
+    <Button key={`page:${name}`} plain={plainOn(kit)} hotkey={hotkey} onPress={onPress}>
+      {label}
+    </Button>
+  );
+}

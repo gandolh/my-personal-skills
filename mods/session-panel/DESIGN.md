@@ -67,13 +67,32 @@ VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underli
 
 ## Layout
 
-Order, top to bottom: tabs, the view, the context, the quota. In the terminal the view is the one part that scrolls (`overflowY="scroll"`), so the rest stays in place; other surfaces scroll the whole pane and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
+Order, top to bottom: tabs, the view, the context, the quota. In the terminal the rest stays in place and the view has the rows between. A list never scrolls there: it turns by page. A page that is no list, such as an open file or an agent, still stands in a part that scrolls (`overflowY="scroll"`). Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
 
 In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps its colour. No digit is drawn, and `1` to `9` still choose a tab by its place.
 
 A row stays on one line at every width. Every row `Box` sets `flexWrap="nowrap"`, because VS Code wraps a row by default and would stack mark, label and age on three lines. The mark and the age never shrink. The row leads with what tells rows apart: the file name, then its folder dim after it. VS Code cuts every truncated text at the end, never in the middle, so a full path first would lose the file name. A folder after the name gives way first: it takes only the room the row has left. In VS Code it shows whole or not at all; the terminal cuts it with an ellipsis. A phone wraps a text cut at its end, so on a phone every one-row text cuts in the middle instead (`oneRowCut`). A failure's error text goes on its own line under the row, so a narrow pane still shows it. No manual padding with spaces; a column that must line up, like a call's time, is a `Box` of fixed width.
 
 A docked VS Code pane is 240 to 420 px wide by default: 30% of the chat view, about 30 to 55 cells. A person can drag it down to 200 px, about 25 cells. The pane reads its width down to 20 cells, so a row limit counts the real rows there too. The terminal docks a pane only at 110 columns or more.
+
+### A list turns by page
+
+In the terminal a list shows the whole blocks that fit its room. A block is what belongs together: an agent with its lines, a file with its reason, a call with its lines, a question with its suggestion. When some are left, the last row of the room turns the page:
+
+```
+▾ app/data  8 · 38s
+R data-8.json                         38s
+R data-7.json                         38s
+p: ‹ newer                  n: 12 older ›
+```
+
+`12 older ›` stands at its right end while there are blocks on later pages, with their number, and `‹ newer` at its left end from the second page on. Questions go from the oldest to the newest, so there it says `3 later ›` and `‹ earlier`. The row is the last one of the room on every page, a short last page too, so the next press needs no move of the pointer.
+
+- A group that goes on repeats its heading on the next page, and a heading never ends a page alone. A folded group is its heading alone, and counts as one in the number.
+- A block taller than the room is cut to it, and its last row ends in `…`.
+- A tab, and Activity and Writes in Network, open on their first page when they are chosen. `‹ Back` from a file, a call or an agent leads to the page the press came from.
+- The rows are counted, never measured. So everything in a list takes one row, or goes through `cutToRows` first: a failed file's reason is cut to one row, and a question is broken at the width it has.
+- Fewer than three rows, five in Network, are no room for a list. In such a low pane it scrolls.
 
 Files, failures and writes first, then the newest:
 
@@ -114,7 +133,7 @@ An agent at work has three lines at most: its name with a time at the right edge
 
 The second line of a working or waiting agent ends in how full its context is. 100% is where it is compacted: as far under its model's window as the main conversation's count is under the session's. From 75% that part takes the quota's colours and the rest of the line stays dim. It has the word `context`, because a bare `62%` beside a running time reads as progress. It is the last part, so a narrow pane loses it first. An agent that ended has no share. Nor has one before its first reading, or before the session knows where it compacts. A count that jumps far above the reading before it waits for the next one, as the main conversation's does.
 
-Needs you comes from the state of the session, which does not say which agent asks, so only the main conversation can stand there. Failed, Done and Idle show five rows and a button for the rest; every group stops at 60 rows and says how many older agents it leaves out.
+Needs you comes from the state of the session, which does not say which agent asks, so only the main conversation can stand there. Every group stops at 60 agents, and the list ends in a note that says how many older ones are left out, as Files does past 150 files.
 
 Full strength means active, or ended less than three minutes ago. In the terminal only the name of an active agent is bold, so a list of ended ones does not outshine it. The mark differs in every group but one pair: Needs you and Working both have `●`, and the heading tells them apart, so colour is never the only cue.
 
@@ -195,21 +214,23 @@ One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` rea
 
 ## Components
 
-All in `hooks/ui/components.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
+All in `hooks/ui/components.tsx`, and `PagedList` in `hooks/ui/pages.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
 
-| Component  | What it draws                                                               | Per surface                                                                                                                                                                                               |
-| ---------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Choice`   | one value out of a short list: the views, and network's activity and writes | tabs: a row of Buttons with a hotkey each, the chosen one full strength (VS Code fills it), the rest dim. The terminal draws network's chrome-less (`a: Activity`), and the views as the row under Layout |
-| `Rows`     | a column of rows with no gap                                                | same everywhere                                                                                                                                                                                           |
-| `Aside`    | a line under a row: a failure's error text, or what a write sent back       | indented; a dim line for a write's answer, or two rows for an error (`cutToRows`)                                                                                                                         |
-| `Section`  | a heading and its rows, with an optional count and age                      | terminal: the heading is a chrome-less button that folds the section. Elsewhere: plain text, no folding                                                                                                   |
-| `UseRow`   | an optional dim lead, then mark, name, an optional dim detail, and meta     | one line at every width; the folder (`wholeDetail`) gives way first, whole or not at all in VS Code. A failed name is `error`; nothing else colors the name                                               |
-| `MeterRow` | a share of something limited: its name, a bar, the share, what is left      | the name is a chrome-less button in the terminal when the row opens something. Elsewhere it has no button: VS Code would fill it, and a `›` moves the figures out of line                                 |
-| `Note`     | an empty state or an aside                                                  | dim body text                                                                                                                                                                                             |
+| Component   | What it draws                                                                                 | Per surface                                                                                                                                                                                               |
+| ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Choice`    | one value out of a short list: the views, and network's activity and writes                   | tabs: a row of Buttons with a hotkey each, the chosen one full strength (VS Code fills it), the rest dim. The terminal draws network's chrome-less (`a: Activity`), and the views as the row under Layout |
+| `Rows`      | a column of rows with no gap                                                                  | same everywhere                                                                                                                                                                                           |
+| `Aside`     | a line under a row: a failure's error text, or what a write sent back                         | indented; a dim line for a write's answer, or two rows for an error (`cutToRows`)                                                                                                                         |
+| `Section`   | a heading and its rows, with an optional count and age                                        | terminal: the heading is a chrome-less button that folds the section. Elsewhere: plain text, no folding                                                                                                   |
+| `UseRow`    | an optional dim lead, then mark, name, an optional dim detail, and meta                       | one line at every width; the folder (`wholeDetail`) gives way first, whole or not at all in VS Code. A failed name is `error`; nothing else colors the name                                               |
+| `MeterRow`  | a share of something limited: its name, a bar, the share, what is left                        | the name is a chrome-less button in the terminal when the row opens something. Elsewhere it has no button: VS Code would fill it, and a `›` moves the figures out of line                                 |
+| `PagedList` | a list by pages (`hooks/ui/pages.tsx`): its groups, each a heading and blocks with their rows | terminal: the blocks that fit and the row that turns. Elsewhere: every block, and no page                                                                                                                 |
+| `Note`      | an empty state or an aside                                                                    | dim body text                                                                                                                                                                                             |
 
 Keys of pressable elements, which tests find them by:
 
 - `tab:<name>` and `net:<name>` for `Choice` tabs, and `tabs` for the terminal's row of tabs.
+- `page:newer` and `page:older` for the two ends of the row that turns a list, also in Questions.
 - `question:<number>` for an open question.
 - `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium of block characters, and `scene-over` for what hears the pointer over a picture.
 - The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent`, `agent:children` and `prompt:open` in an agent's details.
@@ -221,14 +242,14 @@ Buttons keep their key in the drawn tree; a `Text` or `Box` key is dropped, so t
 
 ## Do's and Don'ts
 
-- Do put failures and writes first; a reader looks for them before counts.
+- Do put failures and writes first; a reader looks for them before counts. In Files they then stand on the first page, each with one row for its reason.
 - Don't color a row or its age to show it is new: in VS Code a blue name reads as a link, and a blue age column outshines failures. The terrarium says who is active.
 - Do lead a network row with its method and the last part of the path (`POST refresh-all-figures`). The rest of the path goes after it as a folder, because two calls to one API differ at the end of the path. When the last part is an id, keep the part before it too (`GET inventory-stock-reports/42`). A path of only a name and an id stays whole (`GET /users/42`).
 - Do put the part of a count that needs a look first, then what it is out of: `1 failed of 9 calls`. A cut at a narrow width then keeps it.
 - Do put an agent's name in a Files or Network row's meta, before the age, never after the name. A cut would take it with the end of the name. The terminal's network rows show it too, while the pane has room for it.
 - Don't let a button outshine the rows. A toggle names what it shows next (`Raw`, then `Fields`), and outside the terminal it is dim.
 - Do set `flexWrap="nowrap"` on every row `Box`, and run `node screens/shoot.mjs` after a layout change.
-- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, or an agent's title, prompt or report. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words.
+- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, an agent's title, prompt or report, or a question. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words.
 - Do draw a short choice as tabs: the views and network's parts. The chosen Button is full strength, which VS Code fills, and the rest are dim. VS Code never shrinks a Button, so a tab row wraps by design at 240 px. A long or growing list is rows to press, not a `Select`.
 - Don't make a row a Button unless pressing it does something. In VS Code a Button is a filled box, so a row of the Files tab is one in the terminal only.
 - Don't use a raw color outside the terrarium; use a theme name from the table above, or `yellow` for a write in VS Code.

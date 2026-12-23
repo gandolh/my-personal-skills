@@ -1,39 +1,52 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
+import { turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
-import { Choice, Note } from "../../ui/components";
-import { activitySection } from "./activity.view";
+import { Choice } from "../../ui/components";
+import type { ListGroup } from "../../ui/pages";
+import { NEWEST_FIRST, noteGroup, PagedList } from "../../ui/pages";
+import { activityGroup } from "./activity.view";
 import { groupCalls } from "./call-rows";
 import { callPage } from "./diff.view";
-import { writesSections } from "./writes.view";
+import { writesGroups } from "./writes.view";
 import type { NetworkView } from "./network.context";
 import { loadNetworkView } from "./network.context";
 import { NETWORK_VIEWS, selectNetworkView } from "./network.actions";
 
-/** The list, or the page of one call. `servers` is the section that ends the list of Activity. */
+/** Activity and Writes over the list, and the blank row under them. */
+const HEAD_ROWS = 2;
+
+/** The list, or the page of one call. `servers` is the group that ends the list of Activity. */
 export async function drawNetwork(
   $: EngineInterface,
   view: PaneView,
-  servers: RenderElement | null,
+  servers: ListGroup | null,
 ): Promise<RenderElement[]> {
   const context = await loadNetworkView($, view);
   if (context.shown.endpoint !== "") {
     return callPage($, context);
   }
-  const list = [drawSubTabs($, context), ...drawList($, context)];
-  return servers === null || context.shown.view !== "activity" ? list : [...list, servers];
+  const groups = listGroups($, context);
+  const list = PagedList(view.kit, {
+    groups: servers === null || context.shown.view !== "activity" ? groups : [...groups, servers],
+    room: view.room - HEAD_ROWS,
+    page: view.page,
+    words: NEWEST_FIRST,
+    onTurn: turnPage($, view.tab),
+  });
+  return [drawSubTabs($, context), ...list];
 }
 
-function drawList($: EngineInterface, context: NetworkView): RenderElement[] {
+function listGroups($: EngineInterface, context: NetworkView): ListGroup[] {
   const { kit, calls, shown } = context;
   if (calls.length === 0) {
-    return [Note(kit, "No network calls yet.")];
+    return [noteGroup(kit, "No network calls yet.")];
   }
   const groups = groupCalls(calls, (call) => call.group);
   if (shown.view === "writes") {
-    return writesSections($, context, groups);
+    return writesGroups($, context, groups);
   }
-  return groups.map((group) => activitySection($, context, group));
+  return groups.map((group) => activityGroup($, context, group));
 }
 
 function drawSubTabs($: EngineInterface, { kit, shown }: NetworkView): RenderElement {

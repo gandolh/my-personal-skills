@@ -1,6 +1,6 @@
 import type { On } from "claude-code";
 
-import { showTab, tabAtPlace } from "./pane.service";
+import { chooseTab, tabAtPlace } from "./pane.service";
 
 const PANE_REQUEST = "session-panel";
 
@@ -9,7 +9,7 @@ export function registerPane(on: On): void {
   on("ui.message", { requestId: PANE_REQUEST, element: "tabs" }, async ($, e, next) => {
     const tab = pressedTab(e.data);
     if (tab !== "") {
-      await showTab($, tab);
+      await chooseTab($, tab);
     }
     return next(e);
   });
@@ -22,7 +22,7 @@ export function registerPane(on: On): void {
       if (tab === "") {
         return next(e);
       }
-      await showTab($, tab);
+      await chooseTab($, tab);
       return {};
     },
   );

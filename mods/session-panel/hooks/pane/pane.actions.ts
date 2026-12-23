@@ -1,10 +1,17 @@
 import type { EngineInterface } from "claude-code";
 
-import { changeFold, showTab } from "./pane.service";
+import { changeFold, chooseTab, savePage } from "./pane.service";
 
 export function selectTab($: EngineInterface): (tab: string) => Promise<void> {
   return function onSelect(tab: string) {
-    return showTab($, tab);
+    return chooseTab($, tab);
+  };
+}
+
+/** Turns the list of a tab to a page. */
+export function turnPage($: EngineInterface, tab: string): (page: number) => Promise<void> {
+  return function onTurn(page: number) {
+    return savePage($, tab, page);
   };
 }
 

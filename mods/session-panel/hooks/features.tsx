@@ -12,7 +12,7 @@ import { registerFill } from "./features/fill/fill.controller";
 import { forgetFill } from "./features/fill/fill.service";
 import { drawFill } from "./features/fill/fill.view";
 import { drawFiles } from "./features/files/files.view";
-import { serversSection } from "./features/mcp/mcp.view";
+import { serversGroup } from "./features/mcp/mcp.view";
 import { registerNetwork } from "./features/network/network.controller";
 import { closeCall, offerNetworkCommand } from "./features/network/network.service";
 import { drawNetwork } from "./features/network/network.view";
@@ -121,7 +121,7 @@ export async function drawTab($: EngineInterface, view: PaneView): Promise<Rende
     case "files":
       return (await hasPreview($)) ? drawPreview($, view) : drawFiles($, view);
     case "network":
-      return drawNetwork($, view, await serversSection($, view));
+      return drawNetwork($, view, await serversGroup($, view));
     case "terrarium":
       return drawTerrarium($, view);
     case "questions":

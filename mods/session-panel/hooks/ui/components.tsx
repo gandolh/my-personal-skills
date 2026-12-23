@@ -29,7 +29,7 @@ type ChoiceProps = {
   onSelect: (value: string) => Promise<void>;
 };
 
-type SectionProps = {
+export type SectionProps = {
   foldKey: string;
   title: string;
   metaLead?: string;
@@ -102,6 +102,11 @@ const CRITICAL_PERCENT = 90;
 const THIN_BAR = 0.3;
 
 export const SCROLLBAR_ROOM = 2;
+
+/**
+ * The column that the terminal keeps at the left of a button around a box. A bar stands in it under the pointer.
+ */
+export const BAR_WIDTH = 1;
 
 export function makeKit($: EngineInterface, e: RenderInput<"Pane">): Kit {
   return {
@@ -209,6 +214,11 @@ export function Aside(kit: Kit, props: AsideProps): RenderElement {
       </Text>
     </Box>
   );
+}
+
+/** The rows an `Aside` takes in the terminal. */
+export function asideRows(kit: Kit, { text, isDim }: AsideProps): number {
+  return isDim ? 1 : cutToRows(text, rowWidth(kit), ERROR_ROWS).text.split("\n").length;
 }
 
 export function oneRowCut(kit: Kit, cut: OneRowCut): OneRowCut {

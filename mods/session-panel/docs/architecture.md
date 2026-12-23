@@ -10,7 +10,7 @@ hooks/
   features.tsx        the list of features: their hooks, tabs and beats
   features/<name>/    one folder a feature
   pane/               the pane itself: its row of tabs, which one shows, what is folded, when to draw again
-  ui/components.tsx   the parts every tab is built from
+  ui/                 the parts every tab is built from, and `pages.tsx`, which turns a list by page
   common/             masking, formatting, grouping, reads of the session
 tests/                helpers for every test, and the tests of the app as a whole
 types/index.d.ts      every value the mod keeps in the session's state
@@ -92,7 +92,7 @@ They are easy to break, and most of them show only when the mod loads:
 
 `pane/tab-strip.tsx` draws it in the terminal as a program of its own, a `Client`, because a Button loses two kinds of press there: one whose pointer crosses into another cell before the button comes up, which Claude Code takes for a selection, and a second one within half a second, which it takes for a double-click. The strip hears the button go down and posts the tab, and `pane.controller.ts` shows it. That file also has the digits, as a `ui.key` hook: the test kit can't press a key in a pane, so try them in a session after a change. `tab-places.ts` says which column belongs to which label.
 
-The row, the blank row over the meters and the meters are taken off the pane's rows, and what is left is `room` in `PaneView`: the rows a tab's content has. A content that fills it says so in `fillsRoom` (`features.tsx`), and `Frame` then draws it outside the part that scrolls.
+The row, the blank row over the meters and the meters are taken off the pane's rows, and what is left is `room` in `PaneView`: the rows a tab's content has. `PagedList` (`ui/pages.tsx`) lays a list out in it: each list hands it groups of blocks with the rows they take, and `page` in `PaneView` says where the person is. `showTab` keeps that page when the tab shows already, so Back leads to it, and `chooseTab` goes to the first one. A content that fills it says so in `fillsRoom` (`features.tsx`), and `Frame` then draws it outside the part that scrolls.
 
 A pane can hold more than one `Client`, and all of them post to `ui.message`. Each hook there names its own `element`.
 

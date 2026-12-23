@@ -230,17 +230,17 @@ test("agents stand in groups by state, and one started by another agent says so"
   }
 });
 
-test("a long list of ended agents shows five, and the rest on a press", async ($, on) => {
+test("a list of ended agents shows all of them on every surface, with no button for the rest", async ($, on) => {
   mock.clock(on, { now: NOW });
   listAgents(on, () => Array.from({ length: 8 }, (_, index) => info(`n${index}`, "completed", NOW - index * 1000)));
-  const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  const count = async () => (textOf(await ui.drawn()).match(/Task n/g) ?? []).length;
-  expect(await count()).toBe(5);
-  expect(textOf(await ui.drawn())).toContain("Done 8");
-  await ui.press({ key: "agents:all:done" });
-  expect(await count()).toBe(8);
-  await ui.press({ key: "agents:all:done" });
-  await ui.unmount();
+  for (const surface of SURFACES) {
+    const ui = await $.ui.mount({ ...PANE, surface });
+    const drawn = textOf(await ui.drawn());
+    expect((drawn.match(/Task n/g) ?? []).length).toBe(8);
+    expect(drawn).toContain("Done 8");
+    expect(drawn).not.toMatch(/more|Show less/);
+    await ui.unmount();
+  }
 });
 
 test("the main conversation needs you while it waits, or while questions are open", () => {

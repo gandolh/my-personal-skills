@@ -10,6 +10,8 @@ A pane for the current Claude Code session.
 | ✿         | The terrarium, a small scene where the session's agents live. In the terminal only.                            |
 | Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
 
+In the terminal a list that is longer than the pane turns by page. Press `12 older ›` on its last row for the next page and `‹ newer` to go back, or `n` and `p` while the pane has the keyboard. In Questions, which start with the oldest, they read `3 later ›` and `‹ earlier`.
+
 Under the tabs sit a row that says how full the conversation is, and the account's 5-hour and weekly limits.
 
 ## Agents
@@ -21,7 +23,6 @@ Click an agent and Claude shows its transcript, while the tab shows its page: it
 `‹ Back` goes back to the main conversation and to the list. Escape in an agent's transcript stops the agent while it runs.
 
 - **Needs you** holds the main conversation while it waits for a permission or an answer, or while questions are open in the Questions tab. Claude Code tells a mod that the session waits, not which agent asked.
-- **Done**, **Failed** and **Idle** show the newest five. Press `12 more` for the rest.
 - An agent that just ended stays bright for three minutes, as long as its character stays in the terrarium. Then it is muted.
 
 ## How full the conversation is
