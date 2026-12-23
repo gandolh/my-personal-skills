@@ -5,11 +5,10 @@ A pane for the current Claude Code session.
 | Tab       | Shows                                                                                                          |
 | --------- | -------------------------------------------------------------------------------------------------------------- |
 | Agents    | Every agent the session started, in groups: Needs you, Working, Failed, Done, Idle.                            |
-| Files     | What was read and written, by folder, failures and writes first                                                |
+| Files     | What was read and written, by folder, failures and writes first. Click a file to read it here.                 |
 | Network   | Every call to a server: all of them, the writes alone, or the difference between two answers                   |
 | MCP       | The MCP servers connected right now, the most used first. The ones that are not connected stay folded.         |
 | Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
-| Preview   | The file you clicked last: a text, a picture or a PDF                                                          |
 
 Under the tabs sit a small terrarium, which makes room for an open file, a row that says how full the conversation is, and the account's 5-hour and weekly limits.
 
@@ -64,9 +63,9 @@ if [ "$TERM_PROGRAM" = rex ]; then
 fi
 ```
 
-## Preview
+## Reading a file
 
-Click a file and it opens in the Preview tab, in place of the one that was there. The tab is there only while a file is open. `✕` closes it and goes back to the tab you came from.
+Click a file and it opens in the Files tab, in place of the list or of the file that was there. `‹ Back` (key `b`) shows the list again. The file stays open while you look at another tab.
 
 | Click                             | Where                                                                                                                                              |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,7 +100,7 @@ Change them with `/plugin`, on the mod's own page:
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `6` switch tabs, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
+- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `5` switch tabs, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions

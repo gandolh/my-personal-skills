@@ -2,7 +2,7 @@ import type { EngineInterface } from "claude-code";
 
 import { closePreview, moveTo } from "./preview.service";
 
-export function pressClose($: EngineInterface): () => Promise<void> {
+export function pressBack($: EngineInterface): () => Promise<void> {
   return function onPress() {
     return closePreview($);
   };

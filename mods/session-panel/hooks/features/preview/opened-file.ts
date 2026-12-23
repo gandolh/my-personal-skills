@@ -1,4 +1,4 @@
-/** What the Preview tab draws of a file. */
+/** What the pane draws of an open file. */
 export type Content =
   | { kind: "problem"; text: string }
   | { kind: "text"; text: string; firstLine: number }

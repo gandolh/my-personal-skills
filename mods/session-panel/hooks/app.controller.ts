@@ -6,6 +6,7 @@ import {
   forgetConversation,
   isAnythingRunning,
   listTabs,
+  onKnownTab,
   startFeatures,
   updateFeatures,
 } from "./features";
@@ -57,7 +58,7 @@ export function registerApp(on: On): void {
   });
 
   on("ui.render", { component: "Pane", requestId: PANE_REQUEST }, async ($, e) => {
-    const view = await readPaneView($, e);
+    const view = onKnownTab(await readPaneView($, e));
     const under = await drawUnderTabs($, view);
     if (e.props.placement === "widget") {
       return drawWidget(view, [...(await drawTab($, { ...view, tab: "" })), ...under]);

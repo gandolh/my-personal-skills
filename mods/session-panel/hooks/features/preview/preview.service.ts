@@ -1,7 +1,7 @@
 import type { EngineInterface } from "claude-code";
 
 import { windowFocus } from "../../common/session";
-import { chosenTab, openPane, redrawPane, showTab } from "../../pane/pane.service";
+import { openPane, redrawPane, showTab } from "../../pane/pane.service";
 import { readUses } from "../capture/capture.service";
 import { placeOf } from "./file-links";
 import { isLinked } from "./linked-files";
@@ -9,7 +9,8 @@ import { readFile } from "./open-file";
 import type { OpenedFile } from "./opened-file";
 import { changePreview, NO_FILE, readPreview } from "./preview.repository";
 
-const TAB = "preview";
+/** The tab a file opens in, in place of its list. */
+const TAB = "files";
 
 /** Lines shown above the one that a link names. */
 const LINES_BEFORE = 4;
@@ -21,18 +22,13 @@ export async function hasPreview($: EngineInterface): Promise<boolean> {
   return (await readPreview($)).path !== "";
 }
 
-/** Shows a file in the Preview tab, in place of the one that was there. */
+/** Shows a file in the Files tab, in place of the list or of the file that was there. */
 export async function showPreview($: EngineInterface, path: string, line = 1): Promise<void> {
   if (path === "") {
     return;
   }
   opened = null;
-  const from = await chosenTab($);
-  await changePreview($, ({ back }) => ({
-    path,
-    at: Math.max(1, line - LINES_BEFORE),
-    back: from === TAB ? back : from,
-  }));
+  await changePreview($, () => ({ path, at: Math.max(1, line - LINES_BEFORE) }));
   await showTab($, TAB);
   await openPane($);
 }
@@ -54,17 +50,8 @@ async function isFromHere($: EngineInterface, path: string): Promise<boolean> {
   return isLinked(path) || (await readUses($)).some((use) => use.target === path);
 }
 
-/** Closes the file and goes back to the tab that was open before it. */
+/** Closes the file, so the Files tab shows its list again. */
 export async function closePreview($: EngineInterface): Promise<void> {
-  const { back } = await readPreview($);
-  const isShown = (await chosenTab($)) === TAB;
-  await forgetPreview($);
-  if (isShown) {
-    await showTab($, back);
-  }
-}
-
-async function forgetPreview($: EngineInterface): Promise<void> {
   opened = null;
   await changePreview($, () => NO_FILE);
 }

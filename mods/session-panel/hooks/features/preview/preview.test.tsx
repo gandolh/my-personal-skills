@@ -2,14 +2,20 @@ import type { On } from "claude-code";
 import type { Engine } from "claude-code/testing";
 import { expect, mock, test } from "claude-code/testing";
 
-import { paneOf, showTab } from "../../../tests/support";
+import { keptFromBefore, paneOf, showTab } from "../../../tests/support";
 import { pngWriter } from "../terrarium/picture/png";
 
 const PANE = { ...paneOf(60, 44), surface: "terminal" } as const;
 
 const SHOT = "/work/shot.png";
 
+const TABS = ["tab:agents", "tab:files", "tab:network", "tab:mcp", "tab:questions"];
+
 type File = { base64?: string; text?: string; size?: number; kind?: "dir" };
+
+type Drawing = {
+  findAll: (query: { type: string }) => Promise<readonly { props: Record<string, unknown> }[]>;
+};
 
 type Disk = Readonly<Record<string, File>>;
 
@@ -91,7 +97,19 @@ function reply(text: string) {
   } as const;
 }
 
-test("preview: a click on a file in a reply shows it in its own tab, and ✕ goes back", async ($, on) => {
+async function tabsOf(pane: Drawing): Promise<string[]> {
+  const buttons = await pane.findAll({ type: "Button" });
+  return buttons.map((button) => String(button.props.key)).filter((key) => key.startsWith("tab:"));
+}
+
+async function chosenTab(pane: Drawing): Promise<string[]> {
+  const buttons = await pane.findAll({ type: "Button" });
+  return buttons
+    .filter((button) => String(button.props.key).startsWith("tab:") && button.props.dimColor === false)
+    .map((button) => String(button.props.key));
+}
+
+test("preview: a click on a file in a reply opens the pane on Files with that file, and Back shows the list", async ($, on) => {
   const disk = { [SHOT]: { base64: pngOf(160, 96) } };
   const { opened, ran, clock } = await start($, on, disk);
   const message = await $.ui.mount(reply("Saved as `shot.png`."));
@@ -100,13 +118,13 @@ test("preview: a click on a file in a reply shows it in its own tab, and ✕ goe
     pressableLinks: [`file://${SHOT}`],
   });
   const pane = await $.ui.mount(PANE);
-  await showTab(pane, "files");
-  expect(await pane.find({ key: "tab:preview" })).toBeUndefined();
+  expect(await tabsOf(pane)).toEqual(TABS);
 
   await message.press({ key: "reply:0", link: { href: `file://${SHOT}` } });
   await clock.advance(10);
   expect(opened).toEqual(["session-panel"]);
-  expect((await pane.find({ key: "tab:preview" }))?.props).toMatchObject({ hotkey: "6", dimColor: false });
+  expect(await tabsOf(pane)).toEqual(TABS);
+  expect(await chosenTab(pane)).toEqual(["tab:files"]);
   expect((await pane.find({ type: "Image" }))?.props).toMatchObject({
     source: { png: disk[SHOT]?.base64 },
     columns: 40,
@@ -115,8 +133,11 @@ test("preview: a click on a file in a reply shows it in its own tab, and ✕ goe
   expect(await pane.find({ type: "Text", text: /160 × 96/ })).toBeDefined();
   expect(ran).toEqual([]);
 
-  await pane.press({ key: "preview:close" });
-  expect(await pane.find({ key: "tab:preview" })).toBeUndefined();
+  expect(await pane.find({ key: "preview:back" })).toMatchObject({ text: "‹ Back", props: { hotkey: "b" } });
+  await pane.press({ key: "preview:back" });
+  expect(await tabsOf(pane)).toEqual(TABS);
+  expect(await chosenTab(pane)).toEqual(["tab:files"]);
+  expect(await pane.find({ type: "Text", text: /160 × 96/ })).toBeUndefined();
   expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
   await message.unmount();
   await pane.unmount();
@@ -196,7 +217,7 @@ test("preview: a Ctrl+click opens the file in the window with the focus only", a
     await clock.advance(10);
     await clock.advance(10);
     const shown = await pane.find({ type: "Code" });
-    await pane.press({ key: "preview:close" }).catch(() => undefined);
+    await pane.press({ key: "preview:back" }).catch(() => undefined);
     return shown?.props["source"];
   };
   expect(await click()).toBeUndefined();
@@ -209,15 +230,76 @@ test("preview: a Ctrl+click opens the file in the window with the focus only", a
   await pane.unmount();
 });
 
-test("preview: a file in the Files tab opens on a press", async ($, on) => {
+test("preview: a press on a file's row shows the file in place of the list, and Back shows the list", async ($, on) => {
   on("tool.call", () => ({ result: "ok", text: "ok" }));
+  const { clock } = await start($, on, { "/work/a.txt": { text: "hello" }, "/work/b.txt": { text: "bye" } });
+  await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
+  await $.tool.call({ tool: "Read", file_path: "/work/b.txt" });
+  const pane = await $.ui.mount(PANE);
+  await showTab(pane, "files");
+  expect(await pane.find({ key: "preview:back" })).toBeUndefined();
+  expect(await tabsOf(pane)).toEqual(TABS);
+
+  await pane.press({ key: "file:/work/a.txt" });
+  await clock.advance(10);
+  expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
+  expect(await pane.find({ key: "file:/work/b.txt" })).toBeUndefined();
+  expect(await tabsOf(pane)).toEqual(TABS);
+
+  await pane.press({ key: "preview:back" });
+  expect(await pane.find({ type: "Code" })).toBeUndefined();
+  await pane.press({ key: "file:/work/b.txt" });
+  await clock.advance(10);
+  expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "bye" });
+  await pane.unmount();
+});
+
+test("preview: an open file stays open under another tab, and only it hides the terrarium", async ($, on) => {
+  on("tool.call", () => ({ result: "ok", text: "ok" }));
+  const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } });
+  await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
+  const pane = await $.ui.mount(PANE);
+  await showTab(pane, "files");
+  expect(await pane.find({ key: "scene:fold" })).toBeDefined();
+  await pane.press({ key: "file:/work/a.txt" });
+  await clock.advance(10);
+  expect(await pane.find({ key: "scene:fold" })).toBeUndefined();
+
+  await showTab(pane, "network");
+  expect(await pane.find({ type: "Code" })).toBeUndefined();
+  expect(await pane.find({ key: "scene:fold" })).toBeDefined();
+  await showTab(pane, "files");
+  expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
+  await pane.unmount();
+});
+
+test("preview: clearing the conversation closes the file", async ($, on) => {
+  on("tool.call", () => ({ result: "ok", text: "ok" }));
+  on("session.end", () => ({ sessionId: "s1" }));
   const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } });
   await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
   const pane = await $.ui.mount(PANE);
   await showTab(pane, "files");
   await pane.press({ key: "file:/work/a.txt" });
   await clock.advance(10);
-  expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
+  await $.session.end({ reason: "clear", sessionId: "s1", resume: { id: "s1" } });
+  expect(await pane.find({ type: "Code" })).toBeUndefined();
+  expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
+  await pane.unmount();
+});
+
+test("preview: a session that had the Preview tab of 1.6.1 open comes up on the first tab, with no file", async ($, on) => {
+  keptFromBefore(on, {
+    pane: { shape: "pane-7", value: { tab: "preview", folded: [] } },
+    preview: { path: "/work/a.txt", at: 1, back: "network" },
+  });
+  await start($, on, { "/work/a.txt": { text: "hello" } });
+  const pane = await $.ui.mount(PANE);
+  expect(await tabsOf(pane)).toEqual(TABS);
+  expect(await chosenTab(pane)).toEqual(["tab:agents"]);
+  expect(await pane.find({ type: "Text", text: /^Main conversation/ })).toBeDefined();
+  await showTab(pane, "files");
+  expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
   await pane.unmount();
 });
 
@@ -233,7 +315,9 @@ test("preview: a file in the project root has no folder beside its size, and one
     await showTab(pane, "files");
     await pane.press({ key: `file:${path}` });
     await clock.advance(10);
-    return (await pane.find({ type: "Text", text: lines }))?.text;
+    const shown = await pane.find({ type: "Text", text: lines });
+    await pane.press({ key: "preview:back" });
+    return shown?.text;
   };
   expect(await under("plan.md", /^2 lines/)).toBe("2 lines");
   expect(await under("docs/b.md", /^1 line/)).toBe("1 line · docs");

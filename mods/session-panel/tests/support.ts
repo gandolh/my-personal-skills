@@ -70,6 +70,22 @@ export function stateWrites(on: On): string[] {
   return written;
 }
 
+/** Puts values of an older version into the session's state: each is there until the mod writes its own. */
+export function keptFromBefore(on: On, values: Readonly<Record<string, unknown>>) {
+  const kept = new Map(Object.entries(values));
+  on("state.get", { plugin: "session-panel" }, async (_$, e, next) => {
+    const result = await next(e);
+    if (result.value === undefined || !kept.has(e.key)) {
+      return result;
+    }
+    return { value: { value: kept.get(e.key), version: result.value.version } };
+  });
+  on("state.set", { plugin: "session-panel" }, (_$, e, next) => {
+    kept.delete(e.key);
+    return next(e);
+  });
+}
+
 /** An agent as Claude Code lists it. */
 export function listedAgent(fields: Partial<AgentInfo> & { id: string }): AgentInfo {
   return {

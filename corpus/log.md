@@ -1249,7 +1249,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
   kept one.
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
-  [123](briefs/todo/123-a-file-opens-inside-files.md) a file opens inside Files,
+  [123](briefs/done/123-a-file-opens-inside-files.md) a file opens inside Files,
   [124](briefs/todo/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
   opens as a page, [125](briefs/todo/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
   [126](briefs/todo/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
@@ -1290,3 +1290,8 @@ follows Claude's own view, and `‹ Back` leaves both without stopping the agent
 session-panel 1.6.1. Ten small faults and repeated words are gone: a file in the project root has no made-up folder, a done agent
 has one mark, a clock that runs shows whole seconds, a file's whole row presses. See
 [the brief](briefs/done/122-small-corrections-in-the-session-pane.md).
+
+## [2026-12-23] done | Brief 123 - a file opens inside Files
+
+session-panel 1.7.0. A file opens in the Files tab, in place of the list, and `‹ Back` shows the list again. The Preview tab and its
+`✕` are gone, so the row of tabs never changes. See [the brief](briefs/done/123-a-file-opens-inside-files.md).

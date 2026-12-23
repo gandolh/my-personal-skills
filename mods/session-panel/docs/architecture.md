@@ -20,11 +20,11 @@ types/index.d.ts      every value the mod keeps in the session's state
 | ----------- | -------------------------------------------------------------------------------------- |
 | `capture`   | Records each tool call: files, commands, network calls, skills. Draws nothing          |
 | `agents`    | Records each agent from start to stop. The Agents tab. Hides the list under the prompt |
-| `files`     | The Files tab                                                                          |
+| `files`     | The Files tab: its list                                                                |
 | `network`   | The Network tab with its writes and diffs, and `/http`                                 |
 | `mcp`       | The MCP tab                                                                            |
 | `questions` | The tool Claude fills the Questions tab with, and the tab                              |
-| `preview`   | The Preview tab, links on files in replies, buttons under pasted pictures              |
+| `preview`   | A file open in the Files tab, links on files in replies, buttons under pasted pictures |
 | `replies`   | Easier-to-read replies                                                                 |
 | `terrarium` | The scene under the tabs                                                               |
 | `fill`      | How full the main conversation is: the Context row, and the figures of its page        |
@@ -84,7 +84,7 @@ They are easy to break, and most of them show only when the mod loads:
 - A matcher is a literal or a constant of its own file.
 - A drawing hook never writes state.
 - A state value stays under 4 MB. The pane's big parts are cut before they are kept: see the limits in `capture.repository.ts` and `runs.repository.ts`.
-- State survives `/reload-plugins`, so new code meets old values. Change the atom's `shape` tag when a value's shape changes.
+- State survives `/reload-plugins`, so new code meets old values. Change the atom's `shape` tag when a value's shape changes. A tab that went is taken for the first one (`onKnownTab` in `features.tsx`), and `keptFromBefore` in `tests/support.ts` gives a test the values of an older version.
 - `Text` has no `maxLines` and `Box` has no `maxWidth`: either one makes the whole drawing disappear.
 - There is no compiler for a mod's JavaScript. A function call for every pixel takes 30 times longer than in Node: copy whole runs with `set` and `subarray`.
 
@@ -108,7 +108,7 @@ Measured as the share of one core, against a session without the mod: nothing at
 - The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.
 - The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, while it is folded, and while an open file needs its room.
 - The two message hooks match on the text first, so a short message never reaches the mod.
-- The Preview tab holds one file in memory, never in the session's state.
+- One open file is held in memory, never in the session's state.
 
 With real pictures, while three ended agents wander, the whole process takes about 2.5% of one core, and 0.4% once the scene rests. A faster walking beat (`TICK_MS`) swaps more tiles, and each swap costs the engine as well as the mod. Read in three sessions side by side on 2026-12-23: a beat of 150 ms costs what 200 ms cost before `png.ts` stored each row once, and 125 ms costs 0.15 points more. Measure again before you shorten it: the CPU time of the process, both versions at the same moments, for minutes, because the load of the computer and the walks of the characters move it by half a point.
 

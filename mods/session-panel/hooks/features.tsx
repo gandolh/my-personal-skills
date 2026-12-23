@@ -45,7 +45,6 @@ const TABS = [
   { name: "network", label: "Network" },
   { name: "mcp", label: "MCP" },
   { name: "questions", label: "Questions" },
-  { name: "preview", label: "Preview" },
 ] as const;
 
 type TabName = (typeof TABS)[number]["name"];
@@ -96,11 +95,12 @@ export function isAnythingRunning($: EngineInterface): Promise<boolean> {
 /** The tabs to show, each with the number next to its name. */
 export async function listTabs($: EngineInterface): Promise<readonly Tab[]> {
   const badges: Partial<Record<TabName, number>> = { questions: await countQuestions($) };
-  const isPreviewOpen = await hasPreview($);
-  return TABS.filter((tab) => tab.name !== "preview" || isPreviewOpen).map((tab) => ({
-    ...tab,
-    badge: badges[tab.name] ?? 0,
-  }));
+  return TABS.map((tab) => ({ ...tab, badge: badges[tab.name] ?? 0 }));
+}
+
+/** The view on a tab that is there. A session can still hold the name of one that an update took away. */
+export function onKnownTab(view: PaneView): PaneView {
+  return { ...view, tab: tabNamed(view.tab) };
 }
 
 export async function drawTab($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
@@ -109,21 +109,19 @@ export async function drawTab($: EngineInterface, view: PaneView): Promise<Rende
     case "agents":
       return drawAgents($, view);
     case "files":
-      return drawFiles($, view);
+      return (await hasPreview($)) ? drawPreview($, view) : drawFiles($, view);
     case "network":
       return drawNetwork($, view);
     case "mcp":
       return drawMcp($, view);
     case "questions":
       return drawQuestions($, view);
-    case "preview":
-      return drawPreview($, view);
   }
 }
 
 /** The parts that stay under every tab, from top to bottom. */
 export async function drawUnderTabs($: EngineInterface, view: PaneView): Promise<readonly (RenderElement | null)[]> {
-  const isFileShown = tabNamed(view.tab) === "preview";
+  const isFileShown = tabNamed(view.tab) === "files" && (await hasPreview($));
   const limits = [...(await drawFill($, view)), await drawQuota($, view)];
   return [await drawTerrarium($, view, !isFileShown), Rows(view.kit, limits)];
 }

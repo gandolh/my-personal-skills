@@ -29,7 +29,7 @@ spacing:
 
 ## Overview
 
-The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab, and the terrarium under every tab but Preview, which needs the room. Files and Network are the flight recorder: what this session changed, and whether anything failed. MCP answers which servers are connected.
+The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab, and so does the terrarium, which only makes room for an open file. Files and Network are the flight recorder: what this session changed, and whether anything failed. MCP answers which servers are connected.
 
 The pane uses as few words as it can. It has no title, no legend and no key hints: the tabs name the views and show their keys, and a mark explains itself by its color and its place.
 
@@ -139,7 +139,7 @@ MCP lists the connected servers, the most used in this session first with `×n` 
 
 Questions lists the decisions Claude waits for: a number, the question in full strength, and what Claude would pick, dim. Both wrap, because a cut question is no question. The tab carries the count in `warning`, so it shows from every view. In the terminal the whole question is one button; elsewhere a dim `Reply` button sits under it. Both start `Question 2: ` in the prompt box. The tool refuses a question over 140 characters or a suggestion over 100, and it is offered to the main conversation only. In the chat its call is one dim line.
 
-Preview holds one file, the one clicked last. The tab comes when a file is open and goes with it, always last, so the other tabs keep their keys. Its heading is the file's name with `✕` at the right edge, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A picture fits the room, at most twice its size. A page of a PDF takes the width and scrolls, so its text stays readable. A file that can't be shown says why in one line.
+A file opens inside Files, in place of the list, so the row of tabs never changes. It is one file, the one clicked last, from the list or from a reply. It stays open under another tab. Its page starts with `‹ Back`, as an agent's does, then its name in bold, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A picture fits the room, at most twice its size. A page of a PDF takes the width and scrolls, so its text stays readable. A file that can't be shown says why in one line.
 
 The context and the quota are one row each: a name, a bar, the share used, and what is left. For a limit that is the time to its reset. For the context it is the room, `139k`, or `cold` when the prompt cache has run out. The context is at 100% when it is compacted, not when the model's window is full. It has no row before the first answer. Below 26 columns the bar goes.
 
@@ -187,7 +187,7 @@ Keys of pressable elements, which tests find them by:
 - `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium and `scene:fold` for the button that folds it.
 - The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent` and `agent:children` in an agent's details.
 - `fill:open` for the name of the context row in the terminal, and `fill:parts` and `fill:largest` for the two sections on the main conversation's page.
-- `file:<path>` for a row of the Files tab, and `preview:close`, `preview:previous` and `preview:next`.
+- `file:<path>` for a row of the Files tab, and `preview:back`, `preview:previous` and `preview:next` in an open file.
 - `row:<endpoint>` and `write:<id>` for a network row in the terminal; `diff:newer`, `diff:older`, `diff:raw`.
 - The one `Select` left, the diff's pair picker, uses its name alone (`pair`).
 

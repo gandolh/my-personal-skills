@@ -149,14 +149,12 @@ export type OpenAgent = {
   isReportOpen: boolean;
 };
 
-/** The one file in the Preview tab. */
+/** The one file open in the Files tab. */
 export type PreviewState = {
   /** Its absolute path; empty when none is open. */
   path: string;
   /** What is shown of it: a page of a PDF, or the first line of a text. */
   at: number;
-  /** The tab to go back to when it is closed. */
-  back: string;
 };
 
 /** Empty until the session knows: the size the scene had last, or the one the person chose here. */
@@ -193,7 +191,7 @@ declare module "claude-code" {
       // network
       network: NetworkState;
       // preview
-      preview: PreviewState;
+      preview: Shaped<PreviewState>;
       // terrarium
       sceneSize: SceneSize;
       // questions, kept with the conversation, so a resume brings them back

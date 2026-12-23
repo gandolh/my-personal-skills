@@ -65,10 +65,6 @@ export async function showTab($: EngineInterface, tab: string): Promise<void> {
   await changePane($, () => ({ tab }));
 }
 
-export async function chosenTab($: EngineInterface): Promise<string> {
-  return (await readPane($)).tab;
-}
-
 export function isFolded(view: PaneView, key: string): boolean {
   return view.folded.includes(key);
 }

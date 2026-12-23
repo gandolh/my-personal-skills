@@ -8,7 +8,7 @@ import type { Kit } from "../../ui/components";
 import { Note, oneRowCut, plainOn } from "../../ui/components";
 import type { Content, OpenedFile } from "./opened-file";
 import { fileTitle } from "./pasted-images";
-import { pressClose, pressMove } from "./preview.actions";
+import { pressBack, pressMove } from "./preview.actions";
 import { readPreview } from "./preview.repository";
 import { openedFile } from "./preview.service";
 
@@ -26,9 +26,6 @@ const DEFAULT_CELL: CellSize = { width: 8, height: 16 };
 
 export async function drawPreview($: EngineInterface, { kit }: PaneView): Promise<RenderElement[]> {
   const { path, at } = await readPreview($);
-  if (path === "") {
-    return [Note(kit, "Click a file's name to see it here.")];
-  }
   const file = openedFile($, path, at, "Image" in kit.els);
   const heading = drawHeading($, kit, path, file);
   if (file === null) {
@@ -41,16 +38,12 @@ function drawHeading($: EngineInterface, kit: Kit, path: string, file: OpenedFil
   const { Box, Button, Text } = kit.els;
   return (
     <Box flexDirection="column">
-      <Box flexDirection="row" flexWrap="nowrap" gap="sm" alignItems="center">
-        <Box flexGrow={1} flexShrink={1}>
-          <Text bold wrap={oneRowCut(kit, "truncate-middle")}>
-            {fileTitle(path)}
-          </Text>
-        </Box>
-        <Button key="preview:close" plain={plainOn(kit)} onPress={pressClose($)}>
-          ✕
-        </Button>
-      </Box>
+      <Button key="preview:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={pressBack($)}>
+        ‹ Back
+      </Button>
+      <Text bold wrap={oneRowCut(kit, "truncate-middle")}>
+        {fileTitle(path)}
+      </Text>
       {drawPlace(kit, joinMeta(file?.part ?? "", folderOf(path)))}
       {drawMoves($, kit, file)}
     </Box>
