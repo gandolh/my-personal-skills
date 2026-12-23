@@ -66,7 +66,7 @@ kept one of its kind and compares no times. `readAt` stays in the store.
   measured 12% in place of the kept 40%, and has a new name.
 - A third test is new: a measure keeps the reading of a limit it does not name. Nothing checked that.
 - Broken on purpose in two ways (the kept reading last, the kept readings dropped), and a test failed each time.
-- The full gates ran once for the briefs 133, 120, 121 and 122 together; the outcome of 122
-  quotes them.
+- The full gates have not run on this commit. They are due once, after 122, for the briefs 133 and 120 to 122 together. What
+  ran here: the quota tests (13 pass) and `npm run check:fast` in `mods/`.
 
 A reading can still be lost in the other case that 119 named: two sessions that write at nearly the same moment.
