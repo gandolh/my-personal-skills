@@ -157,7 +157,7 @@ export type OpenAgent = {
 export type PreviewState = {
   /** Its absolute path; empty when none is open. */
   path: string;
-  /** What is shown of it: a page of a PDF, or the first line of a text. */
+  /** What is shown of it: the first line of a text, or a page of a PDF, whose lower half is 0.5 more. */
   at: number;
 };
 

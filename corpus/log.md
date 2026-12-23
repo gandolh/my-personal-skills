@@ -1255,7 +1255,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [126](briefs/done/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
   [127](briefs/done/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
   [128](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md),
-  [129](briefs/todo/129-nothing-scrolls-an-open-file-fits-its-room.md) and
+  [129](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md) and
   [132](briefs/todo/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
   [130](briefs/todo/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
   [131](briefs/todo/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
@@ -1332,3 +1332,9 @@ a heading, one row and the row that turns still scrolls. See
 The row `10 older agents not shown` in Agents, and the one in Files, could be all there was on a list's last page, and the page before
 counted it. It now stands at the right end of the row that turns, on the last page, and is not counted. A list that fits keeps it as
 a row under it.
+
+## [2026-12-24] done | Brief 129 - nothing scrolls, an open file fits its room
+
+session-panel 1.13.0. A text shows as many lines as the pane has rows, one row a line, with `‹ Previous` and `Next ›` in place under
+the name. Markdown is laid out when it surely fits, a picture fits the rows, and a tall page of a PDF comes in two halves. An agent's
+page and a call's still scroll. See [the brief](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md).

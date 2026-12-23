@@ -82,8 +82,10 @@ Click a file and it opens in the Files tab, in place of the list or of the file 
 | Ctrl and a click on any file link | Also on the file names Claude Code itself links, as in `Read(app.ts)`. Linux only, see below                                                       |
 
 - **Pictures:** PNG, JPEG, GIF (the first frame), WebP, BMP and SVG. Everything but a small PNG needs ImageMagick's `convert`.
-- **PDFs:** one page at a time, with `‹ Previous` and `Next ›` (keys `p` and `n`). They need `poppler-utils`.
-- **Text:** with line numbers and colours, 300 lines at a time. Markdown is laid out.
+- **PDFs:** one page at a time, and a tall page in two halves. They need `poppler-utils`.
+- **Text:** with line numbers and colours, as many lines as the pane has rows. A long line loses its end. Markdown that fits the pane is laid out, and a longer one shows as it is written.
+
+`‹ Previous` and `Next ›` under the file's name move in it, or `p` and `n` while the pane has the keyboard. Nothing scrolls.
 
 The converted copies are removed at once. A pasted picture is gone after a restart of the computer, because Claude Code keeps it in `/tmp`.
 

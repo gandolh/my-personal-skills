@@ -1,12 +1,13 @@
 import type { EngineInterface } from "claude-code";
 
+import type { PreviewState } from "../../../types";
 import { windowFocus } from "../../common/session";
 import { openPane, redrawPane, showTab } from "../../pane/pane.service";
 import { readUses } from "../capture/capture.service";
 import { placeOf } from "./file-links";
 import { isLinked } from "./linked-files";
 import { readFile } from "./open-file";
-import type { OpenedFile } from "./opened-file";
+import type { OpenedFile, Page } from "./opened-file";
 import { changePreview, NO_FILE, readPreview } from "./preview.repository";
 
 /** The tab a file opens in, in place of its list. */
@@ -15,8 +16,8 @@ const TAB = "files";
 /** Lines shown above the one that a link names. */
 const LINES_BEFORE = 4;
 
-/** The one file held in memory: its content is never written to the session's state. */
-let opened: OpenedFile | null = null;
+/** The one file held in memory, as it was asked for: its content is never written to the session's state. */
+let opened: { asked: string; file: OpenedFile | null } | null = null;
 
 export async function hasPreview($: EngineInterface): Promise<boolean> {
   return (await readPreview($)).path !== "";
@@ -61,18 +62,27 @@ export async function moveTo($: EngineInterface, at: number): Promise<void> {
   await changePreview($, () => ({ at }));
 }
 
-/** The file as it was read, or null while it is being read. The pane is drawn again when it is there. */
-export function openedFile($: EngineInterface, path: string, at: number, canDrawPictures: boolean): OpenedFile | null {
-  if (opened?.path === path && opened.at === at) {
-    return opened.isReading ? null : opened;
+/**
+ * The file as it was read, or null while it is being opened. While another part of it is read the one before stays, so a
+ * press on `Next ›` does not blink. The pane is drawn again when the file is there.
+ */
+export function openedFile(
+  $: EngineInterface,
+  { path, at }: PreviewState,
+  page: Page,
+  canDrawPictures: boolean,
+): OpenedFile | null {
+  const asked = JSON.stringify([path, at, page]);
+  if (opened?.asked === asked) {
+    return opened.file;
   }
-  const reading: OpenedFile = { path, at, isReading: true, content: { kind: "problem", text: "" } };
+  const reading = { asked, file: opened?.file ?? null };
   opened = reading;
-  void readFile($, path, at, canDrawPictures).then(async (file) => {
+  void readFile($, path, at, page, canDrawPictures).then(async (file) => {
     if (opened === reading) {
-      opened = file;
+      opened = { asked, file };
       await redrawPane($);
     }
   });
-  return null;
+  return reading.file;
 }

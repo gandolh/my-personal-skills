@@ -7,6 +7,9 @@ import { pngWriter } from "../terrarium/picture/png";
 
 const PANE = { ...paneOf(60, 44), surface: "terminal" } as const;
 
+/** Leaves an open file the 22 rows of the owner's pane: two of tabs, a blank one and one of limits go off. */
+const LOW_PANE = { ...paneOf(44, 26), surface: "terminal" } as const;
+
 const SHOT = "/work/shot.png";
 
 const TABS = ["Agents", "Files", "Network", "✿", "Questions"];
@@ -21,14 +24,22 @@ function pngOf(width: number, height: number): string {
   return (bytes as Uint8Array & { toBase64: () => string }).toBase64();
 }
 
-function outputOf(argv: readonly string[]): string {
+/** The start of a PNG, which says how large the picture is. */
+function pngHead(width: number, height: number): string {
+  const word = (value: number) =>
+    String.fromCharCode(value >> 24, (value >> 16) & 255, (value >> 8) & 255, value & 255);
+  return btoa(`\x89PNG\r\n\x1a\n${word(13)}IHDR${word(width)}${word(height)}${"\0".repeat(17)}`);
+}
+
+/** What a program prints. Each page of the PDF has the size `sheet`, in points. */
+function outputOf(argv: readonly string[], sheet: string): string {
   switch (argv[0]) {
     case "mktemp":
       return "/tmp/made.png\n";
     case "convert":
       return "3000 3000";
     case "pdfinfo":
-      return "Title: x\nPages:           3\n";
+      return `Title: x\nPages:           3\nPage    ${argv[2] ?? 1} size:  ${sheet} pts\n`;
     default:
       return "";
   }
@@ -40,7 +51,16 @@ function fileAt(disk: Disk, path: string): File | undefined {
 }
 
 /** A session in a terminal with these files, and the programs that the preview runs. */
-async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<string> = nothing()) {
+async function start(
+  $: Engine,
+  on: On,
+  disk: Disk,
+  {
+    clicked = nothing(),
+    sheet = "842 x 595",
+    beforeRead = async () => undefined,
+  }: { clicked?: AsyncIterable<string>; sheet?: string; beforeRead?: () => Promise<void> } = {},
+) {
   const opened: string[] = [];
   const ran: string[][] = [];
   const clock = mock.clock(on, { now: 1_000_000 });
@@ -61,7 +81,8 @@ async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<strin
     const size = file.size ?? (file.base64 ?? file.text ?? "").length;
     return { value: { kind: file.kind ?? "file", size, mtimeMs: 1, isLink: false } };
   });
-  on("fs.read", (_$, e) => {
+  on("fs.read", async (_$, e) => {
+    await beforeRead();
     const file = fileAt(disk, e.path) ?? {};
     return { value: file.base64 === undefined ? (file.text ?? "") : { base64: file.base64 } };
   });
@@ -69,7 +90,7 @@ async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<strin
   on("process.run", (_$, e) => {
     ran.push([...e.argv]);
     const isWhole = { isStdoutTruncated: false, isStderrTruncated: false };
-    return { value: { exitCode: 0, stdout: outputOf(e.argv), stderr: "", ...isWhole } };
+    return { value: { exitCode: 0, stdout: outputOf(e.argv, sheet), stderr: "", ...isWhole } };
   });
   on("process.spawn", async function* () {
     for await (const text of clicked) {
@@ -82,6 +103,33 @@ async function start($: Engine, on: On, disk: Disk, clicked: AsyncIterable<strin
 }
 
 async function* nothing(): AsyncGenerator<string> {}
+
+function numbered(count: number, first = 1): string {
+  return Array.from({ length: count }, (_, index) => `line ${first + index}`).join("\n");
+}
+
+/** Opens a file from a link in a reply, in a pane that has 22 rows for it. */
+async function openInLowPane($: Engine, clock: { advance: (ms: number) => Promise<void> }, path: string, line = 0) {
+  const message = await $.ui.mount(reply(`See \`${path}${line === 0 ? "" : `:${line}`}\``));
+  const pane = await $.ui.mount(LOW_PANE);
+  await message.press({ key: "reply:0", link: { href: `file://${path}${line === 0 ? "" : `#L${line}`}` } });
+  await clock.advance(10);
+  const press = async (key: string) => {
+    await pane.press({ key });
+    await clock.advance(10);
+  };
+  const place = async () =>
+    (await pane.find({ type: "Text", text: /^(lines|page|\d+ lines?)\b/ }))?.text.replace(" · /work", "");
+  const moves = async () => {
+    const buttons = await pane.findAll({ type: "Button" });
+    return buttons.map(({ props }) => String(props["key"])).filter((key) => /^preview:(previous|next)$/.test(key));
+  };
+  const close = async () => {
+    await message.unmount();
+    await pane.unmount();
+  };
+  return { pane, press, place, moves, close };
+}
 
 function reply(text: string) {
   return {
@@ -156,16 +204,180 @@ test("preview: a PDF is shown a page at a time", async ($, on) => {
   const pane = await $.ui.mount(PANE);
   await message.press({ key: "reply:0", link: { href: "file:///work/paper.pdf" } });
   await clock.advance(10);
-  expect(await pane.find({ type: "Text", text: /Page 1 of 3/ })).toBeDefined();
+  expect(await pane.find({ type: "Text", text: /^page 1 of 3 ·/ })).toBeDefined();
   expect(await pane.find({ key: "preview:previous" })).toBeUndefined();
   await pane.press({ key: "preview:next" });
   await clock.advance(10);
-  expect(await pane.find({ type: "Text", text: /Page 2 of 3/ })).toBeDefined();
+  expect(await pane.find({ type: "Text", text: /^page 2 of 3 ·/ })).toBeDefined();
   expect(await pane.findAll({ type: "Image" })).toHaveLength(1);
   const drawn = ran.filter(([name]) => name === "pdftoppm").map((argv) => argv[4]);
   expect(drawn).toEqual(["1", "2"]);
   await message.unmount();
   await pane.unmount();
+});
+
+test("preview: a text shows as many lines as the pane has rows, and a line is one row", async ($, on) => {
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(120) } });
+  const { pane, press, place, moves, close } = await openInLowPane($, clock, "/work/a.ts");
+  const code = async () => (await pane.find({ type: "Code" }))?.props;
+  expect(await code()).toMatchObject({ source: numbered(17), startLine: 1, wrap: "truncate-end" });
+  expect(await place()).toBe("lines 1–17 of 120");
+  expect(await moves()).toEqual(["preview:next"]);
+  // The place of the button that goes back is taken from the first page on, so the one that goes on never moves.
+  expect(await pane.find({ type: "Text", text: /^p: ‹ Previous$/ })).toBeDefined();
+
+  await press("preview:next");
+  expect(await code()).toMatchObject({ source: numbered(17, 18), startLine: 18 });
+  expect(await place()).toBe("lines 18–34 of 120");
+  expect(await moves()).toEqual(["preview:previous", "preview:next"]);
+  expect(await pane.find({ type: "Text", text: /^p: ‹ Previous$/ })).toBeUndefined();
+
+  for (let page = 3; page <= 8; page += 1) {
+    await press("preview:next");
+  }
+  expect(await place()).toBe("lines 120–120 of 120");
+  expect(await moves()).toEqual(["preview:previous"]);
+  await close();
+});
+
+test("preview: until the next lines are read the ones before stay, and another file says that it opens", async ($, on) => {
+  const waiting: (() => void)[] = [];
+  const beforeRead = () => new Promise<void>((resolve) => waiting.push(resolve));
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(120) } }, { beforeRead });
+  const { pane, press, place, close } = await openInLowPane($, clock, "/work/a.ts");
+  const isOpening = async () => (await pane.find({ type: "Text", text: /^Opening the file/ })) !== undefined;
+  const finish = async () => {
+    waiting.shift()?.();
+    await clock.advance(10);
+  };
+  expect(await isOpening()).toBe(true);
+  await finish();
+  await press("preview:next");
+  expect(await isOpening()).toBe(false);
+  expect(await place()).toBe("lines 1–17 of 120");
+  await finish();
+  expect(await place()).toBe("lines 18–34 of 120");
+  await close();
+});
+
+test("preview: a file that fits has no row to move in it", async ($, on) => {
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(10) } });
+  const { pane, place, moves, close } = await openInLowPane($, clock, "/work/a.ts");
+  expect(await place()).toBe("10 lines");
+  expect(await moves()).toEqual([]);
+  expect(await pane.find({ type: "Text", text: /Previous/ })).toBeUndefined();
+  await close();
+});
+
+test("preview: a link to a line opens the text four lines above it", async ($, on) => {
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(120) } });
+  const { pane, place, close } = await openInLowPane($, clock, "/work/a.ts", 60);
+  expect(await place()).toBe("lines 56–72 of 120");
+  expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: numbered(17, 56), startLine: 56 });
+  await close();
+});
+
+test("preview: short Markdown is laid out, and a long one comes as it is written, by page", async ($, on) => {
+  const disk = {
+    "/work/a.md": { text: `# Soup\n\n${numbered(4)}` },
+    "/work/b.md": { text: `# Soup\n${numbered(59)}` },
+  };
+  const { clock } = await start($, on, disk);
+  const short = await openInLowPane($, clock, "/work/a.md");
+  expect((await short.pane.find({ type: "Markdown" }))?.props).toMatchObject({ text: disk["/work/a.md"].text });
+  expect(await short.place()).toBe("6 lines");
+  await short.close();
+  const long = await openInLowPane($, clock, "/work/b.md");
+  expect(await long.pane.find({ type: "Markdown" })).toBeUndefined();
+  expect((await long.pane.find({ type: "Code" }))?.props).toMatchObject({ source: `# Soup\n${numbered(16)}` });
+  expect(await long.place()).toBe("lines 1–17 of 60");
+  await long.close();
+});
+
+test("preview: a pane too low for the head still shows a line", async ($, on) => {
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(120) } });
+  const { close } = await openInLowPane($, clock, "/work/a.ts");
+  await close();
+  const low = await $.ui.mount({ ...LOW_PANE, props: { ...LOW_PANE.props, scroll: { offset: 0, bodyRows: 7 } } });
+  await clock.advance(10);
+  expect((await low.find({ type: "Text", text: /^lines/ }))?.text).toBe("lines 1–1 of 120 · /work");
+  await low.unmount();
+});
+
+test("preview: a pane that grows shows more of the open file", async ($, on) => {
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(120) } });
+  const { place, close } = await openInLowPane($, clock, "/work/a.ts");
+  expect(await place()).toBe("lines 1–17 of 120");
+  await close();
+  const higher = await $.ui.mount(PANE);
+  await clock.advance(10);
+  expect((await higher.find({ type: "Text", text: /^lines/ }))?.text).toBe("lines 1–35 of 120 · /work");
+  await higher.unmount();
+});
+
+test("preview: a tall picture takes no more rows than the page has", async ($, on) => {
+  const { clock } = await start($, on, { "/work/tall.png": { base64: pngHead(800, 2000) } });
+  const { pane, moves, close } = await openInLowPane($, clock, "/work/tall.png");
+  // At 8 by 16 pixels a cell it is 100 by 125 cells, made 17 rows high.
+  expect((await pane.find({ type: "Image" }))?.props).toMatchObject({ columns: 14, rows: 17 });
+  expect(await moves()).toEqual([]);
+  await close();
+});
+
+test("preview: a tall page of a PDF comes in two halves, the lower one after the upper one", async ($, on) => {
+  // 1132 by 832 pixels, as `pdftoppm` makes a half of an A4 page.
+  const disk = { "/work/paper.pdf": { text: "%PDF" }, "/tmp/made.png": { base64: pngOf(1132, 832) } };
+  const { ran, clock } = await start($, on, disk, { sheet: "595 x 842" });
+  const { pane, press, place, moves, close } = await openInLowPane($, clock, "/work/paper.pdf");
+  const drawn = () => ran.filter(([name]) => name === "pdftoppm").map((argv) => argv.slice(4, -2).join(" "));
+  expect(await place()).toBe("page 1 of 3 · upper half");
+  expect(await moves()).toEqual(["preview:next"]);
+  // 42 columns of 8 pixels make a half of 247 pixels, 15 rows of 16.
+  expect((await pane.find({ type: "Image" }))?.props).toMatchObject({ columns: 42, rows: 15 });
+
+  await press("preview:next");
+  expect(await place()).toBe("page 1 of 3 · lower half");
+  await press("preview:next");
+  expect(await place()).toBe("page 2 of 3 · upper half");
+  // 1600 pixels high. Each half has 832 of them, so a line of text in the middle is whole on one.
+  expect(drawn()).toEqual([
+    "1 -l 1 -cropbox -scale-to 1600 -y 0 -H 832",
+    "1 -l 1 -cropbox -scale-to 1600 -y 768 -H 832",
+    "2 -l 2 -cropbox -scale-to 1600 -y 0 -H 832",
+  ]);
+
+  await press("preview:previous");
+  expect(await place()).toBe("page 1 of 3 · lower half");
+  for (let half = 0; half < 4; half += 1) {
+    await press("preview:next");
+  }
+  expect(await place()).toBe("page 3 of 3 · lower half");
+  expect(await moves()).toEqual(["preview:previous"]);
+  await press("preview:previous");
+  expect(await place()).toBe("page 3 of 3 · upper half");
+  await close();
+});
+
+// 42 columns of 8 pixels are 336 wide, and 17 rows of 16 are 272 high: 0.81 of it.
+for (const [sheet, part] of [
+  ["1000 x 809", "page 1 of 3"],
+  ["1000 x 834", "page 1 of 3 · upper half"],
+] as const) {
+  test(`preview: a page of ${sheet} points is shown as ${part}`, async ($, on) => {
+    const disk = { "/work/paper.pdf": { text: "%PDF" }, "/tmp/made.png": { base64: pngHead(1600, 1294) } };
+    const { clock } = await start($, on, disk, { sheet });
+    const { place, close } = await openInLowPane($, clock, "/work/paper.pdf");
+    expect(await place()).toBe(part);
+    await close();
+  });
+}
+
+test("preview: a page of a PDF that lies on its side counts as it is seen", async ($, on) => {
+  const disk = { "/work/paper.pdf": { text: "%PDF" }, "/tmp/made.png": { base64: pngOf(1600, 1132) } };
+  const { clock } = await start($, on, disk, { sheet: "595 x 842 pts\nPage    1 rot:   90\nx" });
+  const { place, close } = await openInLowPane($, clock, "/work/paper.pdf");
+  expect(await place()).toBe("page 1 of 3");
+  await close();
 });
 
 test("preview: another picture format is converted first", async ($, on) => {
@@ -193,7 +405,7 @@ test("preview: a Ctrl+click opens the file in the window with the focus only", a
   }
   on("state.get", { plugin: "engine", key: "focus" }, () => ({ value: { value: focus, version: 1 } }));
   on("tool.call", () => ({ result: "ok", text: "ok" }));
-  const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } }, clicks());
+  const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } }, { clicked: clicks() });
   const pane = await $.ui.mount(PANE);
   const click = async () => {
     await clock.advance(10);
@@ -280,6 +492,18 @@ test("preview: a session that had the Preview tab of 1.6.1 open comes up on the 
   expect(await pane.find({ type: "Text", text: /^Main conversation/ })).toBeDefined();
   await showTab(pane, "files");
   expect(await pane.find({ type: "Text", text: /^No files yet/ })).toBeDefined();
+  await pane.unmount();
+});
+
+test("preview: a session of 1.12.1 with a long file open comes up at its line", async ($, on) => {
+  keptFromBefore(on, {
+    pane: { shape: "pane-7", value: { tab: "files", folded: [], page: 0 } },
+    preview: { shape: "preview-2", value: { path: "/work/a.ts", at: 301 } },
+  });
+  const { clock } = await start($, on, { "/work/a.ts": { text: numbered(700) } });
+  const pane = await $.ui.mount(LOW_PANE);
+  await clock.advance(10);
+  expect((await pane.find({ type: "Text", text: /^lines/ }))?.text).toBe("lines 301–317 of 700 · /work");
   await pane.unmount();
 });
 

@@ -13,13 +13,9 @@ const CONVERT_MS = 20_000;
 
 const HEADER_BYTES = 24;
 
-export async function readPicture(
-  $: EngineInterface,
-  path: string,
-  size: number,
-): Promise<Pick<OpenedFile, "content" | "part"> | null> {
+export async function readPicture($: EngineInterface, path: string, size: number): Promise<OpenedFile | null> {
   if (/\.png$/i.test(path) && size <= MAX_BYTES) {
-    const picture = await readPng($, path, "room");
+    const picture = await readPng($, path);
     if (picture !== null) {
       return { content: picture, part: sizeText(picture.width, picture.height) };
     }
@@ -28,9 +24,9 @@ export async function readPicture(
 }
 
 /** ImageMagick makes a PNG that fits, for the other formats and for large files. */
-async function convertPicture($: EngineInterface, path: string): Promise<Pick<OpenedFile, "content" | "part"> | null> {
+async function convertPicture($: EngineInterface, path: string): Promise<OpenedFile | null> {
   let size = "";
-  const content = await withTemporaryPng($, MAX_SIDES, "room", async (png, side) => {
+  const content = await withTemporaryPng($, MAX_SIDES, async (png, side) => {
     const fit = ["-thumbnail", `${side}x${side}>`, `png:${png}`];
     const { exitCode, stdout } = await $.process.run(
       ["convert", `${path}[0]`, "-auto-orient", "-format", "%w %h", "-write", "info:-", ...fit],
@@ -47,7 +43,6 @@ async function convertPicture($: EngineInterface, path: string): Promise<Pick<Op
 export async function withTemporaryPng(
   $: EngineInterface,
   sides: readonly number[],
-  fit: Picture["fit"],
   write: (png: string, side: number) => Promise<boolean>,
 ): Promise<Picture | null> {
   const made = await $.process.run(["mktemp", "--suffix=.png"]);
@@ -60,7 +55,7 @@ export async function withTemporaryPng(
       if (await write(png, side)) {
         const { size } = await $.fs.stat(png);
         if (size > 0 && size <= MAX_BYTES) {
-          return await readPng($, png, fit);
+          return await readPng($, png);
         }
       }
     }
@@ -70,12 +65,12 @@ export async function withTemporaryPng(
   }
 }
 
-async function readPng($: EngineInterface, file: string, fit: Picture["fit"]): Promise<Picture | null> {
+async function readPng($: EngineInterface, file: string): Promise<Picture | null> {
   const { base64 } = await $.fs.read(file, { as: "bytes" });
   const head = headerOf(base64);
   const isPng = String.fromCharCode(...head.slice(1, 4)) === "PNG";
   const [width, height] = [wordAt(head, 16), wordAt(head, 20)];
-  return isPng && width > 0 && height > 0 ? { kind: "picture", png: base64, width, height, fit } : null;
+  return isPng && width > 0 && height > 0 ? { kind: "picture", png: base64, width, height } : null;
 }
 
 function headerOf(base64: string): number[] {

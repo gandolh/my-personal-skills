@@ -67,7 +67,7 @@ VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underli
 
 ## Layout
 
-Order, top to bottom: tabs, the view, the context, the quota. In the terminal the rest stays in place and the view has the rows between. A list never scrolls there: it turns by page. A page that is no list, such as an open file or an agent, still stands in a part that scrolls (`overflowY="scroll"`). Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
+Order, top to bottom: tabs, the view, the context, the quota. In the terminal the rest stays in place and the view has the rows between. A list never scrolls there: it turns by page. An open file never scrolls either: it is cut to pages of the room. An agent's page and a call's still stand in a part that scrolls (`overflowY="scroll"`). Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
 
 In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps its colour. No digit is drawn, and `1` to `9` still choose a tab by its place.
 
@@ -165,7 +165,16 @@ The MCP servers are the last section of Activity, `MCP servers` with their numbe
 
 Questions lists the decisions Claude waits for: a number, the question in full strength, and what Claude would pick, dim. Both wrap, because a cut question is no question. The tab carries the count in `warning`, so it shows from every view. In the terminal the whole question is one button; elsewhere a dim `Reply` button sits under it. Both start `Question 2: ` in the prompt box. The tool refuses a question over 140 characters or a suggestion over 100, and it is offered to the main conversation only. In the chat its call is one dim line.
 
-A file opens inside Files, in place of the list, so the row of tabs never changes. It is one file, the one clicked last, from the list or from a reply. It stays open under another tab. Its page starts with `‹ Back`, as an agent's does, then its name in bold, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A picture fits the room, at most twice its size. A page of a PDF takes the width and scrolls, so its text stays readable. A file that can't be shown says why in one line.
+A file opens inside Files, in place of the list, so the row of tabs never changes. It is one file, the one clicked last, from the list or from a reply. It stays open under another tab. Its page starts with `‹ Back`, as an agent's does, then its name in bold, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A file that can't be shown says why in one line.
+
+In the terminal an open file fits the view's room, so nothing under it scrolls:
+
+- One line of the file is one row, and loses its end when it is longer than the pane.
+- A page has as many lines as fit under the head: 17 in a pane of 34 rows. The dim line reads `lines 1–17 of 120`, and `17 lines` for a file that fits, which has no row to move in it.
+- `‹ Previous` and `Next ›` stand in the head and never move. On the first page `‹ Previous` is dim and is no button.
+- Markdown is laid out when it surely fits: its lines are counted broken at the pane's width, with a row more for each heading, list, block of code and line of HTML. A longer one, and one with a table, shows as it is written, by page.
+- A picture fits the page's rows and the pane's width, at most twice its size.
+- A page of a PDF is as wide as the pane. When it is then higher than the room it comes in two halves, `page 1 of 3 · upper half`, which share a little of the middle, so no line of text is cut in both.
 
 The context and the quota are one row each: a name, a bar, the share used, and what is left. For a limit that is the time to its reset. For the context it is the room, `139k`, or `cold` when the prompt cache has run out. The context is at 100% when it is compacted, not when the model's window is full. It has no row before the first answer. Below 26 columns the bar goes.
 
