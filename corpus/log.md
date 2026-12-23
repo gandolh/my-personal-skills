@@ -1197,3 +1197,13 @@ session-panel 1.3.0. A `Context` row above the limits, at 100% when the conversa
 main conversation's page: what the tokens went to, and the five largest results. In a private session the page said 78k where
 `/context` said 77.5k, and after `/compact` 13k and 12.9k. `Week` at 78% is yellow in VS Code now. See
 [the brief](briefs/done/108-the-pane-shows-how-full-the-context-is.md).
+
+## [2026-12-23] todo | Tasks 117 to 118 filed: the third improvements sweep
+
+Both are about the libraries repo, which keeps its briefs here. It was read and run on made-up data, and each finding
+was checked again in the code and run again before it became a brief. Nothing was built.
+
+- [Task 117](briefs/todo/117-a-theme-picked-in-one-tab-shows-in-the-others.md), theme 1.2.0: a theme picked in one tab
+  shows in the others: an open tab follows the theme picked in another tab of the same app.
+- [Task 118](briefs/todo/118-a-vendored-copy-is-what-its-version-says.md), A vendored copy is what its version says:
+  the vendor script stops at the same version with other code, and the check builds every library.
