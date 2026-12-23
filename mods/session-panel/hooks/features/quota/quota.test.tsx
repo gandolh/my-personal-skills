@@ -119,14 +119,33 @@ test("quota: with no reading yet it says so", async ($, on) => {
   await ui.unmount();
 });
 
-test("quota: the newest reading wins, whichever session had it", async ($, on) => {
+test("quota: a fresh reading replaces the kept one of its kind, whatever the two times say", async ($, on) => {
   const own = [limit("five_hour", 12, 4), limit("seven_day", 20, 80)];
-  const newer = keptReading("five_hour", 40, 2, -5);
-  const older = keptReading("seven_day", 60, 90, 5);
-  useSession(on, { kept: [newer, older], own });
+  const later = keptReading("five_hour", 40, 2, -5);
+  const earlier = keptReading("seven_day", 60, 90, 5);
+  useSession(on, { kept: [later, earlier], own });
   await measure($, own, ["rateLimits"]);
-  expect(await shownShare($, "5h")).toBe("40%");
+  expect(await shownShare($, "5h")).toBe("12%");
   expect(await shownShare($, "Week")).toBe("20%");
+});
+
+test("quota: a reading taken after the clock stepped back still shows", async ($, on) => {
+  const resetsAt = 53 * 3_600_000;
+  const own = [{ kind: "seven_day", percentUsed: 3, resetsAt: new Date(resetsAt).toISOString() }];
+  mock.clock(on, { now: 4000 });
+  mock.store(on, { quota: [{ kind: "seven_day", percentUsed: 93, resetsAt, readAt: 5000 }] });
+  useLimits(on, own);
+  on("session.measure", (_$, e) => ({ changed: e.changed }));
+  await measure($, own, ["rateLimits"]);
+  expect(await shownShare($, "Week")).toBe("3%");
+});
+
+test("quota: a measure keeps the reading of a limit it does not name", async ($, on) => {
+  const own = [limit("five_hour", 12, 4)];
+  useSession(on, { kept: [keptReading("seven_day", 60, 90, 5)], own });
+  await measure($, own, ["rateLimits"]);
+  expect(await shownShare($, "5h")).toBe("12%");
+  expect(await shownShare($, "Week")).toBe("60%");
 });
 
 test("quota: a reset inside the week shows with the next answer", async ($, on) => {

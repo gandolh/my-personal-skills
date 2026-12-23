@@ -5,12 +5,12 @@ import { readQuota, saveQuota } from "./quota.repository";
 
 const KIND_ORDER: readonly string[] = ["five_hour", "seven_day"];
 
-/** Keeps what an answer just said of the limits. */
+/** Keeps what an answer just said of the limits. No times are compared: this is the newest, also after a clock steps back. */
 export async function recordQuota($: EngineInterface, limits: readonly SessionRateLimit[]): Promise<void> {
   const readAt = await $.clock.now();
   const kept = await readQuota($);
   const measured = windowsOf(limits).map((window) => ({ ...window, readAt }));
-  const newest = newestWindows(kept, measured);
+  const newest = lastOfEachKind([...kept, ...measured]);
   if (JSON.stringify(newest) !== JSON.stringify(kept)) {
     await saveQuota($, newest);
   }
@@ -25,14 +25,6 @@ export async function loadQuota($: EngineInterface, now: number): Promise<readon
     .catch(noLimits);
   const current = kept.filter((window) => window.resetsAt > now);
   return lastOfEachKind([...kept, ...windowsOf(limits), ...current]);
-}
-
-function newestWindows(kept: readonly QuotaWindow[], measured: readonly QuotaWindow[]): readonly QuotaWindow[] {
-  return lastOfEachKind([...kept, ...measured].sort((a, b) => takenAt(a) - takenAt(b)));
-}
-
-function takenAt(window: QuotaWindow): number {
-  return window.readAt ?? 0;
 }
 
 function lastOfEachKind(windows: readonly QuotaWindow[]): readonly QuotaWindow[] {

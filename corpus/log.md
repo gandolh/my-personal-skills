@@ -1246,7 +1246,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
 - To do, in this order: [120](briefs/todo/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
   frames a second for less than five cost, [121](briefs/todo/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
   agent opens it in Claude, [122](briefs/todo/122-small-corrections-in-the-session-pane.md) ten small corrections,
-  [133](briefs/todo/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
+  [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
   kept one.
 - Blocked, each by the owner's yes to the drawing on the design board (page Session panel, row "Proposed: 123 to 132"):
   [123](briefs/blocked/123-a-file-opens-inside-files.md) a file opens inside Files,
@@ -1259,3 +1259,9 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [132](briefs/blocked/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
   [130](briefs/blocked/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
   [131](briefs/blocked/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
+
+## [2026-12-23] done | Brief 133 - a fresh reading of the limits always replaces the kept one
+
+session-panel 1.4.2. A reading taken when an answer names the limits replaces the kept one of its kind, whatever the two times
+say, so a clock that steps back no longer hides a fresh share. See
+[the brief](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md).

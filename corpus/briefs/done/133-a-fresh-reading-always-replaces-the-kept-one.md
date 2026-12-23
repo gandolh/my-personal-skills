@@ -48,9 +48,25 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The test of step 1 fails on the code as it is and passes after the change.
+- [x] The test of step 1 fails on the code as it is and passes after the change.
 - [ ] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.4.2, the commit ending in `(brief 133)`. `recordQuota` puts a measured reading in the place of the
+kept one of its kind and compares no times. `readAt` stays in the store.
+
+- The test of step 1 (93% kept at 5000, 3% measured while the clock says 4000) failed before the change and passes after it.
+- **One older test had to change, which the brief did not foresee.** `the newest reading wins, whichever session had it` kept
+  a reading with a later time and expected it to win, and that is the comparison this brief removes. It now expects the
+  measured 12% in place of the kept 40%, and has a new name.
+- A third test is new: a measure keeps the reading of a limit it does not name. Nothing checked that.
+- Broken on purpose in two ways (the kept reading last, the kept readings dropped), and a test failed each time.
+- The full gates ran once for the briefs 133, 120, 121 and 122 together; the outcome of 122
+  quotes them.
+
+A reading can still be lost in the other case that 119 named: two sessions that write at nearly the same moment.
