@@ -44,8 +44,8 @@ All settled. None is open.
 - **Not done, each was checked:** letting the terminal enlarge a small picture (it blurs), raw pixels in place of a PNG
   (three to four times the bytes), other tile shapes, WebAssembly.
 - **The scene stays 12 rows high and stays under the tabs.** Its height and its tab are
-  [task 126](126-the-terrarium-is-a-tab-of-its-own.md). The name under the pointer is
-  [task 130](130-a-press-on-a-character-opens-its-agent.md).
+  [task 126](../todo/126-the-terrarium-is-a-tab-of-its-own.md). The name under the pointer is
+  [task 130](../todo/130-a-press-on-a-character-opens-its-agent.md).
 
 ## Files you OWN
 
@@ -87,3 +87,59 @@ All settled. None is open.
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open, then look at somebody walking.
+
+## Outcome (2026-12-23)
+
+Built in session-panel 1.5.0, the commit ending in `(brief 120)`. **The beat that stands is 150 ms, not 125:** 6.7 frames a
+second in place of five, for the CPU time that five cost. The legs change every second frame, so `STEP_MS` is 300.
+
+**The readings.** Each is the CPU time of the whole process as a share of one core, in private sessions on Claude Code
+2.1.357 with real pictures forced, a cell of 8x16 and a pane of 43 columns, while three ended agents wander. Other work ran on
+the laptop. "Before" is the code before this brief.
+
+In turns in one session, 45 s of a scene each, then 40 s of rest from 80 quiet seconds on:
+
+| | 1 | 2 | 3 | 4 | Mean | At rest |
+| --- | --- | --- | --- | --- | --- | --- |
+| before, 200 ms | 2.97 | 2.42 | 3.15 | 2.38 | 2.73 | 0.43 (0.37 to 0.50) |
+| 125 ms | 2.38 | 2.78 | 2.82 | 2.80 | 2.69 | 0.42 (0.35 to 0.50) |
+
+The spread is far larger than the difference, so these say nothing about the beat. The load of the laptop moves the share,
+and so does the story: in one minute somebody walked for 17 seconds, in another for 29. So three sessions were then read at
+the same moments, for 170 s a round, each scene with another story, and the versions changed sessions after each round:
+
+| Round | 1 | 2 | 3 | 4 | 5 | 6 | Mean | Against before |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before, 200 ms | 2.27 | 2.59 | 2.35 | 2.30 | 2.71 | 2.80 | 2.50 | |
+| 125 ms | 2.38 | 2.56 | 2.75 | 2.55 | 2.82 | 2.88 | 2.66 | +0.15 (-0.03 to +0.40) |
+| 150 ms | 2.22 | 2.63 | 2.45 | 2.31 | 2.33 | 2.88 | 2.47 | -0.03 (-0.38 to +0.10) |
+
+| Round | 7 | 8 | 9 | 10 | 11 | 12 | Mean | Against before |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| before, 200 ms | 2.92 | 2.58 | 2.08 | 2.19 | 2.20 | 3.39 | 2.56 | |
+| 150 ms | 2.86 | 2.45 | 2.23 | 2.16 | 2.28 | 3.42 | 2.57 | +0.01 (-0.13 to +0.15) |
+| 200 ms, the new writer | 2.43 | 2.08 | 1.93 | 1.85 | 1.89 | 2.63 | 2.13 | -0.43 (-0.76 to -0.15) |
+
+- **125 ms falls.** It cost more than before in five of six rounds.
+- **150 ms is level.** Over the twelve rounds the difference is -0.01, with a standard error of 0.04, and it was lower in five
+  of them. A difference of a few hundredths either way can't be seen this way.
+- **200 ms would save** about 0.4 points and walk as roughly as before. To choose it, set `TICK_MS` to 200 and `STEP_MS` to
+  400.
+- The research expected 125 ms to cost half as much. It measured the mod's own code, and a swapped tile also costs the
+  engine: 17 swaps a second before, 18 at 125 ms.
+
+**The picture.** The first frame of both versions was read out of what the session sent to the terminal: 32 tiles, the same
+pixels, 67 KB in place of 104. No `alt` text. The tests compare the tiles of ten scenes at the four cell sizes, and of two
+scenes at three more, with the pixels the writer of before showed.
+
+**Checks.** 22 lines were broken one at a time, and a test failed for 20. The other two still give a right PNG (another way to
+cut a long repeat, and one length written by the general rule). Three more breaks in the block painter were caught too. The
+beat's eight breaks ran again at 150 ms.
+
+- `lookOf` needed no change: it reads the flyers, which hold their own beats now.
+- `preview.test.tsx` makes its picture with the same writer, whose arguments changed, so one line of it changed.
+- A blurred edge can only be seen in a real window. That is an owner step.
+
+The sessions cost $0.0675 on Haiku 5.5, and one session before those was closed with its cost unread. The research's
+own page keeps its estimate; this note has the live figures. The full gates ran once for the briefs 133, 120, 121 and 122
+together; [122](../todo/122-small-corrections-in-the-session-pane.md) quotes them.

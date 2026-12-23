@@ -43,10 +43,13 @@ type Pointed = { open: string; isChanged: boolean };
 type Point = { across: number; down: number; presses: number };
 
 /** The beat while somebody walks. */
-export const TICK_MS = 200;
+export const TICK_MS = 150;
 
 /** The beat while everybody sits or stands: typing is all that shows. */
 const CALM_TICK_MS = 500;
+
+/** Between two beats the session gets at least this long for its own work. */
+const MIN_WAIT_MS = 40;
 
 /** With nobody at work the scene plays this long, then stands still. */
 export const PLAY_MS = 60_000;
@@ -122,17 +125,30 @@ export function viewScene(wish: SceneWish): SceneView {
 
 /** Starts the scene's clock where something can move. Each beat asks for the next. */
 export function playOn($: EngineInterface, requestId: string): void {
-  if (timer !== null || !isPlaying()) {
+  if (timer === null) {
+    askForBeat($, requestId, performance.now());
+  }
+}
+
+/** What the last beat took comes off the wait, and the world moves by the time that passed. */
+function askForBeat($: EngineInterface, requestId: string, lastAt: number): void {
+  if (!isPlaying()) {
     return;
   }
-  const ms = show !== null && isMoving(show.world) ? TICK_MS : CALM_TICK_MS;
-  const own = $.clock.after(ms, () => {
-    void playScene($, requestId, ms)
+  const askedAt = performance.now();
+  const spent = askedAt - lastAt;
+  const beat = show !== null && isMoving(show.world) ? TICK_MS : CALM_TICK_MS;
+  const wait = Math.max(MIN_WAIT_MS, beat - spent);
+  const own = $.clock.after(wait, () => {
+    const now = performance.now();
+    // A timer can come late and never early, so the wait is the least that passed.
+    const passed = spent + Math.max(wait, now - askedAt);
+    void playScene($, requestId, passed)
       .catch(() => undefined)
       .then(() => {
         if (timer === own) {
           timer = null;
-          playOn($, requestId);
+          askForBeat($, requestId, now);
         }
       });
   });

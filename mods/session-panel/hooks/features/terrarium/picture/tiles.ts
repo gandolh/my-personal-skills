@@ -20,6 +20,8 @@ export type Tiles = {
   all: readonly Tile[];
   write: PngWriter;
   known: Map<string, string>;
+  /** Each row of tiles as it was in the last frame. */
+  bands: string[];
   cell: { width: number; height: number };
 };
 
@@ -56,13 +58,14 @@ export function createTiles(
     all: rows.flat(),
     write: pngWriter(palette),
     known: new Map(),
+    bands: [],
     cell,
   };
 }
 
 /** Reads the frame into the tiles and names the ones that look different now. */
 export function changedTiles(tiles: Tiles, frame: Canvas): Tile[] {
-  return tiles.all.filter((tile) => {
+  return changedRows(tiles, frame).filter((tile) => {
     const pixels = new Uint8Array(tile.width * tile.height);
     for (let y = 0; y < tile.height; y += 1) {
       const from = (tile.y + y) * frame.width + tile.x;
@@ -84,25 +87,22 @@ export function changedTiles(tiles: Tiles, frame: Canvas): Tile[] {
   });
 }
 
-/** Blows the art up to the terminal's own pixels, so no edge gets blurred. */
-function written(tiles: Tiles, tile: Tile, art: Uint8Array): Uint8Array {
-  const width = tile.columns * tiles.cell.width;
-  const height = tile.rows * tiles.cell.height;
-  const pixels = new Uint8Array(width * height);
-  let last = -1;
-  for (let y = 0; y < height; y += 1) {
-    const from = Math.floor((y * tile.height) / height) * tile.width;
-    const row = y * width;
-    if (from === last) {
-      pixels.copyWithin(row, row - width, row);
-      continue;
+/** The tiles of the rows where something moved. The other rows are passed over with one comparison each. */
+function changedRows({ rows, bands }: Tiles, frame: Canvas): Tile[] {
+  return rows.flatMap((row, index) => {
+    const { y, height } = row[0]!;
+    const band = base64(frame.data.subarray(y * frame.width, (y + height) * frame.width));
+    if (band === bands[index]) {
+      return [];
     }
-    last = from;
-    for (let x = 0; x < width; x += 1) {
-      pixels[row + x] = art[from + Math.floor((x * tile.width) / width)]!;
-    }
-  }
-  return tiles.write(pixels, width, height);
+    bands[index] = band;
+    return row;
+  });
+}
+
+/** The art at the terminal's own pixels, so no edge gets blurred. */
+function written({ write, cell }: Tiles, { columns, rows, width, height }: Tile, pixels: Uint8Array): Uint8Array {
+  return write({ pixels, width, height }, columns * cell.width, rows * cell.height);
 }
 
 function steps(size: number, by: number): number[] {

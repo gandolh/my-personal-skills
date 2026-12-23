@@ -1243,7 +1243,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
 [the terrarium's cost](wiki/session-panel-terrarium-2026-12.md) and
 [the live trial of presses](wiki/session-panel-press-2026-12.md). Nothing was built.
 
-- To do, in this order: [120](briefs/todo/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
+- To do, in this order: [120](briefs/done/120-the-terrarium-walks-at-eight-frames-a-second.md) the scene walks at eight
   frames a second for less than five cost, [121](briefs/todo/121-a-press-on-an-agent-opens-it-in-claude.md) a press on an
   agent opens it in Claude, [122](briefs/todo/122-small-corrections-in-the-session-pane.md) ten small corrections,
   [133](briefs/done/133-a-fresh-reading-always-replaces-the-kept-one.md) a fresh reading of the limits always replaces the
@@ -1272,3 +1272,9 @@ The owner said "all good" to the row "Proposed: 123 to 132" on the design board,
 tab, a file that opens inside Files in place of the Preview tab, and the three small things of brief 131. The nine
 approved pictures are in [design/](../design/123-the-session-pane-tabs-pages-and-terrarium/README.md). The ten briefs
 are in `briefs/todo/` and run in number order, after 122.
+
+## [2026-12-23] done | Brief 120 - the terrarium walks smoother for what it cost before
+
+session-panel 1.5.0. A changed tile stores each art row once in its PNG, and the walking beat goes from 200 to 150 ms: 6.7
+frames a second for the CPU time of five. The 125 ms of the plan cost more in a live session. See
+[the brief](briefs/done/120-the-terrarium-walks-at-eight-frames-a-second.md).

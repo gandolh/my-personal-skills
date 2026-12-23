@@ -110,6 +110,8 @@ Measured as the share of one core, against a session without the mod: nothing at
 - The two message hooks match on the text first, so a short message never reaches the mod.
 - The Preview tab holds one file in memory, never in the session's state.
 
+With real pictures, while three ended agents wander, the whole process takes about 2.5% of one core, and 0.4% once the scene rests. A faster walking beat (`TICK_MS`) swaps more tiles, and each swap costs the engine as well as the mod. Read in three sessions side by side on 2026-12-23: a beat of 150 ms costs what 200 ms cost before `png.ts` stored each row once, and 125 ms costs 0.15 points more. Measure again before you shorten it: the CPU time of the process, both versions at the same moments, for minutes, because the load of the computer and the walks of the characters move it by half a point.
+
 ## The terrarium
 
 One world, two painters.
@@ -117,6 +119,13 @@ One world, two painters.
 - `world/` moves the characters. It has no clock and no chance of its own: each step takes the time that passed and a seed, so a test gets the same story each time. `cast.ts` decides who is there and in what mood.
 - `picture/` paints real pictures where the terminal draws them. `show.ts` swaps only the tiles that changed. `over.tsx` lies on top and reports the pointer.
 - `blocks/` paints with block characters everywhere else in the terminal. `scene.tsx` runs in the drawing thread with a clock of its own.
+
+How a real picture stays cheap, since a mod's JavaScript has no compiler and packing a changed tile is most of a beat:
+
+- `png.ts` stores each row of the art once and lets the PNG repeat it on the terminal's larger pixels. Both checksums are worked out from the art, never from the enlarged picture.
+- `tiles.ts` passes over a row of tiles where nothing moved with one comparison.
+- What a beat took comes off the wait for the next one, and the world moves by the time that really passed. The session gets 40 ms between two beats at least. Durations come from `performance.now()`, because the clock of a computer can jump.
+- The butterfly moves on the half second and the fireflies on the second, so neither asks for a frame of its own on every beat.
 
 A terminal without pictures answers the first swap with `the Image draws its alt here`, and from then on the pane draws the blocks. `lookOf` names everything in a frame that can change: whatever you add to a frame has to be in it, and a test compares the two.
 

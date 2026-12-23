@@ -13,7 +13,8 @@ const DROP_HEIGHT = 16;
 
 const HOP_HEIGHT = 2;
 
-const STEP_MS = 400;
+/** Two beats of the scene, so the legs move in time with the body. */
+const STEP_MS = 300;
 
 const THINK_MS = 600;
 

@@ -103,14 +103,24 @@ export function paintScene(world: World, hour: number, label: Label | null): Run
   return toRows(canvas, label);
 }
 
+/** The ground of the last frame. It only changes with the width and the hour, so a beat takes a copy of it. */
+let ground: { width: number; air: Air; pixels: readonly string[] } | null = null;
+
 function emptyTank(width: number, air: Air): Canvas {
+  if (ground === null || ground.width !== width || ground.air !== air) {
+    ground = { width, air, pixels: groundPixels(width, air) };
+  }
+  return { width, pixels: ground.pixels.slice() };
+}
+
+function groundPixels(width: number, air: Air): readonly string[] {
   const pixels: string[] = [];
   for (let y = 0; y < TANK_HEIGHT; y += 1) {
     for (let x = 0; x < width; x += 1) {
       pixels.push(tankPixel(x, y, air));
     }
   }
-  return { width, pixels };
+  return pixels;
 }
 
 function tankPixel(x: number, y: number, air: Air): string {

@@ -15,7 +15,7 @@ type Disk = Readonly<Record<string, File>>;
 
 function pngOf(width: number, height: number): string {
   const write = pngWriter({ colors: ["#102030"], known: new Map() });
-  const bytes = write(new Uint8Array(width * height), width, height);
+  const bytes = write({ pixels: new Uint8Array(width * height), width, height }, width, height);
   return (bytes as Uint8Array & { toBase64: () => string }).toBase64();
 }
 

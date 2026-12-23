@@ -10,6 +10,11 @@ import { depthOf, project } from "./view";
 
 const FLY_MS = 1000;
 
+/** A flyer stands still between two of these, so it does not ask for a new frame on every beat of the scene. */
+const BUTTERFLY_MS = 500;
+
+const FIREFLY_MS = 1000;
+
 const RIPPLE_MS = 2000;
 
 export function drawBall(picture: Picture, world: World): void {
@@ -77,7 +82,8 @@ const FIREFLY_LIT = 6;
 
 /** The butterfly by day, the fireflies that shine now after it. */
 export function flyersOf(view: View, world: World, sky: Sky): Flyer[] {
-  const beat = world.now / FLY_MS;
+  const every = sky === "day" ? BUTTERFLY_MS : FIREFLY_MS;
+  const beat = (Math.floor(world.now / every) * every) / FLY_MS;
   if (sky === "day") {
     const x = view.width * (0.48 + 0.27 * Math.sin(beat / 12));
     const y = view.height * (0.34 + 0.07 * Math.sin(beat / 3));
