@@ -157,9 +157,6 @@ export type PreviewState = {
   at: number;
 };
 
-/** Empty until the session knows: the size the scene had last, or the one the person chose here. */
-export type SceneSize = "" | "open" | "folded";
-
 export type NetworkState = {
   /** The list that shows, and the one that Back leads to. */
   view: NetworkViewName;
@@ -193,8 +190,6 @@ declare module "claude-code" {
       network: Shaped<NetworkState>;
       // preview
       preview: Shaped<PreviewState>;
-      // terrarium
-      sceneSize: SceneSize;
       // questions, kept with the conversation, so a resume brings them back
       questions: Shaped<QuestionList>;
     };

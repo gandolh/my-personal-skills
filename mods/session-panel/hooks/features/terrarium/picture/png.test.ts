@@ -53,7 +53,7 @@ function frameOf({ columns, hour, seconds, cast }: Scene): Picture {
   for (let at = 0; at < seconds; at += 1) {
     step(world, 1000);
   }
-  return paintPicture(null, world, hour);
+  return paintPicture(null, world, hour, 12);
 }
 
 const frames = new Map<Scene, Picture>();

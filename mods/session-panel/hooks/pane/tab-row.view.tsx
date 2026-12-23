@@ -6,10 +6,7 @@ import { selectTab } from "./pane.actions";
 import type { PaneView } from "./pane.service";
 import { drawLabel } from "./tab-label";
 import type { Tab } from "./tab-places";
-import { placeTabs } from "./tab-places";
-
-/** The labels, and the blank row under them. In the terminal both press. */
-const TAB_ROWS = 2;
+import { TAB_ROWS, placeTabs } from "./tab-places";
 
 export function drawTabRow($: EngineInterface, view: PaneView, tabs: readonly Tab[]): RenderElement {
   const chosen = view.tab;

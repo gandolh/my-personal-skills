@@ -7,9 +7,10 @@ A pane for the current Claude Code session.
 | Agents    | Every agent the session started, in groups: Needs you, Working, Failed, Done, Idle.                            |
 | Files     | What was read and written, by folder, failures and writes first. Click a file to read it here.                 |
 | Network   | Every call to a server, or the writes alone. Click a call to see what changed since the answer before.         |
+| ✿         | The terrarium, a small scene where the session's agents live. In the terminal only.                            |
 | Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
 
-Under the tabs sit a small terrarium, which makes room for an open file, a row that says how full the conversation is, and the account's 5-hour and weekly limits.
+Under the tabs sit a row that says how full the conversation is, and the account's 5-hour and weekly limits.
 
 ## Agents
 
@@ -35,7 +36,7 @@ A working agent's row in the Agents tab ends in `context 62%`: how much of its o
 
 ## The terrarium
 
-The terrarium is a small pixel-art scene in the style of Claude's mascot, seen from far away: hills behind the glass, the mushroom house at the back, big leaves right in front. A character gets larger as it walks towards you.
+The terrarium is a pixel-art scene in the style of Claude's mascot, seen from far away: hills behind the glass, the mushroom house at the back, big leaves right in front. A character gets larger as it walks towards you.
 
 Each character is a conversation. The terracotta one is the main conversation, and every agent gets its own.
 
@@ -46,9 +47,9 @@ Each character is a conversation. The terracotta one is the main conversation, a
 - The light follows the clock: a butterfly by day, fireflies from six in the evening.
 - Point at a character to read its name. Click it to open its agent.
 
-The terrarium rests to save the processor: when nobody has worked for a minute, and while the terminal window is not focused. A click on a character, or new work, wakes it. It also stands still when the system asks for less motion. It needs a pane of at least 40 columns, in the terminal.
+It has the tab `✿`, and takes the room there, 12 to 18 rows. It needs the terminal and a pane of at least 40 columns. Anywhere else the tab is not there.
 
-Press `▾` in its corner to fold it to one row, and `▸ Terrarium` to open it again. A new session starts the way you left it last; the sessions already open keep theirs.
+The terrarium rests to save the processor: under another tab, when nobody has worked for a minute, and while the terminal window is not focused. New work wakes it, and so does opening its tab again. It also stands still when the system asks for less motion.
 
 ### Real pictures in Rex
 
@@ -99,13 +100,13 @@ Change them with `/plugin`, on the mod's own page:
 | ------------------ | ------- | -------------------------------------------------------------------------------------------------- |
 | Readable replies   | on      | The section above                                                                                  |
 | Reply width        | 90      | The longest line of text in a reply, in characters. 60 at least                                    |
-| Terrarium          | on      | The scene under the tabs. Off leaves out its folded row too                                        |
+| Terrarium          | on      | The tab `✿` with the scene                                                                         |
 | One list of agents | on      | Hides Claude Code's own list of agents under the prompt while the pane is on screen. Terminal only |
 
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `4` switch tabs by their place in the row, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
+- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `5` switch tabs by their place in the row, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions

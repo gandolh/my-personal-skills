@@ -26,7 +26,7 @@ types/index.d.ts      every value the mod keeps in the session's state
 | `questions` | The tool Claude fills the Questions tab with, and the tab                              |
 | `preview`   | A file open in the Files tab, links on files in replies, buttons under pasted pictures |
 | `replies`   | Easier-to-read replies                                                                 |
-| `terrarium` | The scene under the tabs                                                               |
+| `terrarium` | The scene, in a tab of its own                                                         |
 | `fill`      | How full the main conversation is: the Context row, and the figures of its page        |
 | `quota`     | The limits under the tabs, and the reading every session of the computer shares        |
 
@@ -92,6 +92,8 @@ They are easy to break, and most of them show only when the mod loads:
 
 `pane/tab-strip.tsx` draws it in the terminal as a program of its own, a `Client`, because a Button loses two kinds of press there: one whose pointer crosses into another cell before the button comes up, which Claude Code takes for a selection, and a second one within half a second, which it takes for a double-click. The strip hears the button go down and posts the tab, and `pane.controller.ts` shows it. That file also has the digits, as a `ui.key` hook: the test kit can't press a key in a pane, so try them in a session after a change. `tab-places.ts` says which column belongs to which label.
 
+The row, the blank row over the meters and the meters are taken off the pane's rows, and what is left is `room` in `PaneView`: the rows a tab's content has. A content that fills it says so in `fillsRoom` (`features.tsx`), and `Frame` then draws it outside the part that scrolls.
+
 A pane can hold more than one `Client`, and all of them post to `ui.message`. Each hook there names its own `element`.
 
 ## How full the context is
@@ -112,15 +114,17 @@ Measured as the share of one core, against a session without the mod: nothing at
 
 - `redrawPane` draws only the pane. `$.ui.invalidate("ui.render")` would draw every message again.
 - The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.
-- The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, while it is folded, and while an open file needs its room.
+- The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, and while another tab shows.
 - The two message hooks match on the text first, so a short message never reaches the mod.
 - One open file is held in memory, never in the session's state.
 
-With real pictures, while three ended agents wander, the whole process takes about 2.5% of one core, and 0.4% once the scene rests. A faster walking beat (`TICK_MS`) swaps more tiles, and each swap costs the engine as well as the mod. Read in three sessions side by side on 2026-12-23: a beat of 150 ms costs what 200 ms cost before `png.ts` stored each row once, and 125 ms costs 0.15 points more. Measure again before you shorten it: the CPU time of the process, both versions at the same moments, for minutes, because the load of the computer and the walks of the characters move it by half a point.
+With real pictures, while three ended agents wander, the whole process takes about 2.5% of one core, and 0.4% once the scene rests. In its tab at 18 rows it takes 2.9%, where the 12 rows of before took 2.8% in the same minutes (2026-12-23): a taller scene moves more tiles. With another tab open the process takes 0.5%, what a session costs whose scene is at rest. A faster walking beat (`TICK_MS`) swaps more tiles, and each swap costs the engine as well as the mod. Read in three sessions side by side on 2026-12-23: a beat of 150 ms costs what 200 ms cost before `png.ts` stored each row once, and 125 ms costs 0.15 points more. Measure again before you shorten it: the CPU time of the process, both versions at the same moments, for minutes, because the load of the computer and the walks of the characters move it by half a point.
 
 ## The terrarium
 
-One world, two painters.
+One world, two painters. It plays only while its tab shows. `drawTab` calls `closeShow` when the terminal draws another tab: the clock stops, and the world is dropped, so its tab opens with everybody in place and nobody walks in at once. The painted ground is kept, so opening the tab again is quick.
+
+The height is a value, from 12 to 18 rows. `picture/view.ts` gives half of what is over 12 rows to the floor and half to the sky, and at 12 rows it paints what it always did: `height.test.ts` compares the pixels.
 
 - `world/` moves the characters. It has no clock and no chance of its own: each step takes the time that passed and a seed, so a test gets the same story each time. `cast.ts` decides who is there and in what mood.
 - `picture/` paints real pictures where the terminal draws them. `show.ts` swaps only the tiles that changed. `over.tsx` lies on top and reports the pointer.

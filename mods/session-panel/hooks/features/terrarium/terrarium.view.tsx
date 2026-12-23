@@ -5,19 +5,19 @@ import { cellSize, isWindowBlurred, sessionStatus } from "../../common/session";
 import type { PaneView } from "../../pane/pane.service";
 import { settings } from "../../settings";
 import type { Kit } from "../../ui/components";
-import { foldMark } from "../../ui/components";
 import { flatten } from "../agents/agent-tree";
 import { loadAgentTree } from "../agents/agents.service";
 import { readUses } from "../capture/capture.service";
 import { castOf } from "./cast";
 import type { SceneWish } from "./show";
-import { canShowPictures, playOn, stopPlaying, viewScene } from "./show";
-import { pressFold } from "./terrarium.actions";
-import { isSceneFolded } from "./terrarium.service";
+import { TILE_ROWS } from "./picture/tiles";
+import { canShowPictures, playOn, viewScene } from "./show";
 import type { Member } from "./world/actors";
 import { SCENE_ROWS } from "./world/tank";
 
 const MIN_COLUMNS = 40;
+
+const MAX_ROWS = 18;
 
 const CAPTION_MARGIN = 2;
 
@@ -25,20 +25,16 @@ const CAPTION_INK = "#F2EFE6";
 
 const CAPTION_PAPER = "#1C2624";
 
-export async function drawTerrarium(
-  $: EngineInterface,
-  view: PaneView,
-  isWanted: boolean,
-): Promise<RenderElement | null> {
+type BlockProps = { members: readonly Member[]; columns: number; rows: number; hour: number };
+
+/** Whether there is a scene to show here. Its tab is there only then. */
+export function hasTerrarium({ els, isTerminal, bodyColumns }: Kit): boolean {
+  return settings().isTerrariumOn && isTerminal && bodyColumns >= MIN_COLUMNS && "Client" in els;
+}
+
+export async function drawTerrarium($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
   const { kit, now, requestId } = view;
-  if (!isWanted || !hasRoom(kit)) {
-    stopPlaying();
-    return null;
-  }
-  if (await isSceneFolded($)) {
-    stopPlaying();
-    return foldedScene($, kit);
-  }
+  const rows = sceneRows(view.room);
   const members = castOf(
     {
       status: await sessionStatus($),
@@ -48,50 +44,31 @@ export async function drawTerrarium(
     },
     kit.bodyColumns,
   );
-  if (!canShowPictures()) {
-    return framedScene($, kit, blockScene(kit, now, members));
-  }
-  const scene = pictureScene(kit, {
-    members,
-    columns: kit.bodyColumns,
-    now,
-    cell: await cellSize($),
-    isAway: await isWindowBlurred($),
-  });
+  const scene = canShowPictures()
+    ? pictureScene(kit, {
+        members,
+        columns: kit.bodyColumns,
+        rows,
+        now,
+        cell: await cellSize($),
+        isAway: await isWindowBlurred($),
+      })
+    : blockScene(kit, { members, columns: kit.bodyColumns, rows, hour: new Date(now).getHours() });
   playOn($, requestId);
-  return framedScene($, kit, scene);
+  return scene === null ? [] : [atTheBottom(view, scene, rows)];
 }
 
-function hasRoom(kit: Kit): boolean {
-  return settings().isTerrariumOn && kit.isTerminal && kit.bodyColumns >= MIN_COLUMNS;
+/** As high as the room, in whole tiles. */
+function sceneRows(room: number): number {
+  return Math.min(MAX_ROWS, Math.max(SCENE_ROWS, room - (room % TILE_ROWS)));
 }
 
-function foldedScene($: EngineInterface, kit: Kit): RenderElement {
-  const { Button, Text } = kit.els;
+/** In a room that is too low the scene loses its sky, and keeps its floor. */
+function atTheBottom({ kit, room }: PaneView, scene: RenderElement, rows: number): RenderElement {
+  const { Box } = kit.els;
   return (
-    <Button key="scene:fold" plain onPress={pressFold($)}>
-      <Text dimColor>{`${foldMark(true)} Terrarium`}</Text>
-    </Button>
-  );
-}
-
-/** The scene with its fold button in the top right corner, where it takes no row of its own. */
-function framedScene($: EngineInterface, kit: Kit, scene: RenderElement | null): RenderElement | null {
-  if (scene === null) {
-    return null;
-  }
-  const { Box, Button, Text } = kit.els;
-  const mark = ` ${foldMark(false)} `;
-  return (
-    <Box width={kit.bodyColumns} height={SCENE_ROWS} flexShrink={0}>
+    <Box flexShrink={0} marginTop={Math.min(0, room - rows)}>
       {scene}
-      <Box position="absolute" top={0} left={kit.bodyColumns - mark.length}>
-        <Button key="scene:fold" plain onPress={pressFold($)}>
-          <Text color={CAPTION_INK} backgroundColor={CAPTION_PAPER}>
-            {mark}
-          </Text>
-        </Button>
-      </Box>
     </Box>
   );
 }
@@ -102,9 +79,10 @@ function pictureScene(kit: Kit, wish: SceneWish): RenderElement | null {
     return null;
   }
   const { Box, Client, Image } = els;
+  const { rows } = wish;
   const view = viewScene(wish);
   return (
-    <Box width={columns} height={SCENE_ROWS} flexShrink={0}>
+    <Box width={columns} height={rows} flexShrink={0}>
       <Box flexDirection="column">
         {view.rows.map((row) => (
           <Box flexDirection="row">
@@ -115,27 +93,21 @@ function pictureScene(kit: Kit, wish: SceneWish): RenderElement | null {
         ))}
       </Box>
       <Box position="absolute" top={0} left={0}>
-        <Client
-          key="scene-over"
-          module="./over.tsx"
-          width={columns}
-          height={SCENE_ROWS}
-          props={{ columns, rows: SCENE_ROWS }}
-        />
+        <Client key="scene-over" module="./over.tsx" width={columns} height={rows} props={{ columns, rows }} />
       </Box>
-      {caption(kit, view.caption)}
+      {caption(kit, view.caption, rows - 1)}
     </Box>
   );
 }
 
-function caption(kit: Kit, name: string): RenderElement | null {
+function caption(kit: Kit, name: string, top: number): RenderElement | null {
   if (name === "") {
     return null;
   }
   const { Box, Text } = kit.els;
   const room = kit.bodyColumns - CAPTION_MARGIN * 2 - 2;
   return (
-    <Box position="absolute" top={SCENE_ROWS - 1} left={CAPTION_MARGIN}>
+    <Box position="absolute" top={top} left={CAPTION_MARGIN}>
       <Text color={CAPTION_INK} backgroundColor={CAPTION_PAPER}>
         {` ${cutEnd(name, room)} `}
       </Text>
@@ -143,19 +115,10 @@ function caption(kit: Kit, name: string): RenderElement | null {
   );
 }
 
-function blockScene(kit: Kit, now: number, members: readonly Member[]): RenderElement | null {
-  const { els, bodyColumns: columns } = kit;
-  if (!("Client" in els)) {
+function blockScene(kit: Kit, props: BlockProps): RenderElement | null {
+  if (!("Client" in kit.els)) {
     return null;
   }
-  const { Client } = els;
-  return (
-    <Client
-      key="scene"
-      module="./blocks/scene.tsx"
-      width={columns}
-      height={SCENE_ROWS}
-      props={{ members, columns, hour: new Date(now).getHours() }}
-    />
-  );
+  const { Client } = kit.els;
+  return <Client key="scene" module="./blocks/scene.tsx" width={props.columns} height={props.rows} props={props} />;
 }

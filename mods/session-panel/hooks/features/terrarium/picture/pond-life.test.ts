@@ -9,7 +9,7 @@ const COLUMNS = 60;
 
 /** At which moments of a minute, seen eight times a second, the flyers look different from the moment before. */
 function changes(sky: Sky): number[] {
-  const view = createView(COLUMNS);
+  const view = createView(COLUMNS, 12);
   const world = createWorld(COLUMNS, [], false);
   let last = JSON.stringify(flyersOf(view, world, sky));
   const found: number[] = [];

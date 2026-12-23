@@ -6,22 +6,22 @@ import type { PaneView } from "./pane.service";
 import type { Tab } from "./tab-places";
 import { drawTabRow } from "./tab-row.view";
 
-export type { Tab } from "./tab-places";
-
 export type Frame = {
   tabs: readonly Tab[];
   body: readonly RenderElement[];
-  under: readonly (RenderElement | null)[];
+  /** The body takes the whole room at the pane's full width, and never scrolls. */
+  isFixed: boolean;
+  under: RenderElement;
 };
 
 /** The pane: tabs on top, a part that scrolls, and the parts that stay under it. */
-export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, under }: Frame): RenderElement {
+export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, isFixed, under }: Frame): RenderElement {
   const { Box } = view.kit.els;
   if (!view.kit.isTerminal) {
     return (
       <Box flexDirection="column" gap="md">
         {drawTabRow($, view, tabs)}
-        {drawBody(view.kit, body)}
+        {drawSections(view.kit, body)}
         {under}
       </Box>
     );
@@ -30,34 +30,41 @@ export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, unde
   return (
     <Box flexDirection="column">
       {drawTabRow($, view, tabs)}
-      {drawBody(view.kit, body)}
-      {under.map((part) => (part === null ? null : <Box paddingTop="md">{part}</Box>))}
+      {isFixed ? drawFixed(view, body) : drawScrolling(view.kit, body)}
+      <Box paddingTop="md">{under}</Box>
     </Box>
   );
 }
 
 /** A desktop widget: no tabs, because a click may not reach it. */
-export function drawWidget({ kit }: PaneView, parts: readonly (RenderElement | null)[]): RenderElement {
+export function drawWidget({ kit }: PaneView, parts: readonly RenderElement[]): RenderElement {
+  return drawSections(kit, parts);
+}
+
+function drawSections(kit: Kit, sections: readonly RenderElement[]): RenderElement {
   const { Box } = kit.els;
   return (
     <Box flexDirection="column" gap="md">
-      {parts}
+      {sections}
     </Box>
   );
 }
 
-function drawBody(kit: Kit, sections: readonly RenderElement[]): RenderElement {
+function drawScrolling(kit: Kit, sections: readonly RenderElement[]): RenderElement {
   const { Box } = kit.els;
-  if (!kit.isTerminal) {
-    return (
-      <Box flexDirection="column" gap="md">
-        {sections}
-      </Box>
-    );
-  }
   return (
     <Box flexDirection="column" gap="md" overflowY="scroll" paddingRight={SCROLLBAR_ROOM}>
       {sections}
+    </Box>
+  );
+}
+
+/** As high as the room. A body that is higher loses its top. */
+function drawFixed({ kit, room }: PaneView, body: readonly RenderElement[]): RenderElement {
+  const { Box } = kit.els;
+  return (
+    <Box flexDirection="column" height={room} flexShrink={0} overflow="hidden">
+      {body}
     </Box>
   );
 }

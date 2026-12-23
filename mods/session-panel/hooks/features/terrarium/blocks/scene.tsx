@@ -2,6 +2,7 @@ import type { ClientSurface, RenderElement } from "claude-code";
 
 import type { Member, World } from "../world/actors";
 import { SPRITE_HEIGHT } from "../world/art";
+import { SCENE_ROWS } from "../world/tank";
 import { actorAt, createWorld, isMoving, isWorking, poke, resize, setCast, step } from "../world/world";
 import type { Label, Run } from "./paint";
 import { paintScene } from "./paint";
@@ -9,11 +10,13 @@ import { paintScene } from "./paint";
 type SceneProps = {
   members: readonly Member[];
   columns: number;
+  rows: number;
   hour: number;
 };
 
 type Stage = {
   world: World;
+  height: number;
   cast: string;
   hour: number;
   hovered: string;
@@ -54,6 +57,7 @@ function sceneRow(surface: ClientSurface<SceneState>, row: readonly Run[]): Rend
 function startStage(props: SceneProps, surface: ClientSurface<SceneState>): Stage {
   const stage: Stage = {
     world: createWorld(props.columns, props.members, surface.isMotionReduced),
+    height: props.rows,
     cast: JSON.stringify(props.members),
     hour: props.hour,
     hovered: "",
@@ -84,7 +88,7 @@ function startStage(props: SceneProps, surface: ClientSurface<SceneState>): Stag
     }
   });
   surface.onPointer((event) => {
-    const actor = event.type === "leave" ? undefined : actorAt(stage.world, event.x, event.y * 2);
+    const actor = event.type === "leave" ? undefined : actorAt(stage.world, event.x, (event.y - skyOver(stage)) * 2);
     if (event.type === "down" && actor !== undefined) {
       poke(stage.world, actor.id);
       stage.quietMs = 0;
@@ -108,6 +112,7 @@ function followProps(stage: Stage, props: SceneProps, surface: ClientSurface<Sce
   }
   resize(stage.world, props.columns);
   stage.hour = props.hour;
+  stage.height = props.rows;
   stage.world.isStill = surface.isMotionReduced;
   if (stage.world.isStill) {
     step(stage.world, 0);
@@ -116,7 +121,7 @@ function followProps(stage: Stage, props: SceneProps, surface: ClientSurface<Sce
 }
 
 function paint(stage: Stage): boolean {
-  const rows = paintScene(stage.world, stage.hour, labelOf(stage));
+  const rows = paintScene(stage.world, stage.hour, labelOf(stage), stage.height);
   const drawn = JSON.stringify(rows);
   if (drawn === stage.drawn) {
     return false;
@@ -134,5 +139,10 @@ function labelOf(stage: Stage): Label | null {
   const text = ` ${actor.name.slice(0, Math.max(0, stage.world.width - 2))} `;
   const x = Math.min(Math.round(actor.x), stage.world.width - text.length);
   const row = Math.floor((actor.y - SPRITE_HEIGHT) / 2) - 1;
-  return { text, x: Math.max(0, x), row: Math.max(0, row) };
+  return { text, x: Math.max(0, x), row: skyOver(stage) + Math.max(0, row) };
+}
+
+/** The rows of sky over the tank, whose own rows stand at the bottom. */
+function skyOver(stage: Stage): number {
+  return stage.height - SCENE_ROWS;
 }

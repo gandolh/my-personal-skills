@@ -4,6 +4,7 @@ import { isActivityFresh } from "../common/activity";
 import type { Kit } from "../ui/components";
 import { makeKit } from "../ui/components";
 import { changePane, countBeat, readBeat, readPane } from "./pane.repository";
+import { TAB_ROWS } from "./tab-places";
 
 /** What every part of the pane gets to draw itself. */
 export type PaneView = {
@@ -13,6 +14,8 @@ export type PaneView = {
   /** The chosen tab; empty for the first. */
   tab: string;
   folded: readonly string[];
+  /** The rows a tab's content has, between the tabs and what stands under them; 0 until those are counted. */
+  room: number;
   /** The agent whose transcript Claude shows now; empty for the main conversation. */
   viewedAgent: string;
 };
@@ -20,6 +23,7 @@ export type PaneView = {
 const PANE_ID = "session-panel";
 const PANE_TITLE = "Session";
 const INLINE_ROWS = 24;
+const GAP_ROWS = 1;
 const FRESH_BEATS = 2;
 const SLOW_BEATS = 12;
 
@@ -32,7 +36,12 @@ export async function readPaneView($: EngineInterface, e: RenderInput<"Pane">): 
   await readBeat($);
   const { tab, folded } = await readPane($);
   const viewedAgent = e.props.view.agentId ?? "";
-  return { kit: makeKit($, e), requestId: e.requestId, now: await $.clock.now(), tab, folded, viewedAgent };
+  return { kit: makeKit($, e), requestId: e.requestId, now: await $.clock.now(), tab, folded, room: 0, viewedAgent };
+}
+
+/** What is left for a tab's content, with the blank row over what stands under it taken off. */
+export function roomOver(kit: Kit, rowsUnder: number): number {
+  return Math.max(0, kit.bodyRows - TAB_ROWS - GAP_ROWS - rowsUnder);
 }
 
 /** Draws the pane again, and nothing else: an invalidate draws every message too. */

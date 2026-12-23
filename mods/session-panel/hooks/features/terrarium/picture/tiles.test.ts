@@ -35,7 +35,7 @@ function* minute(before: Picture | null): Generator<Picture> {
   const world = createWorld(COLUMNS, members, false);
   let picture = before;
   for (let at = 0; at < 60_000; at += 250) {
-    picture = paintPicture(picture, world, 12);
+    picture = paintPicture(picture, world, 12, 12);
     yield picture;
     step(world, 250);
   }

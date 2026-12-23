@@ -29,7 +29,7 @@ spacing:
 
 ## Overview
 
-The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab, and so does the terrarium, which only makes room for an open file. Files and Network are the flight recorder: what this session changed, and whether anything failed. Network also says which MCP servers are connected, last.
+The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab. The terrarium is a tab of its own, `✿`, before Questions, so the count on Questions grows into free room. Files and Network are the flight recorder: what this session changed, and whether anything failed. Network also says which MCP servers are connected, last.
 
 The pane uses as few words as it can. It has no title, no legend and no key hints: the tabs name the views, and a mark explains itself by its color and its place.
 
@@ -67,7 +67,7 @@ VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underli
 
 ## Layout
 
-Order, top to bottom: tabs, the view, the terrarium, the context, the quota. In the terminal the view is the one part that scrolls (`overflowY="scroll"`), so the rest stays in place; other surfaces scroll the whole pane and have no terrarium. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
+Order, top to bottom: tabs, the view, the context, the quota. In the terminal the view is the one part that scrolls (`overflowY="scroll"`), so the rest stays in place; other surfaces scroll the whole pane and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
 
 In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps its colour. No digit is drawn, and `1` to `9` still choose a tab by its place.
 
@@ -156,7 +156,7 @@ How it is painted is in [docs/architecture.md](docs/architecture.md#the-terrariu
 
 The stumps stand in two rows, one behind the other. One drops in when a worker needs it, and goes when nobody sits there. The ground stays darker than every tint, so a green agent shows on the moss. The terrarium uses its own fixed colors, because it is a picture: the rule against raw colors is for the rest of the pane. A frame is drawn only when a cell changed.
 
-It shows at every height, because a scene that leaves by itself reads as broken: the person decides when the lists need its 12 rows. `▾` lies on the picture in its top right corner, so it takes no row, and leaves one dim `▸ Terrarium` when it is folded. The name is there because a lone `▸` says nothing.
+It is as high as its room in whole tiles of three rows, 12 at least and 18 at most. Above 12 rows the floor and the sky share what is added, and the house, the characters and the near plants keep their size. Block characters keep their 12 rows at the bottom, with more sky over them. In a lower room the top of the scene is cut. Its tab is there only where a scene can show: in the terminal, from 40 columns on.
 
 Network has two lists, Activity and Writes, as tabs under the main ones. A press on a call opens its page in place of the list, and `‹ Back` shows the list the press came from:
 
@@ -187,7 +187,7 @@ Flat, with three exceptions: the chosen tab is filled, outside the terminal an a
 
 ## Shapes
 
-One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done or a result that came back, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group, or the terrarium. `×n` is a repeat count.
+One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done or a result that came back, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group. `✿` is the terrarium's tab. `×n` is a repeat count.
 
 ## Components
 
@@ -207,7 +207,7 @@ Keys of pressable elements, which tests find them by:
 
 - `tab:<name>` and `net:<name>` for `Choice` tabs, and `tabs` for the terminal's row of tabs.
 - `question:<number>` for an open question.
-- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium and `scene:fold` for the button that folds it.
+- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium of block characters, and `scene-over` for what hears the pointer over a picture.
 - The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent` and `agent:children` in an agent's details.
 - `fill:open` for the name of the context row in the terminal, and `fill:parts` and `fill:largest` for the two sections on the main conversation's page.
 - `file:<path>` for a row of the Files tab, and `preview:back`, `preview:previous` and `preview:next` in an open file.

@@ -19,6 +19,9 @@ export type TabPlace = {
   gap: string;
 };
 
+/** The labels, and the blank row under them. In the terminal both press. */
+export const TAB_ROWS = 2;
+
 type Parts = Pick<TabPlace, "label" | "badge" | "end" | "gap">;
 
 /**

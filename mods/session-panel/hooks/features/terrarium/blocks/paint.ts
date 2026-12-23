@@ -34,7 +34,8 @@ export type Run = { text: string; color: string; background: string };
 
 export type Label = { text: string; x: number; row: number };
 
-type Canvas = { width: number; pixels: string[] };
+/** `above` counts the pixels of sky over the tank. There y is negative. */
+type Canvas = { width: number; above: number; pixels: string[] };
 
 type Layer = { y: number; draw: () => void };
 
@@ -80,9 +81,9 @@ const CODE: Readonly<Record<Doing, readonly string[]>> = {
   think: ["#4A5570", "#3A435A", "#4A5570"],
 };
 
-export function paintScene(world: World, hour: number, label: Label | null): Run[][] {
+export function paintScene(world: World, hour: number, label: Label | null, rows: number): Run[][] {
   const sky = skyAt(hour);
-  const canvas = emptyTank(world.width, AIR[sky]);
+  const canvas = emptyTank(world.width, (rows - SCENE_ROWS) * 2, AIR[sky]);
   drawScenery(canvas, world, AIR[sky]);
   const layers = [
     ...world.desks.map((_, index) => stationLayer(canvas, world, index)),
@@ -103,19 +104,19 @@ export function paintScene(world: World, hour: number, label: Label | null): Run
   return toRows(canvas, label);
 }
 
-/** The ground of the last frame. It only changes with the width and the hour, so a beat takes a copy of it. */
-let ground: { width: number; air: Air; pixels: readonly string[] } | null = null;
+/** The ground of the last frame. It only changes with the size and the hour, so a beat takes a copy of it. */
+let ground: { width: number; above: number; air: Air; pixels: readonly string[] } | null = null;
 
-function emptyTank(width: number, air: Air): Canvas {
-  if (ground === null || ground.width !== width || ground.air !== air) {
-    ground = { width, air, pixels: groundPixels(width, air) };
+function emptyTank(width: number, above: number, air: Air): Canvas {
+  if (ground?.width !== width || ground.above !== above || ground.air !== air) {
+    ground = { width, above, air, pixels: groundPixels(width, above, air) };
   }
-  return { width, pixels: ground.pixels.slice() };
+  return { width, above, pixels: ground.pixels.slice() };
 }
 
-function groundPixels(width: number, air: Air): readonly string[] {
+function groundPixels(width: number, above: number, air: Air): readonly string[] {
   const pixels: string[] = [];
-  for (let y = 0; y < TANK_HEIGHT; y += 1) {
+  for (let y = -above; y < TANK_HEIGHT; y += 1) {
     for (let x = 0; x < width; x += 1) {
       pixels.push(tankPixel(x, y, air));
     }
@@ -147,7 +148,7 @@ function tankPixel(x: number, y: number, air: Air): string {
 function drawScenery(canvas: Canvas, world: World, air: Air): void {
   const { width } = world;
   const inks = { ...PROPS, g: air.tuft };
-  stamp(canvas, VINE, inks, { x: 1, y: 1 });
+  stamp(canvas, VINE, inks, { x: 1, y: 1 - canvas.above });
   stamp(canvas, FERN, inks, { x: width - 21, y: GROUND - 5 });
   stamp(canvas, HOUSE, PROPS, { x: width - 12, y: BACK - HOUSE.length });
   const pond = pondOf(width);
@@ -210,17 +211,17 @@ function drawFlyers(canvas: Canvas, world: World, sky: Sky): void {
 }
 
 function drawGlass(canvas: Canvas, air: Air): void {
-  const { width } = canvas;
+  const { width, above } = canvas;
   const lamp = Math.floor(width / 2) - 4;
   for (let x = 0; x < width; x += 1) {
-    put(canvas, x, 0, x >= lamp && x < lamp + 8 ? air.lamp : LID);
+    put(canvas, x, -above, x >= lamp && x < lamp + 8 ? air.lamp : LID);
   }
-  for (let y = 1; y < TANK_HEIGHT; y += 1) {
+  for (let y = 1 - above; y < TANK_HEIGHT; y += 1) {
     put(canvas, 0, y, GLASS);
     put(canvas, width - 1, y, GLASS);
   }
   for (const [x, y] of GLINT) {
-    put(canvas, x, y, air.glint);
+    put(canvas, x, y - above, air.glint);
   }
 }
 
@@ -326,14 +327,14 @@ function stamp(canvas: Canvas, grid: Grid, inks: Readonly<Record<string, string>
 }
 
 function put(canvas: Canvas, x: number, y: number, ink: string): void {
-  if (x >= 0 && x < canvas.width && y >= 0 && y < TANK_HEIGHT) {
-    canvas.pixels[y * canvas.width + x] = ink;
+  if (x >= 0 && x < canvas.width && y >= -canvas.above && y < TANK_HEIGHT) {
+    canvas.pixels[(y + canvas.above) * canvas.width + x] = ink;
   }
 }
 
 function toRows(canvas: Canvas, label: Label | null): Run[][] {
   const rows: Run[][] = [];
-  for (let row = 0; row < SCENE_ROWS; row += 1) {
+  for (let row = 0; row < SCENE_ROWS + canvas.above / 2; row += 1) {
     const runs: Run[] = [];
     for (let x = 0; x < canvas.width; x += 1) {
       addCell(runs, cellAt(canvas, row, x, label));

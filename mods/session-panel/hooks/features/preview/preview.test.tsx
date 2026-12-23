@@ -9,7 +9,7 @@ const PANE = { ...paneOf(60, 44), surface: "terminal" } as const;
 
 const SHOT = "/work/shot.png";
 
-const TABS = ["Agents", "Files", "Network", "Questions"];
+const TABS = ["Agents", "Files", "Network", "✿", "Questions"];
 
 type File = { base64?: string; text?: string; size?: number; kind?: "dir" };
 
@@ -238,20 +238,16 @@ test("preview: a press on a file's row shows the file in place of the list, and 
   await pane.unmount();
 });
 
-test("preview: an open file stays open under another tab, and only it hides the terrarium", async ($, on) => {
+test("preview: an open file stays open under another tab", async ($, on) => {
   on("tool.call", () => ({ result: "ok", text: "ok" }));
   const { clock } = await start($, on, { "/work/a.txt": { text: "hello" } });
   await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
   const pane = await $.ui.mount(PANE);
   await showTab(pane, "files");
-  expect(await pane.find({ key: "scene:fold" })).toBeDefined();
   await pane.press({ key: "file:/work/a.txt" });
   await clock.advance(10);
-  expect(await pane.find({ key: "scene:fold" })).toBeUndefined();
-
   await showTab(pane, "network");
   expect(await pane.find({ type: "Code" })).toBeUndefined();
-  expect(await pane.find({ key: "scene:fold" })).toBeDefined();
   await showTab(pane, "files");
   expect((await pane.find({ type: "Code" }))?.props).toMatchObject({ source: "hello" });
   await pane.unmount();

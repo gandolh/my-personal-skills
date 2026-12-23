@@ -10,12 +10,12 @@ import type { Picture } from "./picture/sprites";
 import { TILE_COLUMNS, TILE_ROWS } from "./picture/tiles";
 import { PLAY_MS, TICK_MS } from "./show";
 import type { Member, World } from "./world/actors";
-import { CHARACTER_NAMES } from "./world/art";
+import { CHARACTER_NAMES, SPRITE_HEIGHT } from "./world/art";
 import { isSeated, poseOf } from "./world/pose";
 import { BACK, FRONT, SCENE_ROWS, TANK_HEIGHT, doorSpot } from "./world/tank";
 import { actorAt, createWorld, setCast, step } from "./world/world";
 
-import { paneOf, showTab } from "../../../tests/support";
+import { drawnElements, drawnText, keptFromBefore, paneOf, showTab, tabRow } from "../../../tests/support";
 
 const NOW = 1_000_000_000;
 
@@ -23,9 +23,12 @@ const WIDTH = 72;
 
 const TICK = 120;
 
-type TileNode = { key: string; source: { png: string } };
+type TileNode = { key: string; rows: number; source: { png: string } };
 
-const PANE = { ...paneOf(WIDTH, 44), surface: "terminal" } as const;
+/** The tabs take two rows, the word about the limits one, and the blank row over it one: 12 are left. */
+const PANE = { ...paneOf(WIDTH, 16), surface: "terminal" as const };
+
+const TALL_PANE = { ...paneOf(WIDTH, 25), surface: "terminal" as const };
 
 function member(id: string, fields: Partial<Member> = {}): Member {
   return {
@@ -105,31 +108,23 @@ function listed(id: string): AgentInfo {
   };
 }
 
-async function startPane($: Engine, on: On, agents = [listed("a1")]) {
+async function startPane($: Engine, on: On, agents = [listed("a1")], pane = PANE) {
   const clock = mock.clock(on, { now: NOW });
   on("agent.list", () => ({ value: agents }));
   on("command.register", (_$, e) => ({ value: { command: e.name } }));
   on("session.start", (_$, e) => ({ cwd: e.cwd }));
   await $.session.start({ cwd: "/", surface: "terminal", isInteractive: true });
-  return { ui: await $.ui.mount(PANE), clock };
+  const ui = await $.ui.mount(pane);
+  await showTab(ui, "terrarium");
+  return { ui, clock };
 }
 
-/** The mod's own file on disk, which every session of the computer shares. */
-function sharedStore(on: On, kept: Record<string, unknown> = {}): Record<string, unknown> {
-  on("store.get", (_$, e) => ({ value: kept[e.key] }));
-  on("store.set", (_$, e) => {
-    kept[e.key] = e.value;
-    return { value: undefined };
-  });
-  return kept;
-}
-
-function cellOf(id: string): { x: number; y: number } {
+function cellOf(id: string, rows: number): { x: number; y: number } {
   const members = [member("main"), member(id, { mood: "work" })];
   const world = createWorld(WIDTH, members, false);
-  for (let y = 0; y < SCENE_ROWS; y += 1) {
+  for (let y = 0; y < rows; y += 1) {
     for (let x = 0; x < WIDTH; x += 1) {
-      const found = actorNear(world, (x + 0.5) / WIDTH, (y + 0.5) / SCENE_ROWS);
+      const found = actorNear(world, rows, (x + 0.5) / WIDTH, (y + 0.5) / rows);
       if (found?.id === id) {
         return { x: x + 1, y: y + 1 };
       }
@@ -220,11 +215,16 @@ test("scene: nobody ever leaves the picture, and each frame has the same size", 
           .map((actor) => `${actor.id} at ${actor.x}, ${actor.y}`),
       );
       if (index % 100 === 0) {
-        const rows = paintScene(world, index % 24, {
-          text: " main ",
-          x: 0,
-          row: 1,
-        });
+        const rows = paintScene(
+          world,
+          index % 24,
+          {
+            text: " main ",
+            x: 0,
+            row: 1,
+          },
+          SCENE_ROWS,
+        );
         expect(rows).toHaveLength(SCENE_ROWS);
         for (const row of rows) {
           expect(row.map((part) => part.text).join("")).toHaveLength(width);
@@ -254,9 +254,9 @@ test("scene: at rest a character walks around in depth, and is found where it st
 test("scene: with less motion asked for, two moments look the same", () => {
   const world = createWorld(WIDTH, [member("main", { mood: "work" }), member("a", { mood: "sleep" })], true);
   step(world, TICK);
-  const first = JSON.stringify(paintScene(world, 12, null));
+  const first = JSON.stringify(paintScene(world, 12, null, SCENE_ROWS));
   run(world, 5);
-  expect(JSON.stringify(paintScene(world, 12, null))).toBe(first);
+  expect(JSON.stringify(paintScene(world, 12, null, SCENE_ROWS))).toBe(first);
 });
 
 test("scene: the cast is the main conversation, then the active agents, then those just done", () => {
@@ -325,7 +325,7 @@ test("scene: a terminal without pictures gets the block scene, and it moves", as
   await ui.unmount();
 });
 
-test("scene: with nobody at work it stands still after a minute, and a click wakes it", async ($, on) => {
+test("scene: with nobody at work it stands still after a minute, and opening its tab again wakes it", async ($, on) => {
   const sent: string[] = [];
   on("ui.blit", (_$, e) => {
     sent.push(e.key);
@@ -338,22 +338,8 @@ test("scene: with nobody at work it stands still after a minute, and a click wak
   sent.length = 0;
   await clock.advance(PLAY_MS);
   expect(sent).toEqual([]);
-  const over = { in: "scene-over" } as const;
-  await ui.resize({ columns: WIDTH, rows: SCENE_ROWS, ...over });
-  for (let x = 1; x <= WIDTH; x += 2) {
-    for (let y = 1; y <= SCENE_ROWS; y += 1) {
-      await ui.post(
-        {
-          point: {
-            across: x / WIDTH,
-            down: y / SCENE_ROWS,
-            presses: x * 100 + y,
-          },
-        },
-        over,
-      );
-    }
-  }
+  await showTab(ui, "files");
+  await showTab(ui, "terrarium");
   await clock.advance(2000);
   expect(sent.length).toBeGreaterThan(0);
   await ui.unmount();
@@ -373,24 +359,58 @@ test("scene: a closed pane is not given pictures", async ($, on) => {
   expect(sent).toEqual([]);
 });
 
-test("scene: pointing at a character names it, and a click opens its agent", async ($, on) => {
-  on("ui.blit", () => ({ value: {} }));
-  const { ui } = await startPane($, on);
-  const over = { in: "scene-over" } as const;
-  const spot = cellOf("a1");
-  await showTab(ui, "files");
-  await ui.resize({ columns: WIDTH, rows: SCENE_ROWS, ...over });
-  await ui.pointer({ type: "move", ...spot, ...over });
-  expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
-  await ui.pointer({ type: "leave", ...spot, ...over });
-  expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeUndefined();
-  await ui.pointer({ type: "down", ...spot, button: "left", ...over });
+for (const [rows, pane] of [
+  [12, PANE],
+  [18, TALL_PANE],
+] as const) {
+  test(`scene: at ${rows} rows pointing at a character names it, and a click opens its agent`, async ($, on) => {
+    on("ui.blit", () => ({ value: {} }));
+    const { ui } = await startPane($, on, undefined, pane);
+    const over = { in: "scene-over" } as const;
+    const spot = cellOf("a1", rows);
+    await ui.resize({ columns: WIDTH, rows, ...over });
+    await ui.pointer({ type: "move", ...spot, ...over });
+    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
+    await ui.pointer({ type: "leave", ...spot, ...over });
+    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeUndefined();
+    await ui.pointer({ type: "down", ...spot, button: "left", ...over });
+    expect(await ui.find({ key: "agents:back" })).toBeDefined();
+    expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
+    await ui.press({ key: "agents:back" });
+    await showTab(ui, "terrarium");
+    await ui.post({ open: 7 }, over);
+    await ui.post({ point: "here" }, over);
+    expect(await ui.find({ key: "agents:back" })).toBeUndefined();
+    await ui.unmount();
+  });
+}
+
+/** The rows that the scene of block characters shows. */
+async function blockRows(ui: { drawn: (scope: { in: string }) => Promise<unknown> }): Promise<string[]> {
+  const [column] = drawnElements(await ui.drawn({ in: "scene" }));
+  return (column?.children ?? []).map((row) => drawnText(row));
+}
+
+test("scene: a tall one of block characters names and opens who stands under the pointer", async ($, on) => {
+  on("ui.blit", () => ({ value: { deny: "the Image draws its alt here" } }));
+  const { ui, clock } = await startPane($, on, undefined, TALL_PANE);
+  await clock.advance(TICK_MS * 10);
+  expect(await blockRows(ui)).toHaveLength(18);
+  const world = createWorld(WIDTH, [member("main"), member("a1", { mood: "work" })], false);
+  const { x, y } = world.actors[1]!;
+  // Two pixels a row, and six rows of sky over the tank. The name stands over the six pixels of the body.
+  const spot = { x: Math.round(x) + 3, y: 6 + Math.floor((y - 2) / 2) };
+  await ui.pointer({ type: "move", ...spot, in: "scene" });
+  const named = (await blockRows(ui)).findIndex((row) => row.includes(" Task a1 "));
+  expect(named).toBe(6 + Math.floor((y - SPRITE_HEIGHT) / 2) - 1);
+  await ui.pointer({ type: "down", x: spot.x, y: spot.y - 6, button: "left", in: "scene" });
+  expect((await tabRow(ui)).chosen).toBe("✿");
+  await ui.redraw(PANE.props);
+  expect(await blockRows(ui)).toHaveLength(12);
+  await ui.redraw(TALL_PANE.props);
+  await ui.pointer({ type: "down", ...spot, button: "left", in: "scene" });
+  expect((await tabRow(ui)).chosen).toBe("Agents");
   expect(await ui.find({ key: "agents:back" })).toBeDefined();
-  expect(await ui.find({ type: "Text", text: /Task a1/ })).toBeDefined();
-  await ui.press({ key: "agents:back" });
-  await ui.post({ open: 7 }, over);
-  await ui.post({ point: "here" }, over);
-  expect(await ui.find({ key: "agents:back" })).toBeUndefined();
   await ui.unmount();
 });
 
@@ -400,9 +420,9 @@ test("scene: in the picture the nearer of two characters is the one found", () =
   const middle = WIDTH / 2 - 3;
   Object.assign(far!, { x: middle, y: BACK });
   Object.assign(near!, { x: middle, y: FRONT });
-  expect(actorNear(world, 0.5, 0.3)?.id).toBe("far");
-  expect(actorNear(world, 0.5, 0.8)?.id).toBe("near");
-  expect(actorNear(world, 0.1, 0.8)).toBeUndefined();
+  expect(actorNear(world, SCENE_ROWS, 0.5, 0.3)?.id).toBe("far");
+  expect(actorNear(world, SCENE_ROWS, 0.5, 0.8)?.id).toBe("near");
+  expect(actorNear(world, SCENE_ROWS, 0.1, 0.8)).toBeUndefined();
 });
 
 test("scene: the picture shows every mood at every hour, in one palette", () => {
@@ -418,7 +438,7 @@ test("scene: the picture shows every mood at every hour, in one palette", () => 
     let picture: Picture | null = null;
     for (let index = 0; index < 15; index += 1) {
       step(world, 1600);
-      picture = paintPicture(picture, world, hour);
+      picture = paintPicture(picture, world, hour, SCENE_ROWS);
     }
     expect(picture!.palette.colors.length).toBeLessThan(200);
     expect(picture!.frame.data.includes(0)).toBe(false);
@@ -442,8 +462,8 @@ test("scene: the same look is the same frame, so an unchanged one is never drawn
     let repeats = 0;
     for (let index = 0; index < 150; index += 1) {
       step(world, TICK_MS);
-      picture = paintPicture(picture, world, hour);
-      const nextLook = lookOf(world, hour);
+      picture = paintPicture(picture, world, hour, SCENE_ROWS);
+      const nextLook = lookOf(world, hour, SCENE_ROWS);
       const nextFrame = String(picture.frame.data);
       if (nextLook === look) {
         repeats += 1;
@@ -456,47 +476,129 @@ test("scene: the same look is the same frame, so an unchanged one is never drawn
   }
 });
 
-test("scene: a pane that is too narrow leaves it out", async ($, on) => {
+test("scene: its tab is there from 40 columns on, and only in the terminal", async ($, on) => {
   mock.clock(on, { now: NOW });
-  const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns: 39 } });
-  expect(await ui.find({ key: "scene:fold" })).toBeUndefined();
+  const withScene = ["Agents", "Files", "Network", "✿", "Questions"];
+  const without = ["Agents", "Files", "Network", "Questions"];
+  for (const [surface, bodyColumns, labels] of [
+    ["terminal", 44, withScene],
+    ["terminal", 40, withScene],
+    ["terminal", 39, without],
+    ["vscode", 90, without],
+    ["desktop", 90, without],
+    ["mobile", 90, without],
+  ] as const) {
+    const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, bodyColumns }, surface });
+    expect((await tabRow(ui)).labels).toEqual(labels);
+    await ui.unmount();
+  }
+});
+
+test("scene: a pane that gets too narrow shows the first tab, and the scene again when it is wide", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
+  const { ui } = await startPane($, on);
+  expect((await tabRow(ui)).chosen).toBe("✿");
+  await ui.redraw({ ...PANE.props, bodyColumns: 39 });
+  expect((await tabRow(ui)).chosen).toBe("Agents");
+  expect(await ui.find({ type: "Text", text: /^Main conversation/ })).toBeDefined();
+  await ui.redraw(PANE.props);
+  expect((await tabRow(ui)).chosen).toBe("✿");
   await ui.unmount();
 });
 
-test("scene: a short pane shows it too", async ($, on) => {
+test("scene: it takes the room under the tabs in whole tiles, 12 rows at least and 18 at most", async ($, on) => {
+  on("ui.blit", () => ({ value: {} }));
   mock.clock(on, { now: NOW });
-  const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, scroll: { offset: 0, bodyRows: 12 } } });
-  expect(await ui.find({ key: "scene-over" })).toBeDefined();
-  await ui.unmount();
+  const resetsAt = new Date(NOW + 3_600_000).toISOString();
+  on("session.usage", () => ({
+    value: {
+      startedAt: 0,
+      context: { window: 200_000 },
+      rateLimits: ["five_hour", "seven_day", "spend_limit"].map((kind) => ({ kind, percentUsed: 1, resetsAt })),
+    },
+  }));
+  for (const [bodyRows, room, rows] of [
+    [28, 22, 18],
+    [24, 18, 18],
+    [23, 17, 15],
+    [60, 54, 18],
+    [18, 12, 12],
+    [14, 8, 12],
+  ] as const) {
+    const ui = await $.ui.mount({ ...PANE, props: { ...PANE.props, scroll: { offset: 0, bodyRows } } });
+    await showTab(ui, "terrarium");
+    const across = Math.ceil(WIDTH / TILE_COLUMNS);
+    const tiles = await tilesOf(ui);
+    const high = tiles.filter((_, index) => index % across === 0).reduce((sum, tile) => sum + tile.rows, 0);
+    expect([bodyRows, high]).toEqual([bodyRows, rows]);
+    expect((await ui.find({ type: "Client", key: "scene-over" }))?.props).toMatchObject({ width: WIDTH, height: rows });
+    const boxes = drawnElements(await ui.drawn()).filter(({ type }) => type === "Box");
+    // Nothing scrolls. The box around the scene is the room, and what does not fit is cut at the top.
+    expect(boxes.filter(({ props }) => props?.["overflowY"] === "scroll")).toEqual([]);
+    const around = boxes.find(({ props }) => props?.["overflow"] === "hidden");
+    expect(around?.props).toMatchObject({ height: room });
+    const scene = boxes.find(({ props }) => props?.["marginTop"] !== undefined);
+    expect(scene?.props?.["marginTop"]).toBe(Math.min(0, room - rows));
+    await ui.unmount();
+  }
 });
 
-test("scene: its button folds it to one row, where nothing plays, and opens it again", async ($, on) => {
+test("scene: with another tab open nothing plays, and it plays again when its tab opens", async ($, on) => {
   const sent: string[] = [];
   on("ui.blit", (_$, e) => {
     sent.push(e.key);
     return { value: {} };
   });
-  sharedStore(on);
   const { ui, clock } = await startPane($, on);
-  await ui.press({ key: "scene:fold" });
-  expect(await ui.find({ key: "scene-over" })).toBeUndefined();
-  expect(await ui.find({ type: "Text", text: /▸ Terrarium/ })).toBeDefined();
-  sent.length = 0;
-  await clock.advance(10_000);
-  expect(sent).toEqual([]);
-  await ui.press({ key: "scene:fold" });
-  expect(await ui.find({ key: "scene-over" })).toBeDefined();
+  await clock.advance(3000);
+  expect(sent.length).toBeGreaterThan(0);
+  for (const tab of ["files", "agents", "network", "questions"]) {
+    await showTab(ui, tab);
+    expect(await ui.find({ type: "Image" })).toBeUndefined();
+    sent.length = 0;
+    await clock.advance(10_000);
+    expect(sent).toEqual([]);
+  }
+  await showTab(ui, "terrarium");
   await clock.advance(3000);
   expect(sent.length).toBeGreaterThan(0);
   await ui.unmount();
 });
 
-test("scene: a new session starts with the size chosen last", async ($, on) => {
+test("scene: another surface that draws the session's pane does not stop the terminal's scene", async ($, on) => {
+  const sent: string[] = [];
+  on("ui.blit", (_$, e) => {
+    sent.push(e.key);
+    return { value: {} };
+  });
+  const { ui, clock } = await startPane($, on);
+  const desktop = await $.ui.mount({ ...PANE, requestId: "session-panel", surface: "desktop" });
+  sent.length = 0;
+  await clock.advance(3000);
+  expect(sent.length).toBeGreaterThan(0);
+  await desktop.unmount();
+  await ui.unmount();
+});
+
+test("scene: a session that had 1.9.0 with its scene folded has the tab, and the kept fold is gone", async ($, on) => {
+  const kept: Record<string, unknown> = { sceneSize: "folded", other: 1 };
+  on("store.get", (_$, e) => ({ value: kept[e.key] }));
+  on("store.delete", (_$, e) => {
+    delete kept[e.key];
+    return { value: undefined };
+  });
   on("ui.blit", () => ({ value: {} }));
-  const kept = sharedStore(on, { sceneSize: "folded" });
-  const { ui } = await startPane($, on);
-  expect(await ui.find({ type: "Text", text: /▸ Terrarium/ })).toBeDefined();
-  await ui.press({ key: "scene:fold" });
-  expect(kept["sceneSize"]).toBe("open");
+  keptFromBefore(on, { pane: { shape: "pane-7", value: { tab: "questions", folded: [] } }, sceneSize: "folded" });
+  mock.clock(on, { now: NOW });
+  on("agent.list", () => ({ value: [] }));
+  on("command.register", (_$, e) => ({ value: { command: e.name } }));
+  on("session.start", (_$, e) => ({ cwd: e.cwd }));
+  await $.session.start({ cwd: "/", surface: "terminal", isInteractive: true });
+  expect(kept).toEqual({ other: 1 });
+  const ui = await $.ui.mount(PANE);
+  expect((await tabRow(ui)).chosen).toBe("Questions");
+  expect(await ui.find({ type: "Text", text: /Terrarium/ })).toBeUndefined();
+  await showTab(ui, "terrarium");
+  expect(await tilesOf(ui)).toHaveLength((WIDTH / TILE_COLUMNS) * (SCENE_ROWS / TILE_ROWS));
   await ui.unmount();
 });

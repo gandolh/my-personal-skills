@@ -2,6 +2,7 @@ export type Spot = { x: number; y: number };
 
 export type Pond = Spot & { width: number; height: number };
 
+/** The least a scene takes. A higher one gets more sky, and in a picture more floor. */
 export const SCENE_ROWS = 12;
 
 export const TANK_HEIGHT = SCENE_ROWS * 2;

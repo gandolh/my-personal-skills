@@ -15,10 +15,10 @@ import { DROP, isWadingAt, LIFT, sizeAt, spotOf, TALL, WIDE } from "./sprites";
 import type { View } from "./view";
 import { createView, depthOf, project } from "./view";
 
-export function paintPicture(before: Picture | null, world: World, hour: number): Picture {
+export function paintPicture(before: Picture | null, world: World, hour: number, rows: number): Picture {
   const sky = skyAt(hour);
-  const key = `${world.width} ${sky}`;
-  const picture = before?.key === key ? before : setUp(key, world, sky);
+  const key = `${world.width} ${rows} ${sky}`;
+  const picture = before?.key === key ? before : setUp(key, createView(world.width, rows), sky);
   picture.frame.data.set(picture.backdrop.data);
   drawWater(picture, world);
   const layers = [
@@ -41,8 +41,8 @@ export function paintPicture(before: Picture | null, world: World, hour: number)
 }
 
 /** Everything in a frame that can change. The same look is the same frame. */
-export function lookOf(world: World, hour: number): string {
-  const view = createView(world.width);
+export function lookOf(world: World, hour: number, rows: number): string {
+  const view = createView(world.width, rows);
   const sky = skyAt(hour);
   const actors = world.actors.map((actor) => {
     const { x, y } = spotOf(view, world, actor);
@@ -66,8 +66,8 @@ export function lookOf(world: World, hour: number): string {
   ]);
 }
 
-export function actorNear(world: World, across: number, down: number): Actor | undefined {
-  const view = createView(world.width);
+export function actorNear(world: World, rows: number, across: number, down: number): Actor | undefined {
+  const view = createView(world.width, rows);
   const x = across * view.width;
   const y = down * view.height;
   return [...world.actors]
@@ -79,10 +79,9 @@ export function actorNear(world: World, across: number, down: number): Actor | u
     });
 }
 
-function setUp(key: string, world: World, sky: Sky): Picture {
+function setUp(key: string, view: View, sky: Sky): Picture {
   const palette = createPalette();
   const light = LIGHTS[sky];
-  const view = createView(world.width);
   const paint = painter(palette, light);
   const backdrop = drawBackdrop(palette, view, light, sky);
   return {

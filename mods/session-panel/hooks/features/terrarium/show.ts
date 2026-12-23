@@ -7,12 +7,12 @@ import type { Picture } from "./picture/sprites";
 import type { Tile, Tiles } from "./picture/tiles";
 import { changedTiles, createTiles } from "./picture/tiles";
 import type { Member, World } from "./world/actors";
-import { SCENE_ROWS } from "./world/tank";
 import { createWorld, isMoving, isWorking, poke, resize, setCast, step } from "./world/world";
 
 export type SceneWish = {
   members: readonly Member[];
   columns: number;
+  rows: number;
   now: number;
   cell: CellSize | undefined;
   isAway: boolean;
@@ -25,6 +25,7 @@ type SceneView = {
 
 type Show = {
   world: World;
+  rows: number;
   cast: string;
   picture: Picture | null;
   look: string;
@@ -33,6 +34,8 @@ type Show = {
   hovered: string;
   tiles: Tiles | null;
   isAway: boolean;
+  /** Another tab shows. The picture is kept, and the world is not. */
+  isClosed: boolean;
   /** How long nothing new happened. */
   quietMs: number;
 };
@@ -82,8 +85,16 @@ export function forgetShow(): void {
   stopPlaying();
 }
 
-/** The scene is not in the pane now, so its clock stops until it is drawn again. */
-export function stopPlaying(): void {
+/** Another tab is drawn. The clock stops, and the scene starts with everybody in place when its tab opens again. */
+export function closeShow(): void {
+  if (show !== null) {
+    show.isClosed = true;
+  }
+  presses = 0;
+  stopPlaying();
+}
+
+function stopPlaying(): void {
   timer?.cancel();
   timer = null;
 }
@@ -92,9 +103,10 @@ export function viewScene(wish: SceneWish): SceneView {
   const cell = fittedCell(wish.cell);
   const cast = JSON.stringify(wish.members);
   const hour = new Date(wish.now).getHours();
-  const world = show?.world ?? createWorld(wish.columns, wish.members, isStill);
-  const isNewCast = show?.cast !== cast;
-  if (show !== null && isNewCast) {
+  const open = show === null || show.isClosed ? null : show;
+  const world = open?.world ?? createWorld(wish.columns, wish.members, isStill);
+  const isNewCast = open?.cast !== cast;
+  if (open !== null && isNewCast) {
     setCast(world, wish.members);
   }
   resize(world, wish.columns);
@@ -104,18 +116,21 @@ export function viewScene(wish: SceneWish): SceneView {
     show.hour !== hour ||
     show.cell.width !== cell.width ||
     show.cell.height !== cell.height ||
-    show.picture?.view.columns !== wish.columns;
+    show.picture?.view.columns !== wish.columns ||
+    show.picture.view.rows !== wish.rows;
   show = {
     picture: show?.picture ?? null,
     look: show?.look ?? "",
-    hovered: show?.hovered ?? "",
+    hovered: open?.hovered ?? "",
     tiles: isNew && !isSameCell(show, cell) ? null : (show?.tiles ?? null),
     world,
+    rows: wish.rows,
     cast,
     hour,
     cell,
     isAway: wish.isAway,
-    quietMs: isNewCast ? 0 : (show?.quietMs ?? 0),
+    isClosed: false,
+    quietMs: isNewCast ? 0 : (open?.quietMs ?? 0),
   };
   if (isNew) {
     paint(show);
@@ -156,7 +171,7 @@ function askForBeat($: EngineInterface, requestId: string, lastAt: number): void
 }
 
 function isPlaying(): boolean {
-  if (show === null || isRefused || isStill || show.isAway) {
+  if (show === null || show.isClosed || isRefused || isStill || show.isAway) {
     return false;
   }
   return show.quietMs < PLAY_MS || isWorking(show.world);
@@ -180,7 +195,7 @@ async function playScene($: EngineInterface, requestId: string, ms: number): Pro
 
 export function pointAt(data: unknown): Pointed {
   const nothing = { open: "", isChanged: false };
-  if (typeof data !== "object" || data === null || show === null) {
+  if (typeof data !== "object" || data === null || show === null || show.isClosed) {
     return nothing;
   }
   if ("still" in data) {
@@ -192,7 +207,7 @@ export function pointAt(data: unknown): Pointed {
     return nothing;
   }
   const point = pointOf(data.point);
-  const actor = point === null ? undefined : actorNear(show.world, point.across, point.down);
+  const actor = point === null ? undefined : actorNear(show.world, show.rows, point.across, point.down);
   const isChanged = show.hovered !== (actor?.id ?? "");
   show.hovered = actor?.id ?? "";
   const isPress = point !== null && point.presses > 0 && point.presses !== presses;
@@ -217,14 +232,14 @@ function pointOf(value: unknown): Point | null {
 }
 
 function paint(current: Show): readonly Tile[] {
-  const { cell, picture, world, hour } = current;
-  const look = lookOf(world, hour);
+  const { cell, picture, world, rows, hour } = current;
+  const look = lookOf(world, hour, rows);
   if (current.tiles !== null && look === current.look) {
     return [];
   }
-  const next = paintPicture(picture, world, hour);
+  const next = paintPicture(picture, world, hour, rows);
   if (current.tiles === null || next !== picture) {
-    const size = { columns: world.width, rows: SCENE_ROWS };
+    const size = { columns: world.width, rows };
     current.tiles = createTiles(next.palette, size, cell);
   }
   current.picture = next;

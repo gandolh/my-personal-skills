@@ -33,7 +33,9 @@ test("tabs: in the terminal the row is one line, with the count in its label and
   mock.clock(on, { now: 1_000_000 });
   await ask($, 12);
   for (const [columns, row] of [
-    [44, " Agents  Files  Network  Questions 12 "],
+    [44, " Agents  Files  Network  ✿  Questions 12 "],
+    [40, "Agents Files Network ✿ Questions 12"],
+    [38, " Agents  Files  Network  Questions 12 "],
     [33, "Agents Files Network Questions 12"],
     [20, "Agents Files Network"],
   ] as const) {
@@ -65,10 +67,14 @@ test("tabs: a press counts when the button goes down, on every part of a label a
   expect(await shown({ x: 7 })).toBe("Agents");
   expect(await shown({ x: 14 })).toBe("Files");
   expect(await shown({ x: 15 })).toBe("Network");
-  expect(await shown({ x: 34, y: 1 })).toBe("Questions");
+  expect(await shown({ x: 23 })).toBe("Network");
+  expect(await shown({ x: 24 })).toBe("✿");
+  expect(await shown({ x: 26, y: 1 })).toBe("✿");
+  expect(await shown({ x: 27 })).toBe("Questions");
+  expect(await shown({ x: 37, y: 1 })).toBe("Questions");
   expect(await shown({ x: 0, y: 1 })).toBe("Agents");
   // Past the last label, and what is not a press with the left button.
-  expect(await shown({ x: 35 })).toBe("Agents");
+  expect(await shown({ x: 38 })).toBe("Agents");
   expect(await shown({ x: 10, type: "move" })).toBe("Agents");
   expect(await shown({ x: 10, type: "up" })).toBe("Agents");
   expect(await shown({ x: 10, button: "right" })).toBe("Agents");
@@ -128,7 +134,7 @@ test("tabs: a digit chooses the tab at its place, and a digit with no tab goes o
   expect(chosen).toHaveLength(3);
 });
 
-test("tabs: a press on one does not start the scene's clock while an open file hides the scene", async ($, on) => {
+test("tabs: a press on one does not start the scene's clock while the scene does not show", async ($, on) => {
   const waits: number[] = [];
   on("clock.now", () => ({ value: 1_000_000 }));
   on("clock.after", (_$, e) => {
@@ -136,14 +142,11 @@ test("tabs: a press on one does not start the scene's clock while an open file h
     return new Promise(() => undefined);
   });
   on("ui.blit", () => ({ value: {} }));
-  on("ui.open", () => ({ value: { isPlaced: true } }));
-  on("tool.call", () => ({ result: "ok", text: "ok" }));
-  on("session.root", () => ({ value: "/work" }));
-  await $.tool.call({ tool: "Read", file_path: "/work/a.txt" });
   const { ui, press } = await openPane($);
+  expect(waits).toEqual([]);
+  await showTab(ui, "terrarium");
   expect(waits.length).toBeGreaterThan(0);
   await showTab(ui, "files");
-  await ui.press({ key: "file:a.txt" });
   expect(await ui.find({ key: "scene-over" })).toBeUndefined();
   waits.length = 0;
   await press({ x: 10 });
@@ -155,7 +158,7 @@ test("tabs: a session that had 1.8.0 on Network comes up on Network", async ($, 
   mock.clock(on, { now: 1_000_000 });
   keptFromBefore(on, { pane: { shape: "pane-7", value: { tab: "network", folded: ["mcp:open"] } } });
   const { ui, press } = await openPane($);
-  expect(await tabRow(ui)).toEqual({ labels: ["Agents", "Files", "Network", "Questions"], chosen: "Network" });
+  expect(await tabRow(ui)).toEqual({ labels: ["Agents", "Files", "Network", "✿", "Questions"], chosen: "Network" });
   await press({ x: 1 });
   expect((await tabRow(ui)).chosen).toBe("Agents");
   await ui.unmount();

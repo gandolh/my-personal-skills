@@ -1,7 +1,7 @@
 import type { EngineInterface } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
-import { forgetShow, playOn, pointAt, viewScene } from "./show";
+import { closeShow, forgetShow, playOn, pointAt, viewScene } from "./show";
 import type { Member } from "./world/actors";
 
 const COLUMNS = 72;
@@ -71,8 +71,8 @@ async function settled(): Promise<void> {
   }
 }
 
-function view(members: readonly Member[]): void {
-  viewScene({ members, columns: COLUMNS, now: 0, cell: CELL, isAway: false });
+function view(members: readonly Member[], rows = 12) {
+  return viewScene({ members, columns: COLUMNS, rows, now: 0, cell: CELL, isAway: false });
 }
 
 function gaps(moments: readonly number[]): number[] {
@@ -147,4 +147,59 @@ test("show: after a quiet minute nothing waits, and a press gives it another min
   expect(sent.at(-1)).toBeGreaterThan(655_000);
   await playUntil(661_000);
   expect(waiting()).toBe(0);
+});
+
+test("show: a new height paints a new picture, with as many tiles as it needs", () => {
+  engine();
+  const members = [member("main", "idle")];
+  const low = view(members).rows;
+  const tall = view(members, 21).rows;
+  expect([low.length, tall.length]).toEqual([4, 7]);
+  // The last row of tiles is the soil at the front in both.
+  expect(tall[6]!.map(({ rows }) => rows)).toEqual(low[3]!.map(({ rows }) => rows));
+  expect(tall[0]!.map(({ png }) => png)).not.toEqual(low[0]!.map(({ png }) => png));
+  expect(view(members, 21).rows).toBe(tall);
+  expect(view(members).rows.map((row) => row.map(({ png }) => png))).toEqual(
+    low.map((row) => row.map(({ png }) => png)),
+  );
+});
+
+test("show: while another tab shows nothing waits, and its tab opens with everybody in place", async () => {
+  const { $, sent, waiting, playUntil } = engine();
+  view([member("main", "work")]);
+  playOn($, PANE);
+  await playUntil(5000);
+  expect(waiting()).toBe(1);
+  closeShow();
+  expect(waiting()).toBe(0);
+  playOn($, PANE);
+  expect(waiting()).toBe(0);
+  sent.length = 0;
+  await playUntil(20_000);
+  expect(sent).toEqual([]);
+
+  // Two agents came while the tab was closed. Nobody walks in: they sit, so only the calm beat is there.
+  view([member("main", "work"), member("a1", "work"), member("a2", "work")]);
+  playOn($, PANE);
+  await playUntil(30_000);
+  const moments = [...new Set(sent)];
+  expect(moments.length).toBeGreaterThan(5);
+  expect(moments.filter((at) => (at - 20_000) % 500 !== 0)).toEqual([]);
+});
+
+test("show: the first press after its tab opened again counts, also with no move before it", () => {
+  engine();
+  const members = [member("main", "idle")];
+  view(members);
+  const places = Array.from({ length: 400 }, (_, place) => ({
+    across: (place % 20) / 20,
+    down: Math.floor(place / 20) / 20,
+  }));
+  const onMain = places.find((place) => pointAt({ point: { ...place, presses: 0 } }).isChanged)!;
+  expect(pointAt({ point: { ...onMain, presses: 1 } }).open).toBe("main");
+  closeShow();
+  expect(pointAt({ point: { ...onMain, presses: 2 } })).toEqual({ open: "", isChanged: false });
+  // The program over the scene starts again with its tab, and counts its presses from 1.
+  view(members);
+  expect(pointAt({ point: { ...onMain, presses: 1 } }).open).toBe("main");
 });

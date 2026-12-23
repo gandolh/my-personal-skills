@@ -89,7 +89,7 @@ All settled. None is open.
 - [x] A press on a tab does not start the terrarium's clock.
 - [x] Say which way the digits arrive: the `ui.key` hook or the hidden Buttons.
 - [x] The builder's captures stand beside the drawing. Where they differ, the outcome says where and why.
-- [ ] `npm run check` exits 0 in `mods/` and at the root.
+- [x] `npm run check` exits 0 in `mods/` and at the root.
 
 ## Owner steps
 
@@ -138,3 +138,6 @@ in `tests/support.ts`. One filter in `capture.test.tsx` looked for `"name"` anyw
 a field of that name, so the filter looks for the text a page shows.
 
 **Files outside the list of the brief:** `mods/eslint.config.js` and `mods/knip.json` name each surface module, and now this one.
+
+**The gates** exited 0 in `mods/` and at the root, one after the other. They ran once for this brief and 126 together, with the
+changes of 126 in the tree.

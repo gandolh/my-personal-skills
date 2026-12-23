@@ -1252,7 +1252,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [123](briefs/done/123-a-file-opens-inside-files.md) a file opens inside Files,
   [124](briefs/done/124-mcp-servers-in-network-and-a-call-opens-as-a-page.md) MCP servers stand in Network and a call
   opens as a page, [125](briefs/done/125-one-line-of-tabs-that-takes-every-press.md) one line of tabs,
-  [126](briefs/todo/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
+  [126](briefs/done/126-the-terrarium-is-a-tab-of-its-own.md) the terrarium is a tab,
   [127](briefs/todo/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
   [128](briefs/todo/128-nothing-scrolls-a-list-turns-by-page.md),
   [129](briefs/todo/129-nothing-scrolls-an-open-file-fits-its-room.md) and
@@ -1307,3 +1307,9 @@ all the time, and a press on a call opens its page with one button, `Raw`. The D
 session-panel 1.9.0. In the terminal the tabs are one line at every width, the chosen one filled. The row hears the button go
 down, so a press with a moving hand or a quick second press counts, on every cell of a label and on the blank row under it. See
 [the brief](briefs/done/125-one-line-of-tabs-that-takes-every-press.md).
+
+## [2026-12-23] done | Brief 126 - the terrarium is a tab of its own
+
+session-panel 1.10.0. The scene has the tab `✿`, 12 to 18 rows high, with the extra height shared by the floor and the
+sky. It plays only while its tab shows, and costs a little more there than the 12 rows of before. The fold, its button and its
+stored size are gone. See [the brief](briefs/done/126-the-terrarium-is-a-tab-of-its-own.md).

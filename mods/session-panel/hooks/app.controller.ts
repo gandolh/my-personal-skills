@@ -3,6 +3,7 @@ import type { EngineInterface, On } from "claude-code";
 import {
   drawTab,
   drawUnderTabs,
+  fillsRoom,
   forgetConversation,
   isAnythingRunning,
   listTabs,
@@ -19,6 +20,7 @@ import {
   openPane,
   readPaneView,
   redrawPane,
+  roomOver,
   togglePane,
 } from "./pane/pane.service";
 
@@ -69,16 +71,17 @@ export function registerApp(on: On): void {
   });
 
   on("ui.render", { component: "Pane", requestId: PANE_REQUEST }, async ($, e) => {
-    const view = onKnownTab(await readPaneView($, e));
-    const under = await drawUnderTabs($, view);
+    const known = onKnownTab(await readPaneView($, e));
+    const { meters, rows } = await drawUnderTabs($, known);
+    const view = { ...known, room: roomOver(known.kit, rows) };
     if (e.props.placement === "widget") {
-      return drawWidget(view, [...(await drawTab($, { ...view, tab: "" })), ...under]);
+      return drawWidget(view, [...(await drawTab($, { ...view, tab: "" })), meters]);
     }
-    const tabs = await listTabs($);
+    const tabs = await listTabs($, view);
     if (view.kit.isTerminal) {
       keepShownTabs(tabs.map(({ name }) => name));
     }
-    return drawFrame($, view, { tabs, body: await drawTab($, view), under });
+    return drawFrame($, view, { tabs, body: await drawTab($, view), isFixed: fillsRoom(view), under: meters });
   });
 }
 
