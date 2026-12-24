@@ -85,12 +85,10 @@ Create the site directory (`apps/docs/` below). Copy the reference files:
 
 | From `references/` | To |
 |---|---|
-| `docusaurus.config.ts` | `apps/docs/docusaurus.config.ts` |
-| `sidebars.ts` | `apps/docs/sidebars.ts` |
+| `docusaurus.config.ts`, `sidebars.ts` | `apps/docs/` |
 | `custom.css` | `apps/docs/src/css/custom.css` |
-| `sync-corpus.mjs` | `apps/docs/scripts/sync-corpus.mjs` |
-| `Metrics.tsx` + `Metrics.module.css` | `apps/docs/src/components/` |
-| `Cards.tsx`, `Hero.tsx` | `apps/docs/src/components/` |
+| `sync-corpus.mjs`, `check-reference-paths.mjs` | `apps/docs/scripts/` |
+| `Metrics.tsx` + `Metrics.module.css`, `Cards.tsx`, `Hero.tsx` | `apps/docs/src/components/` |
 | `Diagram.tsx` + `build-diagrams.mjs` | `src/components/` + `scripts/` (only if the site embeds archify diagrams) |
 | `typedoc.json` | `apps/docs/typedoc.json` (only if TypeDoc applies) |
 | `package-scripts.json` | the `scripts` of `apps/docs/package.json` |
@@ -140,7 +138,8 @@ links (`/wiki/status/`) get the base added automatically.
 - Add a root script. **turbo:** `"docs": "turbo run docs"` (note `run` — see
   Gotchas) and a `docs` task in `turbo.json` with `inputs` covering `docs/**`,
   `src/**`, `static/**`, `scripts/**`, `docusaurus.config.ts`, `sidebars.ts`,
-  `typedoc.json`, the referenced `../<pkg>/src/**`, and `../../corpus/**`;
+  `typedoc.json`, the referenced `../<pkg>/src/**`, `../backend/README.md` and
+  `../backend/package.json`, and `../../corpus/**`;
   `outputs` = `dist/**`, `static/reference/**`. **nx/npm:** an equivalent target.
 - **Gitignore the generated artifacts** (they rebuild): `apps/docs/dist/`,
   `apps/docs/.docusaurus/`, `apps/docs/static/reference/`, `apps/docs/docs/wiki/`,
@@ -196,6 +195,7 @@ An arrow means: when it happens, read that number in [`references/gotchas.md`](r
 12. → The site is light only, or dark only, and has a generated reference.
 13. → You restyle links or the "you are here" mark.
 14. → The site is deployed with vps-deploy.
+15. → The reference pages show a path from your machine.
 
 ### The docs lockfile and `domutils`
 

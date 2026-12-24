@@ -183,7 +183,9 @@ A repo that pins exact versions keeps pinning them (drop the `^`).
   repo URLs for the rest, cross-repo links through `OTHER_REPOS`).
 - **Diagrams.** `build-diagrams.mjs` writes to `static/diagrams/` instead of
   `public/diagrams/`; move the committed artifacts with `git mv`.
-- **TypeDoc / Compodoc.** `out` / `-d` → `static/reference/…`.
+- **TypeDoc / Compodoc.** `out` / `-d` → `static/reference/…`. A migrating site
+  also starts Compodoc in the backend's folder instead of the docs folder and
+  takes `check-reference-paths.mjs`, as `references/package-scripts.json` does.
 
 ## Gotchas (each one hit during the verification run)
 

@@ -67,3 +67,43 @@ it. It also reads `package.json` and `README.md` from that folder, for its overv
 - The gotcha names the fix for an existing site in two lines.
 - `SKILL.md` has no cut line and is not larger than before.
 - `npm run check` exits 0. No paid eval: the change is one recipe line and one gotcha.
+
+## Outcome (2026-12-24)
+
+v0.106.2, a patch. The template's two scripts start Compodoc in the backend's folder and `ref:backend` ends with
+`check-reference-paths.mjs`. The skill's description is the same. No paid eval ran.
+
+**The `cd` stands in parentheses.** `cd ../backend && compodoc … && node scripts/check-reference-paths.mjs` would look
+for the check in the backend's folder. In `ref:backend` the `cd` and Compodoc are in a subshell, so the check runs in
+the docs folder.
+
+**The check** finds the repository root as `sync-corpus.mjs` does, the nearest folder above it that holds a `corpus/`,
+and exits 1 when there is none. On the output of the trial above it names 10 files for the run in the docs folder and
+none for the run in the backend's.
+
+**Changed after the first hand-back,** on the controller's review:
+
+- The check looked for the two strings as plain text. With a checkout at `/app`, `src/app.module.ts` holds the root and
+  the docs build would fail, and every NestJS project has that file. A string now counts only where it stands as an
+  absolute path: nothing that belongs to a path before it, and no longer name after it (`showsPath`). A line break
+  written as `\n` in the search index counts as a break. A root or home folder that is `/` or empty is skipped with one
+  line.
+- The gotcha got its line in the skill's list, number 15. Without one a builder found it only by opening the page. The
+  decision above said no new text in `SKILL.md`; the controller's budget was at most 4,900 tokens and no cut line. It
+  reads 4,891, before 4,875. Two rows fewer in the table of files to copy pay for part of it: files with the same
+  target folder share a row.
+- The migration guide says that a migrating site moves Compodoc's start folder too and takes the check.
+- The docs task's inputs name the backend's `README.md` and `package.json`. Two reference pages come from them now, and
+  a cached build would have missed a change there.
+- A test covers the script with no `corpus/` above it.
+
+**The test** is `references/test/check-reference-paths.test.mjs`, 35 cases: 22 for `showsPath`, 11 that run the script,
+and two that run the template's own `ref:backend` through npm with a stand-in for Compodoc that writes paths by the rule
+above. Compodoc itself isn't installed here and wasn't run. With a script that skips `.html` files eight cases fail,
+with a plain text search eleven. The template as it was fails both of its cases, and so does one without the
+parentheses.
+
+**No `CHANGELOG.md`:** the plugin has none; the version's paragraph is in `docs/history.md`.
+
+Owner step: update the plugin. A docs site built from the older template takes the two lines and the check in a task of
+its own.

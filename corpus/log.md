@@ -1481,6 +1481,13 @@ Eleven gotchas, two JSON templates and the section on diagrams and prose moved i
 The template's two reference scripts start Compodoc in the docs folder, and from there it writes each source file's
 absolute path into the pages: a site built from the template published its build machine's folder on 348 pages.
 Started in the backend's folder it writes `src/…`.
-[Task 139](briefs/todo/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md) changes the two lines, ships
+[Task 139](briefs/done/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md) changes the two lines, ships
 a check with the template and adds the gotcha. Also filed: a test with a three-second wall-clock limit failed the gate
 on a busy machine ([todo](todos/a-three-second-test-fails-on-a-busy-machine.md)).
+
+## [2026-12-24] done | Brief 139 - the docs-site skill starts Compodoc in the backend's folder
+
+v0.106.2. The template's two Compodoc scripts start in the backend's folder, so a page says `src/…`, and `ref:backend`
+ends with `check-reference-paths.mjs`, which fails when the generated reference shows a path from the machine that
+built it. Gotcha 15 has the fix for a site built before. See
+[the brief](briefs/done/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md).

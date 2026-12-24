@@ -71,3 +71,25 @@ Each entry has the number of its line under "Gotchas" in `SKILL.md`.
 14. **Deploying with vps-deploy:** hashed assets live under `<base>assets/`, so
     the site's `DocsStack` in `app.ts` takes `generator: "docusaurus"` (the
     default is still Starlight, which checks `_astro/`).
+
+## The reference pages show a path from your machine
+
+15. **Compodoc writes a source file's path relative to the folder it is started
+    in**, and the absolute path for a file outside that folder. Started in the
+    docs folder with `-p ../backend/tsconfig.json`, it publishes the home folder
+    and the account name of the machine that built the site, in the pages,
+    `llms.txt` and the search index. A site scaffolded before v0.106.2 has this.
+    The fix is two lines of its `package.json`, with `check-reference-paths.mjs`
+    copied into `scripts/`:
+
+    ```json
+    "ref:backend:gate": "cd ../backend && compodoc -p tsconfig.json -d ../docs/static/reference/backend --coverageTest 35",
+    "ref:backend": "npm run ref:backend:gate && (cd ../backend && compodoc -p tsconfig.json -d ../docs/static/reference/backend -n \"Backend API\" --hideGenerator --theme material) && node scripts/check-reference-paths.mjs",
+    ```
+
+    Keep the site's own coverage number and flags. `backend` and `docs` are the
+    example's folder names, in the `cd` and in the `-d` path. Keep the
+    parentheses: without them the check looks for `scripts/` in the backend's
+    folder. Compodoc also reads `README.md` and `package.json` from the folder it
+    is started in, so the overview and dependencies pages now come from the
+    backend's.
