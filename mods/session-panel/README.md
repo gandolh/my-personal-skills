@@ -9,6 +9,7 @@ A pane for the current Claude Code session.
 | Network   | Every call to a server, or the writes alone. Click a call to see what changed since the answer before.         |
 | ✿         | The terrarium, a small scene where the session's agents live. In the terminal only.                            |
 | Questions | The decisions Claude is waiting for, one short question each, with what it would pick. The tab shows how many. |
+| ✎         | Notes: short heads-ups from Claude that wait for nothing, such as an assumption it made or a reminder.         |
 
 In the terminal a list that is longer than the pane turns by page. Press `12 older ›` on its last row for the next page and `‹ newer` to go back, or `n` and `p` while the pane has the keyboard. In Questions, which start with the oldest, they read `3 later ›` and `‹ earlier`.
 
@@ -116,7 +117,7 @@ Change them with `/plugin`, on the mod's own page:
 ## Use
 
 - `/panel` shows or hides the pane. `/http` opens it on the Network tab.
-- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `5` switch tabs by their place in the row, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
+- Press `ctrl+x tab`, or click an empty part of the pane, to give it the keyboard. Then `1` to `6` switch tabs by their place in the row, and enter on an agent opens it. A click on a tab or a row leaves the keyboard in the prompt.
 - In the fullscreen layout (`/tui fullscreen`), at 110 columns or more, the pane sits to the right of the chat, and it opens by itself from 144 columns. In the normal layout it is a box above the prompt and opens with `/panel`.
 
 ## Questions
@@ -124,6 +125,21 @@ Change them with `/plugin`, on the mod's own page:
 Claude fills this tab itself, through a tool of the mod (`open_questions`), and takes a question off when it is settled. Each question has a number that never changes, so "question 2?" in the chat is enough to ask about it. Pressing a question starts that reply in the prompt box.
 
 The list stays with its conversation: a resume brings it back, and `/clear` starts an empty one. Claude Code does not let a personal mod add to Claude's instructions, so the tool's description carries the rule. If Claude forgets it, a line in your `CLAUDE.md` or its memory helps.
+
+## Notes
+
+Claude leaves a note here when something comes up that you should know or come back to, through a second tool of the mod (`notes`). A note is one short sentence that starts with its kind:
+
+- **Assumed** the export stays CSV only: it chose something in your place.
+- **Think about** what happens to the drafts of a deleted user: it blocks nothing now.
+- **Refine** the quiet hours: the idea is still rough.
+- **Remember** to check the price list before Friday: something you mean to do.
+
+The newest stands first, and the dim number on the tab says how many there are. Nothing here waits for an answer: what does is in Questions.
+
+Press a note to start `Note 5: ` in the prompt box. Press the `✕` at its right end to take it off. Claude is not told, and sees it the next time it uses the tool. Claude takes notes off as well, once they are dealt with. The list holds nine, and none goes by itself.
+
+The notes stay with their conversation, as the questions do. To get one, say "leave me a note". If Claude leaves too many or too few, say so in your `CLAUDE.md`.
 
 ## Good to know
 
@@ -139,7 +155,7 @@ The list stays with its conversation: a resume brings it back, and `/clear` star
 
 ## What it costs
 
-Next to a session without it: nothing at rest, about 2% of one processor core while Claude works, 45 MB of memory and 600 tokens at the start.
+Next to a session without it: nothing at rest, about 2% of one processor core while Claude works, 45 MB of memory and about 1,000 tokens at the start.
 
 ## Change it
 

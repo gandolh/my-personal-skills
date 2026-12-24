@@ -82,6 +82,17 @@ const QUESTIONS = [
   { question: "May I delete the old staging database?" },
 ];
 
+const NOTES = [
+  { kind: "assumed", note: "prices are shown with VAT everywhere" },
+  { kind: "refine", note: "the quiet hours: weekends have no rule yet" },
+  { kind: "think", note: "what happens to the drafts of a deleted user" },
+];
+
+const LATER_NOTES = [
+  { kind: "assumed", note: "the export stays CSV only, no Excel" },
+  { kind: "remember", note: "to check the price list before Friday" },
+];
+
 const SERVERS = [
   { name: "claude.ai Atlassian", scope: "claudeai", state: "connected" },
   { name: "claude.ai Slack", scope: "claudeai", state: "connected" },
@@ -111,6 +122,7 @@ const SCREENS: readonly Screen[] = [
   { ...screen("network-call", "network", "activity"), open: STATUS_CALL },
   { ...screen("network-call-raw", "network", "activity"), open: STATUS_CALL, isRaw: true },
   screen("questions", "questions", "activity"),
+  screen("notes", "notes", "activity"),
 ];
 
 const EMPTY_SCREENS: readonly Screen[] = [
@@ -118,6 +130,7 @@ const EMPTY_SCREENS: readonly Screen[] = [
   screen("empty-files", "files", "activity"),
   screen("empty-network", "network", "activity"),
   screen("empty-questions", "questions", "activity"),
+  screen("empty-notes", "notes", "activity"),
 ];
 
 function screen(name: string, view: string, net: string): Screen {
@@ -238,6 +251,9 @@ async function seed($: Engine, on: On) {
     tool: "mcp__session-panel__open_questions",
     questions: QUESTIONS,
   } as never);
+  for (const add of [NOTES, LATER_NOTES]) {
+    await $.tool.call({ tool: "mcp__session-panel__notes", add } as never);
+  }
   for (let index = 0; index < 200; index += 1) {
     await $.tool.call({
       tool: "Read",

@@ -62,14 +62,26 @@ export async function tabRow(ui: Drawn): Promise<{ labels: string[]; chosen: str
   }
   const texts = await ui.findAll({ type: "Text", in: "tabs" });
   const filled = texts.filter(({ props }) => props.backgroundColor === "subtle");
-  const row = texts.map(({ text }) => text).join("");
   return {
-    labels: row.trim().split(/ {2,}/),
+    labels: labelsOf(texts.map(({ text }) => text)),
     chosen: filled
       .map(({ text }) => text)
       .join("")
       .trim(),
   };
+}
+
+/** The labels of the terminal's row, each with its count. A count and a label's spaces are texts of their own. */
+function labelsOf(texts: readonly string[]): string[] {
+  const labels: string[] = [];
+  for (const text of texts.filter((part) => part.trim() !== "")) {
+    if (/^ \d+$/.test(text)) {
+      labels.push(`${labels.pop() ?? ""}${text}`);
+    } else {
+      labels.push(text.trim());
+    }
+  }
+  return labels;
 }
 
 export async function showNetwork(ui: Drawn, view: string) {

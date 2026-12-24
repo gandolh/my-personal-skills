@@ -26,7 +26,7 @@ test("tab row: at 44 columns the labels fit with a space on both sides, with and
 });
 
 test("tab row: where that is too wide the labels stand one space apart, and past the edge they are cut", () => {
-  expect(rowAt(37, 12)).toEqual({ text: "Agents Files Network Questions 12", end: 33 });
+  expect(rowAt(37, 12)).toEqual({ text: "Agents Files Network Questions 12    ", end: 37 });
   expect(rowAt(30)).toEqual({ text: "Agents Files Network Questions", end: 30 });
   expect(rowAt(31, 5)).toEqual({ text: "Agents Files Network Questions ", end: 31 });
   expect(rowAt(20)).toEqual({ text: "Agents Files Network", end: 20 });
@@ -53,4 +53,46 @@ test("tab row: every column up to the last label presses a tab, its spaces too",
     "questions",
     "",
   ]);
+});
+
+/** The six tabs of the terminal, with a count on the last two. */
+function sixTabs(questions: number, notes: number) {
+  return [
+    { name: "agents", label: "Agents", badge: 0 },
+    { name: "files", label: "Files", badge: 0 },
+    { name: "network", label: "Network", badge: 0 },
+    { name: "terrarium", label: "✿", badge: 0 },
+    { name: "questions", label: "Questions", badge: questions },
+    { name: "notes", label: "✎", badge: notes, isBadgeDim: true },
+  ];
+}
+
+test("tab row: one space apart, the columns after the last label press it, and are not part of its label", () => {
+  const ends = [
+    [0, 0, 33, 7],
+    [2, 5, 35, 5],
+    [12, 9, 36, 4],
+  ] as const;
+  for (const [questions, notes, left, width] of ends) {
+    const last = placeTabs(sixTabs(questions, notes), 40).at(-1);
+    expect(last).toMatchObject({ name: "notes", left, width, label: "✎", end: "" });
+    expect(last?.gap.trim()).toBe("");
+  }
+  // Six columns are free at most: with a seventh each label has a space on both sides.
+  const [tightest, roomy] = [placeTabs(sixTabs(0, 0), 40), placeTabs(sixTabs(0, 0), 41)];
+  expect(tightest.at(-1)?.gap).toBe(" ".repeat(6));
+  expect(roomy.at(-1)).toMatchObject({ left: 38, width: 3, label: " ✎", end: " ", gap: "" });
+  expect(tabAt(roomy, 40)).toBe("notes");
+});
+
+test("tab row: a roomy row ends with its last label, and past it nothing is pressed", () => {
+  const roomy = placeTabs(sixTabs(12, 9), 60);
+  expect([45, 46, 59].map((column) => tabAt(roomy, column))).toEqual(["notes", "", ""]);
+});
+
+test("tab row: a row too narrow for the last label loses its count first, and it has no free column", () => {
+  expect(placeTabs(sixTabs(0, 5), 36).at(-1)).toMatchObject({ label: "✎", badge: " 5", gap: "" });
+  expect(placeTabs(sixTabs(0, 5), 35).at(-1)).toMatchObject({ label: "✎", badge: " ", gap: "" });
+  expect(placeTabs(sixTabs(0, 5), 34).at(-1)).toMatchObject({ label: "✎", badge: "", gap: "" });
+  expect(placeTabs(sixTabs(0, 5), 33).at(-1)?.name).toBe("questions");
 });

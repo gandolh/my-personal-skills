@@ -22,6 +22,8 @@ type ChoiceOption = {
   label: string;
   hotkey: string;
   badge?: string;
+  /** Draws the count dim, where it has the warning colour otherwise. */
+  isBadgeDim?: boolean;
 };
 
 type ChoiceProps = {
@@ -376,17 +378,18 @@ function choiceButton(kit: Kit, props: ChoiceProps, option: ChoiceOption): Rende
       onPress={() => props.onSelect(option.value)}
     >
       {option.label}
-      {badgeText(kit, option.badge)}
+      {badgeText(kit, option)}
     </Button>
   );
 }
 
-function badgeText(kit: Kit, badge: string | undefined): RenderElement | null {
+function badgeText(kit: Kit, { badge, isBadgeDim }: ChoiceOption): RenderElement | null {
   if (badge === undefined) {
     return null;
   }
   const { Text } = kit.els;
-  return <Text bold color={writeTone(kit)}>{` ${badge}`}</Text>;
+  const look = isBadgeDim === true ? { dimColor: true } : { bold: true, color: writeTone(kit) };
+  return <Text {...look}>{` ${badge}`}</Text>;
 }
 
 export function plainOn(kit: Kit): true | undefined {

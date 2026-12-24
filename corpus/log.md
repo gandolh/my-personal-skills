@@ -1350,7 +1350,7 @@ left is gone. See [the brief](briefs/done/130-a-press-on-a-character-opens-its-a
 From the owner's ask of the day: a tab of the session pane for "short heads-up messages", such as an assumption Claude made,
 something to think about, an idea to refine or a reminder. [The research](wiki/session-panel-notes-2026-12.md) read the
 Questions feature, three days of calls of its tool, Claude Code's own task tools and three label conventions, with
-[its sources](wiki/session-panel-notes-2026-12-sources.md). [The brief](briefs/todo/134-claude-leaves-short-notes-in-a-notes-tab.md)
+[its sources](wiki/session-panel-notes-2026-12-sources.md). [The brief](briefs/done/134-claude-leaves-short-notes-in-a-notes-tab.md)
 is a sixth tab filled by a tool that adds and takes off single notes. It is blocked by the owner's yes to its drawing, which is
 on the design board (page Session panel, row "Proposed: 134"). The drawing was captured from a copy of the mod with the tab
 written in, in a private session that sent no prompt. It showed that the pane has 40 columns, where the word Notes does not
@@ -1374,3 +1374,9 @@ tabs stand still in every seat. See [the brief](briefs/done/132-nothing-scrolls-
 session-panel 1.16.0. A press on the ball rolls it away and back from the glass, a press on the grass calls the nearest one with nothing to
 do, and the pointer that comes onto a character three times in two seconds makes it glad under a heart. The scene rests five seconds later,
 at the cost it had. See [the brief](briefs/done/131-small-things-to-do-in-the-terrarium.md).
+
+## [2026-12-24] done | Brief 134 - Claude leaves short notes in a Notes tab
+
+session-panel 1.17.0. A second tool, `notes`, adds and takes off single notes of four kinds, and the tab `✎` shows them, the newest first. A
+press on a note starts a reply, and its `✕` takes it off. On Haiku a reminder made a note, and a script and a question made none. See
+[the brief](briefs/done/134-claude-leaves-short-notes-in-a-notes-tab.md).

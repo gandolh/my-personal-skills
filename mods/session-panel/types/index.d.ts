@@ -135,6 +135,22 @@ export type QuestionList = {
   lastNumber: number;
 };
 
+/** What a note is about. The pane writes the words of its kind before it. */
+export type NoteKind = "assumed" | "think" | "refine" | "remember";
+
+/** A short heads-up from Claude that waits for nothing. Its number never changes and is never used again. */
+export type KeptNote = {
+  number: number;
+  kind: NoteKind;
+  note: string;
+};
+
+export type NoteList = {
+  /** The oldest first. */
+  items: readonly KeptNote[];
+  lastNumber: number;
+};
+
 export type PaneState = {
   /** The chosen tab; empty for the first. */
   tab: string;
@@ -209,6 +225,8 @@ declare module "claude-code" {
       preview: Shaped<PreviewState>;
       // questions, kept with the conversation, so a resume brings them back
       questions: Shaped<QuestionList>;
+      // notes, kept with the conversation as questions are
+      notes: Shaped<NoteList>;
     };
   }
 }

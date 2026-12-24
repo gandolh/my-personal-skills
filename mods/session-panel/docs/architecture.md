@@ -24,6 +24,7 @@ types/index.d.ts      every value the mod keeps in the session's state
 | `network`   | The Network tab: its two lists, the page of a call, and `/http`                        |
 | `mcp`       | The MCP servers, which `features.tsx` hands to the Network tab as its last section     |
 | `questions` | The tool Claude fills the Questions tab with, and the tab                              |
+| `notes`     | The tool Claude adds and takes off single notes with, and the Notes tab, `✎`           |
 | `preview`   | A file open in the Files tab, links on files in replies, buttons under pasted pictures |
 | `replies`   | Easier-to-read replies                                                                 |
 | `terrarium` | The scene, in a tab of its own                                                         |
@@ -56,21 +57,21 @@ A small feature needs only some of them.
 
 ## Add a feature
 
-A tab called Notes, for example:
+A tab called Links, for example:
 
-1. Make `hooks/features/notes/`, with `notes.view.tsx`:
+1. Make `hooks/features/links/`, with `links.view.tsx`:
 
    ```tsx
-   export async function drawNotes($: EngineInterface, { kit }: PaneView): Promise<RenderElement[]> {
-     return [Note(kit, "No notes yet")];
+   export async function drawLinks($: EngineInterface, { kit }: PaneView): Promise<RenderElement[]> {
+     return [Note(kit, "No links yet.")];
    }
    ```
 
-2. In `hooks/features.tsx`, add `{ name: "notes", label: "Notes" }` to `TABS`. The type check then asks for the `case "notes"` in `drawTab`.
-3. Does it react to something? Export `registerNotes(on)` from `notes.controller.ts` and call it in `registerFeatures`.
-4. Does it remember something? Declare the value in `types/index.d.ts`, and its atom in `notes.repository.ts`. Clear it in `forgetConversation`, which runs on `/clear`.
+2. In `hooks/features.tsx`, add `{ name: "links", label: "Links" }` to `TABS`. The type check then asks for the `case "links"` in `drawTab`. The row of tabs is nearly full at 40 columns, so look at it there.
+3. Does it react to something? Export `registerLinks(on)` from `links.controller.ts` and call it in `registerFeatures`.
+4. Does it remember something? Declare the value in `types/index.d.ts`, and its atom in `links.repository.ts`. Clear it in `forgetConversation`, which runs on `/clear`.
 5. Should a person be able to turn it off? Add the option to `userConfig` in `plugin.json` and to `settings.ts`.
-6. Write `notes.test.tsx` beside it. `tests/support.ts` has the pane, the surfaces and stand-ins for tool calls and agents.
+6. Write `links.test.tsx` beside it. `tests/support.ts` has the pane, the surfaces and stand-ins for tool calls and agents.
 
 A feature with no tab starts at step 3. To remove one, delete its folder and follow the errors of `npm run check`.
 
@@ -115,7 +116,7 @@ The rules are plain functions in `fill-share.ts`. A result's tokens are its char
 
 ## Cost
 
-Measured as the share of one core, against a session without the mod: nothing at rest, about 2% while Claude works. It takes about 45 MB of memory and 600 tokens at the start of a session. What keeps it there:
+Measured as the share of one core, against a session without the mod: nothing at rest, about 2% while Claude works. It takes about 45 MB of memory, and about 1,000 tokens at the start of a session: 521 for the `notes` tool and 507 for `open_questions`, as `/context all` counts them on Haiku 5.5 (2026-12-24). What keeps it there:
 
 - `redrawPane` draws only the pane. `$.ui.invalidate("ui.render")` would draw every message again.
 - The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.

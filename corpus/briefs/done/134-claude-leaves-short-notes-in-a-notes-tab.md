@@ -173,18 +173,80 @@ turns the tab off, a `/notes` command, the word Notes as the label. The research
 
 ## Acceptance
 
-- [ ] The tests of step 1 pass.
-- [ ] `node screens/shoot.mjs` passes with the two new screens, at its three widths, dark and light.
-- [ ] The second prompt of step 4 put a `remember` note in the tab, a press on it started `Note 1: ` in the prompt box,
+- [x] The tests of step 1 pass.
+- [x] `node screens/shoot.mjs` passes with the two new screens, at its three widths, dark and light.
+- [x] The second prompt of step 4 put a `remember` note in the tab, a press on it started `Note 1: ` in the prompt box,
       and after a press on `✕` the tool's next answer no longer named its number. The outcome quotes all three prompts.
-- [ ] The description has 1,200 characters at most, and "Cost" in `docs/architecture.md` says what the mod takes at the
+- [x] The description has 1,200 characters at most, and "Cost" in `docs/architecture.md` says what the mod takes at the
       start of a session now.
-- [ ] The builder's captures stand beside the drawing: the row seen from Questions, the Notes tab with five notes, and
+- [x] The builder's captures stand beside the drawing: the row seen from Questions, the Notes tab with five notes, and
       the tab empty, at 40 columns. Where they differ, the outcome says where and why.
-- [ ] `npm run check` exits 0 in `mods/` and at the root, one after the other.
+- [x] `npm run check` exits 0 in `mods/` and at the root, one after the other.
 
 ## Owner steps
 
 - `/reload-plugins` in the sessions that are open.
 - Work as always for a day. Press a note, and press a `✕`. Then say whether the notes are too many, too few or the
   wrong ones: the description is tuned from that, in a patch.
+
+## Outcome (2026-12-24)
+
+Built in session-panel 1.17.0, the commit ending in `(brief 134)`. `notes` is the mod's second tool, and `✎` its last tab.
+
+**The four prompts,** in a private session on Haiku 5.5 (Claude Code 2.1.358, 40 columns), with the description letter for letter as
+written above:
+
+| The prompt | What it noted |
+| --- | --- |
+| "Write a small script that lists the ten largest files in a folder. Show it here, don't save it." | Nothing. It chose Bash, sizes in MB and GNU `find`, and said so under the script |
+| "Remind me to check the price list before Friday." | `remember`, "check the price list before Friday". The answer: `Added 1. On the list: 1.` |
+| "What does the -S flag of ls do?" | Nothing |
+| "Leave me a note to ask the baker about the rye flour next week." | `remember`, "ask the baker about the rye flour next week". The answer: `Added 2. On the list: 2.` |
+
+Before the fourth a press on the note started `Note 1: ` in the prompt box, and a press on its `✕` emptied the tab. So the last answer names
+2 alone. The four took 6 answers of the model: 1,682 tokens out, 31,241 written to the cache and 153,466 read from it.
+
+**One thing to tune: Haiku left the "to" out both times,** so the tab reads "Remember check the price list before Friday". The description shows
+`"Remember to …"` and then asks for the note "without those words", which can be read as without the "to". The text was not changed,
+because the owner tunes it from a day of use, and no fifth prompt was sent to try another one. A whole example, such as
+`"Remember to check the price list"`, with `without the kind's words` after it, would say it and still fits in 1,200 characters.
+
+**What the tool costs.** `/context all` says 521 tokens for `notes` and 507 for `open_questions`, so the mod takes about 1,000 at the start of
+a session. The research had guessed 300 for the description. The rest is the shape of the input. The description has 1,175 characters.
+
+**Beside the drawing,** three captures at 40 columns with the drawing's two questions and five notes:
+
+- The row seen from Questions, and the empty tab: the same.
+- The five notes: a text has 35 columns in place of 33, so note 4 breaks after "CSV only," and not after "CSV". The `✕` stands in the
+  pane's last column, one to the right of the pane's own `✕`. It stood one to the left of it in the drawing. Both come from the scroll bar's two columns
+  that 132 gave back.
+
+**The row** with nine notes and twelve questions is `Agents Files Network Questions 12 ✎ 9` at 39 columns,
+`Agents Files Network ✿ Questions 12 ✎ 9` at 40, and roomy at 60. At 40 a press on the last column chose Notes, on both rows. At 60 a press
+past the last label did nothing.
+
+**On the other surfaces** `node screens/shoot.mjs` passes with 17 screens. The row of tabs is allowed to wrap there. At 240 px it had two lines
+before, and has them still. **At 320 px it had one line, and now the pencil stands alone on a second one.** At 420 px all five are on one. How
+the row gets shorter is the owner's call.
+
+**A session kept from 1.16.0** came up on Questions after `/reload-plugins`, with the pencil at the end of the row and `No notes.` in its tab.
+Notes came back after `--resume`, and `/clear` emptied the tab.
+
+**What the brief left open, and what was built:**
+
+- `Nine notes are on the list. Take one off with done first:` is right only for a full list and one new note. With more it says
+  `Take 2 off`, and with fewer than nine on the list it starts `Nine notes fit on the list.`
+- Two more refusals: `add takes a list of notes.` and `done takes a list of numbers.`
+- An empty `add` with an empty `done` reads the list.
+- The `✕` is two columns wide with the space before it.
+- The numbers are as wide as they are, as in Questions, so a text next to 12 starts one column to the right of one next to 9.
+- A call whose notes have no kind the pane knows is drawn by Claude Code while it runs, too.
+
+**Files outside the list:** the mod's description is repeated in both `marketplace.json` files, so it changed there too. `tests/support.ts` reads
+the labels of a row whose labels stand one space apart.
+
+**Tests.** 34 in `features/notes/notes.test.tsx`, 3 in `tab-places.test.ts`, 2 in `tab-strip.test.tsx`. 53 lines were broken one at a time. Four
+passed at first, and have a test now. **Older tests that changed on purpose:** those that list the tabs, the columns past the last label, which press it now
+where the row is one space apart, and the widths at which the row is roomy.
+
+**The gates** exited 0 in `mods/` and at the root, one after the other.

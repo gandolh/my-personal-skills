@@ -29,7 +29,7 @@ spacing:
 
 ## Overview
 
-The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab. The terrarium is a tab of its own, `✿`, before Questions, so the count on Questions grows into free room. Files and Network are the flight recorder: what this session changed, and whether anything failed. Network also says which MCP servers are connected, last.
+The Agents tab comes first and is the default: it answers who is working now. How full the context is and the quota stay under every tab. The terrarium is a tab of its own, `✿`, before Questions. Notes is the last tab, `✎`: a narrow pane cuts the last label first, and Questions matters more. Its label is a glyph because the word does not fit the row of a pane of 40 columns. Files and Network are the flight recorder: what this session changed, and whether anything failed. Network also says which MCP servers are connected, last.
 
 The pane uses as few words as it can. It has no title, no legend and no key hints: the tabs name the views, and a mark explains itself by its color and its place.
 
@@ -69,7 +69,7 @@ VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underli
 
 Order, top to bottom: tabs, the view, the context, the quota. In the terminal the pane always has all of its rows, so the tabs and what stands under the view keep their place, and nothing scrolls. A view fits the rows between: a list turns by page, an open file is cut to pages of the room, a page has sections (see Pages), and the terrarium takes the whole room. Every row has the pane's full width. The box around the pane cuts what is too much, without a word, so it is a guard and never the way a view fits. In a pane too low for a view's least rows, the quota goes first. Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
 
-In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps its colour. No digit is drawn, and `1` to `9` still choose a tab by its place.
+In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. The free columns after the last label, six at most, press it too and are not filled, because the pencil alone is one column wide. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps the warning colour, and the one on Notes is dim: only a question means that Claude waits. No digit is drawn, and `1` to `9` still choose a tab by its place.
 
 A row stays on one line at every width. Every row `Box` sets `flexWrap="nowrap"`, because VS Code wraps a row by default and would stack mark, label and age on three lines. The mark and the age never shrink. The row leads with what tells rows apart: the file name, then its folder dim after it. VS Code cuts every truncated text at the end, never in the middle, so a full path first would lose the file name. A folder after the name gives way first: it takes only the room the row has left. In VS Code it shows whole or not at all; the terminal cuts it with an ellipsis. A phone wraps a text cut at its end, so on a phone every one-row text cuts in the middle instead (`oneRowCut`). A failure's error text goes on its own line under the row, so a narrow pane still shows it. No manual padding with spaces; a column that must line up, like a call's time, is a `Box` of fixed width.
 
@@ -191,6 +191,17 @@ The MCP servers are the last section of Activity, `MCP servers` with their numbe
 
 Questions lists the decisions Claude waits for: a number, the question in full strength, and what Claude would pick, dim. Both wrap, because a cut question is no question. The tab carries the count in `warning`, so it shows from every view. In the terminal the whole question is one button; elsewhere a dim `Reply` button sits under it. Both start `Question 2: ` in the prompt box. The tool refuses a question over 140 characters or a suggestion over 100, and it is offered to the main conversation only. In the chat its call is one dim line.
 
+Notes lists what Claude does not wait for: an assumption, something to think about, a rough idea, a reminder. A note is its number, dim, and one text that wraps: its kind's words in bold (`Assumed`, `Think about`, `Refine`, `Remember`), then the note, as one sentence. So the list reads down its first words, and a kind needs no mark and no legend. The newest stands first. No blank row stands between two notes, because each begins with a number and a bold word:
+
+```
+5 Remember to check the price list    ✕
+  before Friday
+4 Assumed the export stays CSV only,  ✕
+  no Excel
+```
+
+In the terminal the note is one button, which starts `Note 5: ` in the prompt box, and the `✕` at the right end of its first row is a second one, two columns wide, which takes the note off without a question. Elsewhere two dim buttons stand under the note, `Reply` and `✕`. The tab carries the number of notes, dim, and notes never put the main conversation under Needs you. The tool refuses a note over 80 characters and a tenth note. In the chat its call is one dim line for each note, `Noted: Assumed the export stays CSV only`. A refused call is drawn as Claude Code draws it.
+
 A file opens inside Files, in place of the list, so the row of tabs never changes. It is one file, the one clicked last, from the list or from a reply. It stays open under another tab. Its page starts with `‹ Back`, as an agent's does, then its name in bold, then what is shown of it and its folder, dim, then `‹ Previous` and `Next ›` when there is more. A file that can't be shown says why in one line.
 
 In the terminal an open file fits the view's room, so nothing under it scrolls:
@@ -256,7 +267,7 @@ Flat, with three exceptions: the chosen tab is filled, outside the terminal an a
 
 ## Shapes
 
-One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done or a result that came back, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group. `✿` is the terrarium's tab. `×n` is a repeat count.
+One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` read or write, `$` command, `→` call, `✗` failed, `⊘` denied, `…` running. Status: `●` an active agent or a connected server, `✓` an agent that is done or a result that came back, `○` an idle agent or a server that is off. Moves: `›` opens, `‹` goes back. Terminal only: `▾`/`▸` an open and a folded group. `✿` is the terrarium's tab, `✎` the one of Notes. `✕` takes a note off. `×n` is a repeat count.
 
 ## Components
 
@@ -278,6 +289,7 @@ Keys of pressable elements, which tests find them by:
 - `tab:<name>` and `net:<name>` for `Choice` tabs, and `tabs` for the terminal's row of tabs.
 - `page:newer` and `page:older` for the two ends of the row that turns a list, also in Questions.
 - `question:<number>` for an open question.
+- `note:<number>` for a note, and `note-off:<number>` for the `✕` that takes it off.
 - `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, and outside the terminal `agent:prompt` and `agent:report`, in an agent's details; `scene` for the terrarium of block characters, `scene-over` for what hears the pointer over a picture, and `over:<id>` for the card over a character.
 - The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and on a page `report:open`, `agent:recent`, `agent:children` and `prompt:open` for an agent, `call:answer` and `call:writes` for a call.
 - `fill:open` for the name of the context row in the terminal, and `fill:parts` and `fill:largest` for the two sections on the main conversation's page.
@@ -295,7 +307,7 @@ Buttons keep their key in the drawn tree; a `Text` or `Box` key is dropped, so t
 - Do put an agent's name in a Files or Network row's meta, before the age, never after the name. A cut would take it with the end of the name. The terminal's network rows show it too, while the pane has room for it.
 - Don't let a button outshine the rows. A toggle names what it shows next (`Raw`, then `Fields`), and outside the terminal it is dim.
 - Do set `flexWrap="nowrap"` on every row `Box`, and run `node screens/shoot.mjs` after a layout change.
-- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, an agent's title, prompt or report, or a question. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words. Only the prompt and the report on a page of the terminal are drawn row by row.
+- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, an agent's title, prompt or report, a question or a note. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words. Only the prompt and the report on a page of the terminal are drawn row by row.
 - Do draw a short choice as tabs: the views and network's parts. The chosen Button is full strength, which VS Code fills, and the rest are dim. VS Code never shrinks a Button, so a tab row wraps by design at 240 px. A long or growing list is rows to press, not a `Select`.
 - Don't make a row a Button unless pressing it does something. In VS Code a Button is a filled box, so a row of the Files tab is one in the terminal only.
 - Don't use a raw color outside the terrarium; use a theme name from the table above, or `yellow` for a write in VS Code.

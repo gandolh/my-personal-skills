@@ -12,7 +12,7 @@ const LOW_PANE = { ...paneOf(44, 26), surface: "terminal" } as const;
 
 const SHOT = "/work/shot.png";
 
-const TABS = ["Agents", "Files", "Network", "✿", "Questions"];
+const TABS = ["Agents", "Files", "Network", "✿", "Questions", "✎"];
 
 type File = { base64?: string; text?: string; size?: number; kind?: "dir" };
 

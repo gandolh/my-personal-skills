@@ -14,11 +14,12 @@ export function drawTabRow($: EngineInterface, view: PaneView, tabs: readonly Ta
     return Choice(view.kit, {
       name: "tab",
       value: chosen,
-      options: tabs.map(({ name, label, badge }, index) => ({
+      options: tabs.map(({ name, label, badge, isBadgeDim }, index) => ({
         value: name,
         label,
         hotkey: String(index + 1),
         badge: badge === 0 ? undefined : String(badge),
+        isBadgeDim,
       })),
       onSelect: selectTab($),
     });

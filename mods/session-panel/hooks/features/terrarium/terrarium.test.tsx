@@ -833,8 +833,8 @@ test("scene: the same look is the same frame, so an unchanged one is never drawn
 
 test("scene: its tab is there from 40 columns on, and only in the terminal", async ($, on) => {
   mock.clock(on, { now: NOW });
-  const withScene = ["Agents", "Files", "Network", "✿", "Questions"];
-  const without = ["Agents", "Files", "Network", "Questions"];
+  const withScene = ["Agents", "Files", "Network", "✿", "Questions", "✎"];
+  const without = ["Agents", "Files", "Network", "Questions", "✎"];
   for (const [surface, bodyColumns, labels] of [
     ["terminal", 44, withScene],
     ["terminal", 40, withScene],

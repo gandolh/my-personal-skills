@@ -12,6 +12,8 @@ const PANE = paneOf(44, 28);
 
 const QUESTIONS_TOOL = "mcp__session-panel__open_questions";
 
+const NOTES_TOOL = "mcp__session-panel__notes";
+
 const STRIP = { in: "tabs" } as const;
 
 type Press = { x: number; y?: number; type?: "down" | "move" | "up"; button?: "left" | "right" };
@@ -29,13 +31,26 @@ async function ask($: Engine, count: number) {
   await $.tool.call({ tool: QUESTIONS_TOOL, questions } as never);
 }
 
+/** Puts up to nine notes on the list, three with a call. */
+async function note($: Engine, count: number) {
+  for (let left = count; left > 0; left -= 3) {
+    const add = Array.from({ length: Math.min(3, left) }, () => ({ kind: "remember", note: "to feed the starter" }));
+    await $.tool.call({ tool: NOTES_TOOL, add } as never);
+  }
+}
+
 test("tabs: in the terminal the row is one line, with the count in its label and the chosen one filled", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });
   await ask($, 12);
+  await note($, 9);
   for (const [columns, row] of [
-    [44, " Agents  Files  Network  ✿  Questions 12 "],
-    [40, "Agents Files Network ✿ Questions 12"],
-    [38, " Agents  Files  Network  Questions 12 "],
+    [60, " Agents  Files  Network  ✿  Questions 12  ✎ 9 "],
+    [46, " Agents  Files  Network  ✿  Questions 12  ✎ 9 "],
+    [44, "Agents Files Network ✿ Questions 12 ✎ 9     "],
+    // 39 wide, and one column that is free.
+    [40, "Agents Files Network ✿ Questions 12 ✎ 9 "],
+    [39, "Agents Files Network Questions 12 ✎ 9  "],
+    [37, "Agents Files Network Questions 12 ✎ 9"],
     [33, "Agents Files Network Questions 12"],
     [20, "Agents Files Network"],
   ] as const) {
@@ -44,16 +59,62 @@ test("tabs: in the terminal the row is one line, with the count in its label and
     expect(drawnText(strip)).toBe(row);
     const texts = drawnElements(strip).filter(({ type }) => type === "Text");
     expect(texts[0]?.props).toMatchObject({ color: "text", backgroundColor: "subtle", bold: true });
-    const others = texts.slice(1).filter((text) => /[A-Z]/.test(drawnText(text)));
+    const others = texts.slice(1).filter((text) => /[A-Z✿✎]/.test(drawnText(text)));
     expect(others.map(({ props }) => [props?.["dimColor"], props?.["backgroundColor"]])).toEqual(
       others.map(() => [true, undefined]),
     );
     await ui.unmount();
   }
-  const { ui } = await openPane($);
-  const count = (await ui.findAll({ type: "Text", ...STRIP })).find(({ text }) => text === " 12");
-  expect(count?.props).toMatchObject({ color: "warning", bold: true });
+});
+
+test("tabs: a count on Questions has the warning colour, and the one on Notes is dim", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await ask($, 12);
+  await note($, 9);
+  const { ui } = await openPane($, 40);
+  const looks = async () => {
+    const texts = await ui.findAll({ type: "Text", ...STRIP });
+    return [" 12", " 9"].map((count) => texts.find(({ text }) => text === count)?.props);
+  };
+  const [questions, notes] = await looks();
+  expect(questions).toMatchObject({ color: "warning", bold: true });
+  expect([notes?.dimColor, notes?.color, notes?.bold]).toEqual([true, undefined, undefined]);
+  // On its own tab the count stands on the filled ground, and stays dim.
+  await showTab(ui, "notes");
+  const [, chosen] = await looks();
+  expect(chosen).toMatchObject({ dimColor: true, backgroundColor: "subtle" });
+  expect(chosen?.color).toBeUndefined();
   await ui.unmount();
+  for (const surface of ["vscode", "desktop", "mobile"] as const) {
+    const other = await $.ui.mount({ ...PANE, surface });
+    const texts = await other.findAll({ type: "Text" });
+    const [asked, noted] = [" 12", " 9"].map((count) => texts.find(({ text }) => text === count)?.props);
+    expect(asked).toMatchObject({ color: "yellow", bold: true });
+    expect([noted?.dimColor, noted?.color, noted?.bold]).toEqual([true, undefined, undefined]);
+    await other.unmount();
+  }
+});
+
+test("tabs: at 40 columns the row's last column chooses Notes, and at 60 a press past the last label nothing", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  const chosenAt = async (columns: number, at: Press) => {
+    const { ui, press } = await openPane($, columns);
+    await showTab(ui, "files");
+    await press(at);
+    const { chosen } = await tabRow(ui);
+    await ui.unmount();
+    return chosen;
+  };
+  // Without a count, and with one: on the labels' row and on the blank one.
+  expect(await chosenAt(40, { x: 39 })).toBe("✎");
+  expect(await chosenAt(40, { x: 39, y: 1 })).toBe("✎");
+  expect(await chosenAt(40, { x: 32 })).toBe("Questions");
+  await note($, 1);
+  expect(await chosenAt(40, { x: 39 })).toBe("✎ 1");
+  expect(await chosenAt(40, { x: 39, y: 1 })).toBe("✎ 1");
+  expect(await chosenAt(60, { x: 42 })).toBe("✎ 1");
+  expect(await chosenAt(60, { x: 43 })).toBe("Files");
+  expect(await chosenAt(60, { x: 59, y: 1 })).toBe("Files");
 });
 
 test("tabs: a press counts when the button goes down, on every part of a label and on the blank row under it", async ($, on) => {
@@ -72,9 +133,11 @@ test("tabs: a press counts when the button goes down, on every part of a label a
   expect(await shown({ x: 26, y: 1 })).toBe("✿");
   expect(await shown({ x: 27 })).toBe("Questions");
   expect(await shown({ x: 37, y: 1 })).toBe("Questions");
+  expect(await shown({ x: 38 })).toBe("✎");
+  expect(await shown({ x: 40, y: 1 })).toBe("✎");
   expect(await shown({ x: 0, y: 1 })).toBe("Agents");
   // Past the last label, and what is not a press with the left button.
-  expect(await shown({ x: 38 })).toBe("Agents");
+  expect(await shown({ x: 41 })).toBe("Agents");
   expect(await shown({ x: 10, type: "move" })).toBe("Agents");
   expect(await shown({ x: 10, type: "up" })).toBe("Agents");
   expect(await shown({ x: 10, button: "right" })).toBe("Agents");
@@ -158,7 +221,10 @@ test("tabs: a session that had 1.8.0 on Network comes up on Network", async ($, 
   mock.clock(on, { now: 1_000_000 });
   keptFromBefore(on, { pane: { shape: "pane-7", value: { tab: "network", folded: ["mcp:open"] } } });
   const { ui, press } = await openPane($);
-  expect(await tabRow(ui)).toEqual({ labels: ["Agents", "Files", "Network", "✿", "Questions"], chosen: "Network" });
+  expect(await tabRow(ui)).toEqual({
+    labels: ["Agents", "Files", "Network", "✿", "Questions", "✎"],
+    chosen: "Network",
+  });
   await press({ x: 1 });
   expect((await tabRow(ui)).chosen).toBe("Agents");
   await ui.unmount();
@@ -174,6 +240,7 @@ test("tabs: on the other surfaces they are buttons with a digit each, as before"
       ["tab:files", "2", true],
       ["tab:network", "3", true],
       ["tab:questions", "4", true],
+      ["tab:notes", "5", true],
     ]);
     expect(await ui.find({ type: "Client" })).toBeUndefined();
     await ui.unmount();

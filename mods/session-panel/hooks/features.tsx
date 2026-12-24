@@ -20,6 +20,9 @@ import { hearCtrlClicks } from "./features/preview/ctrl-clicks";
 import { registerPreview } from "./features/preview/preview.controller";
 import { closePreview, hasPreview } from "./features/preview/preview.service";
 import { drawPreview } from "./features/preview/preview.view";
+import { registerNotes } from "./features/notes/notes.controller";
+import { countNotes, offerNotes } from "./features/notes/notes.service";
+import { drawNotes } from "./features/notes/notes.view";
 import { registerQuestions } from "./features/questions/questions.controller";
 import { countQuestions, offerQuestions } from "./features/questions/questions.service";
 import { drawQuestions } from "./features/questions/questions.view";
@@ -47,6 +50,7 @@ const TABS = [
   { name: "network", label: "Network" },
   { name: "terrarium", label: "✿" },
   { name: "questions", label: "Questions" },
+  { name: "notes", label: "✎" },
 ] as const;
 
 type TabName = (typeof TABS)[number]["name"];
@@ -58,6 +62,7 @@ export function registerFeatures(on: On): void {
   registerAgents(on);
   registerNetwork(on);
   registerQuestions(on);
+  registerNotes(on);
   registerQuota(on);
   registerPreview(on);
   registerTerrarium(on);
@@ -69,6 +74,7 @@ export async function startFeatures($: EngineInterface, isTerminal: boolean): Pr
   forgetShow();
   await offerNetworkCommand($);
   await offerQuestions($).catch(() => undefined);
+  await offerNotes($).catch(() => undefined);
   await forgetSceneSize($).catch(() => undefined);
   if (isTerminal) {
     hearCtrlClicks($);
@@ -96,8 +102,12 @@ export function isAnythingRunning($: EngineInterface): Promise<boolean> {
 
 /** The tabs to show, each with the number next to its name. */
 export async function listTabs($: EngineInterface, { kit }: PaneView): Promise<readonly Tab[]> {
-  const badges: Partial<Record<TabName, number>> = { questions: await countQuestions($) };
-  return tabsOn(kit).map((tab) => ({ ...tab, badge: badges[tab.name] ?? 0 }));
+  const badges: Partial<Record<TabName, number>> = { questions: await countQuestions($), notes: await countNotes($) };
+  return tabsOn(kit).map((tab) => ({
+    ...tab,
+    badge: badges[tab.name] ?? 0,
+    isBadgeDim: tab.name === "notes",
+  }));
 }
 
 /** The view on a tab that is there. A session can hold one that an update took away, or that this pane has no room for. */
@@ -126,6 +136,8 @@ export async function drawTab($: EngineInterface, view: PaneView): Promise<Rende
       return drawTerrarium($, view);
     case "questions":
       return drawQuestions($, view);
+    case "notes":
+      return drawNotes($, view);
   }
 }
 
