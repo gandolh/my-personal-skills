@@ -21,9 +21,9 @@ tmux at 170 by 35, on Claude Code 2.1.358. No prompt was sent, so no tool was ca
 | `Agents Files Network ✿ Questions 2 ✎ 5`, and `✎` alone with no notes | the screen, with the pencil |
 | A press on a note puts `Note 4: ` after the text in the prompt box | a mouse press sent as bytes, then the screen and the debug log (`ui.press session-panel/note:4`) |
 | A press on `✕` takes the note off and the count falls. Five in a row leave `No notes.` | the same, 0.9 s apart |
+| With the last label's gap run to the edge, a press on the row's two free columns chooses Notes, on the labels' row and on the blank row | a second run of the copy with that change in `placeTabs`, and eight presses with a screen read after each |
 
-Not tried there: the tool, a note of full length, a list of two pages, the other surfaces, a press on the columns after
-the last label.
+Not tried there: the tool, a note of full length, a list of two pages, the other surfaces, a roomy row of six labels.
 
 ## The mod, at commit `bcbed0d`
 

@@ -117,7 +117,9 @@ seen in the private session.
 - **The row is one space apart from now on.** Today it is roomy at 40 columns until the count on Questions has two
   digits. A gap belongs to the label before it, so the flower's target goes from 3 columns to 2.
 - **The pencil alone is one column wide,** because the last label has no gap, and the columns after it press nothing
-  today. They should press the last tab: with no count that makes its target four columns at least.
+  today. Where the labels stand one space apart they should press the last tab: with no count that makes its target
+  four to seven columns in a pane of 40. With that change in the copy, a press on each of the two free columns chose
+  Notes. A roomy row needs none: its last label has a space on both sides.
 - **The pencil stands last.** A narrower pane cuts the last label first, and Questions matters more. The price: when
   the count on Questions comes or goes, the pencil moves by 2 columns.
 - **Under 37 columns the count of the pencil is cut first, then the pencil.** Today's row is cut under 30.
