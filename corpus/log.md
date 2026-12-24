@@ -1454,3 +1454,11 @@ gives it one home, with its tests; each repo with a docs site then takes a copy 
 v0.106.0. `corpus-docs-site` has the folder `references/domutils-compat/`, a section on when and how a site takes it, and
 a checklist line. Its 13 tests run in `npm run check`, which needs one `npm ci` at the root from now on. No paid eval
 ran. See [the brief](briefs/done/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md).
+
+## [2026-12-24] todo | Task 138 filed: the docs-site skill fits under the cut
+
+Task 137 could not meet its own line about the cut: `corpus-docs-site` read 5,864 tokens before it and 6,139 after, so
+the new section and the checklist sit where a compacted session loses them.
+[Task 138](briefs/todo/138-the-docs-site-skill-fits-under-the-cut.md) moves the gotchas a builder needs only when the
+thing happens into a reference page, gives the `findOneChild` test a second match, and corrects the Node version in
+"Prerequisites".
