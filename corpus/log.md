@@ -1441,3 +1441,10 @@ imports and the names in its README. See
 
 The owner, asked about task 116's release: run an eval when a change can affect the results by a good margin, and not
 for small ones. `evals/README.md` says so now, in place of "before a minor version bump".
+
+## [2026-12-24] todo | Task 137 filed: the docs-site skill carries a small layer in place of `domutils`
+
+The owner's answer on a package with six open advisories and no parent that takes its fix: replace it, or write a
+small one of our own. A trial in copies of two docs builds found a 29-line layer over the fixed 4.1.2 that leaves both
+audits clean and every built file the same. [Task 137](briefs/todo/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md)
+gives it one home, with its tests; each repo with a docs site then takes a copy in a task of its own.
