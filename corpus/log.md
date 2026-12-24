@@ -1380,3 +1380,12 @@ at the cost it had. See [the brief](briefs/done/131-small-things-to-do-in-the-te
 session-panel 1.17.0. A second tool, `notes`, adds and takes off single notes of four kinds, and the tab `✎` shows them, the newest first. A
 press on a note starts a reply, and its `✕` takes it off. On Haiku a reminder made a note, and a script and a question made none. See
 [the brief](briefs/done/134-claude-leaves-short-notes-in-a-notes-tab.md).
+
+## [2026-12-24] todo | Task 135 filed, and what the Notes tab brief left
+
+Brief 134's trial on Haiku gave "Remember check the price list before Friday": the model left the "to" out, because the
+tool's description shows "Remember to …" and then asks for the note "without those words".
+[Task 135](briefs/todo/135-a-reminder-note-keeps-its-to.md) lets the pane write the "to" and drops one a note brings
+along. The rest of what 134 and 131 left is in
+[a todo](todos/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
+decide.
