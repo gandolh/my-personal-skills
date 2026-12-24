@@ -1,6 +1,7 @@
 # Task 144: The pencil never stands alone on a line of the tab row
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/144-the-pencil-never-stands-alone-on-a-line/, approved 2026-12-25. Where a number here and the
+drawing differ, the drawing wins.
 
 **Depends on:** none.
 
@@ -21,11 +22,11 @@ stands alone under them, which looks like a mistake.
 (`mods/session-panel/hooks/ui/components.tsx:124-131`), a row with `flexWrap="wrap"`. Seen by the builder of brief 134
 and in the screens that `mods/session-panel/screens/shoot.mjs` paints:
 
-| Pane | Today |
-|---|---|
-| 240 px | "Agents Files Network", then "Questions 2, ✎ 5" |
+| Pane   | Today                                                |
+| ------ | ---------------------------------------------------- |
+| 240 px | "Agents Files Network", then "Questions 2, ✎ 5"      |
 | 320 px | "Agents Files Network Questions 2", then "✎ 5" alone |
-| 420 px | everything on one line |
+| 420 px | everything on one line                               |
 
 At 320 px the line ends 19 px before the edge, and the pencil needs 38 px and a gap of 7. So one line is impossible
 there without a cut word. The todo's idea, to drop the flower as the terminal does, can't help: `hasTerrarium`
@@ -69,6 +70,8 @@ All settled. None is open.
 
 ## Acceptance
 
+- The built page or window is captured beside the pictures in `design/144-the-pencil-never-stands-alone-on-a-line/`,
+  and the outcome names every difference.
 - The painted screen at 320 px matches the drawing, dark and light. The ones at 240 and 420 px are the same as before,
   pixel for pixel.
 - The Network tab's two parts look the same as before.

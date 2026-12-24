@@ -1,6 +1,7 @@
 # Task 145: The texts of notes and questions start in one column
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/145-notes-and-questions-start-their-text-in-one-column/, approved 2026-12-25. Where a number here
+and the drawing differ, the drawing wins.
 
 **Depends on:** 144, which changes the same design page and the version.
 
@@ -70,6 +71,8 @@ All settled. None is open.
 
 ## Acceptance
 
+- The built page or window is captured beside the pictures in
+  `design/145-notes-and-questions-start-their-text-in-one-column/`, and the outcome names every difference.
 - The terminal screens match the drawing at 40 columns.
 - A list with the numbers 1 to 5 gives the same screen as before the change, character for character.
 - With numbers 9 and 10 on two different pages, turning the page moves no text sideways.

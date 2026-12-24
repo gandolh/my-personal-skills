@@ -1520,10 +1520,10 @@ code before it became a brief. Nothing was built.
 - [Task 143](briefs/todo/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
   the evals get the repo that their scenario describes: the two orchestrate cases that never load the skill run in a
   small repo with a corpus, so their result says something about the skill.
-- [Task 144](briefs/blocked/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
+- [Task 144](briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
   stands alone on a line of the tab row: outside the terminal the Notes tab wraps together with Questions, so its
   pencil is never alone on a line.
-- [Task 145](briefs/blocked/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
+- [Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
   texts of notes and questions start in one column: notes and questions numbered 10 and up start their text in the
   same column as the ones before them.
 - [Task 146](briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
@@ -1540,3 +1540,14 @@ code before it became a brief. Nothing was built.
 - [Task 150](briefs/todo/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md), Housekeeping:
   improve says what it writes and which model a sweep's agents run on: the improve skill names every file that it
   writes and the model of a sweep's agents, and the filing script says which paths it lets through.
+
+## [2026-12-25] unblocked | Task 144: the owner's yes to the drawing
+
+[Task 144](briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md) is free to build. The pictures and their README
+are in `design/144-the-pencil-never-stands-alone-on-a-line/`. Moved from `blocked/` to `todo/`.
+
+## [2026-12-25] unblocked | Task 145: the owner's yes to the drawing
+
+[Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md) is free to build. The pictures and
+their README are in `design/145-notes-and-questions-start-their-text-in-one-column/`. Moved from `blocked/` to
+`todo/`.
