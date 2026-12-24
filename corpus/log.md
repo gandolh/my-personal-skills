@@ -24,7 +24,7 @@ for briefs, with research only and nothing built before the grilling on
   andrej-karpathy-skills, opencode, orca, claude-mem, taste-skill,
   cloudflare security-audit, t3code).
 - 27: the measured house style and a two-layer quality harness (`npm run
-  check`, and Claude Code hooks).
+check`, and Claude Code hooks).
 
 Shelfmark, Newspapper, public-resource-map and presentation-sites each got
 one brief in their own corpus. Sources were read in scratch clones, pinned
@@ -58,10 +58,9 @@ After the grilling of 2026-11-10 (Q1-62 answered):
 - **Revised.** 02, 03 and 27 gained the answers and the facts as dated
   decisions. 17 became "finish on main", 24 "Vendor Hallmark, and adopt
   taste-skill 2.5's ideas". 19, 25 and 26 took Q30, Q34 and Q35.
-- **New.** Brief 28, *The estate redesign board*.
+- **New.** Brief 28, _The estate redesign board_.
 - **Wiki.** `open-questions.md` and the Round 8 page now point at the two
   grilling pages.
-
 
 ## [2026-11-10] done | Brief 21 - the library meets the Agent Skills format
 
@@ -120,7 +119,7 @@ two long descriptions in the brief were already under 1,024 characters. See
   `conventions.json`, `--warn-only`, and dependency-cruiser on a boundary tree
   and a clean one.
 - **Real repos.** ro-housing's `check-base-ui`: 0. `check-structure
-  --warn-only`: Almanac 36, atrium 136, wicket 21, each exiting 0. The counts
+--warn-only`: Almanac 36, atrium 136, wicket 21, each exiting 0. The counts
   per rule are on [house-style-part-2.md](wiki/house-style-part-2.md).
 - **Skill.** The adoption reference's `check:conventions` is knip,
   dependency-cruiser and both checkers, `--warn-only` until the repo's Base UI
@@ -286,7 +285,6 @@ description over the limit. The todo about leaving room for a brief's outcome
 note is folded in and marked done. Verified with the repo's 18 test files, the
 skill checker and `corpus/lint.sh`. See
 [the brief](briefs/done/19-a-skills-stocktake-and-mcp-pin-review-from-ecc.md).
-
 
 ## [2026-11-13] done | Brief 23 - a SessionStart hook that orients on the corpus (v0.49.0)
 
@@ -469,7 +467,6 @@ one-time carry-over, and check-base-ui gets a rule 14 error (house-style 1.4.0).
 ## [2026-11-25] done | Brief 52 - each app keeps its own theme key (v0.71.0, house-style 1.5.0)
 
 `theme.md` and rule 14 now use `<app>.theme`, with a one-time carry-over from the bare `theme` key (never written or deleted). `check-base-ui` reports a bare `"theme"` key in `getItem`, `setItem` or a `KEY` constant as a rule 14 error; a legacy-named function or constant may read it, tests are skipped, and 269 house-style tests pass. The release is house-style 1.5.0 because 1.4.0 was the gate runner; the tag `house-style-v1.5.0` is local. Apps rename in their own briefs, with no sync needed first. The board was not updated because brief-board was not available in this session. See [the brief](briefs/done/52-each-app-keeps-its-own-theme-key.md).
-
 
 ## [2026-11-25] done | Brief 50 - the oxlint spike, adopt with conditions
 
@@ -895,7 +892,9 @@ From the findings that had no brief yet and the `/insights` report of the same d
   counted twice, so the review page and 90 now say 432 builds, not 436.
 
 ## 2026-12-22 — Research: cutting builder context cost
+
 Question (adopt-or-not): what cuts context/cache-read cost in long brief-builder runs, and what to adopt. Finding: the cost is context re-read per turn, growing with tool output; the main levers are behavioural and already filed (42 done, 48 done, 91 + 99 todo). API compaction/context-editing belong to the Claude Code harness, not a subagent, so not ours to set. Pages: wiki/builder-context-cost-2026-12.md (+ -sources). One UNVERIFIED item (Claude Code subagent context settings) deferred by the agent cap. No new brief filed pending owner's pick.
+
 - 2026-12-22 (same day) follow-up: the research's UNVERIFIED item is now verified. A claude-code-guide agent read the Claude Code docs: the reachable per-subagent context knobs are `autoCompactWindow` (frontmatter v2.1.296+ / setting / env), a per-subagent `model`, `maxTurns`, and `bashOutputMaxChars`; output styles do not scope to subagents, so terseness stays in the agent body (brief 91). Pages wiki/builder-context-cost-2026-12.md(+sources) updated. A config trial brief is the open owner pick.
 - 2026-12-22 — filed brief 105 (trial a smaller `bashOutputMaxChars` for builders), the config-side pick from the builder-context-cost research. Owner's call: leave `autoCompactWindow` at its ~400K default; this trial touches only the Bash output ceiling.
 
@@ -1419,3 +1418,8 @@ The adoption page of `house-style` keeps its rule and says "one commit per step 
 v0.105.0. `improve` has a page for a sweep over several repos, `references/sweep.md`, and three scripts with 24 tests:
 `copy.sh`, `slot.sh` and `file-drafts.mjs`. The description is unchanged and no paid eval ran. See
 [the brief](briefs/done/116-improve-sweeps-several-repos.md).
+
+## [2026-12-24] todo | What the sweep page left
+
+Six items from task 116: no paid eval ran for a minor release of `improve`, two sentences of `SKILL.md` that a sweep
+outgrows, and what the scripts don't test. [Todo](todos/what-the-sweep-page-left.md).
