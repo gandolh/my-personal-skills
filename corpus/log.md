@@ -1462,3 +1462,9 @@ the new section and the checklist sit where a compacted session loses them.
 [Task 138](briefs/todo/138-the-docs-site-skill-fits-under-the-cut.md) moves the gotchas a builder needs only when the
 thing happens into a reference page, gives the `findOneChild` test a second match, and corrects the Node version in
 "Prerequisites".
+
+## [2026-12-24] decision | Task 138: more than the gotchas moves
+
+The first builder measured the 14 gotchas at 1,250 tokens together, less than the skill is over. The task's Decisions
+now also move Phase 1's two JSON blocks into template files and "Diagrams and prose quality" into a page of its own.
+"When to use / not" stays in the skill.

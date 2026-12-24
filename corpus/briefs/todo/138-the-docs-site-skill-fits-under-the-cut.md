@@ -26,13 +26,22 @@ Two smaller things from the same hand-back:
 
 All settled. None is open.
 
-- **The skill reads under 5,000 tokens when invoked, with 150 to spare.** About 1,300 tokens move out.
+- **The skill reads under 5,000 tokens when invoked, with 100 to spare.** About 1,250 tokens move out.
 - **What moves is the part of "Gotchas" a builder needs only when the thing happens:** each such item goes whole
   into `references/gotchas.md` under its own heading, and `SKILL.md` keeps one line for it, saying when to read it.
   Nothing is reworded on the way and nothing is dropped.
 - **What stays in `SKILL.md`:** the procedure with its phases, the checklist, the section on the docs lockfile and
   `domutils`, and every gotcha that changes what a phase writes. A rule that a phase must follow can't sit behind a
   pointer.
+- **Amended 2026-12-24, after the first builder measured it:** the 14 gotchas are 1,250 tokens together, so they
+  can't carry the whole move. Three more things move, word for word:
+  - the two JSON blocks of Phase 1 (the npm scripts and the tsconfig) become template files in `references/`, beside
+    the templates Phase 1 already copies, and Phase 1 names them the same way;
+  - "Diagrams and prose quality" becomes a reference page of its own, with one line left that says when to read it;
+  - gotcha 12 (theming the reference) moves like the others if the number still needs it.
+  "When to use / not" stays where it is: it is the first thing a session reads after the skill loads.
+- **`references/migrating-from-starlight.md` follows:** the two lines that say the template and the scripts are in
+  `SKILL.md` point at the new files, and its package template asks for Node 22.12 or newer like "Prerequisites".
 - **The checklist and the `domutils` section end up before the cut.** `measure.mjs` shows no cut line for the skill.
 - **The description doesn't change by a character.** A patch version. No paid eval: the skill isn't a front-door one.
 - **The `findOneChild` test gets a tree with two matches and expects the first.** The four files a repo copies
@@ -42,7 +51,8 @@ All settled. None is open.
 
 ## Files you OWN
 
-- `skills/corpus-docs-site/SKILL.md`, `skills/corpus-docs-site/references/gotchas.md` (new)
+- `skills/corpus-docs-site/SKILL.md`, and in `skills/corpus-docs-site/references/`: `gotchas.md` (new), the two
+  template files and the page for diagrams and prose (new), `migrating-from-starlight.md` (the three lines above)
 - `skills/corpus-docs-site/references/domutils-compat/test/compat.test.js`: the one test
 - the version, in the places the check names
 
@@ -60,8 +70,8 @@ All settled. None is open.
 
 ## Acceptance
 
-- `measure.mjs` shows no cut line for `corpus-docs-site`, and at most 4,850 tokens on invoke.
-- Every sentence that left `SKILL.md` is in `references/gotchas.md`, word for word, and each has its pointer.
+- `measure.mjs` shows no cut line for `corpus-docs-site`, and at most 4,900 tokens on invoke.
+- Every line that left `SKILL.md` is in a file under `references/`, word for word, and each has its pointer.
 - The description is unchanged, and so are the four copied files of `domutils-compat` (their checksums).
 - A `findOneChild` that returns the last match fails a test.
 - `npm run check` exits 0.
