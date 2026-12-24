@@ -6,7 +6,7 @@ import type { Size } from "./figure";
 import type { Light, Sky } from "./light";
 import type { Paint } from "./props";
 import type { Point, View } from "./view";
-import { depthOf, project } from "./view";
+import { CELL_ART, depthOf, project } from "./view";
 
 export type Picture = {
   key: string;
@@ -27,7 +27,7 @@ export type Layer = { depth: number; draw: () => void };
 
 const MAX_SPRITES = 300;
 
-const SPRITE_MIDDLE = 3;
+export const SPRITE_MIDDLE = 3;
 
 export const LIFT = 3;
 
@@ -66,6 +66,11 @@ export function sizeAt(scale: number): Size {
 export function spotOf(view: View, world: World, actor: Actor): Point {
   const across = (actor.x + SPRITE_MIDDLE) / world.width;
   return project(view, across, depthOf(actor.y));
+}
+
+/** The row of cells over a head, where the card has its name. */
+export function rowOverHead(spot: Point): number {
+  return Math.floor((spot.y - TALL[sizeAt(spot.scale)]) / CELL_ART.height) - 1;
 }
 
 export function spriteOf({ sprites }: Picture, key: string, make: () => Canvas): Sprite {

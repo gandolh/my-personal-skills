@@ -1,7 +1,7 @@
 import type { Actor, Doing, World } from "../world/actors";
 import type { Grid } from "../world/art";
 import { CHARACTERS, INKS, MARKS, SPRITE_HEIGHT, SPRITE_WIDTH, TINTS } from "../world/art";
-import { deskDrop, isSeated, poseOf } from "../world/pose";
+import { deskDrop, isGlad, isSeated, poseOf } from "../world/pose";
 import type { Pond } from "../world/tank";
 import { BACK, bedSpot, FRONT, GROUND, isInPond, pondOf, SCENE_ROWS, stationSpot, TANK_HEIGHT } from "../world/tank";
 import type { Air, Sky } from "./scenery";
@@ -296,9 +296,16 @@ function drawMark(canvas: Canvas, world: World, actor: Actor): void {
   const feet = Math.round(actor.y) - pose.lift;
   const at = {
     x: markX(canvas, Math.round(actor.x), actor.facing, width),
-    y: Math.max(1, feet - SPRITE_HEIGHT + top - mark.length),
+    y: isGlad(world, actor)
+      ? Math.max(-canvas.above, rowOverHead(actor) * 2 - mark.length)
+      : Math.max(1, feet - SPRITE_HEIGHT + top - mark.length),
   };
   stamp(canvas, mark, INKS, at);
+}
+
+/** The row of the tank over a head, where the card has its name. */
+export function rowOverHead(actor: Actor): number {
+  return Math.floor((actor.y - SPRITE_HEIGHT) / 2) - 1;
 }
 
 function markX(canvas: Canvas, x: number, facing: 1 | -1, width: number): number {

@@ -217,6 +217,14 @@ The stumps stand in two rows, one behind the other. One drops in when a worker n
 
 While the pointer is on a character, a card stands over it: `Check the recipe page ↗` on dark paper, one row over its head, and four empty rows that show the character. The card is one button, and the bar at its left is the engine's. The character keeps its place until the card goes: with the next move of the pointer beside it, or by itself three seconds after the pointer's last word, because nothing tells when it leaves the pane. The card is the only place that has a name. A press makes the character hop.
 
+Three more things answer the pointer, and no word in the pane tells about them: the README does.
+
+- **The ball** rolls away from the side it is pressed on. It is a cell or two wide, so one more at each side counts.
+- **The grass** calls the nearest character that is idle or done. It walks, or hurries when it is far, is there within four seconds, and stays until the scene rests. A press on the water counts too, and it wades. The wall and the sky do nothing.
+- **A character** the pointer comes onto three times in two seconds has happy eyes under a heart for two seconds, whatever its mood. The heart stands over the name on the card, which would cover it at the head. It hides the mark of the mood for that time.
+
+Each uses a drawing the scene had. Each gives the scene five seconds, so nobody is left halfway, and then it rests again. A press on a character is never one of them: it opens its agent.
+
 It is as high as its room in whole tiles of three rows, 12 at least and 18 at most. Above 12 rows the floor and the sky share what is added, and the house, the characters and the near plants keep their size. Block characters keep their 12 rows at the bottom, with more sky over them. In a lower room the top of the scene is cut. Its tab is there only where a scene can show: in the terminal, from 40 columns on.
 
 Network has two lists, Activity and Writes, as tabs under the main ones. A press on a call opens its page in place of the list, and `‹ Back` shows the list the press came from:

@@ -1258,7 +1258,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [129](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md) and
   [132](briefs/done/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
   [130](briefs/done/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
-  [131](briefs/todo/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
+  [131](briefs/done/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
 
 ## [2026-12-23] done | Brief 133 - a fresh reading of the limits always replaces the kept one
 
@@ -1368,3 +1368,9 @@ with their words, and the `✕` on each note. The four approved pictures are in
 session-panel 1.15.0. The page of an agent, of the main conversation and of a call is a head and sections. Where not all fit, one is open
 by page and the others are their headings. The box that scrolled is gone from the terminal, every row has the pane's full width, and the
 tabs stand still in every seat. See [the brief](briefs/done/132-nothing-scrolls-a-page-fits-its-room.md).
+
+## [2026-12-24] done | Brief 131 - small things to do in the terrarium
+
+session-panel 1.16.0. A press on the ball rolls it away and back from the glass, a press on the grass calls the nearest one with nothing to
+do, and the pointer that comes onto a character three times in two seconds makes it glad under a heart. The scene rests five seconds later,
+at the cost it had. See [the brief](briefs/done/131-small-things-to-do-in-the-terrarium.md).

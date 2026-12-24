@@ -5,7 +5,7 @@ import { block, box, createCanvas, draw, ink, put, recolor, stampGrid } from "./
 import type { Sky } from "./light";
 import type { Picture } from "./sprites";
 import { LIFT, sizeAt, spriteOf } from "./sprites";
-import type { View } from "./view";
+import type { Point, View } from "./view";
 import { depthOf, project } from "./view";
 
 const FLY_MS = 1000;
@@ -17,16 +17,24 @@ const FIREFLY_MS = 1000;
 
 const RIPPLE_MS = 2000;
 
+/** Where the ball lies on the floor, its width, and how high it is over the place. */
+export function ballSpot(view: View, { ball, width }: World): { spot: Point; width: number; lift: number } {
+  const spot = project(view, (ball.x + 1) / width, depthOf(ball.y));
+  return {
+    spot,
+    width: { small: 4, middle: 5, large: 6 }[sizeAt(spot.scale)],
+    lift: Math.round(ball.lift * LIFT * spot.scale),
+  };
+}
+
 export function drawBall(picture: Picture, world: World): void {
   const { frame, view, palette } = picture;
-  const { ball } = world;
-  const spot = project(view, (ball.x + 1) / world.width, depthOf(ball.y));
-  const width = { small: 4, middle: 5, large: 6 }[sizeAt(spot.scale)];
+  const { spot, width, lift } = ballSpot(view, world);
+
   const x = spot.x - Math.floor(width / 2);
   recolor(frame, { x, y: spot.y - 1, width: width + 1, height: 2 }, picture.shade);
-  const turn = Math.floor(ball.x) % 2;
+  const turn = Math.floor(world.ball.x) % 2;
   const sprite = spriteOf(picture, `ball ${width} ${turn}`, () => ballOf(palette, width, turn === 0));
-  const lift = Math.round(ball.lift * LIFT * spot.scale);
   draw(frame, sprite, { x, y: spot.y - width - lift });
 }
 

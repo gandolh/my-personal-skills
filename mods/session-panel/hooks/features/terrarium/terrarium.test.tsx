@@ -5,16 +5,18 @@ import type { UseRecord } from "../../../types";
 import type { AgentNode } from "../agents/agent-tree";
 import { paintScene } from "./blocks/paint";
 import { castOf } from "./cast";
-import { actorNear, lookOf, paintPicture } from "./picture/picture";
+import { actorNear, ballNear, lookOf, paintPicture, placeOf } from "./picture/picture";
 import type { Picture } from "./picture/sprites";
 import { TILE_COLUMNS, TILE_ROWS } from "./picture/tiles";
 import { PLAY_MS, TICK_MS } from "./show";
 import type { Member, World } from "./world/actors";
+import { BALL } from "./blocks/scenery";
 import { CARD_MS } from "./world/actors";
-import { CHARACTER_NAMES, SPRITE_HEIGHT } from "./world/art";
+import { CHARACTER_NAMES, INKS, MARKS, SPRITE_HEIGHT } from "./world/art";
 import { isSeated, poseOf } from "./world/pose";
 import { BACK, FRONT, SCENE_ROWS, TANK_HEIGHT, doorSpot } from "./world/tank";
-import { actorAt, createWorld, setCast, step } from "./world/world";
+import { pressGround } from "./world/moves";
+import { actorAt, ballAt, comeOnto, createWorld, setCast, step } from "./world/world";
 
 import { drawnElements, drawnText, keptFromBefore, paneOf, showTab, tabRow } from "../../../tests/support";
 
@@ -644,6 +646,129 @@ test("scene: one of block characters hops at every press on its card", async ($,
   await ui.unmount();
 });
 
+/** The cells of the block scene that have a color, in the order of the rows. */
+async function cellsOf(ui: { drawn: (scope: { in: string }) => Promise<unknown> }, color: string) {
+  const [column] = drawnElements(await ui.drawn({ in: "scene" }));
+  return (column?.children ?? []).flatMap((row, down) => {
+    let across = 0;
+    return drawnElements(typeof row === "object" && row !== null && "children" in row ? row.children : []).flatMap(
+      (part) => {
+        const from = across;
+        across += drawnText(part).length;
+        const isIt = part.props?.["color"] === color || part.props?.["backgroundColor"] === color;
+        return isIt ? Array.from({ length: across - from }, (_, index) => ({ x: from + index, y: down })) : [];
+      },
+    );
+  });
+}
+
+test("scene: in one of block characters the ball rolls, somebody comes to the grass, and a pat gives a heart", async ($, on) => {
+  on("ui.blit", () => ({ value: { deny: "the Image draws its alt here" } }));
+  // The main conversation naps in its bed. The agent that ended stands at 54, 18 or left of it.
+  const { ui, clock } = await startPane($, on, [], PANE);
+  await clock.advance(TICK_MS * 10);
+  const gold = INKS[BALL[0]![0]!]!;
+  const red = INKS[MARKS.heart[0]![0]!]!;
+  // Its lower half is gold beside red, as nothing else is.
+  const ball = async () => {
+    const reds = new Set((await cellsOf(ui, red)).map(({ x, y }) => `${x - 1} ${y}`));
+    return (await cellsOf(ui, gold)).find(({ x, y }) => reds.has(`${x} ${y}`))!.x;
+  };
+
+  // Somebody comes to 20 across and 8 down.
+  await ui.pointer({ type: "down", x: 20, y: 8, button: "left", in: "scene" });
+  await ui.advance(4400);
+  await ui.pointer({ type: "move", x: 20, y: 7, in: "scene" });
+  expect(await cardOn(ui)).toMatchObject({ left: 20 - 3 - 1 });
+
+  // It is glad the third time.
+  const heartOf = async () => (await cellsOf(ui, red)).filter(({ x, y }) => x >= 14 && x <= 26 && y < 7);
+  for (let coming = 2; coming <= 3; coming += 1) {
+    expect(await heartOf()).toEqual([]);
+    await ui.pointer({ type: "move", x: 40, y: 1, in: "scene" });
+    await ui.advance(200);
+    await ui.pointer({ type: "move", x: 20, y: 7, in: "scene" });
+    await ui.advance(200);
+  }
+  const heart = await heartOf();
+  expect(heart.length).toBeGreaterThan(0);
+  // Over the row with the name, or it would be under the card.
+  expect(Math.max(...heart.map(({ y }) => y))).toBeLessThan(Number((await cardOn(ui))!.top));
+  await ui.advance(2400);
+  expect(await heartOf()).toEqual([]);
+
+  // The ball is two cells wide: a press on the left one sends it to the right, and one on the right one to the left.
+  await ui.pointer({ type: "move", x: 40, y: 1, in: "scene" });
+  for (const [cell, way] of [
+    [0, 1],
+    [1, -1],
+  ] as const) {
+    await ui.advance(5000);
+    const before = await ball();
+    await ui.pointer({ type: "down", x: before + cell, y: 7, button: "left", in: "scene" });
+    await ui.advance(400);
+    expect(Math.sign((await ball()) - before)).toBe(way);
+  }
+  await ui.unmount();
+});
+
+test("scene: in one of block characters the sky calls nobody, and neither moves on somebody nor slow comings are a pat", async ($, on) => {
+  on("ui.blit", () => ({ value: { deny: "the Image draws its alt here" } }));
+  const { ui, clock } = await startPane($, on, []);
+  await clock.advance(TICK_MS * 10);
+  const red = INKS[MARKS.heart[0]![0]!]!;
+  const heartOf = async () => (await cellsOf(ui, red)).filter(({ x, y }) => x >= 14 && x <= 26 && y < 7);
+  const point = (type: "move" | "down", x: number, y: number) =>
+    ui.pointer({ type, x, y, button: "left", in: "scene" });
+  await point("down", 20, 8);
+  await ui.advance(4400);
+  for (const row of [0, 2, 4]) {
+    await point("down", 50, row);
+  }
+  await ui.advance(400);
+  await point("move", 20, 7);
+  expect(await cardOn(ui)).toMatchObject({ name: " Main conversation ↗ ", left: 16 });
+
+  for (const x of [19, 20, 21, 20]) {
+    await point("move", x, 7);
+  }
+  await ui.advance(200);
+  expect(await heartOf()).toEqual([]);
+
+  for (let coming = 0; coming < 2; coming += 1) {
+    await point("move", 40, 1);
+    await ui.advance(1200);
+    await point("move", 20, 7);
+  }
+  await ui.advance(200);
+  expect(await heartOf()).toEqual([]);
+  await ui.unmount();
+});
+
+test("scene: in the picture a heart leaves the row with the name on the card free", () => {
+  for (const [y, rows] of [
+    [BACK + 1, 12],
+    [BACK + 5, 12],
+    [FRONT, 18],
+  ] as const) {
+    const world = createWorld(WIDTH, [member("main")], false);
+    const [main] = world.actors;
+    Object.assign(main!, { x: 20, y });
+    step(world, 10);
+    const pixels = () => [...paintPicture(null, world, 12, rows).frame.data];
+    const before = pixels();
+    for (const at of [0, 1, 2]) {
+      comeOnto(world, main!, at);
+    }
+    const changed = pixels().flatMap((ink, index) =>
+      ink === before[index] ? [] : [Math.floor(index / (WIDTH * 4 * 8))],
+    );
+    const { top } = placeOf(world, rows, main!);
+    expect(new Set(changed)).toContain(top - 1);
+    expect(new Set(changed)).not.toContain(top);
+  }
+});
+
 test("scene: in the picture the nearer of two characters is the one found", () => {
   const world = createWorld(WIDTH, [member("far"), member("near")], false);
   const [far, near] = world.actors;
@@ -831,4 +956,86 @@ test("scene: a session that had 1.9.0 with its scene folded has the tab, and the
   await showTab(ui, "terrarium");
   expect(await tilesOf(ui)).toHaveLength((WIDTH / TILE_COLUMNS) * (SCENE_ROWS / TILE_ROWS));
   await ui.unmount();
+});
+
+for (const side of [1, -1] as const) {
+  test(`world: a ball that is pressed on its ${side === 1 ? "left" : "right"} rolls away, turns at the glass and lies still inside it`, () => {
+    const world = createWorld(WIDTH, [member("main", { mood: "work" })], false);
+    const { ball } = world;
+    for (let press = 0; press < 12; press += 1) {
+      const before = ball.x;
+      expect(pressGround(world, side, null)).toBe(true);
+      step(world, 50);
+      expect(Math.sign(ball.x - before)).toBe(side);
+      const places: number[] = [];
+      for (let beat = 0; beat < 40; beat += 1) {
+        step(world, TICK_MS);
+        places.push(ball.x);
+      }
+      // The glass is at 2 and at 68.
+      expect(Math.min(...places)).toBeGreaterThanOrEqual(2);
+      expect(Math.max(...places)).toBeLessThanOrEqual(68);
+      expect([ball.speed, ball.lift]).toEqual([0, 0]);
+      ball.x = side === 1 ? 60 : 10;
+    }
+    world.isStill = true;
+    expect(pressGround(world, side, null)).toBe(false);
+    expect(ball.speed).toBe(0);
+  });
+}
+
+test("world: a ball that is in the air is found where it is drawn, in both scenes", () => {
+  const world = createWorld(WIDTH, [], false);
+  // A cell counts whose middle is within 6.5 pixels of the ball's. On the ground the ball is at 219 across and 60 to 65 down, and as high as 6 it is 15 pixels higher.
+  const near = (column: number, row: number) => ballNear(world, SCENE_ROWS, (column + 0.5) / WIDTH, (row + 0.5) / 12);
+  expect([52, 53, 54, 55, 56, 57].map((column) => near(column, 7))).toEqual([0, 1, 1, -1, 0, 0]);
+  expect([5, 6, 7, 8, 9].map((row) => near(54, row))).toEqual([0, 0, 1, 1, 0]);
+  expect([56, 57, 58, 59, 60, 61].map((x) => ballAt(world, x, 16))).toEqual([0, 1, 1, -1, -1, 0]);
+  expect([10, 12, 14, 16, 18].map((y) => ballAt(world, 58, y))).toEqual([0, 0, 1, 1, 0]);
+  world.ball.lift = 6;
+  expect([4, 5, 6, 7, 8].map((row) => near(54, row))).toEqual([0, 1, 1, 0, 0]);
+  expect([4, 6, 8, 10, 12, 14].map((y) => ballAt(world, 58, y))).toEqual([0, 0, 1, 1, 0, 0]);
+});
+
+test("scene: whatever a pat shows gives another look, also while two friends have a heart", () => {
+  const world = createWorld(WIDTH, [member("main"), member("a1")], false);
+  const [main, other] = world.actors;
+  Object.assign(other!, { x: main!.x - 7, y: main!.y });
+  step(world, 10);
+  expect(poseOf(world, main!).mark).toBe("heart");
+  const before = lookOf(world, 12, SCENE_ROWS);
+  for (const at of [0, 1, 2]) {
+    comeOnto(world, main!, at);
+  }
+  expect(lookOf(world, 12, SCENE_ROWS)).not.toBe(before);
+});
+
+test("world: who is called keeps to the grass, comes from any distance in four seconds, and stays five", () => {
+  const world = createWorld(240, [member("main")], false);
+  const [main] = world.actors;
+  Object.assign(main!, { x: 220, y: 12 });
+  expect(pressGround(world, 0, { x: -9, y: 40 })).toBe(true);
+  run(world, 4.1);
+  expect([main!.x, main!.y]).toEqual([2, FRONT]);
+  run(world, 4.8);
+  expect([main!.x, main!.y]).toEqual([2, FRONT]);
+  // A near one walks, and takes a second for five columns.
+  expect(pressGround(world, 0, { x: 12, y: FRONT })).toBe(true);
+  run(world, 0.96);
+  expect(Math.abs(main!.x - 6.8)).toBeLessThan(0.001);
+});
+
+test("world: somebody who walks into the ball kicks it ahead", () => {
+  for (const [from, to] of [
+    [20, 40],
+    [40, 20],
+  ] as const) {
+    const world = createWorld(WIDTH, [member("main")], false);
+    world.ball.x = 32;
+    Object.assign(world.actors[0]!, { x: from, y: 16, act: { kind: "walk", to: { x: to, y: 16 }, speed: 5 } });
+    for (let beat = 0; beat < 100 && world.ball.speed === 0; beat += 1) {
+      step(world, TICK_MS);
+    }
+    expect(Math.sign(world.ball.speed)).toBe(Math.sign(to - from));
+  }
 });

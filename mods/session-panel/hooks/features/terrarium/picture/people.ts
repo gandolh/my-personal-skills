@@ -2,13 +2,14 @@ import type { Actor, World } from "../world/actors";
 import { MAIN } from "../world/actors";
 import type { MarkName } from "../world/art";
 import { hash } from "../world/hash";
-import { poseOf } from "../world/pose";
+import { isGlad, poseOf } from "../world/pose";
 import type { Canvas, Palette, Sprite } from "./canvas";
 import { box, createCanvas, draw, ink, recolor, stampGrid } from "./canvas";
 import type { Face, Figure, Size } from "./figure";
 import { drawFigure, FIGURE_HEIGHT, FIGURE_WIDTH, WEARS } from "./figure";
 import type { Picture } from "./sprites";
-import { isWadingAt, LIFT, sizeAt, spotOf, spriteOf, TALL, WIDE } from "./sprites";
+import { isWadingAt, LIFT, rowOverHead, sizeAt, spotOf, spriteOf, TALL, WIDE } from "./sprites";
+import { CELL_ART } from "./view";
 
 const KNIT_COUNT = 5;
 
@@ -41,13 +42,16 @@ export function drawActor(picture: Picture, world: World, actor: Actor): void {
 }
 
 export function faceOf(actor: Actor, pose: { frame: string; mark: string | null }): Face {
+  if (pose.mark === "heart" && pose.frame !== "shut") {
+    return "happy";
+  }
   if (actor.mood === "fail") {
     return "hurt";
   }
   if (pose.frame === "shut") {
     return "shut";
   }
-  if (actor.mood === "done" || pose.mark === "heart") {
+  if (actor.mood === "done") {
     return "happy";
   }
   return actor.mood === "wait" || actor.mood === "ask" ? "wide" : "calm";
@@ -109,7 +113,9 @@ export function drawBubble(picture: Picture, world: World, actor: Actor): void {
   const tall = TALL[sizeAt(spot.scale)] + Math.round(lift * LIFT * spot.scale);
   const sprite = spriteOf(picture, `bubble ${mark}`, () => bubbleOf(palette, mark));
   const x = spot.x + 5;
-  const y = spot.y - tall - sprite.height + 1;
+  // The pointer is on who is petted, so the card is there, and its name would cover the heart.
+  const foot = isGlad(world, actor) ? rowOverHead(spot) * CELL_ART.height : spot.y - tall + 1;
+  const y = foot - sprite.height;
   draw(frame, sprite, {
     x: Math.min(view.width - sprite.width - 2, Math.max(2, x)),
     y: Math.max(3, y),

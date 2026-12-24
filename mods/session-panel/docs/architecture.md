@@ -135,6 +135,8 @@ The height is a value, from 12 to 18 rows. `picture/view.ts` gives half of what 
 - `picture/` paints real pictures where the terminal draws them. `show.ts` swaps only the tiles that changed. `over.tsx` lies on top and reports the pointer.
 - `blocks/` paints with block characters everywhere else in the terminal. `scene.tsx` runs in the drawing thread with a clock of its own.
 
+A press beside everybody goes through `pressGround` (`world/moves.ts`), and a coming of the pointer through `comeOnto` (`world/world.ts`). Both painters call the same two, each with its own hit tests. They say whether anything began. Then the scene is awake for five seconds and its next beat is the quick one, because the calm beat can be half a second away. Nothing here has a timer of its own.
+
 The card over a character (`card.tsx`) is drawn by the pane's own hook, over the scene. A press inside a `Client`, or one that comes as a message from it, is not the person's own for Claude Code, and `$.ui.view` refuses it. So the scene says only who the pointer is on, and the button over it opens the agent (`terrarium.actions.ts`). Two things to know:
 
 - The scene gets a `leave` as the card comes up under the pointer, so a `leave` never takes a card away.

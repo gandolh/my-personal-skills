@@ -1,5 +1,5 @@
 import type { Actor, Desk, World } from "./actors";
-import { DROP_MS, HOP_MS, isAt, isSociable } from "./actors";
+import { DROP_MS, HOP_MS, isAt, isSociable, PET_MS } from "./actors";
 import type { FrameName, MarkName } from "./art";
 import { stationSpot } from "./tank";
 
@@ -46,6 +46,10 @@ export function isSeated(actor: Actor): boolean {
   return actor.mood === "work" && actor.seat >= 0 && isAt(actor, stationSpot(actor.seat));
 }
 
+export function isGlad(world: World, actor: Actor): boolean {
+  return !world.isStill && world.now - actor.petAt < PET_MS;
+}
+
 function bodyOf(world: World, actor: Actor, clock: number): { frame: FrameName; lift: number } {
   if (actor.mood === "fail") {
     return { frame: "squash", lift: 0 };
@@ -61,7 +65,7 @@ function bodyOf(world: World, actor: Actor, clock: number): { frame: FrameName; 
     return stride(actor, clock);
   }
   if (actor.mood === "sleep") {
-    return { frame: "shut", lift: 0 };
+    return { frame: isGlad(world, actor) ? "stand" : "shut", lift: 0 };
   }
   if (isSeated(actor)) {
     return typing(actor, clock);
@@ -102,7 +106,7 @@ function hopHeight(world: World, actor: Actor): number {
 }
 
 function markOf(world: World, actor: Actor, clock: number): MarkName | null {
-  if (actor.act.kind === "meet" && isSociable(actor)) {
+  if (isGlad(world, actor) || (actor.act.kind === "meet" && isSociable(actor))) {
     return "heart";
   }
   switch (actor.mood) {

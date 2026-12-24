@@ -1,5 +1,8 @@
 import type { Actor, World } from "../world/actors";
-import { deskDrop, isSeated, poseOf } from "../world/pose";
+import type { BallSide } from "../world/moves";
+import { deskDrop, isGlad, isSeated, poseOf } from "../world/pose";
+import type { Spot } from "../world/tank";
+import { BACK, FRONT } from "../world/tank";
 import { drawBackdrop } from "./backdrop";
 import type { Canvas, Palette } from "./canvas";
 import { box, createCanvas, createPalette, draw, mirrored, toSprite } from "./canvas";
@@ -7,13 +10,13 @@ import { codeRow, deskLayer } from "./desks";
 import type { Light, Sky } from "./light";
 import { LIGHTS, skyAt } from "./light";
 import { drawActor, drawBubble, faceOf } from "./people";
-import { drawBall, drawFlyers, drawWater, flyersOf, wavesOf } from "./pond-life";
+import { ballSpot, drawBall, drawFlyers, drawWater, flyersOf, wavesOf } from "./pond-life";
 import type { Paint } from "./props";
 import { closePlant, inks, painter, place, toadstool } from "./props";
 import type { Picture } from "./sprites";
-import { DROP, isWadingAt, LIFT, sizeAt, spotOf, TALL, WIDE } from "./sprites";
+import { DROP, isWadingAt, rowOverHead, sizeAt, spotOf, SPRITE_MIDDLE, TALL, WIDE } from "./sprites";
 import type { View } from "./view";
-import { CELL_ART, createView, depthOf, project } from "./view";
+import { CELL_ART, createView, depthOf, floorAt, wallFoot } from "./view";
 
 export function paintPicture(before: Picture | null, world: World, hour: number, rows: number): Picture {
   const sky = skyAt(hour);
@@ -49,18 +52,17 @@ export function lookOf(world: World, hour: number, rows: number): string {
     const pose = poseOf(world, actor);
     const code = isSeated(actor) ? `${actor.seat} ${actor.doing} ${codeRow(world, actor)}` : "";
     const stand = `${x} ${y} ${isWadingAt(world, actor)} ${actor.facing}`;
-    const body = `${pose.frame} ${pose.lift} ${pose.mark} ${faceOf(actor, pose)}`;
+    const body = `${pose.frame} ${pose.lift} ${pose.mark} ${isGlad(world, actor)} ${faceOf(actor, pose)}`;
     return `${actor.id} ${actor.tint} ${stand} ${body} ${code}`;
   });
-  const { ball } = world;
-  const spot = project(view, (ball.x + 1) / world.width, depthOf(ball.y));
-  const lift = Math.round(ball.lift * LIFT * spot.scale);
+  const { spot, lift } = ballSpot(view, world);
+
   return JSON.stringify([
     view.width,
     sky,
     actors,
     world.desks.map((desk) => Math.round(deskDrop(world, desk) * DROP)),
-    [spot.x, spot.y, lift, Math.floor(ball.x) % 2],
+    [spot.x, spot.y, lift, Math.floor(world.ball.x) % 2],
     wavesOf(view, world),
     flyersOf(view, world, sky),
   ]);
@@ -79,13 +81,40 @@ export function actorNear(world: World, rows: number, across: number, down: numb
     });
 }
 
+/** Where the ball is from the pointer. It is only a cell or two, so one more at each side counts as the ball. */
+export function ballNear(world: World, rows: number, across: number, down: number): BallSide {
+  const view = createView(world.width, rows);
+  const x = across * view.width;
+  const y = down * view.height;
+  const { spot, width, lift } = ballSpot(view, world);
+  const isNear =
+    Math.abs(x - spot.x) <= width / 2 + CELL_ART.width &&
+    y <= spot.y - lift + CELL_ART.height / 2 &&
+    y >= spot.y - lift - width - CELL_ART.height / 2;
+  if (!isNear) {
+    return 0;
+  }
+  return x < spot.x ? 1 : -1;
+}
+
+/** Where somebody stands whose feet are under the pointer; null over the wall and the sky. */
+export function floorNear(world: World, rows: number, across: number, down: number): Spot | null {
+  const view = createView(world.width, rows);
+  const y = down * view.height;
+  if (y < wallFoot(view)) {
+    return null;
+  }
+  const spot = floorAt(view, across * view.width, y);
+  return { x: spot.across * world.width - SPRITE_MIDDLE, y: BACK + spot.depth * (FRONT - BACK) };
+}
+
 /** The first column of an actor in the picture, and the row over its head. */
 export function placeOf(world: World, rows: number, actor: Actor): { left: number; top: number } {
   const spot = spotOf(createView(world.width, rows), world, actor);
   const size = sizeAt(spot.scale);
   return {
     left: Math.max(0, Math.floor((spot.x - WIDE[size] / 2) / CELL_ART.width)),
-    top: Math.floor((spot.y - TALL[size]) / CELL_ART.height) - 1,
+    top: rowOverHead(spot),
   };
 }
 

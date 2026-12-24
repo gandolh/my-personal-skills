@@ -2,13 +2,14 @@ import type { EngineInterface, Timer } from "claude-code";
 
 import type { CellSize } from "../../common/session";
 import { redrawPane } from "../../pane/pane.service";
-import { actorNear, placeOf, lookOf, paintPicture } from "./picture/picture";
+import { actorNear, ballNear, floorNear, placeOf, lookOf, paintPicture } from "./picture/picture";
 import type { Picture } from "./picture/sprites";
 import type { Tile, Tiles } from "./picture/tiles";
 import { changedTiles, createTiles } from "./picture/tiles";
 import type { Card, Member, World } from "./world/actors";
 import { CARD_MS, WAKE_MS } from "./world/actors";
-import { createWorld, isMoving, isWorking, poke, resize, setCast, step } from "./world/world";
+import { pressGround } from "./world/moves";
+import { comeOnto, createWorld, isMoving, isWorking, poke, resize, setCast, step } from "./world/world";
 
 export type SceneWish = {
   members: readonly Member[];
@@ -84,6 +85,9 @@ let isRefused = false;
 
 let isStill = false;
 
+/** Something just began. The next beat can be half a second away, and a hop is over by then. */
+let isHurried = false;
+
 let presses = 0;
 
 export function canShowPictures(): boolean {
@@ -109,6 +113,7 @@ export function closeShow(): void {
 function stopPlaying(): void {
   timer?.cancel();
   timer = null;
+  isHurried = false;
 }
 
 export function viewScene(wish: SceneWish): SceneView {
@@ -158,6 +163,9 @@ export function viewBlocks(): BlockScene {
 
 /** Starts the scene's clock where something can move. Each beat asks for the next. */
 export function playOn($: EngineInterface, requestId: string): void {
+  if (isHurried) {
+    stopPlaying();
+  }
   if (timer === null) {
     askForBeat($, requestId, performance.now());
   }
@@ -229,8 +237,7 @@ export function nudge(id: string): void {
   } else if (show !== null) {
     poke(show.world, id);
     wake(show);
-    // The next beat can be half a second away, and a hop is over by then.
-    stopPlaying();
+    isHurried = true;
   }
 }
 
@@ -273,19 +280,28 @@ export function pointAt(data: unknown): Pointed {
     // The pointer left the scene. It does so as well when the card comes up under it, so this says nothing.
     return nothing;
   }
-  const actor = actorNear(show.world, show.rows, point.across, point.down);
-  const isChanged = show.hovered !== (actor?.id ?? "");
-  hold(show, actor?.id ?? "");
+  const { world, rows } = show;
+  const { across, down } = point;
   const isPress = point.presses > 0 && point.presses !== presses;
   presses = point.presses;
-  if (actor !== undefined) {
-    wake(show);
-  }
-  if (actor === undefined || !isPress) {
+  const actor = actorNear(world, rows, across, down);
+  const isChanged = show.hovered !== (actor?.id ?? "");
+  hold(show, actor?.id ?? "");
+  if (actor === undefined) {
+    if (isPress && pressGround(world, ballNear(world, rows, across, down), floorNear(world, rows, across, down))) {
+      wake(show);
+      isHurried = true;
+    }
     return { open: "", isChanged };
   }
-  poke(show.world, actor.id);
-  return { open: actor.id, isChanged };
+  wake(show);
+  if (isChanged && comeOnto(world, actor, performance.now())) {
+    isHurried = true;
+  }
+  if (isPress) {
+    poke(world, actor.id);
+  }
+  return { open: isPress ? actor.id : "", isChanged };
 }
 
 function pointOf(value: unknown): Point | null {

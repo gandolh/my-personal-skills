@@ -1,5 +1,5 @@
 import type { Act, Actor, World } from "./actors";
-import { isSociable, rightmost, sleepsInBed } from "./actors";
+import { isSociable, rightmost, sleepsInBed, WAKE_MS } from "./actors";
 import { SPRITE_WIDTH } from "./art";
 import type { Spot } from "./tank";
 import { BACK, bedSpot, doorSpot, FRONT, isInPond, LEFT, stationSpot, stationsRight } from "./tank";
@@ -35,6 +35,12 @@ const GRAVITY = 60;
 const FRICTION = 8;
 
 const BALL_REACH = 2;
+
+/** Who is called is there within this, from however far. */
+const CALL_S = 4;
+
+/** To which side of the pointer the ball lies; 0 where the pointer is beside it. */
+export type BallSide = 1 | -1 | 0;
 
 export function move(world: World, actor: Actor, seconds: number): void {
   actor.isWalking = actor.id !== world.heldId && walk(world, actor, seconds);
@@ -90,7 +96,7 @@ function wander(world: World, actor: Actor, seconds: number): boolean {
       return true;
     }
     actor.facing = facing;
-    actor.act = pause(world);
+    actor.act = act.isCalled ? { kind: "pause", until: world.now + WAKE_MS } : pause(world);
     return false;
   }
   if (world.now >= act.until) {
@@ -196,6 +202,36 @@ export function meet(world: World): void {
   }
 }
 
+/** A press beside everybody: the ball rolls away from it, or somebody comes to the place on the floor. Says whether anything moves. */
+export function pressGround(world: World, ball: BallSide, place: Spot | null): boolean {
+  if (world.isStill) {
+    return false;
+  }
+  if (ball !== 0) {
+    kick(world, ball);
+    return true;
+  }
+  return place !== null && callOver(world, place);
+}
+
+/** The nearest one with nothing to do comes, and stays until the scene rests again. */
+function callOver(world: World, place: Spot): boolean {
+  const to = { x: inside(world, place.x), y: Math.min(FRONT, Math.max(BACK + 1, place.y)) };
+  const away = (actor: Actor) => Math.hypot(actor.x - to.x, actor.y - to.y);
+  const [nearest] = world.actors.filter(isSociable).sort((a, b) => away(a) - away(b));
+  if (nearest === undefined) {
+    return false;
+  }
+  nearest.act = { kind: "walk", to, speed: Math.max(WANDER_SPEED, away(nearest) / CALL_S), isCalled: true };
+  nearest.isWalking = true;
+  return true;
+}
+
+function kick(world: World, side: 1 | -1): void {
+  world.ball.speed = side * (KICK_SPEED + random(world) * KICK_SPEED);
+  world.ball.rise = KICK_RISE;
+}
+
 export function roll(world: World, seconds: number): void {
   const { ball } = world;
   for (const actor of world.actors) {
@@ -205,8 +241,7 @@ export function roll(world: World, seconds: number): void {
     const front = actor.x + (actor.facing === 1 ? SPRITE_WIDTH - 1 : 0);
     const isClose = Math.abs(front - ball.x) < BALL_REACH && Math.abs(actor.y - ball.y) < 1.5;
     if (isClose && Math.abs(ball.speed) < 2) {
-      ball.speed = actor.facing * (KICK_SPEED + random(world) * KICK_SPEED);
-      ball.rise = KICK_RISE;
+      kick(world, actor.facing);
     }
   }
   if (ball.speed === 0 && ball.lift === 0) {

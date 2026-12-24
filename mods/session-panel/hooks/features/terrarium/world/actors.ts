@@ -17,7 +17,9 @@ export type Member = {
 };
 
 export type Act =
-  { kind: "pause"; until: number } | { kind: "walk"; to: Spot; speed: number } | { kind: "meet"; until: number };
+  | { kind: "pause"; until: number }
+  | { kind: "walk"; to: Spot; speed: number; isCalled?: true }
+  | { kind: "meet"; until: number };
 
 export type Actor = Member & {
   x: number;
@@ -27,6 +29,11 @@ export type Actor = Member & {
   act: Act;
   seat: number;
   hopAt: number;
+  /** When it was petted last, on the clock of the world. */
+  petAt: number;
+  /** When the pointer came onto it, the last three times. */
+  comings: readonly number[];
+
   phase: number;
   isLeaving: boolean;
 };
@@ -69,6 +76,9 @@ export const MAIN = "main";
 export const DROP_MS = 360;
 
 export const HOP_MS = 600;
+
+/** How long somebody who was petted is glad. */
+export const PET_MS = 2000;
 
 /** What a press or the pointer on somebody gives a scene that rests. */
 export const WAKE_MS = 5000;

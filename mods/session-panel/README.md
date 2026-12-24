@@ -47,10 +47,13 @@ Each character is a conversation. The terracotta one is the main conversation, a
 - An idle one wanders, kicks the ball, visits the others and wades through the pond. After a quiet minute or two the main conversation naps.
 - The light follows the clock: a butterfly by day, fireflies from six in the evening.
 - Point at a character and it stands still under a card with its name. Click the card and Claude shows that agent's transcript, or the main conversation again, while the terrarium stays open. Where Claude can't show an agent, its page opens in the Agents tab.
+- Press the ball and it rolls away from the pointer, and back from the glass.
+- Press the grass and the nearest one with nothing to do comes there. With everybody at work nobody comes.
+- Move the pointer onto a character three times in two seconds. It is glad under a heart for two seconds, and an agent at work goes on with its work.
 
 It has the tab `✿`, and takes the room there, 12 to 18 rows. It needs the terminal and a pane of at least 40 columns. Anywhere else the tab is not there.
 
-The terrarium rests to save the processor: under another tab, when nobody has worked for a minute, and while the terminal window is not focused. New work wakes it, and so does opening its tab again. A character you point at wakes it for five seconds. It also stands still when the system asks for less motion.
+The terrarium rests to save the processor: under another tab, when nobody has worked for a minute, and while the terminal window is not focused. New work wakes it, and so does opening its tab again. What you do in it wakes it for five seconds. It also stands still when the system asks for less motion, and then the ball, the grass and the heart do nothing.
 
 ### Real pictures in Rex
 

@@ -2,6 +2,7 @@ import type { EngineInterface } from "claude-code";
 import { expect, test } from "claude-code/testing";
 
 import { closeShow, forgetShow, playOn, pointAt, viewScene } from "./show";
+import { TILE_COLUMNS } from "./picture/tiles";
 import type { Member } from "./world/actors";
 
 const COLUMNS = 72;
@@ -21,10 +22,12 @@ function member(id: string, mood: Member["mood"]): Member {
 
 /** An engine whose time only moves when the test says so, the mod's own reading of it too. */
 function engine({ answerMs = 0, lateMs = 0 }: Delays = {}) {
+  closeShow();
   forgetShow();
   let now = 0;
   let waits: Wait[] = [];
   const sent: number[] = [];
+  const keys: string[] = [];
   const wait = (ms: number, run: () => void) => {
     const entry = { at: now + ms, run };
     waits.push(entry);
@@ -38,8 +41,9 @@ function engine({ answerMs = 0, lateMs = 0 }: Delays = {}) {
   const parts = {
     clock: { after: (ms: number, run: () => void) => wait(ms + lateMs, run) },
     ui: {
-      blit: () => {
+      blit: ({ key }: { key: string }) => {
         sent.push(now);
+        keys.push(key);
         return new Promise((resolve) => wait(answerMs, () => resolve({})));
       },
     },
@@ -48,6 +52,8 @@ function engine({ answerMs = 0, lateMs = 0 }: Delays = {}) {
     $: parts as unknown as EngineInterface,
     /** When a tile was swapped, once for each. */
     sent,
+    /** The tiles that were swapped, in the same order. */
+    keys,
     waiting: () => waits.length,
     playUntil: async (end: number) => {
       for (;;) {
@@ -233,4 +239,251 @@ test("show: who the pointer is on stands still, and walks on when the card goes"
   }
   // It went about between the rounds.
   expect(places.size).toBeGreaterThan(2);
+});
+
+/** The middle of a cell of the scene, as the program over it says where the pointer is. */
+function cell(column: number, row: number, presses = 0) {
+  return { point: { across: (column + 0.5) / COLUMNS, down: (row + 0.5) / 12, presses } };
+}
+
+const SKY = cell(4, 1);
+
+// The ball lies at 58, 16 and is 5 of the picture's pixels wide, around 219 across and 60 to 65 down: cells 54 and 55 of row 7.
+const BALL = { left: cell(54, 7, 1), right: cell(55, 7, 1) };
+
+// 82 across and 68 down in the picture, where somebody is 15 high and 14 wide: from column 18 on, under a name in row 5.
+const GRASS = cell(20, 8, 1);
+
+const GRASS_CARD = { left: 18, top: 5 };
+
+/** Everybody sat down to work first, at the left, away from the water and the ball. */
+function viewAtStumps(members: readonly Member[]): void {
+  view(members.map((entry) => ({ ...entry, mood: "work" })));
+  view(members);
+}
+
+/** Everybody rests, and so does the scene. */
+async function atRest(members: readonly Member[]) {
+  const made = engine();
+  viewAtStumps(members);
+  playOn(made.$, PANE);
+  await made.playUntil(100_000);
+  expect(made.waiting()).toBe(0);
+  made.sent.length = 0;
+  made.keys.length = 0;
+  return made;
+}
+
+/** The columns of tiles that were swapped. */
+function columnsOf(keys: readonly string[], members: readonly Member[]): Set<number> {
+  const rows = view(members).rows.map((row) => row.map(({ key }) => key));
+  return new Set(keys.map((key) => Math.max(...rows.map((row) => row.indexOf(key)))));
+}
+
+for (const [side, away, back] of [
+  ["left", 1, -1],
+  ["right", -1, 1],
+] as const) {
+  test(`show: a press on the ${side} of the ball rolls it to the other side, and the scene rests after five seconds`, async () => {
+    const members = [member("main", "fail")];
+    const { $, sent, keys, waiting, playUntil } = await atRest(members);
+    expect(pointAt(BALL[side])).toEqual({ open: "", isChanged: false });
+    playOn($, PANE);
+    await playUntil(100_450);
+    expect(sent[0]).toBe(100_150);
+    const tile = Math.floor(54 / TILE_COLUMNS);
+    const columns = columnsOf(keys, members);
+    expect(columns).toContain(tile + away);
+    expect(columns).not.toContain(tile + back);
+    // It rolls on for a second at least, on the quick beat to both sides.
+    await playUntil(101_000);
+    expect(gaps([...new Set(sent)])).toEqual(Array.from({ length: 5 }, () => 150));
+    await playUntil(200_000);
+    expect(sent.at(-1)).toBeLessThanOrEqual(105_500);
+    expect(waiting()).toBe(0);
+  });
+}
+
+/** The tile with the face of who is under a card. */
+function faceTile(members: readonly Member[], card: { left: number; top: number }): string {
+  const row = view(members).rows[Math.floor((card.top + 1) / 3)]!;
+  return row[Math.floor((card.left + 1) / TILE_COLUMNS)]!.png;
+}
+
+/** A place where the pointer is on somebody. */
+function placeOn(id: string, members: readonly Member[]) {
+  for (let place = 0; place < COLUMNS * 12; place += 1) {
+    const point = cell(place % COLUMNS, Math.floor(place / COLUMNS));
+    pointAt(point);
+    const { card } = view(members);
+    if (card?.id === id) {
+      pointAt(SKY);
+      return { point, card };
+    }
+  }
+  throw new Error(`${id} is not in the picture`);
+}
+
+for (const [name, comings, isPat] of [
+  ["three times in two seconds", [0, 1000, 2000], true],
+  ["twice", [0, 1000], false],
+  ["three times in more than two seconds", [0, 1000, 2001], false],
+  ["three times in four seconds", [0, 2000, 4000], false],
+  ["a third time after a long rest", [0, 500, 30_000], false],
+] as const) {
+  test(`show: the pointer comes ${name} onto somebody, ${isPat ? "who is glad for two seconds" : "and nothing happens"}`, async () => {
+    const members = [member("main", "fail")];
+    const { $, sent, waiting, playUntil } = await atRest(members);
+    const { point, card } = placeOn("main", members);
+    const plain = faceTile(members, card);
+    for (const at of comings) {
+      await playUntil(110_000 + at);
+      pointAt(SKY);
+      pointAt(point);
+      playOn($, PANE);
+    }
+    const last = 110_000 + comings.at(-1)!;
+    await playUntil(last + 200);
+    expect(faceTile(members, card) !== plain).toBe(isPat);
+    await playUntil(last + 1900);
+    expect(faceTile(members, card) !== plain).toBe(isPat);
+    await playUntil(last + 2700);
+    expect(faceTile(members, card)).toBe(plain);
+    await playUntil(last + 60_000);
+    expect(waiting()).toBe(0);
+    expect(sent.at(-1) ?? 0).toBeLessThanOrEqual(last + 5500);
+  });
+}
+
+test("show: the pointer that moves about on somebody is no pat", async () => {
+  const members = [member("main", "fail")];
+  const { $, playUntil } = await atRest(members);
+  const { point, card } = placeOn("main", members);
+  const plain = faceTile(members, card);
+  for (let move = 0; move < 6; move += 1) {
+    pointAt(point);
+    playOn($, PANE);
+    await playUntil(100_000 + (move + 1) * 200);
+  }
+  expect(faceTile(members, card)).toBe(plain);
+});
+
+test("show: the pointer that goes to and fro between two of them is glad for each on its third coming", async () => {
+  // The third one parts them, so neither heart is over the other's face.
+  const members = [member("main", "fail"), member("a1", "fail"), member("a2", "fail")];
+  const { $, playUntil } = await atRest(members);
+  const main = placeOn("main", members);
+  const other = placeOn("a1", members);
+  playOn($, PANE);
+  await playUntil(109_000);
+  const plain = [faceTile(members, main.card), faceTile(members, other.card)];
+  for (const [index, { point }] of [main, other, main, other, main].entries()) {
+    await playUntil(110_000 + index * 400);
+    pointAt(point);
+    playOn($, PANE);
+  }
+  await playUntil(111_800);
+  expect(faceTile(members, main.card)).not.toBe(plain[0]);
+  expect(faceTile(members, other.card)).toBe(plain[1]);
+  await playUntil(200_000);
+});
+
+test("show: a press on the grass brings the nearest idle one there in four seconds, and it stays", async () => {
+  // The main conversation begins at 54, 18 and the agent at 47, 12: it is the nearer one.
+  const members = [member("main", "idle"), member("a1", "done")];
+  const { $, sent, waiting, playUntil } = engine();
+  view(members);
+  playOn($, PANE);
+  expect(pointAt(GRASS)).toEqual({ open: "", isChanged: false });
+  playOn($, PANE);
+  await playUntil(150);
+  expect(sent.length).toBeGreaterThan(0);
+  await playUntil(4200);
+  pointAt(cell(20, 7, 1));
+  expect(view(members).card).toEqual({ id: "a1", name: "a1", ...GRASS_CARD });
+  pointAt(SKY);
+  await playUntil(8900);
+  pointAt(cell(20, 7, 1));
+  expect(view(members).card).toEqual({ id: "a1", name: "a1", ...GRASS_CARD });
+  pointAt(SKY);
+  await playUntil(200_000);
+  expect(waiting()).toBe(0);
+});
+
+test("show: a press on the grass gives a scene at rest five seconds, and one on the sky nothing", async () => {
+  const members = [member("main", "idle")];
+  const { $, sent, waiting, playUntil } = await atRest(members);
+  const beside = (placeOn("main", members).card.left + COLUMNS / 2) % COLUMNS;
+  playOn($, PANE);
+  await playUntil(110_000);
+  sent.length = 0;
+  for (const [index, row] of [0, 2, 4].entries()) {
+    pointAt(cell(beside, row, index + 1));
+    playOn($, PANE);
+    expect(waiting()).toBe(0);
+  }
+  // The pointer that only passes over the grass calls nobody.
+  pointAt(cell(20, 8, 3));
+  playOn($, PANE);
+  expect(waiting()).toBe(0);
+  await playUntil(120_000);
+  pointAt(cell(20, 8, 4));
+  playOn($, PANE);
+  await playUntil(200_000);
+  expect(sent[0]).toBe(120_150);
+  expect(sent.at(-1)).toBeLessThanOrEqual(125_500);
+  expect(waiting()).toBe(0);
+  pointAt(cell(20, 7, 4));
+  expect(view(members).card).toMatchObject({ id: "main", ...GRASS_CARD });
+});
+
+test("show: with nobody idle a press on the grass moves nobody and wakes nothing", async () => {
+  const members = [member("main", "sleep"), member("a1", "fail"), member("a2", "wait")];
+  const { $, waiting } = await atRest(members);
+  pointAt(GRASS);
+  playOn($, PANE);
+  expect(waiting()).toBe(0);
+});
+
+test("show: somebody at work stays at its stump when the grass is pressed", async () => {
+  const members = [member("main", "work")];
+  const { $, playUntil } = engine();
+  view(members);
+  const before = placeOn("main", members).card;
+  pointAt(GRASS);
+  playOn($, PANE);
+  await playUntil(5000);
+  expect(placeOn("main", members).card).toEqual(before);
+});
+
+test("show: with less motion asked for the ball, a pat and a call do nothing", async () => {
+  const atWork = engine();
+  view([member("main", "work")]);
+  pointAt({ still: true });
+  pointAt(BALL.left);
+  playOn(atWork.$, PANE);
+  expect(atWork.waiting()).toBe(0);
+
+  const members = [member("main", "idle")];
+  const { $, sent, waiting, playUntil } = engine();
+  view(members);
+  const { point, card } = placeOn("main", members);
+  const plain = faceTile(members, card);
+  pointAt(GRASS);
+  playOn($, PANE);
+  expect(waiting()).toBe(0);
+  for (const at of [1000, 1300, 1600]) {
+    await playUntil(at);
+    pointAt(SKY);
+    pointAt(point);
+    playOn($, PANE);
+  }
+  await playUntil(10_000);
+  expect(sent).toEqual([]);
+  // Nothing of it comes later either, when motion is asked for again.
+  pointAt({ still: false });
+  playOn($, PANE);
+  await playUntil(10_200);
+  expect(faceTile(members, card)).toBe(plain);
+  await playUntil(200_000);
 });
