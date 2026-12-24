@@ -1475,3 +1475,12 @@ v0.106.1. `corpus-docs-site` reads 4,875 tokens when it is invoked, before 6,139
 Eleven gotchas, two JSON templates and the section on diagrams and prose moved into `references/`, word for word. The
 `findOneChild` test tells the first match from the last, and the skill asks for Node 22.12. See
 [the brief](briefs/done/138-the-docs-site-skill-fits-under-the-cut.md).
+
+## [2026-12-24] todo | Task 139 filed: the docs-site skill starts Compodoc in the backend's folder
+
+The template's two reference scripts start Compodoc in the docs folder, and from there it writes each source file's
+absolute path into the pages: a site built from the template published its build machine's folder on 348 pages.
+Started in the backend's folder it writes `src/…`.
+[Task 139](briefs/todo/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md) changes the two lines, ships
+a check with the template and adds the gotcha. Also filed: a test with a three-second wall-clock limit failed the gate
+on a busy machine ([todo](todos/a-three-second-test-fails-on-a-busy-machine.md)).
