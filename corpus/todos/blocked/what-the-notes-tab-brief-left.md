@@ -2,17 +2,24 @@
 title: What the Notes tab brief left
 created: 2026-12-24
 status: open
+blocked-by: the owner has used the Notes tab for a day
 ---
 
+Promoted on 2026-12-24 to [task 144](../../briefs/blocked/144-the-pencil-never-stands-alone-on-a-line.md) (waits for its
+drawing), [task 145](../../briefs/blocked/145-notes-and-questions-start-their-text-in-one-column.md) (waits for its
+drawing), [task 146](../../briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
+147](../../briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md) and [task
+148](../../briefs/todo/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
+
 Left by brief 134 (session-panel 1.17.0) and by 131 before it. The lost "to" of a reminder came
-back with [brief 135](../briefs/done/135-a-reminder-note-keeps-its-to.md).
+back with [brief 135](../../briefs/done/135-a-reminder-note-keeps-its-to.md).
 
 **For the owner to say**
 
 - **In VS Code at 320 px the pencil stands alone on a second line of the tab row.** At 240 px the row had two lines
   before and still has. The terminal's row drops the flower when it doesn't fit; the same rule for the other surfaces
   would keep one line, and it is a change to what the row shows, so it is drawn first.
-- **Are the notes too many, too few or the wrong ones?** After a day of use.
+- (Still open.) **Are the notes too many, too few or the wrong ones?** After a day of use.
 
 **Faults and gaps**
 

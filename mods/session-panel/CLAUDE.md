@@ -8,4 +8,6 @@ A Claude Code mod. Read `docs/architecture.md` before a change and `DESIGN.md` b
 - Never call `$.ui.invalidate("ui.render")`: it draws the whole conversation again. Call `redrawPane($)`.
 - Everything that is shown or stored goes through `common/masking.ts` first.
 - Test data is invented: `api.example.com`, `localhost:3000`, `AB-1234`. No name, path, host, ticket or key from a real project.
+- In `screens/`, a wrapping `Text` inside a row needs a `Box` with `flexDirection="column"` around it, or `shoot.mjs` fails.
+- A trial copy of the mod under another plugin name also renames `mcp__session-panel__` in `hooks/`, or its tools never match.
 - Run `npm run check` in the folder above before you finish.

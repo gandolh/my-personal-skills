@@ -1386,7 +1386,7 @@ Brief 134's trial on Haiku gave "Remember check the price list before Friday": t
 tool's description shows "Remember to …" and then asks for the note "without those words".
 [Task 135](briefs/done/135-a-reminder-note-keeps-its-to.md) lets the pane write the "to" and drops one a note brings
 along. The rest of what 134 and 131 left is in
-[a todo](todos/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
+[a todo](todos/blocked/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
 decide.
 
 ## [2026-12-24] done | Brief 135 - a reminder note keeps its "to"
@@ -1504,3 +1504,39 @@ v0.106.3. The template's `ref:backend:gate` empties the reference folder before 
 class is no longer published. The check fails on a reference folder with no file in it, and it sees a file address and
 a path at a sentence's end. Gotcha 15 has the line for a site built before. See
 [the brief](briefs/done/140-the-docs-site-template-clears-old-reference-pages.md).
+
+## [2026-12-24] todo | Tasks 141 to 150 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 141](briefs/todo/141-two-gate-tests-count-the-work-and-no-longer-the-time.md), Two tests of the gate count the
+  work and no longer the time: two tests of the gate no longer fail on a busy machine, since they count reads and wait
+  for a file instead of a clock.
+- [Task 142](briefs/todo/142-the-masking-tests-compare-two-sizes.md), The masking tests compare two sizes of a line
+  and not seconds: the session pane's masking tests compare a long line with a short one, so a busy machine no longer
+  fails them.
+- [Task 143](briefs/todo/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
+  the evals get the repo that their scenario describes: the two orchestrate cases that never load the skill run in a
+  small repo with a corpus, so their result says something about the skill.
+- [Task 144](briefs/blocked/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
+  stands alone on a line of the tab row: outside the terminal the Notes tab wraps together with Questions, so its
+  pencil is never alone on a line.
+- [Task 145](briefs/blocked/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
+  texts of notes and questions start in one column: notes and questions numbered 10 and up start their text in the
+  same column as the ones before them.
+- [Task 146](briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
+  stands on its page when Claude Code skips the pane's stop hook: it is known what the pane loses when Claude Code
+  skips its stop hook, and the report still stands.
+- [Task 147](briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md), The painted screens follow
+  the newer VS Code extension: the painted screens of the session pane copy the VS Code extension that is out now, and
+  no longer 2.1.332.
+- [Task 148](briefs/todo/148-three-tests-that-hold-an-absence-are-seen-to-fail.md), Three tests that hold an absence
+  are seen to fail: three tests of the notes tab each have a control beside them, so an empty screen can no longer
+  pass them.
+- [Task 149](briefs/todo/149-the-order-of-waiters-behind-a-slot-has-a-test.md), The order of waiters behind a slot has
+  a test: a test holds that a command which waits for a slot goes before one that came later.
+- [Task 150](briefs/todo/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md), Housekeeping:
+  improve says what it writes and which model a sweep's agents run on: the improve skill names every file that it
+  writes and the model of a sweep's agents, and the filing script says which paths it lets through.

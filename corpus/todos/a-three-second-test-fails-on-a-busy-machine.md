@@ -1,11 +1,14 @@
 ---
 title: A three-second test fails on a busy machine
 created: 2026-12-24
-status: open
+status: promoted
 tags: [hooks, tests]
 ---
 
 # A three-second test fails on a busy machine
+
+Promoted on 2026-12-24 to [task 141](../briefs/todo/141-two-gate-tests-count-the-work-and-no-longer-the-time.md) and
+[task 142](../briefs/todo/142-the-masking-tests-compare-two-sizes.md).
 
 `hooks/hooks.test.mjs`, "answers a line that sets one variable hundreds of times, and still reads the sets before a
 call", passes only when the call returns inside 3000 ms of wall-clock time. It guards against an answer that grows
