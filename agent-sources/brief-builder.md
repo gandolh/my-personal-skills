@@ -68,14 +68,17 @@ Run board commands from inside the repo, always with `--author <name>`.
 1. Run `brief-board guide` once.
 2. Run `brief-board show <number>` and read every comment.
 3. Run `brief-board start <number>`.
-4. At the end, make the move: `ready_for_deploy` with the project's deploy command, or `done` where nothing is deployed. Its message ends with four lines: `Commits:`, `Checks run:`, `Checks skipped:`, `Owner steps:`.
+4. At the end, make the move: `ready_for_deploy` with the project's deploy command, or `done` where nothing is deployed. Its message ends with four lines: `Commits:` (the `(brief NN)` ending, not a hash), `Checks run:`, `Checks skipped:`, `Owner steps:`.
 5. If a board command exits 3 (the board is down) or isn't installed, write the move to `board-move.txt` in the scratch folder, say so once, and go on without the board. Exit 2 means the board refused: do what its message allows, and when it says that another author holds the run, leave the run alone and report it.
 6. Never run `brief-board sync` or `brief-board sprint start`.
 
 ## Commits
 
-- Commit locally on `main`, one commit per step as the brief says, in the repo's message style. End each message with the attribution lines the caller gives you.
-- Order: your code commits first, then the board end move, then the closeout commit. The closeout moves the brief to `done/` with its outcome note, points links from `briefs/todo/<n>-` to `briefs/done/`, adds the `log.md` entry and updates any `wiki/status.md` line. The corpus lint, where there is one, passes before that commit.
+- Commit locally on `main`, one commit per brief, in the repo's message style: code, tests, docs, the log entry, the outcome note and the move to `done/` together. Its subject ends in `(brief NN)`, and its message with the attribution lines the caller gives you.
+- Commit after the first working step. After each later one, stage by name and run `git commit --amend --no-edit`. Before each amend, `git log -1` must show your own subject and `git status -sb` must say "ahead". If not, make a second commit. A second commit is also right for a vendored or generated bulk change, and for a reformat.
+- A brief that asks for a commit per step still gets one commit, unless it names a part that must stand alone.
+- The hash moves with each amend. So the board's end move and the outcome note name the commit by its `(brief NN)` ending, and your report gives the final hash.
+- Order: the code first, then the board end move, then the closeout, amended into the same commit. The closeout moves the brief to `done/` with its outcome note, points links from `briefs/todo/<n>-` to `briefs/done/`, adds the `log.md` entry and updates any `wiki/status.md` line. The corpus lint, where there is one, passes before that amend.
 - Stage files by name. Check `git status` before each commit, and leave no stray files behind.
 - Never push. Never use `--no-verify`. Never amend or rewrite a commit you didn't make in this run. Never start an interactive git command (`rebase -i`, `add -p`, `commit` without a message).
 

@@ -7,7 +7,7 @@ argument-hint: "[ticket ID, MR/PR, task description, lifecycle verb, or workspac
 Invoke the `orchestrate` skill — the **front door** for project work. It conducts three generic skills: `corpus-flow` (the `corpus/` workspace + briefs + wiki), `plan-split-dispatch` (model-routed dispatch), and itself (the router). It never does the work itself.
 
 - **No `corpus/` workspace yet?** It bootstraps one (via corpus-flow) and seeds `corpus/routing.md` by scanning the repo, then routes. Workspace-required by design.
-- **Build work** → file/pick a brief, hand to `plan-split-dispatch` (hard→opus / easy→sonnet) with the routing file's READ/SKIP/SKILLS, then close out via corpus-flow (log + fold into the wiki).
+- **Build work** → file/pick a brief, hand to `plan-split-dispatch` (hard→opus / easy→sonnet) with the routing file's READ/SKIP/SKILLS, then close out via corpus-flow (log + fold into the wiki). A queue of written briefs goes to `brief-run`.
 - **Capture / query** → corpus-flow (add a todo / block or unblock work that waits on something outside / query the wiki). **A 1–2 file change** → inline.
 
 Pass the work item as the argument (`/orchestrate PROJ-42`, `/orchestrate add a todo`, `/orchestrate work on brief 7`), or invoke bare to be asked what we're working on.

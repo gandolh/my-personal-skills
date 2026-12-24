@@ -1185,7 +1185,7 @@ behind `$H`. Brief 113's count is about twice the real one, because a transcript
 Task 115 comes from the quick stocktake of 2026-12-23 (43 skills, none failing the limits), and each line it cites was
 read again. Task 116 comes from running the sweep itself. Nothing was built.
 
-- [Task 115](briefs/todo/115-a-builder-makes-one-commit-per-brief.md), A builder makes one commit per brief: the
+- [Task 115](briefs/done/115-a-builder-makes-one-commit-per-brief.md), A builder makes one commit per brief: the
   builder's definition and the router say one commit per brief, and improve hands building to brief-run.
 - [Task 116](briefs/todo/116-improve-sweeps-several-repos.md), improve sweeps several repos from one page of rules:
   `improve` gets a sweep for several repos: one agent per repo in a copy, every fault proved by a script, a checked
@@ -1395,3 +1395,9 @@ decide.
 session-panel 1.17.1. The pane writes the "to" of a reminder and leaves out one that the note brings along, in the tab, in the tool's answer
 and in the chat. Haiku left it out twice more, and both notes read "Remember to …". See
 [the brief](briefs/done/135-a-reminder-note-keeps-its-to.md).
+
+## [2026-12-24] done | Brief 115 - a builder makes one commit per brief
+
+v0.104.4. The builder's definition and `orchestrate` say one commit per brief, its subject ending in `(brief NN)`, amended as the work goes on.
+`improve` and the `/orchestrate` command send written briefs to `brief-run`. See
+[the brief](briefs/done/115-a-builder-makes-one-commit-per-brief.md).

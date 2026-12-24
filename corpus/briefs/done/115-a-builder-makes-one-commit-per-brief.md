@@ -77,3 +77,22 @@ All settled. None is open.
 - `measure.mjs` prints no cut line for `orchestrate`, and its estimate is not above 4,997.
 - `improve`'s description names `brief-run` and is no longer than before.
 - `npm run check` exits 0. Owner step after the release: update the plugin, then `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-24)
+
+Built in v0.104.4, the commit ending in `(brief 115)`.
+
+- **`brief-builder`:** the "Commits" section says one commit per brief, when to amend and when a second commit is right. It keeps the order, code,
+  board move, closeout, and the closeout is amended into the same commit. In step 4, `Commits:` names the `(brief NN)` ending.
+- **`orchestrate`:** both sentences are one each and shorter. `measure.mjs` gives 4,967 estimated tokens, 4,998 before, and no cut line.
+- **`commands/orchestrate.md`:** a queue of written briefs goes to `brief-run`.
+- **`improve`:** `brief-run` in the two places. The description has 593 characters, 603 before. No trigger phrase changed, so no paid eval ran.
+
+**One line of the acceptance is not met to the letter.** The grep still prints `skills/house-style/references/adoption.md:5`, "Work on `main`, one commit
+per step". The file is not among this brief's, and its steps do stand alone: the reformat and its hash each need a commit of their own.
+
+**Left in the builder's definition, outside the section this brief owns:** "makes the brief-board end move and the closeout commit" in its
+description, "a later commit that changes only `corpus/` markdown" in "How you work", and "each one's code commits, end move and closeout" in "A
+batch of briefs". None asks for more than one commit, but each still speaks of several.
+
+`npm run check` exits 0. Owner step after the release: update the plugin, then `node scripts/install-agents.mjs`.

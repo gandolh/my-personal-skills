@@ -212,8 +212,7 @@ On `go` / `yes` / `proceed`:
    `plan-split-dispatch` (or routing.md's implement skill), passing the brief +
    the Step-4 READ/SKIP/SKILLS. After the build lands, route **closeout** to
    `corpus-flow` §4 so the work is logged and folded into the wiki, **then commit
-   the completed brief** (see the commit principle below) — one commit for the
-   code, one for the corpus change, per the repo's convention. Do **not** push.
+   the completed brief** as one commit (the principle below). Do **not** push.
 3. Stop. The downstream skill owns the rest — don't narrate or re-classify.
 
 Adjustments (anything but approval) → update the plan, re-present, loop until `go`.
@@ -234,8 +233,8 @@ Adjustments (anything but approval) → update the plan, re-present, loop until 
 - **No chaining past the first hand-off** — except the build→closeout pair, which
   you own (dispatch, then route closeout to corpus-flow).
 - **Commit completed briefs at closeout; never push without the user's go.** Once
-  closeout has recorded a brief, commit it: one commit for the code and one for
-  the corpus change, so finished briefs don't sit uncommitted across a long run.
+  closeout has recorded a brief, commit its code and corpus change as one, its
+  subject ending in `(brief NN)`, so none sits uncommitted across a long run.
   Pushing, PRs, tags and force operations remain the user's explicit call. Where
   the commit goes follows routing.md's `Branching` line (main only, or a branch
   per task); never guess it.

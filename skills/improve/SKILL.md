@@ -1,11 +1,11 @@
 ---
 name: improve
-description: Survey a codebase read-only, as a senior advisor would, for correctness, security, performance, tests, debt and DX, and return a ranked list of what is worth doing, each item with its evidence; the ones the user picks become corpus briefs. Use when the user says "audit this repo", "what should we work on", "what's wrong with this codebase", "find the tech debt", "where are the bugs", "review the whole project", "what should we do next", "/improve", or wants a roadmap rather than a change. Not for one diff or PR (a review skill), a one-file question, or building the findings (plan-split-dispatch).
+description: Survey a codebase read-only, as a senior advisor would, for correctness, security, performance, tests, debt and DX, and return a ranked list of what is worth doing, each item with its evidence; the ones the user picks become corpus briefs. Use when the user says "audit this repo", "what should we work on", "what's wrong with this codebase", "find the tech debt", "where are the bugs", "review the whole project", "what should we do next", "/improve", or wants a roadmap rather than a change. Not for one diff or PR (a review skill), a one-file question, or building the findings (brief-run).
 ---
 
 # Improve — audit, vet, rank, then spec
 
-The gap this fills: `plan-split-dispatch` executes briefs and `corpus-flow` stores
+The gap this fills: `brief-run` executes briefs and `corpus-flow` stores
 them, but something has to decide **what is worth building at all**. This is that
 step. It is the senior-advisor seat — it reads widely, forms opinions, throws most
 of them away, and hands back a short list you can actually act on.
