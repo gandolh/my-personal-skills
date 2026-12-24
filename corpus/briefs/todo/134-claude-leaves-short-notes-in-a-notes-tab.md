@@ -1,6 +1,7 @@
 # Task 134: Claude leaves short notes in a Notes tab
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** [the approved pictures](../../../design/134-claude-leaves-short-notes-in-a-notes-tab/README.md), approved
+2026-12-24. Where a number here and the drawing differ, the drawing wins.
 
 **Depends on:** 131 and 132, which change the pane's files. Build it after them.
 
@@ -16,8 +17,8 @@ something in the chat. We should try to keep them short like the questions tab a
 
 Drawn on 2026-12-24 from a copy of the mod with the tab written in, in a private session at the owner's 40 columns:
 today's Questions tab, the new row seen from Questions, the Notes tab with five notes of the four kinds, and the same
-tab empty. The row is on the design board, page Session panel, "Proposed: 134". The drawing changed three things here:
-the label became a pencil, a note got 80 characters in place of 100, and the columns after the last label press it.
+tab empty. The owner said yes to it the same day, as drawn. The drawing changed three things here: the label became a
+pencil, a note got 80 characters in place of 100, and the columns after the last label press it.
 
 ## Context
 
@@ -172,6 +173,8 @@ turns the tab off, a `/notes` command, the word Notes as the label. The research
       and after a press on `✕` the tool's next answer no longer named its number. The outcome quotes all three prompts.
 - [ ] The description has 1,200 characters at most, and "Cost" in `docs/architecture.md` says what the mod takes at the
       start of a session now.
+- [ ] The builder's captures stand beside the drawing: the row seen from Questions, the Notes tab with five notes, and
+      the tab empty, at 40 columns. Where they differ, the outcome says where and why.
 - [ ] `npm run check` exits 0 in `mods/` and at the root, one after the other.
 
 ## Owner steps

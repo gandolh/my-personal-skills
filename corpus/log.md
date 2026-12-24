@@ -1350,8 +1350,15 @@ left is gone. See [the brief](briefs/done/130-a-press-on-a-character-opens-its-a
 From the owner's ask of the day: a tab of the session pane for "short heads-up messages", such as an assumption Claude made,
 something to think about, an idea to refine or a reminder. [The research](wiki/session-panel-notes-2026-12.md) read the
 Questions feature, three days of calls of its tool, Claude Code's own task tools and three label conventions, with
-[its sources](wiki/session-panel-notes-2026-12-sources.md). [The brief](briefs/blocked/134-claude-leaves-short-notes-in-a-notes-tab.md)
+[its sources](wiki/session-panel-notes-2026-12-sources.md). [The brief](briefs/todo/134-claude-leaves-short-notes-in-a-notes-tab.md)
 is a sixth tab filled by a tool that adds and takes off single notes. It is blocked by the owner's yes to its drawing, which is
 on the design board (page Session panel, row "Proposed: 134"). The drawing was captured from a copy of the mod with the tab
 written in, in a private session that sent no prompt. It showed that the pane has 40 columns, where the word Notes does not
 fit beside both counts, so the tab's label is a pencil. Nothing was built in the repo.
+
+## [2026-12-24] unblocked | Brief 134 - the owner's yes to the drawing of the Notes tab
+
+The owner said "as drawn" to the row "Proposed: 134" on the design board: the pencil `✎` as the tab's label, the four kinds
+with their words, and the `✕` on each note. The four approved pictures are in
+[design/](../design/134-claude-leaves-short-notes-in-a-notes-tab/README.md). The brief is in `briefs/todo/` and is built after
+131 and 132.
