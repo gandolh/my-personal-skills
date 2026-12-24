@@ -66,3 +66,31 @@ That site found three things task 139's template doesn't have yet.
 - Every existing case of the test file passes unchanged.
 - `SKILL.md` has no cut line and at most 4,900 on invoke. `npm run check` exits 0. No paid eval: one template line and
   three rules of a build check.
+
+## Outcome (2026-12-24)
+
+v0.106.3, a patch. The three rules are in `check-reference-paths.mjs`, the template's `ref:backend:gate` empties the
+reference folder before the `cd`, and gotcha 15 shows the new line and says that existing sites take it too. `SKILL.md`
+shows none of the template's scripts, so it didn't change: 4,891 tokens on invoke, no cut line. No paid eval ran.
+
+**The rules, as built:**
+
+- `://` straight before the path is a start. `https://app/x.ts` still doesn't show `/app`: there the path's own slash
+  is the second of the two.
+- A full stop goes on with a name when a letter, a digit, `.`, `_`, `~`, `-` or `/` follows it. The slash isn't in the
+  decision's list: `/srv/site./x.ts` is a folder called `site.`, another path.
+- The check counts files, so a reference folder that holds only empty folders fails as well. It looks before it
+  computes the two strings, so the failure is one line for every home folder.
+
+**The test** has 47 cases, before 35, and the 35 are unchanged: five more that `showsPath` sees, four more that it
+doesn't, two empty folders, and the template's `ref:backend` through npm over a folder with a page of a deleted class.
+Eight of the twelve failed on the old code. The other four are the shapes that must stay hidden; they passed before and
+fail when a rule is made wider. Each rule was broken in a copy, once by taking it out and once by making it too wide,
+and a test failed each time. Compodoc isn't installed here and wasn't run.
+
+**Left open:** the folder is gone after the emptying step. If Compodoc then exits 0 and doesn't even make the folder,
+the check finds none and passes, as the decision on a missing folder says. An empty folder fails only when Compodoc
+made it.
+
+Owner step: update the plugin. A docs site built from an older template takes the new line, and the check with its three
+rules, in a task of its own.

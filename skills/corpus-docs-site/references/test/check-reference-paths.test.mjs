@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
@@ -54,6 +54,11 @@ describe("showsPath", () => {
     ["before a colon", "/app:12", "/app"],
     ["after a name that only looks like it", "src/app.module.ts in /app/src", "/app"],
     ["with two folders", "Defined in /srv/site/src/x.ts:31", "/srv/site"],
+    ["in a file address", "file:///srv/site/src/x.ts", "/srv/site"],
+    ["at the end of the last sentence", "built in /srv/site.", "/srv/site"],
+    ["at the end of a sentence", "built in /srv/site. Then", "/srv/site"],
+    ["before a full stop and a quote", '{"body":"built in /srv/site."}', "/srv/site"],
+    ["before a full stop and a tag", "<p>built in /srv/site.</p>", "/srv/site"],
   ];
   for (const [where, text, path] of shows) it(`sees ${path} ${where}`, () => assert.equal(showsPath(text, path), true));
 
@@ -68,6 +73,10 @@ describe("showsPath", () => {
     ["a longer name", "/application/x.ts", "/app"],
     ["a longer name with a dash", "/srv/site-old/x.ts", "/srv/site"],
     ["the same two folders further down", "backup/srv/site/x.ts", "/srv/site"],
+    ["a longer name with an ending", "/srv/site.old/x.ts", "/srv/site"],
+    ["a file beside it", "/app.module.ts", "/app"],
+    ["a folder whose name ends in a full stop", "/srv/site./x.ts", "/srv/site"],
+    ["a server of that name", "https://app/x.ts", "/app"],
   ];
   for (const [what, text, path] of hides) it(`takes ${what} for no ${path}`, () => assert.equal(showsPath(text, path), false));
 });
@@ -78,6 +87,16 @@ describe("check-reference-paths", () => {
     assert.equal(r.status, 0);
     assert.match(r.out, /^[^\n]*no static\/reference\/backend[^\n]*\n$/);
   });
+
+  for (const folder of ["static/reference/backend", "static/reference/backend/classes"]) {
+    it(`fails with one line when there is nothing in ${folder}`, () => {
+      const { site } = repo();
+      mkdirSync(join(site, folder), { recursive: true });
+      const r = check(site);
+      assert.equal(r.status, 1);
+      assert.match(r.out, /^[^\n]*static\/reference\/backend [^\n]*Compodoc[^\n]*\?\n$/);
+    });
+  }
 
   it("passes pages whose paths start in the backend's folder", () => {
     const { site } = repo();
@@ -183,7 +202,7 @@ writeFileSync(join(option("-d"), "index.html"), paths.join("\\n"));
 `;
 
 describe("the template's ref:backend", () => {
-  function refBackend(file) {
+  function refBackend(file, before = {}) {
     const { root, site } = repo();
     const scripts = JSON.parse(readFileSync(join(references, "package-scripts.json"), "utf8"));
     put(root, {
@@ -192,13 +211,21 @@ describe("the template's ref:backend", () => {
       "apps/docs/node_modules/.bin/compodoc": COMPODOC,
     });
     chmodSync(join(site, "node_modules/.bin/compodoc"), 0o755);
+    const reference = join(site, "static/reference/backend");
+    put(reference, before);
     const r = run(site, HOME, "npm", "run", "ref:backend");
-    return { ...r, page: readFileSync(join(site, "static/reference/backend/index.html"), "utf8") };
+    return { ...r, page: readFileSync(join(reference, "index.html"), "utf8"), left: readdirSync(reference) };
   }
 
   it("writes the reference into the site with paths from the backend's folder", () => {
     const r = refBackend("src/prefs.service.ts");
     assert.equal(r.page, "src/prefs.service.ts");
+    assert.equal(r.status, 0, r.out);
+  });
+
+  it("leaves no page of a class that is gone", () => {
+    const r = refBackend("src/prefs.service.ts", { "classes/GoneDto.html": CLEAN });
+    assert.deepEqual(r.left, ["index.html"]);
     assert.equal(r.status, 0, r.out);
   });
 

@@ -1496,4 +1496,11 @@ built it. Gotcha 15 has the fix for a site built before. See
 
 The first site that took task 139's fix found that Compodoc never removes a page of a deleted class (32 were being
 published), that an empty reference folder passes the check, and two shapes of a path the check doesn't see.
-[Task 140](briefs/todo/140-the-docs-site-template-clears-old-reference-pages.md).
+[Task 140](briefs/done/140-the-docs-site-template-clears-old-reference-pages.md).
+
+## [2026-12-24] done | Brief 140 - the docs-site template clears old reference pages
+
+v0.106.3. The template's `ref:backend:gate` empties the reference folder before Compodoc runs, so the page of a deleted
+class is no longer published. The check fails on a reference folder with no file in it, and it sees a file address and
+a path at a sentence's end. Gotcha 15 has the line for a site built before. See
+[the brief](briefs/done/140-the-docs-site-template-clears-old-reference-pages.md).

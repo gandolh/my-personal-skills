@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). Then the model-routing review of the same day: review runs on Opus (brief 39, v0.59.0), with the follow-up briefs listed in the last section.
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Status
@@ -198,3 +198,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-24: brief 137 done, v0.106.0: `corpus-docs-site` carries `domutils-compat`, a small layer over the fixed `domutils` ([the outcome](../briefs/done/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md)). Owner steps: update the plugin; run `npm ci` once at the root of a checkout before its next full check. Each repo with a docs site takes its copy in a task of its own.
 - 2026-12-24: brief 138 done, v0.106.1: `corpus-docs-site` fits under the first 5,000 tokens, with its gotchas, two templates and the page on diagrams and prose in `references/` ([the outcome](../briefs/done/138-the-docs-site-skill-fits-under-the-cut.md)). Owner step: update the plugin.
 - 2026-12-24: brief 139 done, v0.106.2: `corpus-docs-site` starts Compodoc in the backend's folder and ships a check for paths from the build machine ([the outcome](../briefs/done/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md)). Owner step: update the plugin. A docs site built from the older template takes the fix in a task of its own.
+- 2026-12-24: brief 140 done, v0.106.3: `corpus-docs-site` empties the backend reference before Compodoc runs, and its check fails on an empty reference and sees two more shapes of a path ([the outcome](../briefs/done/140-the-docs-site-template-clears-old-reference-pages.md)). Owner step: update the plugin. A docs site built from an older template takes the line and the check in a task of its own.

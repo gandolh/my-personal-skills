@@ -83,7 +83,7 @@ Each entry has the number of its line under "Gotchas" in `SKILL.md`.
     copied into `scripts/`:
 
     ```json
-    "ref:backend:gate": "cd ../backend && compodoc -p tsconfig.json -d ../docs/static/reference/backend --coverageTest 35",
+    "ref:backend:gate": "node -e \"fs.rmSync('static/reference/backend', { recursive: true, force: true })\" && cd ../backend && compodoc -p tsconfig.json -d ../docs/static/reference/backend --coverageTest 35",
     "ref:backend": "npm run ref:backend:gate && (cd ../backend && compodoc -p tsconfig.json -d ../docs/static/reference/backend -n \"Backend API\" --hideGenerator --theme material) && node scripts/check-reference-paths.mjs",
     ```
 
@@ -92,4 +92,6 @@ Each entry has the number of its line under "Gotchas" in `SKILL.md`.
     parentheses: without them the check looks for `scripts/` in the backend's
     folder. Compodoc also reads `README.md` and `package.json` from the folder it
     is started in, so the overview and dependencies pages now come from the
-    backend's.
+    backend's. Compodoc only adds and overwrites, so the first line empties the
+    folder before it runs; a site scaffolded before v0.106.3 takes that part too,
+    or it goes on publishing the pages of deleted classes.
