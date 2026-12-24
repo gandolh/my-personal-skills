@@ -1,9 +1,12 @@
 {
   "name": "my-personal-skills",
   "private": true,
-  "description": "Scripts only: the repo's one gate. No dependencies; house-style/ and test/skill-code/ install their own.",
+  "description": "Scripts only: the repo's one gate. One dev dependency, for the tests of corpus-docs-site's domutils-compat; house-style/ and test/skill-code/ install their own.",
   "scripts": {
     "check": "node scripts/check.mjs",
     "check:fast": "node scripts/check.mjs --fast"
+  },
+  "devDependencies": {
+    "domutils-upstream": "npm:domutils@^4.1.2"
   }
 }

@@ -1446,5 +1446,11 @@ for small ones. `evals/README.md` says so now, in place of "before a minor versi
 
 The owner's answer on a package with six open advisories and no parent that takes its fix: replace it, or write a
 small one of our own. A trial in copies of two docs builds found a 29-line layer over the fixed 4.1.2 that leaves both
-audits clean and every built file the same. [Task 137](briefs/todo/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md)
+audits clean and every built file the same. [Task 137](briefs/done/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md)
 gives it one home, with its tests; each repo with a docs site then takes a copy in a task of its own.
+
+## [2026-12-24] done | Brief 137 - the docs-site skill carries a small layer in place of `domutils`
+
+v0.106.0. `corpus-docs-site` has the folder `references/domutils-compat/`, a section on when and how a site takes it, and
+a checklist line. Its 13 tests run in `npm run check`, which needs one `npm ci` at the root from now on. No paid eval
+ran. See [the brief](briefs/done/137-the-docs-site-skill-carries-a-layer-in-place-of-domutils.md).

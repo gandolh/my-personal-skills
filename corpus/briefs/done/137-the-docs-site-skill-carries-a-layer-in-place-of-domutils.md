@@ -101,3 +101,27 @@ All settled. None is open.
 - `npm audit` at the root names no `domutils`.
 - `corpus-docs-site` shows no cut line in `measure.mjs`, and its description is unchanged.
 - Owner step after the release: update the plugin.
+
+## Outcome (2026-12-24)
+
+v0.106.0, a minor. The five files are in `skills/corpus-docs-site/references/domutils-compat/` with the checksums of the
+trial's files. No paid eval ran.
+
+**The dev dependency** is the root's first, so the root now has a `package-lock.json`, which it didn't have before, and
+needs one `npm ci`. The check's "installs" step says so when `node_modules` is missing at the root. `npm audit` there
+finds 0. The description in the root `package.json` said "No dependencies" and names the one now.
+
+**The check** took only files that end in `.test.mjs`. `scripts/check.mjs` takes `.test.js` as well, with the same three
+exclusions: house-style, fixtures and vendored files. No other `.test.js` file is in the repo. With `isTag` broken,
+`npm run check` exits 1 on the "tests" step alone; with the file put back it exits 0.
+
+**Broken once each** in a copy: `isTag` true for `tag` only, `findOneChild` with `filter`, and `findOneChild` gone. Each
+failed the test on the seven names. `findOneChild` with `findLast` passes all 13: the test asks for a name that stands
+once among the children, so it can't tell the first match from the last. The five files were not this task's to change.
+
+**One line of the Acceptance isn't met, and wasn't before.** `corpus-docs-site` shows a cut in `measure.mjs` at line
+235, before this task and after it: 6,139 tokens now, 5,864 before, and the cut is at 5,000. The new section and the
+checklist line stand after it. Taking the cut away means moving about 1,100 tokens of other text into `references/`,
+which this task doesn't own.
+
+Owner steps: update the plugin, and run `npm ci` once at the root of a checkout before its next full check.

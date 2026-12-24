@@ -243,6 +243,15 @@ tiles legible, diagram loads, a search query returns results, and
     the site's `DocsStack` in `app.ts` takes `generator: "docusaurus"` (the
     default is still Starlight, which checks `_astro/`).
 
+### The docs lockfile and `domutils`
+
+`npm audit` flags the `domutils` under Docusaurus, and a plain override to the fixed 4.1 fails
+the build. In Phase 1, copy `references/domutils-compat/` (4.1 plus the seven names it dropped)
+without `test/` to `vendor/`, beside the `package.json` that owns the docs lockfile. Two steps,
+never one: the override to `^4.1.2` alone, then the folder as a dependency with the override on
+`$domutils`. [Its README](references/domutils-compat/README.md) has the commands. Proof: both
+audits name no `domutils`; `npm ls domutils` exits 0, every user on `./vendor/domutils-compat`.
+
 ## Deliverables checklist
 
 - [ ] Site package scaffolded; workspace + root `docs` script + turbo/nx task.
@@ -254,6 +263,8 @@ tiles legible, diagram loads, a search query returns results, and
 - [ ] Landing + architecture + reference pages authored, short and graphic.
 - [ ] `npm run docs` green from root with `onBrokenLinks: 'throw'`;
       `npm run typecheck` clean; verified in a browser under the base path.
+- [ ] `npm audit` and `npm audit --omit=dev` clean; `npm ls domutils` exits 0 with
+      every user on `./vendor/domutils-compat`.
 
 ## Diagrams and prose quality
 

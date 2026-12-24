@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { vendoredPrefixes } from "./inventory-text.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const INSTALLS = ["house-style", "test/skill-code"];
+const INSTALLS = [".", "house-style", "test/skill-code"];
 
 export function nodeProblem(running, pinned) {
   const parse = (v) => v.replace(/^v/, "").trim().split(".").map(Number);
@@ -34,7 +34,7 @@ export function nodeStep(running, pinned, fast) {
 export function testFiles(rootDir, ls) {
   const vendored = vendoredPrefixes(existsSync(join(rootDir, "ATTRIBUTION.md")) ? readFileSync(join(rootDir, "ATTRIBUTION.md"), "utf8") : "");
   return ls
-    .filter((f) => f.endsWith(".test.mjs"))
+    .filter((f) => /\.test\.m?js$/.test(f))
     .filter((f) => !f.startsWith("house-style/") && !/(^|\/)(node_modules|fixtures)\//.test(f))
     .filter((f) => !vendored.some((v) => f.startsWith(v)));
 }
@@ -55,7 +55,7 @@ function steps(fast) {
   list.push(
     ["installs", () => {
       const missing = INSTALLS.filter((d) => !existsSync(join(root, d, "node_modules")));
-      return { ok: !missing.length, out: missing.map((d) => `missing ${d}/node_modules: run npm ci --prefix ${d}`).join("\n"), s: 0 };
+      return { ok: !missing.length, out: missing.map((d) => `missing ${join(d, "node_modules")}: run npm ci${d === "." ? "" : ` --prefix ${d}`}`).join("\n"), s: 0 };
     }],
     ["tests", () => {
       const ls = sh("git", ["ls-files", "--cached", "--others", "--exclude-standard"]).out.split("\n");

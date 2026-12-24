@@ -33,6 +33,9 @@ describe("check", () => {
       "house-style/test/rules.test.mjs",
       "skills/hallmark/scripts/fixtures/imagegen/imagegen.test.mjs",
       "test/skill-code/skill-code.test.mjs",
+      "skills/corpus-docs-site/references/domutils-compat/test/compat.test.js",
+      "skills/hallmark/scripts/theme.test.js",
+      "mods/session-panel/hooks/common/format.test.ts",
       "scripts/check.mjs",
     ]);
     assert.deepEqual(files, [
@@ -40,6 +43,7 @@ describe("check", () => {
       "hooks/hooks.test.mjs",
       "skills/stocktake/scripts/measure.test.mjs",
       "test/skill-code/skill-code.test.mjs",
+      "skills/corpus-docs-site/references/domutils-compat/test/compat.test.js",
     ]);
   });
 });
