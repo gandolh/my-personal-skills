@@ -67,7 +67,7 @@ VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underli
 
 ## Layout
 
-Order, top to bottom: tabs, the view, the context, the quota. In the terminal the rest stays in place and the view has the rows between. A list never scrolls there: it turns by page. An open file never scrolls either: it is cut to pages of the room. An agent's page and a call's still stand in a part that scrolls (`overflowY="scroll"`). Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. The terrarium does not scroll: it takes the view's whole room, at the pane's full width. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
+Order, top to bottom: tabs, the view, the context, the quota. In the terminal the pane always has all of its rows, so the tabs and what stands under the view keep their place, and nothing scrolls. A view fits the rows between: a list turns by page, an open file is cut to pages of the room, a page has sections (see Pages), and the terrarium takes the whole room. Every row has the pane's full width. The box around the pane cuts what is too much, without a word, so it is a guard and never the way a view fits. In a pane too low for a view's least rows, the quota goes first. Other surfaces scroll the whole pane, draw every row of a list and have no terrarium. Rows in a group sit with no gap; groups and sections are one `md` step apart (one blank row in the terminal and VS Code).
 
 In the terminal the tabs are one line at every width, two rows high: the labels, and the blank row under them. A label has a space on both sides and touches the next one, so every cell up to the last label presses a tab, and so does the blank row. Where that is wider than the pane the labels stand one space apart, and that space presses the label before it. Past the pane's edge the row is cut. The chosen tab is bold, `text` on `subtle` with its spaces; the others are dim. The count on Questions keeps its colour. No digit is drawn, and `1` to `9` still choose a tab by its place.
 
@@ -93,7 +93,33 @@ p: ‹ newer                  n: 12 older ›
 - What a list leaves out, such as `10 older agents not shown`, is a dim row under a list that fits. On a list by pages it stands on the last one, at the right end of the row that turns. It is not counted, and never stands alone on a page.
 - A tab, and Activity and Writes in Network, open on their first page when they are chosen. `‹ Back` from a file, a call or an agent leads to the page the press came from.
 - The rows are counted, never measured. So everything in a list takes one row, or goes through `cutToRows` first: a failed file's reason is cut to one row, and a question is broken at the width it has.
-- Fewer than three rows, five in Network, are no room for a list. In such a low pane it scrolls.
+- Fewer than three rows, five in Network, are no room for a list. In such a low pane it takes the rows of the quota.
+
+### A page has sections
+
+The page of an agent, of the main conversation and of a call is a head and sections. The head never moves: `‹ Back`, the title, the facts and the page's own buttons, right under each other. When all of the page fits the room, every section is open and its heading is plain text, for there is nothing to open. When it does not fit, one section is open and the others are their headings:
+
+```
+b: ‹ Back
+✓ Check the recipe page
+Done · general-purpose · Haiku 5.5
+1m 53s · 31.0k tokens · 2 calls
+
+▾ Report
+  The folder holds notes.md, plan.md and
+  app/. sleep 100 ended after 100 seconds
+
+▸ Calls  2
+▸ Prompt
+p: ‹ previous                 n: 28 more ›
+```
+
+- The first section is open first, and it is what the person came for: the report of an agent that ended, the calls of one at work, the context of the main conversation, what changed on a call's page.
+- A press on another heading opens that one in its place, from its first page. A press on the open one leads back to the first.
+- The open section takes the rows that are left, and turns by page as a list does. A text counts its rows there (`28 more ›`), the calls and the agents their blocks (`3 older ›`).
+- Every row of a page is one row. A text is broken at the pane's width by `cutToRows`, which counts two columns for a wide character, and each of its rows is a block.
+- What a call's page is for has no heading while everything is open, and gets one where its writes are one press away.
+- In a low room the open section keeps three rows, and the head gives up its last ones for them, down to `‹ Back`.
 
 Files, failures and writes first, then the newest:
 
@@ -142,9 +168,9 @@ Other surfaces draw each row as a card under the same headings. A card keeps the
 
 In the terminal the whole block of an agent is one button: its name, its time and the lines under them. The block stands one column in from its heading, because the engine keeps that column for the bar it draws under the pointer. Pressing it shows the agent's transcript in Claude and its page in the tab. The page follows Claude: it is there while Claude shows that agent, however Claude got there. Where Claude can't show an agent, the page opens alone. `‹ Back` leaves both, and stops nothing. The main conversation's row opens the Questions tab while open questions are what it waits for, and its page otherwise.
 
-An agent's page has its state, type and model on one line, two when the pane is too narrow for them, and its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended). What a person comes for stands next: the report of an agent that ended, and the calls of one at work, which shows no report. The latest calls, with a failure's error under it, the agents it started and its prompt follow. In the terminal the prompt is a folded section that starts closed, `▸ Prompt`. A prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed and Claude shows something else, a button opens its transcript.
+An agent's page has its state, type and model on one line, two when the pane is too narrow for them, and its run time, tokens and calls on the next (`228k of 367k tokens` while it works, `228.0k tokens` once it has ended). What a person comes for stands next: the report of an agent that ended, and the calls of one at work, which shows no report. The latest calls, with a failure's error under it, the agents it started and its prompt follow. In the terminal the prompt is a folded section that starts closed, `▸ Prompt`, also where there is room for it, and a long text turns by page. Elsewhere a prompt or a report longer than 8 rows at the pane's width shows its first 8 rows and a button that shows it whole. The last row ends in `…`. One blank row stands for a run of blank lines, open or not. While the agent is still listed and Claude shows something else, a button opens its transcript.
 
-The main conversation's page has two sections of its own above its calls:
+The main conversation's page has two sections of its own above its calls, and none for its agents, because the list is one press back:
 
 ```
 Context                       62% · 228k of 367k
@@ -226,7 +252,7 @@ One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` rea
 
 ## Components
 
-All in `hooks/ui/components.tsx`, and `PagedList` in `hooks/ui/pages.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
+All in `hooks/ui/components.tsx`, but `PagedList` in `hooks/ui/pages.tsx` and `SectionedPage` in `hooks/ui/sections.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
 
 | Component   | What it draws                                                                                 | Per surface                                                                                                                                                                                               |
 | ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -244,8 +270,8 @@ Keys of pressable elements, which tests find them by:
 - `tab:<name>` and `net:<name>` for `Choice` tabs, and `tabs` for the terminal's row of tabs.
 - `page:newer` and `page:older` for the two ends of the row that turns a list, also in Questions.
 - `question:<number>` for an open question.
-- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, `agent:prompt` and `agent:report` in an agent's details; `scene` for the terrarium of block characters, `scene-over` for what hears the pointer over a picture, and `over:<id>` for the card over a character.
-- The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and `agent:recent`, `agent:children` and `prompt:open` in an agent's details.
+- `agent:<id>` (and `agent:main`) for an agent; `agents:back`, `agent:transcript`, and outside the terminal `agent:prompt` and `agent:report`, in an agent's details; `scene` for the terrarium of block characters, `scene-over` for what hears the pointer over a picture, and `over:<id>` for the card over a character.
+- The section key for a folding heading: `folder:<path>`, `group:<host>`, `mcp:open`, and on a page `report:open`, `agent:recent`, `agent:children` and `prompt:open` for an agent, `call:answer` and `call:writes` for a call.
 - `fill:open` for the name of the context row in the terminal, and `fill:parts` and `fill:largest` for the two sections on the main conversation's page.
 - `file:<path>` for a row of the Files tab, and `preview:back`, `preview:previous` and `preview:next` in an open file.
 - `row:<endpoint>` and `write:<id>` for a network row, which elsewhere is the `›` at its end; `call:back` and `call:raw` on a call's page.
@@ -261,7 +287,7 @@ Buttons keep their key in the drawn tree; a `Text` or `Box` key is dropped, so t
 - Do put an agent's name in a Files or Network row's meta, before the age, never after the name. A cut would take it with the end of the name. The terminal's network rows show it too, while the pane has room for it.
 - Don't let a button outshine the rows. A toggle names what it shows next (`Raw`, then `Fields`), and outside the terminal it is dim.
 - Do set `flexWrap="nowrap"` on every row `Box`, and run `node screens/shoot.mjs` after a layout change.
-- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, an agent's title, prompt or report, or a question. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words.
+- Do let rows truncate natively; never pad or cut text by hand to fit a width. There are two exceptions: a terminal `Button` (see Components) and a text with a row limit. That text is an error under a row, an agent's title, prompt or report, or a question. It goes through `cutToRows`, which breaks it at words into rows of the pane's width and ends a cut with `…`. It is drawn as one wrapping `Text`, so a row wider than the pane wraps instead of losing words. Only the prompt and the report on a page of the terminal are drawn row by row.
 - Do draw a short choice as tabs: the views and network's parts. The chosen Button is full strength, which VS Code fills, and the rest are dim. VS Code never shrinks a Button, so a tab row wraps by design at 240 px. A long or growing list is rows to press, not a `Select`.
 - Don't make a row a Button unless pressing it does something. In VS Code a Button is a filled box, so a row of the Files tab is one in the terminal only.
 - Don't use a raw color outside the terrarium; use a theme name from the table above, or `yellow` for a write in VS Code.

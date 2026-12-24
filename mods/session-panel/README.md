@@ -68,6 +68,10 @@ fi
 
 Click a call in Network and its page opens in place of the list: what changed between its last two answers, and the writes made between the two. A call with one answer shows that answer. `Raw` (key `r`) shows the last answer whole, and `‹ Back` (key `b`) goes back to the list.
 
+## Long pages
+
+In the terminal nothing in the pane scrolls. When the page of an agent, of the main conversation or of a call is longer than the pane, one part of it is open and the others are headings, such as `▸ Calls  8`. Click a heading to open that part. `28 more ›` and `‹ previous` on the last row turn it, or `n` and `p` while the pane has the keyboard.
+
 The list of all calls ends in `MCP servers`, which is folded until you press it. A server that failed or needs a sign-in shows under the heading all the time.
 
 ## Reading a file
@@ -85,7 +89,7 @@ Click a file and it opens in the Files tab, in place of the list or of the file 
 - **PDFs:** one page at a time, and a tall page in two halves. They need `poppler-utils`.
 - **Text:** with line numbers and colours, as many lines as the pane has rows. A long line loses its end. Markdown that fits the pane is laid out, and a longer one shows as it is written.
 
-`‹ Previous` and `Next ›` under the file's name move in it, or `p` and `n` while the pane has the keyboard. Nothing scrolls.
+`‹ Previous` and `Next ›` under the file's name move in it, or `p` and `n` while the pane has the keyboard.
 
 The converted copies are removed at once. A pasted picture is gone after a restart of the computer, because Claude Code keeps it in `/tmp`.
 

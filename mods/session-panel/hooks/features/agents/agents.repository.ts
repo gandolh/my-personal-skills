@@ -2,6 +2,7 @@ import type { EngineInterface } from "claude-code";
 import { atom, read, update } from "claude-code";
 
 import type { AgentRun, OpenAgent } from "../../../types";
+import { FIRST_SECTION } from "../../common/open-section";
 
 export type Runs = Readonly<Record<string, AgentRun>>;
 
@@ -13,9 +14,9 @@ const runs = atom({ plugin: "session-panel", key: "runs" } as const, {});
 
 const restoredSession = atom({ plugin: "session-panel", key: "restoredSession" } as const, "");
 
-const NONE: OpenAgent = { id: "", isPromptOpen: false, isPromptWhole: false, isReportWhole: false };
+const NONE: OpenAgent = { id: "", section: FIRST_SECTION, isPromptWhole: false, isReportWhole: false };
 
-const openAgent = atom({ plugin: "session-panel", key: "openAgent" } as const, NONE, { shape: "open-agent-2" });
+const openAgent = atom({ plugin: "session-panel", key: "openAgent" } as const, NONE, { shape: "open-agent-3" });
 
 export function readOpenAgent($: EngineInterface): Promise<OpenAgent> {
   return read($, openAgent);
@@ -28,7 +29,7 @@ export async function changeOpenAgent(
   await update($, openAgent, (open) => ({ ...open, ...change(open) }));
 }
 
-/** Another page starts anew: its prompt folded, and its texts at their first rows. */
+/** Another page starts anew: on its first section, and its texts at their first rows. */
 export async function saveOpenAgent($: EngineInterface, id: string): Promise<void> {
   await update($, openAgent, () => ({ ...NONE, id }));
 }

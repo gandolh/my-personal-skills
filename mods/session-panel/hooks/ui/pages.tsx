@@ -19,13 +19,15 @@ export type ListGroup = {
 };
 
 /** What a page shows of a group. A block taller than a page gets fewer rows than it takes. */
-type Part = { group: ListGroup; shown: readonly { block: Block; rows: number }[] };
+type Part = { group: ListGroup; shown: { block: Block; rows: number }[] };
 
 type PagedList = {
   groups: readonly ListGroup[];
   /** What the list leaves out. It never stands alone on a page; empty where nothing is left out. */
   note?: string;
-  /** The rows the list has. */
+  /** What stands under the list and over the row that turns it, such as the headings of other sections. */
+  under?: Block;
+  /** The rows the list has, with what stands under it. */
   room: number;
   /** The page the person turned to, from 0. */
   page: number;
@@ -33,7 +35,7 @@ type PagedList = {
   onTurn: (page: number) => Promise<void>;
 };
 
-type TurnWords = { back: string; on: string };
+export type TurnWords = { back: string; on: string };
 
 /** For a list that starts with the newest. */
 export const NEWEST_FIRST: TurnWords = { back: "newer", on: "older" };
@@ -45,17 +47,22 @@ export const OLDEST_FIRST: TurnWords = { back: "earlier", on: "later" };
 const TURN_ROWS = 1;
 
 /** The blank row between two groups. */
-const GAP_ROWS = 1;
+export const GAP_ROWS = 1;
 
 /** A heading, one row under it, and the row that turns the page. */
 const LEAST_ROOM = 3;
 
 /** A list by pages in the terminal, where nothing scrolls. Other surfaces scroll the whole pane, and get all of it. */
-export function PagedList(kit: Kit, { groups, note = "", room, page, words, onTurn }: PagedList): RenderElement[] {
+export function PagedList(
+  kit: Kit,
+  { groups, note = "", under, room: allRoom, page, words, onTurn }: PagedList,
+): RenderElement[] {
   const noteRow = note === "" ? [] : [Note(kit, note)];
   if (!kit.isTerminal) {
     return [...groups.map(({ blocks, draw }) => draw(blocks.map(({ element }) => element))), ...noteRow];
   }
+  const underRows = under?.rows ?? 0;
+  const room = allRoom - underRows;
   const noteRows = noteRow.length * (GAP_ROWS + 1);
   const pages = pagesOf(groups, room, noteRows);
   const at = Math.min(page, pages.length - 1);
@@ -63,17 +70,18 @@ export function PagedList(kit: Kit, { groups, note = "", room, page, words, onTu
   const parts = shown.map((part) => drawPart(kit, part));
   const rows = Math.max(LEAST_ROOM, room);
   if (pages.length === 1 && rowsOf(shown) + noteRows <= rows) {
-    return [...parts, ...noteRow];
+    return [...parts, ...(under === undefined ? [] : [under.element]), ...noteRow];
   }
   const { Box } = kit.els;
   const later = pages.slice(at + 1).flat();
   return [
-    <Box flexDirection="column" height={rows} flexShrink={0}>
+    <Box flexDirection="column" height={rows + underRows} flexShrink={0}>
       <Box flexDirection="column" height={rows - TURN_ROWS} flexShrink={0} overflow="hidden">
         <Box flexDirection="column" gap="md" flexShrink={0}>
           {parts}
         </Box>
       </Box>
+      {under?.element}
       <Box flexDirection="row" flexWrap="nowrap" justifyContent="space-between">
         <Box>{at === 0 ? null : turnButton(kit, "newer", "p", `‹ ${words.back}`, () => onTurn(at - 1))}</Box>
         <Box>
@@ -84,6 +92,16 @@ export function PagedList(kit: Kit, { groups, note = "", room, page, words, onTu
       </Box>
     </Box>,
   ];
+}
+
+/** A block that is drawn only where it shows: a page can have thousands of rows, and the pane draws all the time. */
+export function lazyBlock(rows: number, draw: () => RenderElement): Block {
+  return {
+    rows,
+    get element() {
+      return draw();
+    },
+  };
 }
 
 /** A section of a list. Folded, it has its heading alone, which only the terminal does. */
@@ -111,15 +129,22 @@ export function pagesOf(groups: readonly ListGroup[], room: number, noteRows = 0
   }
   const limit = Math.max(LEAST_ROOM, room) - TURN_ROWS;
   const pages: Part[][] = [];
+  let taken = 0;
   for (const part of groups.flatMap((group) => piecesOf(group, limit))) {
     const page = pages.at(-1);
     const last = page?.at(-1);
-    const joined = last?.group === part.group ? { ...part, shown: [...last.shown, ...part.shown] } : null;
-    const longer = joined === null ? [...(page ?? []), part] : [...(page ?? []).slice(0, -1), joined];
-    if (page === undefined || rowsOf(longer) > limit) {
+    const isSameGroup = last?.group === part.group;
+    const added = isSameGroup ? partRows(part) - part.group.headingRows : GAP_ROWS + partRows(part);
+    if (page === undefined || last === undefined || taken + added > limit) {
       pages.push([part]);
+      taken = partRows(part);
+      continue;
+    }
+    taken += added;
+    if (isSameGroup) {
+      last.shown.push(...part.shown);
     } else {
-      pages[pages.length - 1] = longer;
+      page.push(part);
     }
   }
   return pages;

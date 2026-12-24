@@ -1,5 +1,6 @@
 import type { EngineInterface } from "claude-code";
 
+import { pressedSection } from "../../common/open-section";
 import { showTab } from "../../pane/pane.service";
 import type { AgentNode } from "./agent-tree";
 import { changeOpenAgent } from "./agents.repository";
@@ -35,10 +36,17 @@ export function goBack($: EngineInterface, viewedAgent: string): () => Promise<v
   };
 }
 
-/** Folds the prompt or unfolds it. */
-export function togglePrompt($: EngineInterface): () => Promise<void> {
-  return function onPress() {
-    return changeOpenAgent($, (open) => ({ isPromptOpen: !open.isPromptOpen }));
+/** Opens a section of an agent's page, or folds it again. */
+export function toggleSection($: EngineInterface, of: string): (key: string) => () => Promise<void> {
+  return function toggle(key: string) {
+    return () => changeOpenAgent($, ({ section }) => ({ section: pressedSection(section, of, key) }));
+  };
+}
+
+/** Turns a section of an agent's page. */
+export function turnSection($: EngineInterface, of: string): (key: string) => (page: number) => Promise<void> {
+  return function turn(key: string) {
+    return (page: number) => changeOpenAgent($, () => ({ section: { of, key, page } }));
   };
 }
 

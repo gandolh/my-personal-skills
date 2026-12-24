@@ -10,7 +10,7 @@ hooks/
   features.tsx        the list of features: their hooks, tabs and beats
   features/<name>/    one folder a feature
   pane/               the pane itself: its row of tabs, which one shows, what is folded, when to draw again
-  ui/                 the parts every tab is built from, and `pages.tsx`, which turns a list by page
+  ui/                 the parts every tab is built from, `pages.tsx`, which turns a list by page, and `sections.tsx`, which fits a page in the room
   common/             masking, formatting, grouping, reads of the session
 tests/                helpers for every test, and the tests of the app as a whole
 types/index.d.ts      every value the mod keeps in the session's state
@@ -92,7 +92,12 @@ They are easy to break, and most of them show only when the mod loads:
 
 `pane/tab-strip.tsx` draws it in the terminal as a program of its own, a `Client`, because a Button loses two kinds of press there: one whose pointer crosses into another cell before the button comes up, which Claude Code takes for a selection, and a second one within half a second, which it takes for a double-click. The strip hears the button go down and posts the tab, and `pane.controller.ts` shows it. That file also has the digits, as a `ui.key` hook: the test kit can't press a key in a pane, so try them in a session after a change. `tab-places.ts` says which column belongs to which label.
 
-The row, the blank row over the meters and the meters are taken off the pane's rows, and what is left is `room` in `PaneView`: the rows a tab's content has. `PagedList` (`ui/pages.tsx`) lays a list out in it: each list hands it groups of blocks with the rows they take, and `page` in `PaneView` says where the person is. `showTab` keeps that page when the tab shows already, so Back leads to it, and `chooseTab` goes to the first one. A content that fills it says so in `fillsRoom` (`features.tsx`), and `Frame` then draws it outside the part that scrolls.
+The row, the blank row over the meters and the meters are taken off the pane's rows, and what is left is `room` in `PaneView`: the rows a tab's content has. `PagedList` (`ui/pages.tsx`) lays a list out in it: each list hands it groups of blocks with the rows they take, and `page` in `PaneView` says where the person is. `showTab` keeps that page when the tab shows already, so Back leads to it, and `chooseTab` goes to the first one. `SectionedPage` (`ui/sections.tsx`) lays out the page of an agent or of a call: it counts the head and the sections, and where they do not fit it hands the open one to `PagedList`, with the headings under it as `under`. What is open is an `OpenSection` in the state of the feature. It names the page it was opened on, so it counts for nothing when Claude goes to another agent by itself.
+
+`drawFrame` (`pane/pane.view.tsx`) draws the three parts in a box of the pane's rows, `scroll.bodyRows`, in every seat. Nothing in it scrolls. Two things about Claude Code matter there:
+
+- A drawing with more rows than the pane makes Claude Code scroll all of it, tabs and meters too. `overflow="hidden"` on that box stops it, and cuts without a word.
+- In a box of a fixed height every part shrinks to make room, and rows are drawn over each other. So each of the three parts has `flexShrink={0}`. The room of the view is a `minHeight`: a view that needs more pushes the meters out at the foot. The terrarium says in `fillsRoom` (`features.tsx`) that it is to lose its top instead.
 
 A pane can hold more than one `Client`, and all of them post to `ui.message`. Each hook there names its own `element`.
 

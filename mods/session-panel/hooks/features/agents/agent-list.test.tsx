@@ -185,15 +185,15 @@ test("a page's list of calls says how many there are, and how many it shows of m
   on("tool.call", () => ({ result: "ok", text: "ok" }));
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
   await ui.press({ key: "agent:main" });
-  const heading = async () => (await ui.find({ key: "agent:recent" }))?.text;
+  const heading = async () => (await ui.find({ type: "Text", text: /^Calls {2}/ }))?.text;
   for (const count of ["1", "2"]) {
     await $.tool.call({ tool: "Bash", command: "git status" });
-    expect(await heading()).toBe(`▾ Calls  ${count}`);
+    expect(await heading()).toBe(`Calls  ${count}`);
   }
   for (let call = 3; call <= 9; call += 1) {
     await $.tool.call({ tool: "Bash", command: "git status" });
   }
-  expect(await heading()).toBe("▾ Calls  8 of 9");
+  expect(await heading()).toBe("Calls  8 of 9");
   await ui.press({ key: "agents:back" });
   await ui.unmount();
 });

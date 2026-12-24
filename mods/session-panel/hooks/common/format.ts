@@ -18,6 +18,12 @@ const HIGH_SURROGATE_FIRST = 0xd800;
 
 const HIGH_SURROGATE_LAST = 0xdbff;
 
+/** Characters that take two columns of a terminal and count as one in a string. */
+const WIDE = /[\u1100-\u115F\u2600-\u27BF\u2E80-\uA4CF\uAC00-\uD7A3\uF900-\uFAFF\uFE30-\uFF60]/g;
+
+/** Stands for the second column of a wide character while rows are counted. No text has it. */
+const SECOND_COLUMN = "\0";
+
 export function age(ms: number): string {
   const seconds = Math.max(0, Math.round(ms / 1000));
   if (seconds < NOW_SECONDS) {
@@ -90,13 +96,11 @@ export type RowsCut = {
 
 export function cutToRows(text: string, width: number, limit: number): RowsCut {
   const room = Math.max(2, width);
-  const all = withoutBlankRuns(text.split("\n")).flatMap((line) => lineRows(line, room));
-  if (all.length <= limit) {
-    return { text: all.join("\n"), isCut: false };
-  }
-  const kept = all.slice(0, limit - 1);
-  const last = all[limit - 1] ?? "";
-  return { text: [...kept, withEllipsis(last, room)].join("\n"), isCut: true };
+  const spaced = text.replace(WIDE, `$&${SECOND_COLUMN}`);
+  const all = withoutBlankRuns(spaced.split("\n")).flatMap((line) => lineRows(line, room));
+  const isCut = all.length > limit;
+  const rows = isCut ? [...all.slice(0, limit - 1), withEllipsis(all[limit - 1] ?? "", room)] : all;
+  return { text: rows.join("\n").replaceAll(SECOND_COLUMN, ""), isCut };
 }
 
 export function grouped(count: number): string {
@@ -226,7 +230,8 @@ function withEllipsis(row: string, width: number): string {
 
 function wholeCharacters(text: string, end: number): number {
   const last = text.charCodeAt(end - 1);
-  if (last >= HIGH_SURROGATE_FIRST && last <= HIGH_SURROGATE_LAST) {
+  const isHigh = last >= HIGH_SURROGATE_FIRST && last <= HIGH_SURROGATE_LAST;
+  if (isHigh || text[end] === SECOND_COLUMN) {
     return end - 1;
   }
   return end;

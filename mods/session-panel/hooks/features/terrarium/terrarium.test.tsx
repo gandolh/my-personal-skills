@@ -765,7 +765,7 @@ test("scene: it takes the room under the tabs in whole tiles, 12 rows at least a
     const boxes = drawnElements(await ui.drawn()).filter(({ type }) => type === "Box");
     // Nothing scrolls. The box around the scene is the room, and what does not fit is cut at the top.
     expect(boxes.filter(({ props }) => props?.["overflowY"] === "scroll")).toEqual([]);
-    const around = boxes.find(({ props }) => props?.["overflow"] === "hidden");
+    const [, around] = boxes.filter(({ props }) => props?.["overflow"] === "hidden");
     expect(around?.props).toMatchObject({ height: room });
     const scene = boxes.find(({ props }) => props?.["marginTop"] !== undefined);
     expect(scene?.props?.["marginTop"]).toBe(Math.min(0, room - rows));

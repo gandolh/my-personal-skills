@@ -44,3 +44,13 @@ test("a cut keeps an emoji whole", () => {
   expect(cutWhole("ab😀", 3)).toBe("ab");
   expect(cutWhole("ab😀", 4)).toBe("ab😀");
 });
+
+test("cutToRows counts two columns for a wide character, and gives the text back as it was", () => {
+  expect(cutToRows("菜菜菜菜菜", 6, 3)).toEqual({ text: "菜菜菜\n菜菜", isCut: false });
+  // `✅ yes` takes six columns.
+  expect(cutToRows("✅ yes no", 5, 3).text).toBe("✅\nyes\nno");
+  expect(cutToRows("✅ yes", 6, 3).text).toBe("✅ yes");
+  expect(cutToRows("菜菜菜菜菜", 6, 1)).toEqual({ text: "菜菜…", isCut: true });
+  // Five columns hold two of them, and the sixth would be half a character.
+  expect(cutToRows("菜菜菜菜菜", 5, 3).text).toBe("菜菜\n菜菜\n菜");
+});

@@ -1,7 +1,6 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
 import type { Kit } from "../ui/components";
-import { SCROLLBAR_ROOM } from "../ui/components";
 import type { PaneView } from "./pane.service";
 import type { Tab } from "./tab-places";
 import { drawTabRow } from "./tab-row.view";
@@ -9,12 +8,17 @@ import { drawTabRow } from "./tab-row.view";
 export type Frame = {
   tabs: readonly Tab[];
   body: readonly RenderElement[];
-  /** The body takes the whole room at the pane's full width, and never scrolls. */
+  /** The body is drawn from the foot of the room up, and what is higher than the room loses its top. */
   isFixed: boolean;
   under: RenderElement;
 };
 
-/** The pane: tabs on top, a part that scrolls, and the parts that stay under it. */
+/**
+ * The pane: tabs on top, the view, and the parts that stay under it. In the terminal it always has the pane's rows, so
+ * the tabs stand still in every seat. A drawing one row higher would make Claude Code scroll all of it, tabs too, so
+ * the box around it cuts what is too much. It cuts without a word and is only a guard: a view has to fit its room by
+ * itself. In a pane too low for a view's least rows, the parts under it go first.
+ */
 export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, isFixed, under }: Frame): RenderElement {
   const { Box } = view.kit.els;
   if (!view.kit.isTerminal) {
@@ -28,10 +32,12 @@ export function drawFrame($: EngineInterface, view: PaneView, { tabs, body, isFi
   }
   // The row of tabs ends in a blank row of its own, so there is no gap under it.
   return (
-    <Box flexDirection="column">
+    <Box flexDirection="column" height={view.kit.bodyRows} overflow="hidden">
       {drawTabRow($, view, tabs)}
-      {isFixed ? drawFixed(view, body) : drawScrolling(view.kit, body)}
-      <Box paddingTop="md">{under}</Box>
+      {isFixed ? drawFixed(view, body) : drawRoom(view, body)}
+      <Box paddingTop="md" flexShrink={0}>
+        {under}
+      </Box>
     </Box>
   );
 }
@@ -50,10 +56,11 @@ function drawSections(kit: Kit, sections: readonly RenderElement[]): RenderEleme
   );
 }
 
-function drawScrolling(kit: Kit, sections: readonly RenderElement[]): RenderElement {
+/** At least as high as the room, so what stands under it keeps its place. */
+function drawRoom({ kit, room }: PaneView, sections: readonly RenderElement[]): RenderElement {
   const { Box } = kit.els;
   return (
-    <Box flexDirection="column" gap="md" overflowY="scroll" paddingRight={SCROLLBAR_ROOM}>
+    <Box flexDirection="column" gap="md" minHeight={room} flexShrink={0}>
       {sections}
     </Box>
   );

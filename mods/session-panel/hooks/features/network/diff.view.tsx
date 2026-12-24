@@ -1,37 +1,64 @@
 import type { EngineInterface, RenderElement } from "claude-code";
 
 import type { CallRecord, StoredBody } from "../../../types";
-import { clock, countOf, joinMeta, size } from "../../common/format";
+import { clock, joinMeta, size } from "../../common/format";
+import { FIRST_SECTION, sectionOn } from "../../common/open-section";
 import type { Kit } from "../../ui/components";
 import { Note, oneRowCut, plainOn, Rows, UseRow } from "../../ui/components";
+import type { Block } from "../../ui/pages";
+import { lazyBlock, OLDEST_FIRST } from "../../ui/pages";
+import type { PageSection } from "../../ui/sections";
+import { ONWARD, SectionedPage } from "../../ui/sections";
 import type { BodyDiff } from "./body-diff";
 import { callMark, callName, failedCallTone } from "./call-rows";
 import type { Pair } from "./diff-pairs";
 import { cachedDiff, pairOf, probeOf, writesBetween } from "./diff-pairs";
 import { agentTag } from "../agents/agent-names";
 import type { NetworkView } from "./network.context";
-import { pressBack, toggleRaw } from "./network.actions";
-
-const DIFF_LINES = 200;
-
-const RAW_LINES = 80;
+import { pressBack, toggleRaw, toggleSection, turnSection } from "./network.actions";
 
 /** One endpoint in place of the list: what changed between its last two answers, or the only one it has. */
 export function callPage($: EngineInterface, context: NetworkView): RenderElement[] {
-  const { kit, shown } = context;
+  const { kit, shown, room } = context;
   const answers = context.bodies[shown.endpoint] ?? [];
   const newest = answers[answers.length - 1];
   const probe = context.calls.find((call) => call.id === newest?.callId) ?? probeOf(context.calls, shown.endpoint);
+  return SectionedPage(kit, {
+    head: pageHead($, context, probe, answers),
+    sections: pageSections(context, probe, newest),
+    room,
+    open: sectionOn(shown.section ?? FIRST_SECTION, shown.endpoint),
+    onToggle: toggleSection($, shown.endpoint),
+    onTurn: turnSection($, shown.endpoint),
+  });
+}
+
+function pageSections(
+  context: NetworkView,
+  probe: CallRecord | undefined,
+  newest: StoredBody | undefined,
+): PageSection[] {
+  const { kit, shown } = context;
   const pair = pairOf(context.bodies, shown.endpoint);
-  const head = pageHead($, context, probe, answers);
   if (newest === undefined) {
-    return [head, Note(kit, "No answer kept.")];
+    return [answerSection("", [oneRow(Note(kit, "No answer kept."))])];
   }
   if (pair === null) {
-    return [head, answerText(kit, newest)];
+    return [answerSection("Answer", answerRows(kit, newest))];
   }
-  const changes = shown.isRaw ? answerText(kit, pair.after) : changedFields(kit, cachedDiff(pair), pair);
-  return [head, changes, ...writesSection(context, probe, pair)];
+  const first = shown.isRaw
+    ? answerSection("Last answer", answerRows(kit, pair.after))
+    : answerSection("Changes", changedFields(kit, cachedDiff(pair), pair));
+  return [first, ...writesSection(context, probe, pair)];
+}
+
+/** What the page is for. It needs its heading only where the writes are one press away. */
+function answerSection(title: string, blocks: readonly Block[]): PageSection {
+  return { key: "call:answer", title, meta: "", blocks, words: ONWARD, isBare: true };
+}
+
+function oneRow(element: RenderElement): Block {
+  return { element, rows: 1 };
 }
 
 function pageHead(
@@ -39,34 +66,33 @@ function pageHead(
   { kit, shown }: NetworkView,
   probe: CallRecord | undefined,
   answers: readonly StoredBody[],
-): RenderElement {
-  const { Box, Button, Text } = kit.els;
+): Block[] {
+  const { Button, Text } = kit.els;
   const name = probe === undefined ? { name: shown.endpoint, place: "" } : callName(probe);
-  return (
-    <Box flexDirection="column">
-      <Button key="call:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={pressBack($)}>
-        ‹ Back
-      </Button>
-      <Text bold wrap={oneRowCut(kit, "truncate-end")}>
-        {name.name}
-      </Text>
-      {factsRow(kit, joinMeta(probe?.group ?? "", name.place))}
-      {factsRow(kit, joinMeta(answers.map(answeredAt).join(" → "), answers.map(answerSize).join(" → ")))}
-      {answers.length < 2 ? null : rawButton($, kit, shown.isRaw)}
-    </Box>
-  );
+  const rows = [
+    <Button key="call:back" dimColor plain={plainOn(kit)} hotkey="b" onPress={pressBack($)}>
+      ‹ Back
+    </Button>,
+    <Text bold wrap={oneRowCut(kit, "truncate-end")}>
+      {name.name}
+    </Text>,
+    ...factsRow(kit, joinMeta(probe?.group ?? "", name.place)),
+    ...factsRow(kit, joinMeta(answers.map(answeredAt).join(" → "), answers.map(answerSize).join(" → "))),
+    ...(answers.length < 2 ? [] : [rawButton($, kit, shown.isRaw)]),
+  ];
+  return kit.isTerminal ? rows.map(oneRow) : [oneRow(Rows(kit, rows))];
 }
 
-function factsRow(kit: Kit, facts: string): RenderElement | null {
+function factsRow(kit: Kit, facts: string): RenderElement[] {
   if (facts === "") {
-    return null;
+    return [];
   }
   const { Text } = kit.els;
-  return (
+  return [
     <Text size="caption" dimColor wrap={oneRowCut(kit, "truncate-end")}>
       {facts}
-    </Text>
-  );
+    </Text>,
+  ];
 }
 
 function answeredAt(answer: StoredBody): string {
@@ -87,46 +113,41 @@ function rawButton($: EngineInterface, kit: Kit, isRaw: boolean): RenderElement 
   );
 }
 
-function answerText(kit: Kit, answer: StoredBody): RenderElement {
+function answerRows(kit: Kit, answer: StoredBody): Block[] {
   const { Text } = kit.els;
-  const lines = laidOut(answer.text).split("\n").slice(0, RAW_LINES);
-  return Rows(kit, [
-    ...lines.map((line) => (
-      <Text mono wrap={oneRowCut(kit, "truncate-end")}>
-        {line}
-      </Text>
-    )),
-    ...cutNote(kit, [answer]),
-  ]);
+  const blocks = laidOut(answer.text)
+    .split(/\r?\n/)
+    .map((line) =>
+      lazyBlock(1, () => (
+        <Text mono wrap={oneRowCut(kit, "truncate-end")}>
+          {line === "" ? " " : line.replaceAll("\t", "  ")}
+        </Text>
+      )),
+    );
+  return [...blocks, ...cutNote(kit, [answer]).map(oneRow)];
 }
 
-function changedFields(kit: Kit, diff: BodyDiff, pair: Pair): RenderElement {
+/** A block for each field that changed: its path, and what it was and is under it. */
+function changedFields(kit: Kit, diff: BodyDiff, pair: Pair): Block[] {
   const { Text } = kit.els;
-  const rows: RenderElement[] = [];
-  for (const line of diff.lines.slice(0, DIFF_LINES)) {
-    rows.push(
-      <Text mono wrap="truncate-middle">
-        {line.path}
-        {line.change === "changed" ? null : <Text dimColor>{` ${line.change}`}</Text>}
-      </Text>,
-    );
-    if (line.before !== undefined) {
-      rows.push(valueRow(kit, "-", line.before));
-    }
-    if (line.after !== undefined) {
-      rows.push(valueRow(kit, "+", line.after));
-    }
-  }
-  if (diff.lines.length === 0) {
-    rows.push(Note(kit, "No change."));
-  }
-  if (diff.lines.length > DIFF_LINES) {
-    rows.push(Note(kit, `${countOf(diff.lines.length - DIFF_LINES, "more change", "more changes")} not shown`));
-  }
-  if (diff.isPartial) {
-    rows.push(Note(kit, "Only the first 2,000 differing lines."));
-  }
-  return Rows(kit, [...rows, ...cutNote(kit, [pair.before, pair.after])]);
+  const blocks = diff.lines.map((line) =>
+    lazyBlock(1 + Number(line.before !== undefined) + Number(line.after !== undefined), () =>
+      Rows(kit, [
+        <Text mono wrap="truncate-middle">
+          {line.path}
+          {line.change === "changed" ? null : <Text dimColor>{` ${line.change}`}</Text>}
+        </Text>,
+        ...(line.before === undefined ? [] : [valueRow(kit, "-", line.before)]),
+        ...(line.after === undefined ? [] : [valueRow(kit, "+", line.after)]),
+      ]),
+    ),
+  );
+  const notes = [
+    ...(diff.lines.length === 0 ? [Note(kit, "No change.")] : []),
+    ...(diff.isPartial ? [Note(kit, "Only the first 2,000 differing lines.")] : []),
+    ...cutNote(kit, [pair.before, pair.after]),
+  ];
+  return [...blocks, ...notes.map(oneRow)];
 }
 
 function valueRow(kit: Kit, sign: "-" | "+", value: string): RenderElement {
@@ -143,30 +164,27 @@ function cutNote(kit: Kit, answers: readonly StoredBody[]): RenderElement[] {
   return answers.some((answer) => answer.isCut) ? [Note(kit, "Cut at 64 KB.")] : [];
 }
 
-function writesSection(context: NetworkView, probe: CallRecord | undefined, pair: Pair): RenderElement[] {
+function writesSection(context: NetworkView, probe: CallRecord | undefined, pair: Pair): PageSection[] {
   const { kit } = context;
   const between = probe === undefined ? [] : writesBetween(context.calls, probe, pair);
   if (between.length === 0) {
     return [];
   }
-  const { Text } = kit.els;
+  const rows = between.map((call) =>
+    UseRow(kit, {
+      lead: clock(call.startedAt),
+      mark: callMark(kit, call).mark,
+      markTone: callMark(kit, call).tone,
+      isStrong: true,
+      label: callName(call).name,
+      labelTone: failedCallTone(call),
+      truncate: "truncate-end",
+      detail: null,
+      meta: agentTag(context.names, call.agent),
+    }),
+  );
   return [
-    Rows(kit, [
-      <Text weight="semibold">Writes between the two</Text>,
-      ...between.map((call) =>
-        UseRow(kit, {
-          lead: clock(call.startedAt),
-          mark: callMark(kit, call).mark,
-          markTone: callMark(kit, call).tone,
-          isStrong: true,
-          label: callName(call).name,
-          labelTone: failedCallTone(call),
-          truncate: "truncate-end",
-          detail: null,
-          meta: agentTag(context.names, call.agent),
-        }),
-      ),
-    ]),
+    { key: "call:writes", title: "Writes between the two", meta: "", blocks: rows.map(oneRow), words: OLDEST_FIRST },
   ];
 }
 

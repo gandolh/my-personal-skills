@@ -6,8 +6,10 @@ export type Kit = {
   els: ElementTable;
   isTerminal: boolean;
   isPhone: boolean;
+  /** The pane's columns, and at least 20 to count with. */
   columns: number;
   bodyColumns: number;
+  /** The rows the pane may take, whatever stands in it. */
   bodyRows: number;
 };
 
@@ -79,7 +81,7 @@ const MIN_COLUMNS = 20;
 
 const WRAP_SEED_WIDTH = 0.01;
 
-const HEADING_MARGIN = 8;
+export const HEADING_MARGIN = 8;
 
 const MIN_TITLE = 10;
 
@@ -101,8 +103,6 @@ const CRITICAL_PERCENT = 90;
 
 const THIN_BAR = 0.3;
 
-export const SCROLLBAR_ROOM = 2;
-
 /**
  * The column that the terminal keeps at the left of a button around a box. A bar stands in it under the pointer.
  */
@@ -113,17 +113,10 @@ export function makeKit($: EngineInterface, e: RenderInput<"Pane">): Kit {
     els: $.ui.resolve(e),
     isTerminal: e.surface === "terminal",
     isPhone: e.surface === "mobile",
-    columns: Math.max(MIN_COLUMNS, e.props.bodyColumns - scrollbarRoom(e)),
+    columns: Math.max(MIN_COLUMNS, e.props.bodyColumns),
     bodyColumns: e.props.bodyColumns,
     bodyRows: e.props.scroll.bodyRows,
   };
-}
-
-function scrollbarRoom(e: RenderInput<"Pane">): number {
-  if (e.surface === "terminal") {
-    return SCROLLBAR_ROOM;
-  }
-  return 0;
 }
 
 export function Choice(kit: Kit, props: ChoiceProps): RenderElement {

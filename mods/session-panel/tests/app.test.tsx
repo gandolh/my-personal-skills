@@ -40,12 +40,7 @@ function spawnIds(on: On, ids: string[]) {
   }));
 }
 
-function errorRows(surface: string): string {
-  if (surface === "terminal") {
-    return "first second third\nfourth fifth sixth…";
-  }
-  return "first second third fourth\nfifth sixth seventh…";
-}
+const ERROR_ROWS = "first second third fourth\nfifth sixth seventh…";
 
 test("/panel opens the pane on the agents and hides it from any view, /http opens the network view", async ($, on) => {
   const panes: {
@@ -255,10 +250,8 @@ test("no view draws maxLines on any surface, so a CLI that refuses the prop stil
       "call:back",
       "tab:agents",
       "agent:a1",
-      // The prompt folds in the terminal only.
-      ...(surface === "terminal" ? ["prompt:open"] : []),
-      "agent:prompt",
-      "agent:report",
+      // The terminal opens a section in place of the others, and elsewhere a button shows all of its text.
+      ...(surface === "terminal" ? ["prompt:open", "report:open"] : ["agent:prompt", "agent:report"]),
     ]) {
       await (key.startsWith("tab:") ? showTab(ui, key.slice(4)) : ui.press({ key }));
       drawn.push(JSON.stringify(await ui.drawn()));
@@ -290,7 +283,7 @@ test("an error under a row keeps two rows that end at a word, and a phone cuts a
     });
     await ui.press({ key: "agent:main" });
     const aside = await ui.find({ type: "Text", text: /^first/ });
-    expect(aside?.text).toBe(errorRows(surface));
+    expect(aside?.text).toBe(ERROR_ROWS);
     const label = await ui.find({ type: "Text", text: /^npm test$/ });
     expect(label?.props.wrap).toBe(cutOn(surface));
     await ui.press({ key: "agents:back" });

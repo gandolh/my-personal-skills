@@ -2,8 +2,9 @@ import { atom, read, update } from "claude-code";
 import type { EngineInterface } from "claude-code";
 
 import type { NetworkState } from "../../../types";
+import { FIRST_SECTION } from "../../common/open-section";
 
-const FIRST: NetworkState = { view: "activity", endpoint: "", isRaw: false };
+const FIRST: NetworkState = { view: "activity", endpoint: "", isRaw: false, section: FIRST_SECTION };
 
 const network = atom({ plugin: "session-panel", key: "network" } as const, FIRST, { shape: "network-2" });
 

@@ -101,13 +101,15 @@ test("quota: a row per limit with its share and the time to its reset, on every 
   }
 });
 
-test("quota: the terminal keeps it below the part that scrolls", async ($, on) => {
+test("quota: the terminal keeps it under the view", async ($, on) => {
   mock.clock(on, { now: NOW });
   useLimits(on, [limit("five_hour", 18, 2)]);
   const ui = await $.ui.mount({ ...PANE, surface: "terminal" });
-  const scrolled = nodesOf(await ui.drawn()).filter((node) => node.props?.overflowY === "scroll");
-  expect(scrolled).toHaveLength(1);
-  expect(textOf(scrolled)).not.toContain("5h");
+  const pane = nodesOf(await ui.drawn()).find((node) => node.props?.overflow === "hidden");
+  const [, view, under] = pane?.children ?? [];
+  expect(textOf([view])).toContain("Main conversation");
+  expect(textOf([view])).not.toContain("5h");
+  expect(textOf([under])).toContain("5h");
   await ui.unmount();
 });
 

@@ -361,7 +361,7 @@ eachSurface(
 
     const ui = await $.ui.mount({ ...PANE, surface });
     await showNetwork(ui, "writes");
-    const drawn = JSON.stringify(await ui.drawn());
+    const drawn = drawnText(await ui.drawn());
     expect(await ui.find({ type: "Text", text: /^0 writes · 1 denied$/ })).toBeDefined();
     expect(await ui.find({ type: "Text", text: /^⊘ ?$/ })).toBeDefined();
     expect(drawn).not.toContain("hidden");

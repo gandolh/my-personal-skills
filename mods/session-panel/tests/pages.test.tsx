@@ -316,7 +316,7 @@ test("files: a note about those left out stands in the row that turns, on the la
   await ui.unmount();
 });
 
-/** At 44 columns 39 are left for the text: two for the scroll bar, one for the button's bar, the number and its space. */
+/** At 44 columns 41 are left for the text: one is the button's bar, and then the number and its space. */
 const QUESTION = {
   question: "Do the pears go into the big bread, or a plate beside it?",
   suggestion: "Beside it, on the blue plate.",
@@ -339,7 +339,7 @@ test("questions: 12 of three rows give pages of whole questions, from the oldest
   expect(await numbers()).toEqual([1, 2, 3, 4, 5].map((number) => `question:${number}`));
   expect(await turnRow(ui)).toEqual(["", "7 later ›"]);
   const card = await ui.find({ key: "question:1" });
-  expect(card?.text).toBe("1 Do the pears go into the big bread, or\na plate beside it? Beside it, on the blue plate.");
+  expect(card?.text).toBe("1 Do the pears go into the big bread, or a\nplate beside it? Beside it, on the blue plate.");
   await ui.press({ key: "page:older" });
   expect(await numbers()).toEqual([6, 7, 8, 9, 10].map((number) => `question:${number}`));
   expect(await turnRow(ui)).toEqual(["‹ earlier", "2 later ›"]);

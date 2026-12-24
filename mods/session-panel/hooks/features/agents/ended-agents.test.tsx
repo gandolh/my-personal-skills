@@ -205,15 +205,13 @@ test("the prompt is a fold that starts closed, and other surfaces show it", asyn
   await other.unmount();
 });
 
-test("an open prompt shows 8 rows and a button for the rest, which has no key", async ($, on) => {
+test("outside the terminal a prompt shows 8 rows and a button for the rest, which has no key", async ($, on) => {
   mock.clock(on, { now: NOW });
   on("agent.spawn", () => ({ model: "claude-haiku-5-5", agentId: "a1" }));
   const prompt = Array.from({ length: 12 }, (_, index) => `Page ${index + 1}.`).join("\n");
   await $.agent.spawn(spawnInput({ prompt, description: "Read the pages", subagentType: "Explore" }));
-  const ui = await $.ui.mount(TERMINAL);
+  const ui = await $.ui.mount({ ...TERMINAL, surface: "vscode" });
   await ui.press({ key: "agent:a1" });
-  expect(await ui.find({ key: "agent:prompt" })).toBeUndefined();
-  await ui.press({ key: "prompt:open" });
   const shown = async () => (await ui.find({ type: "Text", text: /^Page 1\./ }))?.text.split("\n");
   expect(await shown()).toEqual([...prompt.split("\n").slice(0, 7), "Page 8.…"]);
   const rest = await ui.find({ key: "agent:prompt" });
@@ -287,10 +285,10 @@ test("facts wider than the pane go on in a second row, so the name of the starti
     { id: "long list of the things in the kitchen" },
     { id: "soup", status: "completed", text: "Fine.", parentId: "long list of the things in the kitchen" },
   ]);
-  const ui = await $.ui.mount({ ...TERMINAL, ...paneOf(42, 30), surface: "terminal" });
+  const ui = await $.ui.mount({ ...TERMINAL, ...paneOf(40, 30), surface: "terminal" });
   await ui.press({ key: "agent:soup" });
   const facts = await ui.find({ type: "Text", text: /^Done · / });
-  // 40 columns: two stay free for the scroll bar.
+
   expect(facts?.text.split("\n")).toEqual([
     "Done · general-purpose · Haiku 5.5 · by",
     "Check the long list of the things in…",

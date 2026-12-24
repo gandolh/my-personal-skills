@@ -332,8 +332,8 @@ test("preview: a tall page of a PDF comes in two halves, the lower one after the
   const drawn = () => ran.filter(([name]) => name === "pdftoppm").map((argv) => argv.slice(4, -2).join(" "));
   expect(await place()).toBe("page 1 of 3 · upper half");
   expect(await moves()).toEqual(["preview:next"]);
-  // 42 columns of 8 pixels make a half of 247 pixels, 15 rows of 16.
-  expect((await pane.find({ type: "Image" }))?.props).toMatchObject({ columns: 42, rows: 15 });
+  // 44 columns of 8 pixels make a half of 259 pixels, 16 rows of 16.
+  expect((await pane.find({ type: "Image" }))?.props).toMatchObject({ columns: 44, rows: 16 });
 
   await press("preview:next");
   expect(await place()).toBe("page 1 of 3 · lower half");
@@ -358,10 +358,10 @@ test("preview: a tall page of a PDF comes in two halves, the lower one after the
   await close();
 });
 
-// 42 columns of 8 pixels are 336 wide, and 17 rows of 16 are 272 high: 0.81 of it.
+// 44 columns of 8 pixels are 352 wide, and 17 rows of 16 are 272 high: 0.77 of it.
 for (const [sheet, part] of [
-  ["1000 x 809", "page 1 of 3"],
-  ["1000 x 834", "page 1 of 3 · upper half"],
+  ["1000 x 772", "page 1 of 3"],
+  ["1000 x 797", "page 1 of 3 · upper half"],
 ] as const) {
   test(`preview: a page of ${sheet} points is shown as ${part}`, async ($, on) => {
     const disk = { "/work/paper.pdf": { text: "%PDF" }, "/tmp/made.png": { base64: pngHead(1600, 1294) } };

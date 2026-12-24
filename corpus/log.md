@@ -1256,7 +1256,7 @@ and tried the mod first: [the sweep](wiki/session-panel-sweep-2026-12.md),
   [127](briefs/done/127-an-ended-agent-takes-one-row.md) an ended agent takes one row,
   [128](briefs/done/128-nothing-scrolls-a-list-turns-by-page.md),
   [129](briefs/done/129-nothing-scrolls-an-open-file-fits-its-room.md) and
-  [132](briefs/todo/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
+  [132](briefs/done/132-nothing-scrolls-a-page-fits-its-room.md) nothing scrolls,
   [130](briefs/done/130-a-press-on-a-character-opens-its-agent.md) a press on a character opens its agent,
   [131](briefs/todo/131-small-things-to-do-in-the-terrarium.md) three small things to do in the terrarium.
 
@@ -1362,3 +1362,9 @@ The owner said "as drawn" to the row "Proposed: 134" on the design board: the pe
 with their words, and the `✕` on each note. The four approved pictures are in
 [design/](../design/134-claude-leaves-short-notes-in-a-notes-tab/README.md). The brief is in `briefs/todo/` and is built after
 131 and 132.
+
+## [2026-12-24] done | Brief 132 - nothing scrolls, a page fits its room
+
+session-panel 1.15.0. The page of an agent, of the main conversation and of a call is a head and sections. Where not all fit, one is open
+by page and the others are their headings. The box that scrolled is gone from the terminal, every row has the pane's full width, and the
+tabs stand still in every seat. See [the brief](briefs/done/132-nothing-scrolls-a-page-fits-its-room.md).

@@ -105,7 +105,7 @@ export function onKnownTab(view: PaneView): PaneView {
   return { ...view, tab: tabOf(view) };
 }
 
-/** Whether the tab's content takes the whole room in place of scrolling. */
+/** Whether the tab's content is as high as the room and loses its top in a low one. */
 export function fillsRoom(view: PaneView): boolean {
   return tabOf(view) === "terrarium";
 }

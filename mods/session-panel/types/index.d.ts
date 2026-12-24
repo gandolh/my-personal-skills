@@ -144,11 +144,22 @@ export type PaneState = {
   page?: number;
 };
 
+/** What the person opened on a page whose sections do not all fit. */
+export type OpenSection = {
+  /** The page it was opened on: an agent's id, `main`, or the endpoint of a call. Another page opens anew. */
+  of: string;
+  /** The key of the section's heading; empty for the first section. */
+  key: string;
+  /** The page the section is turned to, from 0. It can be past the last one. */
+  page: number;
+};
+
 /** The agent the Agents tab shows in full: empty for the list, `main` for the main conversation. */
 export type OpenAgent = {
   id: string;
-  /** Whether the prompt is unfolded, and whether all of it shows then. */
-  isPromptOpen: boolean;
+  /** In the terminal, where a page is cut to the room. */
+  section: OpenSection;
+  /** Elsewhere: whether all of the prompt shows, and all of the report. */
   isPromptWhole: boolean;
   isReportWhole: boolean;
 };
@@ -167,6 +178,8 @@ export type NetworkState = {
   /** The endpoint whose page is open; empty for the list. */
   endpoint: string;
   isRaw: boolean;
+  /** What is open on that page. Absent on an older value. */
+  section?: OpenSection;
 };
 
 /** Every value the mod keeps, by the feature that owns it. Only that feature's repository reads or writes it. */
