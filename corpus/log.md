@@ -1385,7 +1385,13 @@ press on a note starts a reply, and its `✕` takes it off. On Haiku a reminder 
 
 Brief 134's trial on Haiku gave "Remember check the price list before Friday": the model left the "to" out, because the
 tool's description shows "Remember to …" and then asks for the note "without those words".
-[Task 135](briefs/todo/135-a-reminder-note-keeps-its-to.md) lets the pane write the "to" and drops one a note brings
+[Task 135](briefs/done/135-a-reminder-note-keeps-its-to.md) lets the pane write the "to" and drops one a note brings
 along. The rest of what 134 and 131 left is in
 [a todo](todos/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
 decide.
+
+## [2026-12-24] done | Brief 135 - a reminder note keeps its "to"
+
+session-panel 1.17.1. The pane writes the "to" of a reminder and leaves out one that the note brings along, in the tab, in the tool's answer
+and in the chat. Haiku left it out twice more, and both notes read "Remember to …". See
+[the brief](briefs/done/135-a-reminder-note-keeps-its-to.md).

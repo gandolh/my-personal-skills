@@ -4,8 +4,8 @@ created: 2026-12-24
 status: open
 ---
 
-Left by brief 134 (session-panel 1.17.0) and by 131 before it. The lost "to" of a reminder is
-[brief 135](../briefs/todo/135-a-reminder-note-keeps-its-to.md).
+Left by brief 134 (session-panel 1.17.0) and by 131 before it. The lost "to" of a reminder came
+back with [brief 135](../briefs/done/135-a-reminder-note-keeps-its-to.md).
 
 **For the owner to say**
 

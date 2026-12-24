@@ -161,7 +161,7 @@ The plugin also ships agents that skills start themselves: `comment-sicko` for `
 
 ### Mods
 
-[`mods/session-panel`](mods/session-panel/README.md) is a separate plugin that changes Claude Code's own interface: a pane beside the chat with the session's agents, files, network calls, MCP servers and open questions, and a preview of the file you click. Install it with `/plugin install session-panel@personal-skills-marketplace`.
+[`mods/session-panel`](mods/session-panel/README.md) is a separate plugin that changes Claude Code's own interface: a pane beside the chat with the session's agents, files, network calls, MCP servers, open questions and notes, and a preview of the file you click. Install it with `/plugin install session-panel@personal-skills-marketplace`.
 
 ### Other agents
 

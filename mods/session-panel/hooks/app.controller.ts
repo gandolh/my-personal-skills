@@ -40,7 +40,7 @@ export function registerApp(on: On): void {
     await $.command.register({
       name: "panel",
       description:
-        "Show or hide the session pane: agents, files, network calls, MCP servers, open questions and the quota",
+        "Show or hide the session pane: agents, files, network calls, MCP servers, open questions, notes and the quota",
     });
     await startFeatures($, e.surface === "terminal" && e.isInteractive);
     return next(e);

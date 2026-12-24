@@ -69,3 +69,32 @@ All settled. None is open.
 - The five-notes screen is the same as before, letter for letter.
 - `npm run check` exits 0 in `mods/` and at the root.
 - **Owner:** `/reload-plugins` in the open sessions.
+
+## Outcome (2026-12-24)
+
+Built in session-panel 1.17.1, the commit ending in `(brief 135)`. The pane writes "Remember", then "to", then the note, and leaves out a
+"to" the note starts with. The tab, the tool's answer and the line in the chat take the sentence from `sentenceOf`.
+
+**The two prompts,** in a private session on Haiku 5.5 (Claude Code 2.1.358, 40 columns), with the description letter for letter:
+
+| The prompt | What it noted | How it reads in the tab and in the tool's answer |
+| --- | --- | --- |
+| "Remind me to check the price list before Friday." | `remember`, "check the price list before Friday, which is Christmas Day, so today" | Remember to check the price list before Friday, which is Christmas Day, so today |
+| "Leave me a note to ask the baker about the rye flour next week." | `remember`, "ask the baker about the rye flour next week" | Remember to ask the baker about the rye flour next week |
+
+Haiku left the "to" out again both times, as the description now asks. An answer to an added note names numbers only (`Added 2. On the list: 1 2.`), and
+no third prompt was sent for a read. The trial copy called the tool's own read after each note and logged it: that is the answer in the table.
+The two prompts took 4 answers of the model: 974 tokens out, 31,428 written to the cache and 92,350 read from it.
+
+**The description** has 1,198 characters, 1,175 before. Its limit is 1,200. One sentence changed. The one after it stays, "So `note` starts in lower
+case, without those words", because "and leaves those words out" made it 1,201. `/context all` counts 531 tokens for `notes`, 521 before, and
+"Cost" in `docs/architecture.md` says so now.
+
+**The five notes** at 40 columns are the same picture as before, pixel for pixel, and the same again when the reminder is stored without its
+"to". Beside the drawing they differ as brief 134's outcome says. `node screens/shoot.mjs` passes, and its 34 pictures are the ones 1.17.0 gave.
+
+**Tests.** Two new ones, on five notes: a reminder without "to", with "to", with "To" and with "today's", and an assumption that starts with
+"to". Both failed on the old sentence. 17 rules were broken one at a time. One passed at first, a "to" taken from the middle of a note, and is
+seen now.
+
+**The gates** exited 0 in `mods/` and at the root, one after the other.

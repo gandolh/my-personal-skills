@@ -20,7 +20,7 @@ Four kinds. \`assumed\`: you chose something in the user's place, and another ch
 
 Not a note: a status, what you did, a finding with nothing to act on, anything you can settle yourself, or a decision you wait for (that is an open question). Most replies add none.
 
-The pane writes the kind's words and then \`note\` as one sentence: "Assumed the export stays CSV only", "Think about what happens to a deleted user's drafts", "Refine …", "Remember to …". So \`note\` starts in lower case, without those words. About 12 words, for someone who has forgotten the details. No file paths, ids or jargon.
+The pane writes "Assumed", "Think about", "Refine" or "Remember to", then \`note\`: "Assumed the export stays CSV only", "Think about what happens to a deleted user's drafts", "Remember to check the price list". So \`note\` starts in lower case, without those words. About 12 words, for someone who has forgotten the details. No file paths, ids or jargon.
 
 Put the numbers of notes that are dealt with or no longer matter in \`done\`. The user takes notes off too: the answer names the numbers still on the list. Call it with nothing to read the notes.`;
 

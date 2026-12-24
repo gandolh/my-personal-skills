@@ -24,6 +24,15 @@ const LONG = {
   note: "the seating plan so that nobody has to walk past the oven to reach the jam jars",
 };
 
+/** Notes as a model may send them, with and without the "to" of a reminder, and how each one reads. */
+const REMINDERS = [
+  { sent: { kind: "remember", note: "talk to the baker" }, bold: "Remember", reads: "Remember to talk to the baker" },
+  { sent: { kind: "remember", note: "to buy prunes" }, bold: "Remember", reads: "Remember to buy prunes" },
+  { sent: { kind: "remember", note: "To sweep the oven" }, bold: "Remember", reads: "Remember to sweep the oven" },
+  { sent: { kind: "remember", note: "today's rye first" }, bold: "Remember", reads: "Remember to today's rye first" },
+  { sent: { kind: "assumed", note: "to be CSV only" }, bold: "Assumed", reads: "Assumed to be CSV only" },
+];
+
 type Sent = { add?: unknown; done?: unknown };
 
 function call($: Engine, sent: Sent = {}) {
@@ -222,6 +231,43 @@ eachSurface(
     await ui.unmount();
   },
 );
+
+eachSurface(
+  "notes: a reminder has one plain 'to', the same in the tab, in the tool's answer and in the chat",
+  async ($, on, surface) => {
+    mock.clock(on, { now: 1_000_000 });
+    for (const { sent } of REMINDERS) {
+      await call($, { add: [sent] });
+    }
+    const shown = [...REMINDERS].reverse();
+    const ui = await $.ui.mount({ ...paneOf(60, 40), surface });
+    await showTab(ui, "notes");
+    expect(sentences(await ui.drawn())).toEqual(shown.map(({ bold, reads }) => ({ bold, all: reads })));
+    await ui.unmount();
+    expect((await call($)).text?.split("\n").slice(1)).toEqual(
+      shown.map(({ reads }, index) => `${shown.length - index}. ${reads}`),
+    );
+    for (const { sent, reads } of REMINDERS) {
+      expect(await chatRow($, { add: [sent] })).toBe(`Noted: ${reads}`);
+    }
+  },
+);
+
+test("notes: reminders kept from 1.17.0 read right too, with a 'to' of their own and without", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  const items = [
+    { number: 1, kind: "remember", note: "feed the starter" },
+    { number: 2, kind: "remember", note: "to buy prunes" },
+  ];
+  keptFromBefore(on, { notes: { shape: "notes-1", value: { items, lastNumber: 2 } } });
+  expect((await call($)).text).toBe("Notes: 2\n2. Remember to buy prunes\n1. Remember to feed the starter");
+  const ui = await openNotes($);
+  expect(sentences(await ui.drawn()).map(({ all }) => all)).toEqual([
+    "Remember to buy prunes",
+    "Remember to feed the starter",
+  ]);
+  await ui.unmount();
+});
 
 test("notes: at 40 columns a text has 35 of them, so its rows are the ones that are counted", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });

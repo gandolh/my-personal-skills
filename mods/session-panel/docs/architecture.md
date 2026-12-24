@@ -116,7 +116,7 @@ The rules are plain functions in `fill-share.ts`. A result's tokens are its char
 
 ## Cost
 
-Measured as the share of one core, against a session without the mod: nothing at rest, about 2% while Claude works. It takes about 45 MB of memory, and about 1,000 tokens at the start of a session: 521 for the `notes` tool and 507 for `open_questions`, as `/context all` counts them on Haiku 5.5 (2026-12-24). What keeps it there:
+Measured as the share of one core, against a session without the mod: nothing at rest, about 2% while Claude works. It takes about 45 MB of memory, and about 1,000 tokens at the start of a session: 531 for the `notes` tool and 507 for `open_questions`, as `/context all` counts them on Haiku 5.5 (2026-12-24). What keeps it there:
 
 - `redrawPane` draws only the pane. `$.ui.invalidate("ui.render")` would draw every message again.
 - The pane's own beat follows the times it shows: 5 seconds while an agent runs, 10 in the first minute after a call, then a minute.

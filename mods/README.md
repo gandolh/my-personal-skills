@@ -2,9 +2,9 @@
 
 Claude Code mods: changes to Claude Code's own interface, kept beside the skills in this repo.
 
-| Mod                                      | What it adds                                                                                                                                                                        |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [session-panel](session-panel/README.md) | A pane for the current session: its agents, files, network calls, MCP servers and open questions, a preview of the file you click, a small terrarium, the quota, and easier replies |
+| Mod                                      | What it adds                                                                                                                                                                               |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [session-panel](session-panel/README.md) | A pane for the current session: its agents, files, network calls, MCP servers, open questions and notes, a preview of the file you click, a small terrarium, the quota, and easier replies |
 
 One mod holds everything. A new idea becomes a feature of `session-panel` ([how to add one](session-panel/docs/architecture.md#add-a-feature)), not a second mod.
 
