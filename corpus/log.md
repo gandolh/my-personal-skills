@@ -1459,7 +1459,7 @@ ran. See [the brief](briefs/done/137-the-docs-site-skill-carries-a-layer-in-plac
 
 Task 137 could not meet its own line about the cut: `corpus-docs-site` read 5,864 tokens before it and 6,139 after, so
 the new section and the checklist sit where a compacted session loses them.
-[Task 138](briefs/todo/138-the-docs-site-skill-fits-under-the-cut.md) moves the gotchas a builder needs only when the
+[Task 138](briefs/done/138-the-docs-site-skill-fits-under-the-cut.md) moves the gotchas a builder needs only when the
 thing happens into a reference page, gives the `findOneChild` test a second match, and corrects the Node version in
 "Prerequisites".
 
@@ -1468,3 +1468,10 @@ thing happens into a reference page, gives the `findOneChild` test a second matc
 The first builder measured the 14 gotchas at 1,250 tokens together, less than the skill is over. The task's Decisions
 now also move Phase 1's two JSON blocks into template files and "Diagrams and prose quality" into a page of its own.
 "When to use / not" stays in the skill.
+
+## [2026-12-24] done | Brief 138 - the docs-site skill fits under the cut
+
+v0.106.1. `corpus-docs-site` reads 4,875 tokens when it is invoked, before 6,139, with nothing past the first 5,000.
+Eleven gotchas, two JSON templates and the section on diagrams and prose moved into `references/`, word for word. The
+`findOneChild` test tells the first match from the last, and the skill asks for Node 22.12. See
+[the brief](briefs/done/138-the-docs-site-skill-fits-under-the-cut.md).

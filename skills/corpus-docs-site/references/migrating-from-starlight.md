@@ -162,7 +162,7 @@ diagrams opened full-screen) must use `pathname:///reference/core/`; a plain
     "production": [">0.5%", "not dead", "not op_mini all"],
     "development": ["last 3 chrome version", "last 3 firefox version", "last 5 safari version"]
   },
-  "engines": { "node": ">=20.0" }
+  "engines": { "node": ">=22.12" }
 }
 ```
 
@@ -241,14 +241,15 @@ Found in the estate-wide migration (2026-10-19):
     README must write `slug:` into its front matter to keep the old URL.
 13. **TypeScript 6 rejects `@docusaurus/tsconfig`'s `baseUrl`** (TS5101). Set
     `"ignoreDeprecations": "6.0"` in the docs `tsconfig.json`, as the
-    template in SKILL.md does.
+    template `references/tsconfig.json` does.
 14. **Build through the workspace script.** `npx docusaurus build docs` from the
     repo root skips the docs package's `browserslist`, and the site comes out
     in Docusaurus blue (gotcha 2). Use `npm run docs -w <docs package>`.
 15. **Prism sets each code block's background inline.** A themed code
     background in `custom.css` needs `!important` to win.
 16. **Compodoc's `--coverageTest` stops before writing HTML.** Run the gate as
-    its own script, then generate; SKILL.md's scripts show the split.
+    its own script, then generate; `references/package-scripts.json` shows
+    the split.
 
 ## Deploy (vps-deploy)
 

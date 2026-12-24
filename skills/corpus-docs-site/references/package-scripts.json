@@ -1,0 +1,14 @@
+{
+  "sync-corpus": "node scripts/sync-corpus.mjs",
+  "diagrams": "node scripts/build-diagrams.mjs",
+  "ref:core": "typedoc",
+  "ref:backend:gate": "compodoc -p ../backend/tsconfig.json -d static/reference/backend --coverageTest 35",
+  "ref:backend": "npm run ref:backend:gate && compodoc -p ../backend/tsconfig.json -d static/reference/backend -n \"Backend API\" --hideGenerator --theme material",
+  "ref": "npm run ref:core && npm run ref:backend",
+  "prestart": "npm run sync-corpus && npm run diagrams",
+  "start": "docusaurus start",
+  "dev": "npm run start",
+  "docs": "npm run sync-corpus && npm run diagrams && npm run ref && docusaurus build --out-dir dist",
+  "typecheck": "tsc",
+  "clear": "docusaurus clear"
+}

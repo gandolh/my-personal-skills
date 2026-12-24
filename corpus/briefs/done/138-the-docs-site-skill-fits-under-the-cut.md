@@ -76,3 +76,29 @@ All settled. None is open.
 - A `findOneChild` that returns the last match fails a test.
 - `npm run check` exits 0.
 - Owner step after the release: update the plugin.
+
+## Outcome (2026-12-24)
+
+v0.106.1, a patch. `corpus-docs-site` reads 4,875 tokens when it is invoked, before 6,139, and `measure.mjs` shows no
+cut line for it. The description is the same. No paid eval ran.
+
+**What moved.** Eleven of the 14 gotchas are in `references/gotchas.md`, each under a heading that says when it is read
+and with its old number, which its line in `SKILL.md` still has. The two JSON blocks of Phase 1 are the template files
+`references/package-scripts.json` and `references/tsconfig.json`, in the table Phase 1 copies from. The last section is
+`references/diagrams-and-prose.md`. Number 12, the theme of the generated reference, had to go too: with it in place the
+skill reads 4,974, over the 4,900 of the Acceptance.
+
+**What stayed:** number 1 (the package's name), 9 (Compodoc's coverage gate) and 11 (never edit `docs/wiki/*`), because
+a phase follows them and no phase says them in full.
+
+**Word for word.** A script took each line that left `SKILL.md` and looked for the same line in the four new files.
+Six lines are in none of them: the old Node line, which this task corrects, the label above the tsconfig block, whose
+place the table's row takes, and the four Markdown fences around the two JSON blocks.
+
+**The test.** `findOneChild` is asked for the first of two `p` children. With a `findOneChild` that returns the last
+match the old tests all pass and the new one fails. The four files a repo copies have the checksums they had.
+
+**The first try stopped.** All 14 gotchas together are 1,250 tokens, and without any of them the skill still read 4,889,
+so the task as first written could not be met. The amendment above came from that.
+
+Owner step: update the plugin.

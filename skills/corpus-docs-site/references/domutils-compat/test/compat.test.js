@@ -113,7 +113,7 @@ function feed(itemCount, mediaPerItem) {
 }
 
 test("the seven names the 4 line dropped are back", () => {
-  const { root, div, script, one, note, span } = small();
+  const { root, div, p1, script, one, note, span } = small();
   const style = element("style", {}, [], "style");
   const cdata = element(undefined, {}, [], "cdata");
 
@@ -139,6 +139,7 @@ test("the seven names the 4 line dropped are back", () => {
   assert.equal(DomUtils.hasChildren(note), false);
 
   assert.ok(DomUtils.findOneChild((node) => node.name === "span", root.children) === span);
+  assert.ok(DomUtils.findOneChild((node) => node.name === "p", div.children) === p1);
   assert.equal(
     DomUtils.findOneChild((node) => node.name === "b", root.children),
     undefined,

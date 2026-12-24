@@ -40,7 +40,8 @@ port. Then follow the phases below as a checklist, keeping the site's URLs.
 
 ## Prerequisites (verify first)
 
-- **Node ≥ 20** (`@docusaurus/core` 3.10 engines; Compodoc 2.x needs ≥ 20.19).
+- **Node 22.12 or newer** (`domutils-compat`; `@docusaurus/core` 3.10 engines ask
+  for ≥ 20, Compodoc 2.x for ≥ 20.19).
 - A `corpus/` at the repo root with a `wiki/` directory (and usually
   `status.md`, `log.md`). If absent, run `corpus-flow` first — this skill
   *renders* a corpus, it doesn't invent one.
@@ -92,6 +93,8 @@ Create the site directory (`apps/docs/` below). Copy the reference files:
 | `Cards.tsx`, `Hero.tsx` | `apps/docs/src/components/` |
 | `Diagram.tsx` + `build-diagrams.mjs` | `src/components/` + `scripts/` (only if the site embeds archify diagrams) |
 | `typedoc.json` | `apps/docs/typedoc.json` (only if TypeDoc applies) |
+| `package-scripts.json` | the `scripts` of `apps/docs/package.json` |
+| `tsconfig.json` | `apps/docs/tsconfig.json` |
 
 Then edit the placeholders: `PROJECT`/`OWNER/REPO`, `baseUrl`, and `colorMode` in
 `docusaurus.config.ts`; `GITHUB_REPO`, `OTHER_REPOS` and `DENY` in `sync-corpus.mjs`; the
@@ -102,32 +105,7 @@ accent ramp in `custom.css` and `Metrics.module.css`; `entryPoints`/`tsconfig`/
 `"type": "module"`**, keep the `browserslist`, and include only the generators
 that apply. The full template, with the reasons, is in the migration guide's
 "Package and scripts". The scripts:
-
-```jsonc
-{
-  "sync-corpus": "node scripts/sync-corpus.mjs",
-  "diagrams": "node scripts/build-diagrams.mjs",
-  "ref:core": "typedoc",
-  "ref:backend:gate": "compodoc -p ../backend/tsconfig.json -d static/reference/backend --coverageTest 35",
-  "ref:backend": "npm run ref:backend:gate && compodoc -p ../backend/tsconfig.json -d static/reference/backend -n \"Backend API\" --hideGenerator --theme material",
-  "ref": "npm run ref:core && npm run ref:backend",
-  "prestart": "npm run sync-corpus && npm run diagrams",
-  "start": "docusaurus start",
-  "dev": "npm run start",
-  "docs": "npm run sync-corpus && npm run diagrams && npm run ref && docusaurus build --out-dir dist",
-  "typecheck": "tsc",
-  "clear": "docusaurus clear"
-}
-```
-
-**`apps/docs/tsconfig.json`:**
-```json
-{
-  "extends": "@docusaurus/tsconfig",
-  "compilerOptions": { "baseUrl": ".", "ignoreDeprecations": "6.0", "strict": true },
-  "exclude": [".docusaurus", "build", "dist", "static"]
-}
-```
+`package-scripts.json`, from the table.
 
 `docusaurus.config.ts` sets the decisions that matter: `routeBasePath: '/'`
 (docs-only, no `/docs/` prefix under the base), `trailingSlash: true`
@@ -193,55 +171,31 @@ tiles legible, diagram loads, a search query returns results, and
 
 ## Gotchas (hard-won — do not relearn)
 
+An arrow means: when it happens, read that number in [`references/gotchas.md`](references/gotchas.md).
+
 1. **Package-name collision.** Corpus projects often already have a `docs`
    workspace. Naming the site package `@scope/docs` fails npm install with
    `EDUPLICATEWORKSPACE`. Use `@scope/docs-site`. Check existing names first:
    `grep -r '"name"' apps/*/package.json`.
-2. **No `"type": "module"` in the site package.** It breaks `docusaurus build`
-   with `require.resolveWeak is not a function`.
-3. **Keep `browserslist` in the site package.** Without it, `future.v4`'s CSS
-   cascade layers get polyfilled per file and Infima's tokens outrank every
-   `--ifm-*` override in `custom.css`: the site renders Docusaurus-blue.
-4. **`turbo docs` is ambiguous** — turbo reads `docs` as a subcommand and errors
-   (`required arguments: <QUERY>`). Use **`turbo run docs`**.
-5. **Corpus frontmatter ≠ Docusaurus frontmatter.** Corpus pages use
-   `summary:`/`updated:`; the sync derives `title` from the first `# H1` (and
-   strips it), maps `summary` → `description`, and adds a "rendered from" note.
-   Don't point the docs plugin at `corpus/` directly.
-6. **`markdown.format: 'detect'`, always.** As MDX, most real corpora fail on a
-   bare `<` or `{` in prose.
-7. **Cross-repo corpus links fail the build** (`onBrokenMarkdownLinks: 'throw'`),
-   so the sync reduces each one to its text with a warning. The fix is in the
-   corpus: name the other repo instead of linking into its checkout. Leave
-   `OTHER_REPOS` empty; a sibling mapped there ties the repo to the layout of
-   the machine it was written on.
-8. **Static HTML needs `pathname://`.** TypeDoc/Compodoc/archify output is not a
-   Docusaurus route; a plain `/reference/core/` link goes through the router and
-   404s. `pathname:///reference/core/` keeps the base and opens a new tab.
+2. → `docusaurus build` fails with `require.resolveWeak`.
+3. → The site renders in Docusaurus blue.
+4. → `turbo docs` fails with `required arguments`.
+5. → A synced title is wrong, or the docs plugin would read `corpus/` itself.
+6. → A corpus page fails to compile.
+7. → The sync warns about a link that leaves the repo.
+8. → A link to the generated reference or a diagram 404s.
 9. **Compodoc has no `--disableCoverage=false` flag.** Coverage is on by
    default; set `--coverageTest <n>` **just below the current coverage** (run
    once, read the %, set a hair under it). Ratchet it up over time. Keep the
    gate a **separate run** (`ref:backend:gate`): with `--coverageTest`, Compodoc
    exits as soon as the test passes, before it writes any HTML, so a
    single combined command publishes a reference link that 404s.
-10. **TypeDoc rejects unknown config keys** (no notes field in `typedoc.json` —
-    put rationale in the README). Its coverage is **warnings** by default
-    (`validation.notDocumented`); flip `treatWarningsAsErrors: true` only once
-    the barrel is documented.
+10. → TypeDoc rejects `typedoc.json`, or the barrel is documented now.
 11. **Never edit `docs/wiki/*`** — it's overwritten every sync. The source is
     `corpus/`.
-12. **The generated reference sub-sites have their own theming.** Compodoc's
-    `material` theme is light; **TypeDoc follows the visitor's OS preference**.
-    For a strict light-only site, inject a small `customCss` into TypeDoc that
-    forces its light variables. Mention the trade-off rather than silently
-    leaving a dark-mode escape.
-13. **Styling hooks.** Underline prose links on `.markdown a`, not with
-    `--ifm-link-decoration` (that also underlines the sidebar). Style "you are
-    here" on `.menu__link[aria-current='page']`, not `.menu__link--active` (Infima
-    also puts that on the parent category).
-14. **Deploying with vps-deploy:** hashed assets live under `<base>assets/`, so
-    the site's `DocsStack` in `app.ts` takes `generator: "docusaurus"` (the
-    default is still Starlight, which checks `_astro/`).
+12. → The site is light only, or dark only, and has a generated reference.
+13. → You restyle links or the "you are here" mark.
+14. → The site is deployed with vps-deploy.
 
 ### The docs lockfile and `domutils`
 
@@ -268,17 +222,4 @@ audits name no `domutils`; `npm ls domutils` exits 0, every user on `./vendor/do
 
 ## Diagrams and prose quality
 
-Two companion skills finish the docs rather than duplicate them:
-
-- **`archify` / `diagram-design`** — the narrative half of a docs site is where a
-  diagram earns its place: architecture, data flow, lifecycle, decision trees.
-  Keep the archify JSON in `diagrams/`, compile it with `build-diagrams.mjs`
-  into `static/diagrams/`, and embed it with `<Diagram name title caption />`.
-  Prefer one diagram that shows the real mechanism over three that restate the
-  headings. Regenerate when `corpus/wiki/architecture.md` changes — a diagram that
-  disagrees with the page it sits on is worse than no diagram.
-- **`writing-guidelines`** — run over `docs/` and `src/pages/` before a docs
-  release. Because the narrative is *generated from* `corpus/wiki/`, findings
-  usually belong upstream: fix the wiki page, re-run the sync, don't patch the
-  rendered output. Terminology findings in particular are a
-  `corpus/wiki/glossary.md` problem.
+Before you draw a diagram and before a docs release, read [`references/diagrams-and-prose.md`](references/diagrams-and-prose.md).
