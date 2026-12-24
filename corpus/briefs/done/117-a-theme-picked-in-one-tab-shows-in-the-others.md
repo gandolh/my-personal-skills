@@ -1,7 +1,7 @@
 # Task 117: theme 1.2.0: a theme picked in one tab shows in the others
 
 **Depends on:** none. It touches the same README table of the libraries repo as
-[task 118](../todo/118-a-vendored-copy-is-what-its-version-says.md), so the two are built one after the other.
+[task 118](118-a-vendored-copy-is-what-its-version-says.md), so the two are built one after the other.
 
 **Builder:** Sonnet: one listener in a small store and its tests. The change was tried in a copy.
 

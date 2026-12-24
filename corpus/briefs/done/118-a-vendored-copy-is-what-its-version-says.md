@@ -1,7 +1,7 @@
 # Task 118: A vendored copy is what its version says
 
 **Depends on:** none. It touches no library's source. Build it after
-[task 117](../done/117-a-theme-picked-in-one-tab-shows-in-the-others.md) and any other open brief that changes a library's
+[task 117](117-a-theme-picked-in-one-tab-shows-in-the-others.md) and any other open brief that changes a library's
 version, because its new test holds the versions they change.
 
 **Builder:** Sonnet: two scripts and their tests.
@@ -84,3 +84,41 @@ All settled. None is open.
   one stopped it.
 - After a vendor run, `packages/<name>/dist` is as it was before, and nothing is left in the temporary folder.
 - `npm run check` exits 0. Nothing deploys.
+
+## Outcome (2026-12-24)
+
+Built in the libraries repository, the commit ending in `(brief 118)`. `npm run check` exits 0 there. No file under
+`packages/` changed, no app was touched, and there is no plugin version for this.
+
+**What stops each row of the table now:**
+
+| Row | Stopped by | What it says |
+|---|---|---|
+| The source changed, the version didn't | the vendor script, exit 1 | "the copy says push 1.1.1, and so does this build, but the code is not the same (push-server.d.ts, push-server.js)", then the two causes and the two ways on |
+| An edited copy | the vendor script, exit 1 | the same, naming `push.js` |
+| `node:os` in the browser bundle | the check | "keeps Node's own modules out of its first bundle" fails with `push.js: expected [ 'node:os' ]` |
+| An entry file that doesn't exist | the check | the build in `test/libraries.test.ts` fails: `"library.entries[1]".entry names no file` |
+| An export removed that the README promises | the check | "exports the names its README documents" fails and lists the name |
+| Two runs close together | nothing to stop | 70 pairs, 0.7 to 1.3 seconds apart: 0 of 140 runs stopped, every copy whole. The old script on the same afternoon: 1 of 140, with an empty copy |
+
+**The vendor script** builds, compares, then writes only the files that differ, the README last. The same build again
+writes nothing and says so. A bundle that is missing from the copy counts as different. The folder in the app is made
+after the build, so a failed first run leaves no empty `vendor/`.
+
+**`test/libraries.test.ts`** reads imports and exports with TypeScript's parser. It also refuses a Node module without
+the `node:` prefix: `import { hostname } from "os"` builds without a warning, so the first form of the test missed it.
+
+**Tests.** Eight new ones for the two scripts, seven of which failed before the change; the eighth, a new version over an
+old one, worked already. Four for each library. Then ten breaks of the scripts and nine of a library, all caught, in a
+copy of the repository, so that nobody vendored from a broken one.
+
+**The copies in the apps** were compared with the build, reading only: the six copies of push 1.1.1 are this build, byte
+for byte. The copies of `theme` are at 1.0.0 and 1.1.0, so 1.2.0 goes over them.
+
+**Good to know:** a newer rollup or TypeScript can write other code from the same source. The vendor script then stops
+for a copy of the same version, and deleting the copy's folder is the way on.
+
+**Not in the commit:** the lines for the libraries' `CLAUDE.md` (rules 4 and 5, and the two lines about an empty
+`packages/`). They are handed over as a patch, to be applied on their own.
+
+Owner steps: push libraries.

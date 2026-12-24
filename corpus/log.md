@@ -1204,7 +1204,7 @@ was checked again in the code and run again before it became a brief. Nothing wa
 
 - [Task 117](briefs/done/117-a-theme-picked-in-one-tab-shows-in-the-others.md), theme 1.2.0: a theme picked in one tab
   shows in the others: an open tab follows the theme picked in another tab of the same app.
-- [Task 118](briefs/todo/118-a-vendored-copy-is-what-its-version-says.md), A vendored copy is what its version says:
+- [Task 118](briefs/done/118-a-vendored-copy-is-what-its-version-says.md), A vendored copy is what its version says:
   the vendor script stops at the same version with other code, and the check builds every library.
 
 ## [2026-12-23] done | Brief 109 - a working agent's row says how full it is
@@ -1429,3 +1429,10 @@ outgrows, and what the scripts don't test. [Todo](todos/what-the-sweep-page-left
 `theme` 1.2.0 in the libraries repository: the store listens to `storage`, reads its own key again and writes nothing
 in answer. v0.105.1 here: the base-ui theme page says so. Shown in Chromium with two tabs. See
 [the brief](briefs/done/117-a-theme-picked-in-one-tab-shows-in-the-others.md).
+
+## [2026-12-24] done | Brief 118 - a vendored copy is what its version says
+
+In the libraries repository, no version change here. The vendor script builds in a temporary folder, compares, then
+writes. Other code under the version a copy says stops it. A new test builds every library and holds its versions, its
+imports and the names in its README. See
+[the brief](briefs/done/118-a-vendored-copy-is-what-its-version-says.md).
