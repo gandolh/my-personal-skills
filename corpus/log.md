@@ -1491,3 +1491,9 @@ v0.106.2. The template's two Compodoc scripts start in the backend's folder, so 
 ends with `check-reference-paths.mjs`, which fails when the generated reference shows a path from the machine that
 built it. Gotcha 15 has the fix for a site built before. See
 [the brief](briefs/done/139-the-docs-site-skill-starts-compodoc-in-the-backends-folder.md).
+
+## [2026-12-24] todo | Task 140 filed: the docs-site template clears old reference pages
+
+The first site that took task 139's fix found that Compodoc never removes a page of a deleted class (32 were being
+published), that an empty reference folder passes the check, and two shapes of a path the check doesn't see.
+[Task 140](briefs/todo/140-the-docs-site-template-clears-old-reference-pages.md).
