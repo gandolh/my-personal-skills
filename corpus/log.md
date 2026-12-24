@@ -1436,3 +1436,8 @@ In the libraries repository, no version change here. The vendor script builds in
 writes. Other code under the version a copy says stops it. A new test builds every library and holds its versions, its
 imports and the names in its README. See
 [the brief](briefs/done/118-a-vendored-copy-is-what-its-version-says.md).
+
+## [2026-12-24] decision | Paid evals run only when a change can move the results
+
+The owner, asked about task 116's release: run an eval when a change can affect the results by a good margin, and not
+for small ones. `evals/README.md` says so now, in place of "before a minor version bump".

@@ -35,9 +35,12 @@ owner's rule (2026-11-10): the report stays local, and a run that hits the cap
 `evals/runs/` and `evals/results/`, both gitignored. Record the dated pass rates
 in `corpus/wiki/evals.md`.
 
-**When to run.** By hand, before a minor version bump that touches a front-door
-skill's description or rules (`orchestrate`, `corpus-flow`, `plan-split-dispatch`,
-`brief-run`, `grill-me`, `improve`).
+**When to run.** By hand, when a change can move the results by a good margin: a
+front-door skill's description changes its meaning, or its rules change when it
+starts or what it does first (`orchestrate`, `corpus-flow`, `plan-split-dispatch`,
+`brief-run`, `grill-me`, `improve`). Not for a small change: a new page or section
+behind an unchanged description, a reworded line, or a version bump alone (the
+owner's rule, 2026-12-24).
 
 **Cost.** Each run is a full Claude session on your own credential. Cases times
 three runs is 69 triggering runs of up to 3 turns, 12 numbering runs of up to 12
