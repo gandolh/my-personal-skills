@@ -86,3 +86,51 @@ All settled. None is open.
 - `improve` shows no cut line in `measure.mjs`, and its description is unchanged.
 - A search of `skills/improve` for a home folder path or a repo name of the estate finds nothing.
 - The tests of the three scripts pass, and `npm run check` exits 0. Owner step after the release: update the plugin.
+
+## Outcome (2026-12-24)
+
+Built in v0.105.0, the commit ending in `(brief 116)`.
+
+- **`skills/improve/references/sweep.md`** has the four parts: the rules that bind every agent, the order page a repo
+  gets, the controller's steps and the format of a draft. Each rule has its reason after it, marked "Why".
+- **`SKILL.md`** got the section "Several repos", 9 lines with its heading. The description is unchanged.
+  `measure.mjs` gives `improve` 593 characters of description and 3,469 estimated tokens on invoke, 3,257 before, and
+  no cut line.
+- **`scripts/copy.sh <repo> <copy>`** writes the last commit's tracked files without `.git` and links every
+  `node_modules` folder. It refuses a folder that exists and a copy inside the repo.
+- **`scripts/slot.sh <slots> <seconds> <command…>`** runs one command at nice 10 with a time limit, as many at a time
+  as `<slots>/count` says. It says once on stderr when it waits, and a process the command leaves behind doesn't keep
+  the slot.
+- **`scripts/file-drafts.mjs <drafts.md> --repo <repo>`** numbers, wraps and files a repo's drafts and adds one log
+  entry. `draw: yes` lands in `blocked/` with the line `draw-first` asks for. A home path or a name from the
+  `--names` file refuses the whole file. Without `--write` it only prints. A draft whose slug is filed already is
+  skipped, so a second run files nothing twice.
+
+**Tests.** 24 tests in three files beside the scripts, each on a temporary folder with a made-up repo. All 24 failed
+before the scripts existed. Then each rule was broken once in a scratch copy, 33 breaks in all, and every break failed
+the test meant for it. The order of two commands on one slot is shown without a clock: the second command's wait is
+read from the script's own line on stderr, and the first ends only when the test makes a file.
+
+**Not under a test:** the order of waiters behind one slot (the turn lock). A test can't tell whether a later caller
+has reached the lock without waiting on a clock.
+
+**The search of the second acceptance line** found nothing: the names of the estate's repos, and a home path, in
+`skills/improve`. The tests build their home paths from parts so that the search stays empty.
+
+**Left out of the page, from the sweep's scratch files:**
+
+- everything that named a folder, a repo, a tool's install place or an earlier round of that sweep;
+- most of the ten reading steps. Four lines under "How to look" keep the map, the flow questions, breaking the code in
+  the copy and running timing cases five times. The questions per route, the start and stop cases and the sizes of the
+  screen walk are left to the skills the page names as criteria;
+- the writing rules for a brief. The page names `unslop`, and the rule about commits is the builder's;
+- from the filing script: the checks for dashes, for `../` paths and for cited paths that don't exist, the line "All
+  settled" under Decisions, the tracker's "Before you start" line (`--header` adds any such line), references to a
+  draft of another repo, and the state files. A slug that is filed already takes the state files' place.
+
+**A call for the owner.** `evals/README.md` asks for the paid evals before a minor release that touches the
+description or the rules of `improve`. This brief decides that none runs, because the description is unchanged, and
+none ran. The new section is a rule of the skill in the plain sense, so the owner may want the triggering run before
+the push.
+
+`npm run check` exits 0. Owner step after the release: update the plugin.

@@ -165,6 +165,15 @@ Two rules specific to audit-born briefs:
 
 Then hand off: `brief-run` for a batch, or inline for a 1–2 file fix.
 
+## Several repos
+
+When the request names more than one repo, follow [`references/sweep.md`](references/sweep.md)
+instead of Steps 1 to 6. One agent per repo reads the whole repo in a copy, a fault counts only
+with a script that shows it, and each repo gets at most three briefs. The page holds the rules
+that bind every agent, the order page a repo gets, the controller's steps and the format of a
+draft. `scripts/` holds the copy, the slot and the filing script. The stop of Step 5 still holds,
+unless the request says "briefs only". One repo keeps the procedure above.
+
 ## Model routing
 
 | Seat | Model | Why |

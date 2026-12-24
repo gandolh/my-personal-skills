@@ -1187,7 +1187,7 @@ read again. Task 116 comes from running the sweep itself. Nothing was built.
 
 - [Task 115](briefs/done/115-a-builder-makes-one-commit-per-brief.md), A builder makes one commit per brief: the
   builder's definition and the router say one commit per brief, and improve hands building to brief-run.
-- [Task 116](briefs/todo/116-improve-sweeps-several-repos.md), improve sweeps several repos from one page of rules:
+- [Task 116](briefs/done/116-improve-sweeps-several-repos.md), improve sweeps several repos from one page of rules:
   `improve` gets a sweep for several repos: one agent per repo in a copy, every fault proved by a script, a checked
   filing.
 
@@ -1413,3 +1413,9 @@ outside that section, the description among them, still speak of a closeout comm
 v0.104.5. The description of `brief-builder`, its line about a later `corpus/` change and its batch section speak of one commit per brief.
 The adoption page of `house-style` keeps its rule and says "one commit per step of the adoption". See
 [the brief](briefs/done/136-the-builders-definition-says-one-commit-in-every-place.md).
+
+## [2026-12-24] done | Brief 116 - improve sweeps several repos
+
+v0.105.0. `improve` has a page for a sweep over several repos, `references/sweep.md`, and three scripts with 24 tests:
+`copy.sh`, `slot.sh` and `file-drafts.mjs`. The description is unchanged and no paid eval ran. See
+[the brief](briefs/done/116-improve-sweeps-several-repos.md).
