@@ -1406,4 +1406,10 @@ v0.104.4. The builder's definition and `orchestrate` say one commit per brief, i
 
 Task 115 wrote the one-commit rule into the "Commits" section of `agent-sources/brief-builder.md`. Three sentences
 outside that section, the description among them, still speak of a closeout commit or of code commits.
-[Task 136](briefs/todo/136-the-builders-definition-says-one-commit-in-every-place.md) words them the same way.
+[Task 136](briefs/done/136-the-builders-definition-says-one-commit-in-every-place.md) words them the same way.
+
+## [2026-12-24] done | Brief 136 - the builder's definition says one commit in every place
+
+v0.104.5. The description of `brief-builder`, its line about a later `corpus/` change and its batch section speak of one commit per brief.
+The adoption page of `house-style` keeps its rule and says "one commit per step of the adoption". See
+[the brief](briefs/done/136-the-builders-definition-says-one-commit-in-every-place.md).

@@ -58,3 +58,23 @@ All settled. None is open.
   adoption line, which now ends in "of the adoption".
 - `npm run check` exits 0 at the root.
 - **Owner:** update the plugin, then `node scripts/install-agents.mjs`.
+
+## Outcome (2026-12-24)
+
+Built in v0.104.5, the commit ending in `(brief 136)`.
+
+- **The description** of `agent-sources/brief-builder.md` reads "makes the brief-board end move and one commit per brief, closeout included".
+- **"How you work"** reads "a later change to `corpus/` markdown alone needs no other run".
+- **"A batch of briefs"** reads "each one's commit, end move and closeout before the next one starts".
+- **The hand-off note** lists "Steps done, with the commit". "With its commit" in the `progress.md` line stays.
+- **`skills/house-style/references/adoption.md`** says "one commit per step of the adoption".
+
+The grep of the acceptance prints one line:
+
+```
+skills/house-style/references/adoption.md:5:it first. Work on `main`, one commit per step of the adoption,
+```
+
+A patch. No trigger phrase of a skill changed, so no paid eval ran. `npm run check` exits 0 at the root.
+
+Owner step after the release: update the plugin, then `node scripts/install-agents.mjs`.

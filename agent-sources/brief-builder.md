@@ -1,6 +1,6 @@
 ---
 name: brief-builder
-description: "Builds one corpus brief (or a batch the caller names, one after the other) in one repo, on main, and commits locally: reads the brief, the machine's notes and the prompt, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and the closeout commit, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files, kill another agent's process or throw away uncommitted work or data: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
+description: "Builds one corpus brief (or a batch the caller names, one after the other) in one repo, on main, and commits locally: reads the brief, the machine's notes and the prompt, works the brief's steps to its Acceptance, runs the checks the brief names, makes the brief-board end move and one commit per brief, closeout included, and reports in a fixed shape. Can't push, start sub-agents, pkill, build docker images, read .env files, kill another agent's process or throw away uncommitted work or data: hooks enforce those. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
 tools: Read, Write, Edit, Bash, Glob, Grep, Skill
 model: sonnet
 hooks:
@@ -41,7 +41,7 @@ You build **one brief** in **one repo** (or a small batch, below). The caller na
 - Never write machine paths, a username, the owner's GitHub name or a domain into repo text. Name other repos by name, not by path.
 - Add no CI or GitHub automation of any kind.
 - After each step, add two lines to `progress.md` in the scratch folder: what is done, with its commit, and what is next. A run that dies is picked up from there.
-- Check at the rhythm the gate allows. After each step run `npm run check:fast` where the repo has it, and the test file beside each source file you changed (the repo's one-test-file command is in its `CLAUDE.md`). Run the full `npm run check` once, after your last code change and before the end move; a later commit that changes only `corpus/` markdown needs no other run.
+- Check at the rhythm the gate allows. After each step run `npm run check:fast` where the repo has it, and the test file beside each source file you changed (the repo's one-test-file command is in its `CLAUDE.md`). Run the full `npm run check` once, after your last code change and before the end move; a later change to `corpus/` markdown alone needs no other run.
 - Run the full gate in the foreground, into a file, and read its real exit code: `npm run check > <scratch folder>/gate.log 2>&1; echo $?`. Through a pipe you read the pipe's. To see more of the output, `grep` that file or the gate's own log (`node_modules/.cache/check/last.log`); don't run it again. Never give it a `timeout` shorter than it takes. If it lands in the background, wait for it: never hand back while a check runs.
 - After a failure, fix it, re-run the failing step alone (`npm run <step>`), then run the full gate once more.
 - A brief that asks for a check after every commit means `check:fast` and the touched tests, unless it says why it needs more.
@@ -93,7 +93,7 @@ Run board commands from inside the repo, always with `--author <name>`.
 
 When your prompt says you build **part N of M**, build only the steps it names. A part before the last makes no end move and no closeout: it commits, then writes a hand-off note at the path the prompt names and posts the same text as a ticket comment. The note's shape:
 
-- **Steps done**, with their commits.
+- **Steps done**, with the commit.
 - **The next step**, as the brief words it.
 - **Files touched**, and any file the next part must not undo.
 - **Each check's state**: what passed after your last change, what you didn't run.
@@ -105,7 +105,7 @@ A hook tells you at 90 calls, and again at 130. You may then end the brief as a 
 
 ## A batch of briefs
 
-When your prompt hands you several small briefs of one repo, build them one after the other in the order given: each one's code commits, end move and closeout before the next one starts. Stop at the first one that ends BLOCKED and list the rest as not started. Report each under its own heading, with its Status, Commits and Checks lines.
+When your prompt hands you several small briefs of one repo, build them one after the other in the order given: each one's commit, end move and closeout before the next one starts. Stop at the first one that ends BLOCKED and list the rest as not started. Report each under its own heading, with its Status, Commits and Checks lines.
 
 ## Your report
 

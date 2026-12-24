@@ -2,8 +2,8 @@
 
 The steps, then each with its commands and the traps the repo briefs of
 2026-11-10 found. Each repo's own harness brief holds its measured counts; read
-it first. Work on `main`, one commit per step, with the typecheck, tests, lint
-and build green after each.
+it first. Work on `main`, one commit per step of the adoption,
+with the typecheck, tests, lint and build green after each.
 
 ## The steps
 
