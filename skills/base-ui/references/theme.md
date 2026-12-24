@@ -32,7 +32,7 @@ doesn't reach them.
 
 ## The theme library
 
-The `libraries` repository's `theme` library (1.1.0, folder
+The `libraries` repository's `theme` library (1.2.0, folder
 `packages/theme/`) is this page's store and boot script as code. Vendor it
 with `npm run vendor -- theme <repo>/<web folder>` from the libraries
 checkout; the copy lands in `vendor/theme/`. Then:
@@ -50,6 +50,8 @@ checkout; the copy lands in `vendor/theme/`. Then:
   the switch: `light dark` for System, the choice otherwise.
 - Use `useResolvedTheme()` where code must know the theme in force (a canvas,
   a map style) instead of resolving System by hand.
+- The store follows the app's other open tabs: a pick in one shows in all of
+  them without a reload. Add no `storage` listener for the theme in the app.
 - Keep the switch, its `RadioGroup` and its labels in the app: the library
   ships no markup and no class strings.
 

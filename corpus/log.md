@@ -1202,7 +1202,7 @@ main conversation's page: what the tokens went to, and the five largest results.
 Both are about the libraries repo, which keeps its briefs here. It was read and run on made-up data, and each finding
 was checked again in the code and run again before it became a brief. Nothing was built.
 
-- [Task 117](briefs/todo/117-a-theme-picked-in-one-tab-shows-in-the-others.md), theme 1.2.0: a theme picked in one tab
+- [Task 117](briefs/done/117-a-theme-picked-in-one-tab-shows-in-the-others.md), theme 1.2.0: a theme picked in one tab
   shows in the others: an open tab follows the theme picked in another tab of the same app.
 - [Task 118](briefs/todo/118-a-vendored-copy-is-what-its-version-says.md), A vendored copy is what its version says:
   the vendor script stops at the same version with other code, and the check builds every library.
@@ -1423,3 +1423,9 @@ v0.105.0. `improve` has a page for a sweep over several repos, `references/sweep
 
 Six items from task 116: no paid eval ran for a minor release of `improve`, two sentences of `SKILL.md` that a sweep
 outgrows, and what the scripts don't test. [Todo](todos/what-the-sweep-page-left.md).
+
+## [2026-12-24] done | Brief 117 - a theme picked in one tab shows in the others
+
+`theme` 1.2.0 in the libraries repository: the store listens to `storage`, reads its own key again and writes nothing
+in answer. v0.105.1 here: the base-ui theme page says so. Shown in Chromium with two tabs. See
+[the brief](briefs/done/117-a-theme-picked-in-one-tab-shows-in-the-others.md).

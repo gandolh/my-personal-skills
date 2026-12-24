@@ -124,6 +124,7 @@ A consumer never edits its vendored copy. A fix goes into the library, then out 
 | [59](../briefs/done/59-a-theme-library-and-wicket-on-it.md) | `@libraries/theme` 1.0.0, wicket switched, the base-ui skill pointing at it, switch briefs filed for the other v1 consumers | 58 |
 | [74](../briefs/done/74-a-push-library-for-the-three-apps-with-web-push.md) | `@libraries/push` 1.0.0, filed 2026-12-18; almanac, satchel and orangery switch in their own briefs | none |
 | [75](../briefs/done/75-theme-1-1-0-sets-the-color-scheme-meta.md) | `theme` 1.1.0, the `colorSchemeMeta` option; almanac and satchel switch in their own briefs | none |
+| [117](../briefs/done/117-a-theme-picked-in-one-tab-shows-in-the-others.md) | `theme` 1.2.0, the store follows the app's other open tabs; the apps take it with their next web change | none |
 
 ## As built (2026-12-04)
 

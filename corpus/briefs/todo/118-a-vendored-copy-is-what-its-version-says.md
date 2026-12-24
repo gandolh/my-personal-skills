@@ -1,7 +1,7 @@
 # Task 118: A vendored copy is what its version says
 
 **Depends on:** none. It touches no library's source. Build it after
-[task 117](117-a-theme-picked-in-one-tab-shows-in-the-others.md) and any other open brief that changes a library's
+[task 117](../done/117-a-theme-picked-in-one-tab-shows-in-the-others.md) and any other open brief that changes a library's
 version, because its new test holds the versions they change.
 
 **Builder:** Sonnet: two scripts and their tests.

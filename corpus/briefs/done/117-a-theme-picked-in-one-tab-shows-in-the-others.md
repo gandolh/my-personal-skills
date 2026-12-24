@@ -1,7 +1,7 @@
 # Task 117: theme 1.2.0: a theme picked in one tab shows in the others
 
 **Depends on:** none. It touches the same README table of the libraries repo as
-[task 118](118-a-vendored-copy-is-what-its-version-says.md), so the two are built one after the other.
+[task 118](../todo/118-a-vendored-copy-is-what-its-version-says.md), so the two are built one after the other.
 
 **Builder:** Sonnet: one listener in a small store and its tests. The change was tried in a copy.
 
@@ -74,3 +74,38 @@ All settled. None is open.
   reload. Say in the outcome what was run.
 - The boot script's snapshot is unchanged.
 - `npm run check` exits 0 in libraries, and the skill repo's own checks pass. Nothing deploys.
+
+## Outcome (2026-12-24)
+
+`theme` 1.2.0 is in the libraries repository, the commit ending in `(brief 117)`. The theme section of `base-ui` follows
+in v0.105.1. `npm run check` exits 0 in both. No app was touched.
+
+**The listener** is one function beside `setTheme`. On its own key, or on a key of `null`, it reads `<app>.theme` again
+without the carry-over. When the value is a new one it sets the attribute and the metas and calls every subscriber.
+
+**It reads the storage, not the event's `newValue`.** Two things come out right that way. A frame of the same tab that
+clears its `sessionStorage` also sends a key of `null`, and the theme stays. Two tabs that pick at the same moment both
+end on the value that was saved last.
+
+**Tests.** Ten new ones, with a dispatched `StorageEvent` after the storage was changed the way another tab changes it.
+Six failed before the listener existed. The other four guard what it must not do. Then ten rules were broken once each,
+and every break failed a test: no listener; no check that `addEventListener` is a function; writing back; acting on the
+bare key; acting on every key; ignoring a cleared storage; telling subscribers of the same value again; running the
+carry-over; not telling subscribers; not setting the attribute.
+
+**In Chromium 160**, two pages of one browser context, each with the built `theme.js` and a small React switch on both
+hooks, one second after each pick in the first page:
+
+| Pick in the first | The second with 1.1.0 | The second with 1.2.0 |
+|---|---|---|
+| Dark | light, the light meta | dark, the dark meta |
+| System | light | system, `light dark` in the color-scheme meta |
+| Light, then Dark again | light | light, then dark |
+
+No page was reloaded, the second page wrote nothing in answer, and a pick in the second showed in the first. The bare key
+and another app's key changed nothing. A cleared storage brought it back to light.
+
+The boot script and its snapshot are unchanged. `package-lock.json` in libraries carries the new version too, which the
+list of files above doesn't name.
+
+Owner steps: push libraries, and update the plugin.
