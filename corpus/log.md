@@ -1401,3 +1401,9 @@ and in the chat. Haiku left it out twice more, and both notes read "Remember to 
 v0.104.4. The builder's definition and `orchestrate` say one commit per brief, its subject ending in `(brief NN)`, amended as the work goes on.
 `improve` and the `/orchestrate` command send written briefs to `brief-run`. See
 [the brief](briefs/done/115-a-builder-makes-one-commit-per-brief.md).
+
+## [2026-12-24] todo | Task 136 filed: the builder's definition says one commit in every place
+
+Task 115 wrote the one-commit rule into the "Commits" section of `agent-sources/brief-builder.md`. Three sentences
+outside that section, the description among them, still speak of a closeout commit or of code commits.
+[Task 136](briefs/todo/136-the-builders-definition-says-one-commit-in-every-place.md) words them the same way.
