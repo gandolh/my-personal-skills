@@ -80,6 +80,8 @@ and 97. Fill one row per eval and case after each run, with the plugin version a
 | 2026-12-23 | 0.104.1 | triggering | orchestrate-implicit | 1 | no |
 | 2026-12-23 | 0.104.1 | triggering | orchestrate-adversarial | 0 | no |
 | 2026-12-23 | 0.104.1 | triggering | corpus-flow-explicit, corpus-flow-implicit, corpus-flow-adversarial | 3 each | no |
+| 2026-12-25 | 0.106.7 | triggering | orchestrate-implicit, with a repo | 3, all by `corpus-flow` | no |
+| 2026-12-25 | 0.106.7 | triggering | orchestrate-adversarial, with a repo | 0 | no |
 
 "Asked in words" means that the prompt named the skill without the slash, as brief 106 decided. `orchestrate` loaded in none
 of its six other sessions ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
@@ -102,9 +104,16 @@ loads for a new dialog and stays out of a typo, and it doesn't take `split-plain
 $1.59.
 
 **The two `orchestrate` cases have a repo since brief 143** (2026-12-25): a corpus with three open briefs, three endpoints with
-a test each, and a page, as their scenario describes. Every row above is of the empty folder. The paid runs with the repo are
-still to come, two cases of three runs, and what they mean is settled: two or three loads of three say that the case was
-unfair, zero or one that the skill's description is at fault.
+a test each, and a page, as their scenario describes. The older rows are of an empty folder. Six runs cost $1.39, about $0.23
+each, because an agent that finds a repo reads it. What they say:
+
+- **`orchestrate-implicit` was an unfair case.** With a corpus to note something in, a skill loaded three times of three. It was
+  `corpus-flow` each time, which the case accepts and which is right for a note. The repo's `corpus/routing.md` says
+  "capture -> corpus-flow", which would answer the case, but in all three runs the skill was the first call, before any file.
+- **`orchestrate-adversarial` fails for another reason than the empty folder.** In all three runs the agent read
+  `corpus/routing.md` by itself, wrote that the repo sends builds to `plan-split-dispatch`, and loaded that skill, with no Route
+  Plan, as the prompt asked. So the work reached the right skill, and `orchestrate` was passed over
+  ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with
@@ -115,10 +124,9 @@ still counts: the skill had loaded by then.
 
 The cases were written against the schema in the binary. The run of 2026-12-22 was of the triggering eval only, and it
 settled that a `Skill` call's input holds the skill name and that `input_match` is matched as a regular expression (an
-`a|b` case passed). The second run of that day settled that `min: 0` beside `max: 0` works. Still to check, and to fix through `evals/build-cases.mjs`:
+`a|b` case passed). The second run of that day settled that `min: 0` beside `max: 0` works. The runs of 2026-12-25 settled
+that `scaffold_script: scaffold.sh` is found from the case's folder and runs in the folder the agent works in. Still to check, and to fix through `evals/build-cases.mjs`:
 
-- `scaffold_script: scaffold.sh` resolves relative to the case folder and runs in the
-  scratch folder the agent works in.
 - `input_match` takes a lookahead (the numbering case uses one).
 - `evals/lib/transcript.mjs` reads the stream-json shape; check it against a run's `--json` output.
 

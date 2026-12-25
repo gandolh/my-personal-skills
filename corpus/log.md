@@ -1625,3 +1625,14 @@ page, written by `evals/build-cases.mjs`, and the triggering command passes `--s
 runs, their rows in [evals.md](wiki/evals.md) and what they mean are the next step, and
 [the todo](todos/orchestrate-does-not-load-by-itself.md) stays open until then. See
 [the brief](briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md).
+
+## [2026-12-25] eval | The two orchestrate cases with a repo
+
+Six paid runs of brief 143, $1.39: `orchestrate-implicit` 3 of 3 (by `corpus-flow`), `orchestrate-adversarial` 0 of 3, because the
+agent reads `corpus/routing.md` and goes straight to the skill it names. [The evals page](wiki/evals.md) has the rows, and
+[the todo](todos/orchestrate-does-not-load-by-itself.md) the two answers that are possible.
+
+## [2026-12-25] todo | What the review of 141 to 150 left
+
+Five small points about two sentences of `improve` and three tests: see
+[the todo](todos/what-the-review-of-141-to-150-left.md).

@@ -116,3 +116,9 @@ saw an empty folder, stop and mend the path in the generator. Only then the othe
 an output folder of its own.
 
 `npm run check` exits 0. `git diff --stat` shows no file under `skills/`, and there is no release.
+
+**The paid runs (the controlling session, the same day).** The first run's transcript shows the agent reading `corpus/index.md`
+and `src/api/export.js` of the scaffold, so the other five followed. `orchestrate-implicit` 3 of 3, by `corpus-flow` each time;
+`orchestrate-adversarial` 0 of 3, with `plan-split-dispatch` loaded in all three. Six runs, $1.39. The rows and what they mean
+are in [the evals page](../../wiki/evals.md), its line about `scaffold_script` is gone from "Unchecked", and the todo stays
+open for the second case. The acceptance is met.
