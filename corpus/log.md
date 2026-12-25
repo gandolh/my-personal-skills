@@ -1636,3 +1636,10 @@ agent reads `corpus/routing.md` and goes straight to the skill it names. [The ev
 
 Five small points about two sentences of `improve` and three tests: see
 [the todo](todos/what-the-review-of-141-to-150-left.md).
+
+## [2026-12-25] fix | improve: the pick, and home paths with something in front
+
+v0.106.8. The first two points of [the review's todo](todos/what-the-review-of-141-to-150-left.md) are done and off its list; three
+stay open. "Briefs only" skips the pick only in a request for several repos, and the filing script refuses a home path behind a
+one-letter flag, `file://` or a mounted drive. The new test failed before the change, and once more for each part of the
+pattern taken out.

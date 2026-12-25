@@ -122,13 +122,27 @@ test("a draft with a home path is refused, and no draft of the file is filed", (
   }
 });
 
+test("a home path behind a flag, a file address or a mounted drive is refused too", () => {
+  const home = ["", "home", "ana"].join("/");
+  const windows = ["", "Users", "ana"].join("/");
+  for (const path of [`file://${home}/kettle`, `file://localhost${home}/kettle`, `-C${home}/kettle`, `/mnt/c${windows}/kettle`, `/c${windows}/kettle`, `file:///mnt/c${windows}/kettle`, `/Volumes/disk${windows}/kettle`]) {
+    const dir = repo();
+    const r = file(dir, [draft({ context: `Seen in \`${path}\` on the second boil.` })], "--write");
+    assert.equal(r.status, 1, path);
+    assert.match(said(r), /a home path/, path);
+  }
+});
+
 test("a folder called home inside the repo is no home path", () => {
   const dir = repo();
 
   const feed = ["web", "src", "home", "Feed.tsx"].join("/");
   const list = ["web", "Users", "list.ts"].join("/");
 
-  const r = file(dir, [draft({ context: `The feed is drawn by \`${feed}\` and \`${list}\`.` })], "--write");
+  const address = ["https://shop.example", "home", "today"].join("/");
+  const hyphen = ["web-c", "home", "Feed.tsx"].join("/");
+
+  const r = file(dir, [draft({ context: `The feed at ${address} is drawn by \`${feed}\`, \`${hyphen}\` and \`${list}\`.` })], "--write");
 
   assert.equal(r.status, 0, said(r));
   assert.equal(existsSync(join(dir, "corpus/briefs/todo/01-kettle-keeps-its-count.md")), true);

@@ -12,7 +12,7 @@ of them away, and hands back a short list you can actually act on.
 
 **It is read-only.** It writes briefs under `corpus/briefs/todo/` or
 `corpus/briefs/blocked/`, and the log entry that files them, and only after you
-pick, unless the request says "briefs only". It never edits source.
+pick, unless a request for several repos says "briefs only". It never edits source.
 
 ## When to use
 

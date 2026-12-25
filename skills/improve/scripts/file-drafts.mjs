@@ -4,8 +4,8 @@
 //                        [--intro <sentence>] [--date YYYY-MM-DD] [--write]
 // Without --write it prints what it would file and writes nothing. A draft that holds a home path or a name
 // from the --names file (one name a line) is refused, and then no draft of the file is filed. A home path is an
-// absolute one, one with the tilde or one with the variable. A relative path with a folder called `home` passes,
-// because a project may have such a folder.
+// absolute one, one with the tilde or one with the variable, also straight after a one-letter flag, after `file://`
+// or on a mounted drive. A relative path with a folder called `home` passes, because a project may have such a folder.
 // Exit codes: 0 filed or dry run, 1 a draft was refused, 2 wrong use.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,7 +15,8 @@ const FOLDERS = ["todo", "blocked", "done", "superseded"];
 const FIELDS = ["slug", "title", "dep", "builder", "log", "draw"];
 const BLOCKED_BY = "**Blocked by:** the owner's yes to its drawing on the design board";
 const WIDTH = 118;
-const HOME_PATH = /(?<![\w.\-/])(?:\/home\/|\/Users\/|~\/|\$\{?HOME\b|[A-Za-z]:\\Users\\)/;
+const HOME_PATH =
+  /(?<![\w.\-/])(?:-[A-Za-z])?(?:file:\/\/[\w.\-]*)?(?:(?:\/(?:mnt|cygdrive|Volumes)(?:\/[\w.\-]+)*|\/[a-z])?\/(?:home|Users)\/|~\/|\$\{?HOME\b|[A-Za-z]:\\Users\\)/;
 
 const pad = (n) => String(n).padStart(2, "0");
 
