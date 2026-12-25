@@ -1535,7 +1535,7 @@ code before it became a brief. Nothing was built.
 - [Task 148](briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md), Three tests that hold an absence
   are seen to fail: three tests of the notes tab each have a control beside them, so an empty screen can no longer
   pass them.
-- [Task 149](briefs/todo/149-the-order-of-waiters-behind-a-slot-has-a-test.md), The order of waiters behind a slot has
+- [Task 149](briefs/done/149-the-order-of-waiters-behind-a-slot-has-a-test.md), The order of waiters behind a slot has
   a test: a test holds that a command which waits for a slot goes before one that came later.
 - [Task 150](briefs/todo/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md), Housekeeping:
   improve says what it writes and which model a sweep's agents run on: the improve skill names every file that it
@@ -1603,3 +1603,9 @@ against. No version. See [the brief](briefs/done/148-three-tests-that-hold-an-ab
 
 `wiki/status.md` reached 200 body lines. Its entries of 2026-11-17 to 2026-11-25 moved verbatim to
 [status-2026-11-17-to-25.md](wiki/status-2026-11-17-to-25.md), with a pointer left behind.
+
+## [2026-12-25] done | Brief 149 - the order of waiters behind a slot has a test
+
+v0.106.6. A command that comes once the slot is free runs after the one that was waiting, three rounds in the test, and
+without the turn lock of `slot.sh` the first round has them the other way round. The script is unchanged. See
+[the brief](briefs/done/149-the-order-of-waiters-behind-a-slot-has-a-test.md).

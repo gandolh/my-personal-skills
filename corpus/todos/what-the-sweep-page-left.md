@@ -4,7 +4,7 @@ created: 2026-12-24
 status: promoted
 ---
 
-Promoted on 2026-12-24 to [task 149](../briefs/todo/149-the-order-of-waiters-behind-a-slot-has-a-test.md) and [task
+Promoted on 2026-12-24 to [task 149](../briefs/done/149-the-order-of-waiters-behind-a-slot-has-a-test.md) and [task
 150](../briefs/todo/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md).
 
 Left by task 116 (a sweep over several repos has its page and three scripts). None of it blocks the

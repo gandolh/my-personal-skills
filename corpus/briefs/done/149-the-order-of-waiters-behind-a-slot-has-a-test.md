@@ -54,3 +54,22 @@ All settled. None is open.
 - The outcome note holds the failing output from the scratch copy, with C before B.
 - The test passes ten times in a row with three copies of a busy loop beside it.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+v0.106.6, a patch. `slot.test.mjs` has one more test, with the design the brief gives: A holds the slot, B says that it
+waits, A ends, and only then C starts. B has to run before C, three rounds. The script didn't change.
+
+In a scratch copy without the turn lock it fails in the first round, with C before B:
+
+```
+✖ a waiter keeps its turn: a command that comes once the slot is free runs after it (1077.137131ms)
+  AssertionError [ERR_ASSERTION]: round 1
+    actual: [ 'A start', 'A end', 'C start', 'C end', 'B start', 'B end' ],
+    expected: [ 'A start', 'A end', 'B start', 'B end', 'C start', 'C end' ],
+```
+
+With the lock it passed ten times in a row with three busy loops beside it, at a load average of 13 to 22. One run takes
+about six seconds: in each round the waiter looks once a second, and the wait is the script's own.
+
+`npm run check` exits 0. Owner step: update the plugin.

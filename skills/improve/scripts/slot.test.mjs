@@ -64,6 +64,28 @@ test("with one slot a second command starts only after the first has ended", { t
   assert.deepEqual(lines(log), ["A start", "A end", "B start", "B end"]);
 });
 
+test("a waiter keeps its turn: a command that comes once the slot is free runs after it", { timeout: 60_000 }, async () => {
+  // Without the turn lock the wrong order is only very likely, so there are three rounds.
+  for (const round of [1, 2, 3]) {
+    const slots = folder();
+    const log = join(slots, "log");
+    const a = start(slots, 30, "bash", "-c", HELD, "_", "A", log, join(slots, "go"));
+    assert.equal(await a.started, "started");
+    const b = start(slots, 30, "bash", "-c", QUICK, "_", "B", log);
+    try {
+      assert.equal(await Promise.race([b.waiting, b.done]), "waiting");
+    } finally {
+      writeFileSync(join(slots, "go"), "");
+    }
+    assert.equal(await a.done, 0);
+
+    const c = start(slots, 30, "bash", "-c", QUICK, "_", "C", log);
+
+    assert.deepEqual([await b.done, await c.done], [0, 0]);
+    assert.deepEqual(lines(log), ["A start", "A end", "B start", "B end", "C start", "C end"], `round ${round}`);
+  }
+});
+
 test("the file count says how many run at a time", { timeout: 30_000 }, async () => {
   const slots = folder();
   const log = join(slots, "log");
