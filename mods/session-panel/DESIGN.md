@@ -63,7 +63,7 @@ VS Code paints `warning` as plain menu text, so a write and a share from 75% use
 | meta    | `size="caption"`, `dimColor`, `tabular` | counts and ages                   |
 | data    | `mono` on each `Text` of the row        | paths, commands, URLs, diff lines |
 
-VS Code (2.1.332) paints only `bold`, `dimColor`, `color`, `italic`, the underlines and `wrap`. It ignores `size`, `mono` and `tabular`, and the engine turns `weight="semibold"` into `bold`. So in VS Code, as in the terminal, order, bold and dim carry the hierarchy; the other props stay for the surfaces that paint them. A Pane refuses `mono` on a `Box`, so it goes on each `Text`.
+VS Code (2.1.353, in its default look) paints only `bold`, `dimColor`, `color`, `italic`, the underlines and `wrap`. It ignores `size`, `mono` and `tabular`, and the engine turns `weight="semibold"` into `bold`. So in VS Code, as in the terminal, order, bold and dim carry the hierarchy; the other props stay for the surfaces that paint them. A Pane refuses `mono` on a `Box`, so it goes on each `Text`. With the setting `claudeCode.newLook` the extension draws a pane by other rules, and the painted screens don't show that look.
 
 ## Layout
 

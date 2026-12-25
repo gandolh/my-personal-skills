@@ -2,7 +2,14 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-export const MIRRORED_VERSION = "2.1.332";
+/**
+ * The copy follows the pane of the extension's default look. To compare it with a newer version, search
+ * `webview/index.js` for "--app-diff-addition-foreground". The object around it is THEME_KEYS, and the functions for a
+ * Box's and a Text's style stand right after it. Cut that piece out, run it beside `boxStyle` and `textStyle` on the
+ * same props, and compare what they return: names change with each build, results only when the drawing does.
+ * "paneNodes" finds the limits, "Drawing cut at" what each element becomes, and "buttonDim_" in `index.css` its rules.
+ */
+export const MIRRORED_VERSION = "2.1.353";
 
 export const PANE_LIMITS = { nodes: 10_000, depth: 32, stringChars: 262_144 };
 
@@ -54,6 +61,7 @@ const THEMES = {
     "--vscode-input-foreground": "#cccccc",
     "--vscode-input-background": "#313131",
     "--vscode-input-border": "#3c3c3c",
+    "--vscode-inlineChatInput-border": "#cccccc33",
     "--vscode-textCodeBlock-background": "#2b2b2b",
     "--vscode-toolbar-hoverBackground": "#5a5d5e50",
     "--vscode-textLink-foreground": "#4daafc",
@@ -84,6 +92,7 @@ const THEMES = {
     "--vscode-input-foreground": "#3b3b3b",
     "--vscode-input-background": "#ffffff",
     "--vscode-input-border": "#cecece",
+    "--vscode-inlineChatInput-border": "#3b3b3b33",
     "--vscode-textCodeBlock-background": "#f8f8f8",
     "--vscode-toolbar-hoverBackground": "#b8b8b850",
     "--vscode-textLink-foreground": "#005fb8",
@@ -120,7 +129,7 @@ const APP_VARIABLES = `
   --app-widget-border: var(--vscode-editorWidget-border);
   --app-input-foreground: var(--vscode-input-foreground);
   --app-input-background: var(--vscode-input-background);
-  --app-input-border: var(--vscode-input-border);
+  --app-input-border: var(--vscode-inlineChatInput-border, var(--vscode-input-border));
   --app-code-background: var(--vscode-textCodeBlock-background);
   --app-ghost-button-hover-background: var(--vscode-toolbar-hoverBackground);
   --app-claude-orange: #d97757;

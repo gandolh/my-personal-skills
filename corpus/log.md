@@ -1529,7 +1529,7 @@ code before it became a brief. Nothing was built.
 - [Task 146](briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
   stands on its page when Claude Code skips the pane's stop hook: it is known what the pane loses when Claude Code
   skips its stop hook, and the report still stands.
-- [Task 147](briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md), The painted screens follow
+- [Task 147](briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md), The painted screens follow
   the newer VS Code extension: the painted screens of the session pane copy the VS Code extension that is out now, and
   no longer 2.1.332.
 - [Task 148](briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md), Three tests that hold an absence
@@ -1661,3 +1661,10 @@ up to 9 is the same screen as before, in the terminal and in VS Code. See
 Claude Code hands the event past every mod, and `agent.report` brings each report all the same: in four private sessions every agent's
 page had one. No code changed. [A todo](todos/the-panes-stop-hook-never-runs.md) asks what becomes of the hook. See
 [the brief](briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md).
+
+## [2026-12-25] done | Brief 147 - the painted screens follow the newer VS Code extension
+
+The extension's own style functions and the copy's give the same result on every element of the 17 screens. One colour variable was
+behind: the empty part of a bar in the light theme. The extension's new look is a setting that the screens don't show, see
+[the todo](todos/the-painted-screens-dont-know-the-new-look.md). See
+[the brief](briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md).
