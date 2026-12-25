@@ -1514,7 +1514,7 @@ code before it became a brief. Nothing was built.
 - [Task 141](briefs/done/141-two-gate-tests-count-the-work-and-no-longer-the-time.md), Two tests of the gate count the
   work and no longer the time: two tests of the gate no longer fail on a busy machine, since they count reads and wait
   for a file instead of a clock.
-- [Task 142](briefs/todo/142-the-masking-tests-compare-two-sizes.md), The masking tests compare two sizes of a line
+- [Task 142](briefs/done/142-the-masking-tests-compare-two-sizes.md), The masking tests compare two sizes of a line
   and not seconds: the session pane's masking tests compare a long line with a short one, so a busy machine no longer
   fails them.
 - [Task 143](briefs/todo/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
@@ -1585,3 +1585,10 @@ v0.106.5. The test of the agent guard's cap counts how often one question reads 
 sets, 103 without the cap), and the two steps of the side-by-side test wait for each other. No test under `hooks/` or
 `house-style/test` reads a clock now. See
 [the brief](briefs/done/141-two-gate-tests-count-the-work-and-no-longer-the-time.md).
+
+## [2026-12-25] done | Brief 142 - the masking tests compare two sizes of a line and not seconds
+
+Sixteen lines are masked at two sizes each, and four times the line may take eight times as long at most. In the mod's
+engine a pattern without a length bound shows only in lines longer than about 300,000 characters that hold the text the
+pattern needs, so the old lines could not have shown one there; the new ones do, four of them. No version. See
+[the brief](briefs/done/142-the-masking-tests-compare-two-sizes.md).

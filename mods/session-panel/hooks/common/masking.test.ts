@@ -215,30 +215,57 @@ test("masking hides each secret shape and keeps commands that only look alike", 
   }
 });
 
-test("masking a long line without spaces stays fast", () => {
-  const started = performance.now();
-  mask(`${"a.".repeat(75_000)}x`);
-  mask(`${"key".repeat(50_000)}=x`);
-  mask("eyJ-".repeat(40_000));
-  expect(performance.now() - started).toBeLessThan(3000);
-});
+/**
+ * Without a bound, the engine still reads a line fast up to about 300,000 characters, or when the line lacks a text the
+ * pattern needs. So the lines are longer than that, and some end with such a text.
+ */
+const LONG = 400_000;
 
-test("masking stays fast when a rule's start repeats with no end", () => {
-  const started = performance.now();
-  mask(`aws ${" --value".repeat(10_000)}`);
-  mask(`variables ${'-f "value='.repeat(10_000)}`);
-  mask("glab variable set ".repeat(10_000));
-  mask(`{${'"key":"token'.repeat(10_000)}`);
-  mask(`{"key":"x_token",${'"value":"'.repeat(10_000)}`);
-  mask("hooks.slack.com/services/".repeat(10_000));
-  mask("\naws_secret_access_key ".repeat(10_000));
-  mask(`--secret-string ${'"\\\\'.repeat(10_000)}`);
-  mask(`[${'{"key":"X_TOKEN","value":"'.repeat(5_000)}]`);
-  mask(`curl -d "${'\\"value\\":\\"'.repeat(10_000)}"`);
-  mask(`echo ${"x ".repeat(20_000)}| docker login --password-stdin`);
-  mask(`name: token\n${"  value: x\n".repeat(10_000)}`);
-  expect(performance.now() - started).toBeLessThan(3000);
-});
+const LONG_LINES: readonly (readonly [string, (length: number) => string])[] = [
+  ["dots without spaces, and an address", (length) => `${fill("a.", length)}x https://y`],
+  ["the word key without spaces", (length) => `${fill("key", 4 * length)}=x`],
+  ["the start of a token, and a header", (length) => `${fill("eyJ-", length)} x-my-token: y`],
+  ["aws --value", (length) => `aws ${fill(" --value", length)}`],
+  ["variables with open fields", (length) => `variables ${fill('-f "value=', length)}`],
+  ["glab variable set", (length) => fill("glab variable set ", length)],
+  ["JSON with open token values", (length) => `{${fill('"key":"token', length)} "value"`],
+  ["JSON with open values after a secret's name", (length) => `{"key":"x_token",${fill('"value":"', length)}`],
+  // An address alone is read too fast to be measured, so words follow it.
+  ["a webhook's address", (length) => `${fill("hooks.slack.com/services/", length)}${fill(" x", length)}`],
+  ["lines of a credentials file", (length) => fill("\naws_secret_access_key ", length)],
+  ["--secret-string with escapes", (length) => `--secret-string ${fill('"\\\\', length)}`],
+  ["a list with open values", (length) => `[${fill('{"key":"X_TOKEN","value":"', length)}]`],
+  ["escaped JSON in a body", (length) => `curl -d "${fill('\\"value\\":\\"', length)}"`],
+  ["words echoed to a login", (length) => `echo ${fill("x ", length)}| docker login --password-stdin`],
+  ["YAML values after a secret's name", (length) => `name: token\n${fill("  value: x\n", length)}`],
+  ["many echo commands", (length) => fill("echo w1234 ; ", length)],
+];
+
+for (const [name, line] of LONG_LINES) {
+  test(`masking a line four times as long takes less than eight times as long: ${name}`, { timeoutMs: 60_000 }, () => {
+    let length = LONG;
+    let small = fastest(line(length / 4));
+    while (small < 1) {
+      length *= 2;
+      small = fastest(line(length / 4));
+    }
+    expect(fastest(line(length)) / small).toBeLessThan(8);
+  });
+}
+
+function fill(unit: string, length: number): string {
+  return unit.repeat(Math.ceil(length / unit.length));
+}
+
+/** Milliseconds, the best of three: a pause of the machine makes one run slow, and rarely all three. */
+function fastest(line: string): number {
+  const runs = [1, 2, 3].map(() => {
+    const started = performance.now();
+    mask(line);
+    return performance.now() - started;
+  });
+  return Math.min(...runs);
+}
 
 test("a cookie in a saved browser state is masked whatever its name, and its name and domain stay", () => {
   const state = JSON.stringify({
@@ -247,10 +274,7 @@ test("a cookie in a saved browser state is masked whatever its name, and its nam
   expect(mask(state)).toBe('{"cookies":[{"name":"connect.sid","value":"****","domain":"localhost"}]}');
 });
 
-test("a long line of echo words masks fast, and a piped secret is still masked", () => {
-  const started = performance.now();
-  mask(Array.from({ length: 24_000 }, (_, index) => `echo w${index}`).join(" ; "));
-  expect(performance.now() - started).toBeLessThan(1000);
+test("a secret piped into a login is masked", () => {
   expect(mask("echo abc123placeholder | docker login -u x --password-stdin")).toBe(
     "echo **** | docker login -u x --password-stdin",
   );
