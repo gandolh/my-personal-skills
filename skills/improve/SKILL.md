@@ -10,8 +10,9 @@ them, but something has to decide **what is worth building at all**. This is tha
 step. It is the senior-advisor seat — it reads widely, forms opinions, throws most
 of them away, and hands back a short list you can actually act on.
 
-**It is read-only.** It writes exactly one kind of file: briefs under
-`corpus/briefs/todo/`, and only after you pick. It never edits source.
+**It is read-only.** It writes briefs under `corpus/briefs/todo/` or
+`corpus/briefs/blocked/`, and the log entry that files them, and only after you
+pick, unless the request says "briefs only". It never edits source.
 
 ## When to use
 
@@ -180,6 +181,7 @@ unless the request says "briefs only". One repo keeps the procedure above.
 |---|---|---|
 | Recon, vetting, ranking, brief-writing | **opus** | judgment — the expensive half is deciding what is *not* real |
 | Finders (per lens) | **opus** | finding a fault is review |
+| A sweep's agent (one per repo) | **opus** | it finds faults and writes briefs, the work of the two rows above |
 
 ## Failure modes
 

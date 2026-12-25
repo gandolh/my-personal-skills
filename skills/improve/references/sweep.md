@@ -171,8 +171,8 @@ At most 3 drafts, best first. End with your reply in the form part 1 gives, at m
    names file with one name a line (the people, accounts, machines and domains that must not reach a repo). *Why:*
    the scripts take these as arguments and hold none themselves.
 3. **Write the order pages** from part 2, with ports that don't overlap.
-4. **Start one agent per repo,** as many at a time as the machine's notes allow. Without a limit there, three. *Why:*
-   the limit is a fact about one machine, so it lives in that machine's notes.
+4. **Start one agent per repo, on opus,** as many at a time as the machine's notes allow. Without a limit there, three.
+   *Why:* the limit is a fact about one machine, so it lives in that machine's notes; the model isn't, so it stands here.
 5. **Check each reply before you file.** Read every cited line again. Run every script again in a fresh copy. Run what
    the agent could only read, when this machine can. Drop what a decision, an approved design or an open brief covers.
    *Why:* an agent's draft is a claim, and only a second run makes it a finding.

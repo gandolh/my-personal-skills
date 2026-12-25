@@ -3,7 +3,9 @@
 //   node file-drafts.mjs <drafts.md> --repo <repo> [--names <file>] [--header <line>]... [--source <words>]
 //                        [--intro <sentence>] [--date YYYY-MM-DD] [--write]
 // Without --write it prints what it would file and writes nothing. A draft that holds a home path or a name
-// from the --names file (one name a line) is refused, and then no draft of the file is filed.
+// from the --names file (one name a line) is refused, and then no draft of the file is filed. A home path is an
+// absolute one, one with the tilde or one with the variable. A relative path with a folder called `home` passes,
+// because a project may have such a folder.
 // Exit codes: 0 filed or dry run, 1 a draft was refused, 2 wrong use.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

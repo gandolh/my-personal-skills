@@ -1537,7 +1537,7 @@ code before it became a brief. Nothing was built.
   pass them.
 - [Task 149](briefs/done/149-the-order-of-waiters-behind-a-slot-has-a-test.md), The order of waiters behind a slot has
   a test: a test holds that a command which waits for a slot goes before one that came later.
-- [Task 150](briefs/todo/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md), Housekeeping:
+- [Task 150](briefs/done/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md), Housekeeping:
   improve says what it writes and which model a sweep's agents run on: the improve skill names every file that it
   writes and the model of a sweep's agents, and the filing script says which paths it lets through.
 
@@ -1609,3 +1609,11 @@ against. No version. See [the brief](briefs/done/148-three-tests-that-hold-an-ab
 v0.106.6. A command that comes once the slot is free runs after the one that was waiting, three rounds in the test, and
 without the turn lock of `slot.sh` the first round has them the other way round. The script is unchanged. See
 [the brief](briefs/done/149-the-order-of-waiters-behind-a-slot-has-a-test.md).
+
+## [2026-12-25] done | Brief 150 - improve says what it writes and which model a sweep's agents run on
+
+v0.106.7. `improve` names the two folders and the log entry it writes, its table of models has a row for a sweep's
+agents, and the filing script's header says which home paths it lets through. With brief 149 this closes
+[the todo](todos/what-the-sweep-page-left.md) of the sweep page: its first point, a paid run, is settled by the owner's
+rule of 2026-12-24 in `evals/README.md`. See
+[the brief](briefs/done/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md).

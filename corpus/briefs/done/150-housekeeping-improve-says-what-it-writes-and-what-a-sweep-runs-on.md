@@ -62,3 +62,19 @@ All settled. None is open.
 - `git diff` shows no change to the frontmatter of the skill and none to code in the script.
 - The size report has no cut line for `improve`.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+v0.106.7, a patch. The three changes, as the brief gives them:
+
+- `SKILL.md` says that the skill writes briefs under `todo/` or `blocked/` and the log entry that files them, and only
+  after a pick, unless the request says "briefs only". `grep -n "exactly one kind" skills/improve/SKILL.md` finds nothing.
+- The table "Model routing" has a row for a sweep's agent, on opus, and step 4 of `references/sweep.md` starts it "on
+  opus". Its reason says that the machine's notes keep the number and the page the model.
+- The header of `file-drafts.mjs` says which three shapes of a home path are refused, and that a relative path with a
+  folder called `home` passes. The pattern and the rest of the code are unchanged.
+
+`node skills/stocktake/scripts/measure.mjs` gives `improve` 3,540 tokens when invoked, before 3,469, and no cut line. The
+frontmatter is unchanged, and no paid eval ran. The 25 tests of the skill's scripts pass.
+
+`npm run check` exits 0. Owner step: update the plugin.
