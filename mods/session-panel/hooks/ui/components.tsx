@@ -30,6 +30,8 @@ type ChoiceProps = {
   name: string;
   value: string;
   options: readonly ChoiceOption[];
+  /** How many options at the end go to the next line together. None does without it. */
+  lastTogether?: number;
   onSelect: (value: string) => Promise<void>;
 };
 
@@ -123,9 +125,12 @@ export function makeKit($: EngineInterface, e: RenderInput<"Pane">): Kit {
 
 export function Choice(kit: Kit, props: ChoiceProps): RenderElement {
   const { Box } = kit.els;
+  const buttons = props.options.map((option) => choiceButton(kit, props, option));
+  const alone = buttons.length - (props.lastTogether ?? 0);
   return (
     <Box flexDirection="row" flexWrap="wrap" columnGap="sm" rowGap="xs">
-      {props.options.map((option) => choiceButton(kit, props, option))}
+      {buttons.slice(0, alone)}
+      {onOneLine(kit, buttons.slice(alone))}
     </Box>
   );
 }
@@ -363,6 +368,18 @@ function labelGrowth(detail: Detail | null): number {
     return 1;
   }
   return 0;
+}
+
+function onOneLine(kit: Kit, buttons: readonly RenderElement[]): RenderElement | null {
+  if (buttons.length === 0) {
+    return null;
+  }
+  const { Box } = kit.els;
+  return (
+    <Box flexDirection="row" flexWrap="nowrap" columnGap="sm">
+      {buttons}
+    </Box>
+  );
 }
 
 function choiceButton(kit: Kit, props: ChoiceProps, option: ChoiceOption): RenderElement {

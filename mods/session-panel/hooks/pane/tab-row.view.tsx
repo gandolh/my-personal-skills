@@ -8,6 +8,9 @@ import { drawLabel } from "./tab-label";
 import type { Tab } from "./tab-places";
 import { TAB_ROWS, placeTabs } from "./tab-places";
 
+/** Questions and Notes: the pencil alone on a line looks like a mistake. */
+const LAST_TOGETHER = 2;
+
 export function drawTabRow($: EngineInterface, view: PaneView, tabs: readonly Tab[]): RenderElement {
   const chosen = view.tab;
   if (!view.kit.isTerminal) {
@@ -21,6 +24,7 @@ export function drawTabRow($: EngineInterface, view: PaneView, tabs: readonly Ta
         badge: badge === 0 ? undefined : String(badge),
         isBadgeDim,
       })),
+      lastTogether: LAST_TOGETHER,
       onSelect: selectTab($),
     });
   }

@@ -1520,7 +1520,7 @@ code before it became a brief. Nothing was built.
 - [Task 143](briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
   the evals get the repo that their scenario describes: the two orchestrate cases that never load the skill run in a
   small repo with a corpus, so their result says something about the skill.
-- [Task 144](briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
+- [Task 144](briefs/done/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
   stands alone on a line of the tab row: outside the terminal the Notes tab wraps together with Questions, so its
   pencil is never alone on a line.
 - [Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
@@ -1543,7 +1543,7 @@ code before it became a brief. Nothing was built.
 
 ## [2026-12-25] unblocked | Task 144: the owner's yes to the drawing
 
-[Task 144](briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md) is free to build. The pictures and their README
+[Task 144](briefs/done/144-the-pencil-never-stands-alone-on-a-line.md) is free to build. The pictures and their README
 are in `design/144-the-pencil-never-stands-alone-on-a-line/`. Moved from `blocked/` to `todo/`.
 
 ## [2026-12-25] unblocked | Task 145: the owner's yes to the drawing
@@ -1643,3 +1643,9 @@ v0.106.8. The first two points of [the review's todo](todos/what-the-review-of-1
 stay open. "Briefs only" skips the pick only in a request for several repos, and the filing script refuses a home path behind a
 one-letter flag, `file://` or a mounted drive. The new test failed before the change, and once more for each part of the
 pattern taken out.
+
+## [2026-12-25] done | Brief 144 - the pencil never stands alone on a line of the tab row
+
+session-panel 1.18.0. In VS Code the last two tabs stand in a box that doesn't wrap, so at 320 px Questions and the pencil share the
+second line. The painted screens at 240 and 420 px are the same as before, pixel for pixel. See
+[the brief](briefs/done/144-the-pencil-never-stands-alone-on-a-line.md).

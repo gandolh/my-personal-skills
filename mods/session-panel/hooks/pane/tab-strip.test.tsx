@@ -3,6 +3,7 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 
 import { SURFACES, drawnElements, drawnText, keptFromBefore, paneOf, showTab, tabRow } from "../../tests/support";
+import type { Drawn, DrawnElement } from "../../tests/support";
 import type { PaneState } from "../../types";
 import { registerPane } from "./pane.controller";
 import { keepShownTabs } from "./pane.service";
@@ -246,6 +247,34 @@ test("tabs: on the other surfaces they are buttons with a digit each, as before"
     await ui.unmount();
   }
 });
+
+test("tabs: on the other surfaces the row wraps, and Questions and Notes go to the next line together", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  for (const surface of SURFACES.filter((name) => name !== "terminal")) {
+    const ui = await $.ui.mount({ ...PANE, surface });
+    const rowsOf = async (name: string) =>
+      (await buttonRows(ui)).filter((row) => row.some((key) => key.startsWith(`${name}:`)));
+    expect(await rowsOf("tab")).toEqual([
+      ["wrap", "tab:agents", "tab:files", "tab:network"],
+      ["nowrap", "tab:questions", "tab:notes"],
+    ]);
+    await showTab(ui, "network");
+    expect(await rowsOf("net")).toEqual([["wrap", "net:activity", "net:writes"]]);
+    await ui.unmount();
+  }
+});
+
+/** Each box that holds buttons itself: whether it wraps, and the keys of those buttons. */
+async function buttonRows(ui: Drawn): Promise<string[][]> {
+  return drawnElements(await ui.drawn())
+    .map((box) => [box, (box.children ?? []).filter(isButton)] as const)
+    .filter(([, buttons]) => buttons.length > 0)
+    .map(([box, buttons]) => [String(box.props?.["flexWrap"]), ...buttons.map(({ props }) => String(props?.["key"]))]);
+}
+
+function isButton(child: unknown): child is DrawnElement {
+  return (child as DrawnElement | null)?.type === "Button";
+}
 
 test("tabs: a terminal that runs no program in the pane gets buttons on one line, with no digit", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });

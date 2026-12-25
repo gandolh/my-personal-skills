@@ -76,3 +76,32 @@ All settled. None is open.
   pixel for pixel.
 - The Network tab's two parts look the same as before.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Outcome (2026-12-25)
+
+Built in session-panel 1.18.0, the commit ending in `(brief 144)`. `Choice` has an optional field, `lastTogether`, with
+the number of buttons at the end that stand in a box without wrapping. The row of tabs passes 2, for Questions and Notes.
+The two parts of the Network tab pass nothing.
+
+**The painted screens,** all 17 in dark and light, before and after, compared pixel by pixel for each width:
+
+| Width | Pictures that are the same | What differs |
+| --- | --- | --- |
+| 240 px | 34 of 34 | nothing |
+| 320 px | 0 of 34 | the two lines of the tab row, and nothing under them |
+| 420 px | 34 of 34 | nothing |
+
+At 320 px the first line holds Agents, Files and Network, the second Questions and the pencil. The row is two lines high as
+before. Without counts it is the same picture: there too the pencil stood alone, because the line had 29 px left and the
+pencil needs 29 and a gap. The Network tab's two parts didn't move at any width.
+
+**Beside the drawing,** dark and light, at three times the size: the same buttons on the same lines. The drawing has 3 open
+questions and the painted screen 2. The rows of the picture stand up to two pixels lower than drawn, and so do those of the
+screen before the change beside the drawing's `today.webp`, so that comes from how the two were enlarged.
+
+**The test** finds the buttons of the row by the box they stand in: the first three in one that wraps, the last two in one
+that doesn't, and the Network tab's two parts in one box. It failed before the change. It failed again with the field not
+passed, with 2 as the field's default, and with a wrapping inner box. The test of the digits is unchanged.
+
+`npm run check` exits 0 in `mods/`, and at the root after the last brief of this run. Owner step: `/reload-plugins` in the
+sessions that are open.
