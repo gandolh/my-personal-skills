@@ -6,15 +6,13 @@ import { turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
 import type { Kit } from "../../ui/components";
 import { BAR_WIDTH, Note, Rows } from "../../ui/components";
+import { RowNumber, numberColumns, numberDigits } from "../../ui/numbers";
 import type { Block } from "../../ui/pages";
 import { NEWEST_FIRST, PagedList } from "../../ui/pages";
 import { sentenceOf, wordsOf } from "./note-words";
 import { replyTo, takeNoteOff } from "./notes.actions";
 import { readNotes } from "./notes.repository";
 import { newestFirst } from "./notes.service";
-
-/** The space after the number. */
-const NUMBER_GAP = 1;
 
 /** Takes a note off. The space before it belongs to its button, so that two columns press it. */
 const OFF_MARK = " ✕";
@@ -25,12 +23,13 @@ export async function drawNotes($: EngineInterface, view: PaneView): Promise<Ren
   if (items.length === 0) {
     return [Note(kit, "No notes.")];
   }
+  const digits = numberDigits(items);
   return PagedList(kit, {
     // One group, because no blank row stands between two notes.
     groups: [
       {
         headingRows: 0,
-        blocks: newestFirst(items).map((item) => noteBlock($, kit, item)),
+        blocks: newestFirst(items).map((item) => noteBlock($, kit, item, digits)),
         draw: (blocks) => Rows(kit, blocks),
       },
     ],
@@ -41,23 +40,23 @@ export async function drawNotes($: EngineInterface, view: PaneView): Promise<Ren
   });
 }
 
-function noteBlock($: EngineInterface, kit: Kit, item: KeptNote): Block {
+function noteBlock($: EngineInterface, kit: Kit, item: KeptNote, digits: number): Block {
   if (!kit.isTerminal) {
-    return { element: noteCard($, kit, item), rows: 0 };
+    return { element: noteCard($, kit, item, digits), rows: 0 };
   }
   // Broken into rows here, so the rows of a page can be counted.
-  const width = kit.columns - BAR_WIDTH - String(item.number).length - NUMBER_GAP - OFF_MARK.length;
+  const width = kit.columns - BAR_WIDTH - numberColumns(digits) - OFF_MARK.length;
   const text = cutToRows(sentenceOf(item), width, Infinity).text;
-  return { element: noteRow($, kit, item, text), rows: text.split("\n").length };
+  return { element: noteRow($, kit, item, noteText(kit, item, text, digits)), rows: text.split("\n").length };
 }
 
-function noteRow($: EngineInterface, kit: Kit, item: KeptNote, text: string): RenderElement {
+function noteRow($: EngineInterface, kit: Kit, item: KeptNote, text: RenderElement): RenderElement {
   const { Box, Button, Text } = kit.els;
   return (
     <Box flexDirection="row" flexWrap="nowrap" alignItems="flex-start">
       <Box flexDirection="column" flexGrow={1} flexShrink={1}>
         <Button key={`note:${item.number}`} plain onPress={replyTo($, item)}>
-          {noteText(kit, item, text)}
+          {text}
         </Button>
       </Box>
       <Box flexShrink={0}>
@@ -69,11 +68,11 @@ function noteRow($: EngineInterface, kit: Kit, item: KeptNote, text: string): Re
   );
 }
 
-function noteCard($: EngineInterface, kit: Kit, item: KeptNote): RenderElement {
+function noteCard($: EngineInterface, kit: Kit, item: KeptNote, digits: number): RenderElement {
   const { Box, Button } = kit.els;
   return (
     <Box flexDirection="column" gap="xs">
-      {noteText(kit, item, sentenceOf(item))}
+      {noteText(kit, item, sentenceOf(item), digits)}
       <Box flexDirection="row" flexWrap="nowrap" gap="sm">
         <Button key={`note:${item.number}`} dimColor onPress={replyTo($, item)}>
           Reply
@@ -86,14 +85,12 @@ function noteCard($: EngineInterface, kit: Kit, item: KeptNote): RenderElement {
   );
 }
 
-function noteText(kit: Kit, item: KeptNote, text: string): RenderElement {
+function noteText(kit: Kit, item: KeptNote, text: string, digits: number): RenderElement {
   const { Box, Text } = kit.els;
   const words = wordsOf(item);
   return (
     <Box flexDirection="row" flexWrap="nowrap" alignItems="flex-start" gap="sm">
-      <Box flexShrink={0}>
-        <Text dimColor>{String(item.number)}</Text>
-      </Box>
+      {RowNumber(kit, item.number, digits)}
       <Box flexDirection="column" flexGrow={1} flexShrink={1}>
         <Text wrap="wrap">
           <Text bold>{words}</Text>

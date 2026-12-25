@@ -1523,7 +1523,7 @@ code before it became a brief. Nothing was built.
 - [Task 144](briefs/done/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
   stands alone on a line of the tab row: outside the terminal the Notes tab wraps together with Questions, so its
   pencil is never alone on a line.
-- [Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
+- [Task 145](briefs/done/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
   texts of notes and questions start in one column: notes and questions numbered 10 and up start their text in the
   same column as the ones before them.
 - [Task 146](briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
@@ -1548,7 +1548,7 @@ are in `design/144-the-pencil-never-stands-alone-on-a-line/`. Moved from `blocke
 
 ## [2026-12-25] unblocked | Task 145: the owner's yes to the drawing
 
-[Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md) is free to build. The pictures and
+[Task 145](briefs/done/145-notes-and-questions-start-their-text-in-one-column.md) is free to build. The pictures and
 their README are in `design/145-notes-and-questions-start-their-text-in-one-column/`. Moved from `blocked/` to
 `todo/`.
 
@@ -1649,3 +1649,9 @@ pattern taken out.
 session-panel 1.18.0. In VS Code the last two tabs stand in a box that doesn't wrap, so at 320 px Questions and the pencil share the
 second line. The painted screens at 240 and 420 px are the same as before, pixel for pixel. See
 [the brief](briefs/done/144-the-pencil-never-stands-alone-on-a-line.md).
+
+## [2026-12-25] done | Brief 145 - the texts of notes and questions start in one column
+
+session-panel 1.19.0. The number's column is as wide as the widest number on the whole list, and the numbers stand at its right. A list
+up to 9 is the same screen as before, in the terminal and in VS Code. See
+[the brief](briefs/done/145-notes-and-questions-start-their-text-in-one-column.md).

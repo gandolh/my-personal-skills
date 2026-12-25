@@ -6,13 +6,11 @@ import { turnPage } from "../../pane/pane.actions";
 import type { PaneView } from "../../pane/pane.service";
 import type { Kit } from "../../ui/components";
 import { BAR_WIDTH, Note, Rows } from "../../ui/components";
+import { RowNumber, numberColumns, numberDigits } from "../../ui/numbers";
 import type { ListGroup } from "../../ui/pages";
 import { OLDEST_FIRST, PagedList } from "../../ui/pages";
 import { replyTo } from "./questions.actions";
 import { readQuestions } from "./questions.repository";
-
-/** The space after the number. */
-const NUMBER_GAP = 1;
 
 export async function drawQuestions($: EngineInterface, view: PaneView): Promise<RenderElement[]> {
   const { kit } = view;
@@ -20,8 +18,9 @@ export async function drawQuestions($: EngineInterface, view: PaneView): Promise
   if (items.length === 0) {
     return [Note(kit, "Nothing waits for you.")];
   }
+  const digits = numberDigits(items);
   return PagedList(kit, {
-    groups: items.map((item) => questionGroup($, kit, item)),
+    groups: items.map((item) => questionGroup($, kit, item, digits)),
     room: view.room,
     page: view.page,
     words: OLDEST_FIRST,
@@ -29,22 +28,22 @@ export async function drawQuestions($: EngineInterface, view: PaneView): Promise
   });
 }
 
-function questionGroup($: EngineInterface, kit: Kit, item: OpenQuestion): ListGroup {
-  const texts = kit.isTerminal ? inRows(kit, item) : item;
+function questionGroup($: EngineInterface, kit: Kit, item: OpenQuestion, digits: number): ListGroup {
+  const texts = kit.isTerminal ? inRows(kit, item, digits) : item;
   const rows = [texts.question, texts.suggestion]
     .filter((text) => text !== "")
     .join("\n")
     .split("\n").length;
   return {
     headingRows: 0,
-    blocks: [{ element: questionCard($, kit, texts), rows }],
+    blocks: [{ element: questionCard($, kit, texts, digits), rows }],
     draw: (blocks) => Rows(kit, blocks),
   };
 }
 
 /** Broken into rows here, so the rows of a page can be counted. */
-function inRows(kit: Kit, item: OpenQuestion): OpenQuestion {
-  const width = kit.columns - BAR_WIDTH - String(item.number).length - NUMBER_GAP;
+function inRows(kit: Kit, item: OpenQuestion, digits: number): OpenQuestion {
+  const width = kit.columns - BAR_WIDTH - numberColumns(digits);
   return {
     ...item,
     question: cutToRows(item.question, width, Infinity).text,
@@ -52,19 +51,19 @@ function inRows(kit: Kit, item: OpenQuestion): OpenQuestion {
   };
 }
 
-function questionCard($: EngineInterface, kit: Kit, item: OpenQuestion): RenderElement {
+function questionCard($: EngineInterface, kit: Kit, item: OpenQuestion, digits: number): RenderElement {
   const { Box, Button } = kit.els;
   const key = `question:${item.number}`;
   if (kit.isTerminal) {
     return (
       <Button key={key} plain onPress={replyTo($, item)}>
-        {questionText(kit, item)}
+        {questionText(kit, item, digits)}
       </Button>
     );
   }
   return (
     <Box flexDirection="column" gap="xs">
-      {questionText(kit, item)}
+      {questionText(kit, item, digits)}
       <Box flexDirection="row">
         <Button key={key} dimColor onPress={replyTo($, item)}>
           Reply
@@ -74,13 +73,11 @@ function questionCard($: EngineInterface, kit: Kit, item: OpenQuestion): RenderE
   );
 }
 
-function questionText(kit: Kit, item: OpenQuestion): RenderElement {
+function questionText(kit: Kit, item: OpenQuestion, digits: number): RenderElement {
   const { Box, Text } = kit.els;
   return (
     <Box flexDirection="row" flexWrap="nowrap" alignItems="flex-start" gap="sm">
-      <Box flexShrink={0}>
-        <Text dimColor>{String(item.number)}</Text>
-      </Box>
+      {RowNumber(kit, item.number, digits)}
       <Box flexDirection="column" flexGrow={1} flexShrink={1}>
         <Text wrap="wrap">{item.question}</Text>
         {suggestionText(kit, item.suggestion)}

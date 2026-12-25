@@ -196,3 +196,20 @@ function resultOf({ text, isError }: Answer = { text: "ok" }): ToolCallResult {
 export function toolKey(e: { tool: unknown }): string {
   return "command" in e && typeof e.command === "string" ? e.command : String(e.tool);
 }
+
+/** Where the text of each numbered row starts, and whether its number stands at the right of its column. */
+export function numberedRows(tree: unknown): { number: string; textAt: number; isAtRight: boolean }[] {
+  return drawnElements(tree).flatMap(({ children }) => {
+    const [first, second] = (children ?? []) as DrawnElement[];
+    const number = first?.type === "Box" ? drawnText(first) : "";
+    if (!/^\d+$/.test(number) || second?.props?.["flexDirection"] !== "column") {
+      return [];
+    }
+    const width = Number(first?.props?.["width"] ?? number.length);
+    return [{ number, textAt: width + 1, isAtRight: width === number.length || isPushedRight(first) }];
+  });
+}
+
+function isPushedRight(box: DrawnElement | undefined): boolean {
+  return box?.props?.["justifyContent"] === "flex-end";
+}

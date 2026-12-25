@@ -193,6 +193,15 @@ The MCP servers are the last section of Activity, `MCP servers` with their numbe
 
 Questions lists the decisions Claude waits for: a number, the question in full strength, and what Claude would pick, dim. Both wrap, because a cut question is no question. The tab carries the count in `warning`, so it shows from every view. In the terminal the whole question is one button; elsewhere a dim `Reply` button sits under it. Both start `Question 2: ` in the prompt box. The tool refuses a question over 140 characters or a suggestion over 100, and it is offered to the main conversation only. In the chat its call is one dim line.
 
+The numbers of Questions and of Notes end in one column, so every text of a list starts in the same one. The column is as wide as the widest number on the whole list, not on the page that shows: turning a page moves no text sideways. Up to 9 a number's box has no width of its own.
+
+```
+12 Remember to check the price list   ✕
+   before Friday
+ 9 Think about what happens to the    ✕
+   drafts of a deleted user
+```
+
 Notes lists what Claude does not wait for: an assumption, something to think about, a rough idea, a reminder. A note is its number, dim, and one text that wraps: its kind's words in bold (`Assumed`, `Think about`, `Refine`, `Remember`), then the note, as one sentence. So the list reads down its first words, and a kind needs no mark and no legend. The newest stands first. No blank row stands between two notes, because each begins with a number and a bold word:
 
 ```
@@ -273,7 +282,7 @@ One glyph set, used the same way everywhere. Marks: `W` write, `R` read, `?` rea
 
 ## Components
 
-All in `hooks/ui/components.tsx`, but `PagedList` in `hooks/ui/pages.tsx` and `SectionedPage` in `hooks/ui/sections.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
+All in `hooks/ui/components.tsx`, but `PagedList` in `hooks/ui/pages.tsx`, `SectionedPage` in `hooks/ui/sections.tsx` and `RowNumber`, the number of a question or a note, in `hooks/ui/numbers.tsx`. Each takes a `Kit` (the resolved elements and the surface) and returns elements; none keeps state. A view builds from these, with two exceptions. The network view's parts draw `Text` directly: the writes summary, the head of a call's page, its changes and its raw lines. The agents view draws its rows and cards, the buttons of an agent's details, and its title, prompt and report. A terminal `Button` cannot truncate its own text. So a terminal network row, a folding heading and an agent card cut their label by hand, with two spaces before their meta. A narrow terminal row or heading first drops the agent's name or the tool from its meta, and never cuts the label below 10 characters.
 
 | Component   | What it draws                                                                                 | Per surface                                                                                                                                                                                               |
 | ----------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

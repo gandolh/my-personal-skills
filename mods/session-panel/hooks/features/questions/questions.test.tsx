@@ -2,7 +2,16 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 import { numbered } from "./questions.service";
 
-import { SURFACES, paneOf, showTab, tabRow } from "../../../tests/support";
+import {
+  SURFACES,
+  drawnElements,
+  drawnText,
+  eachSurface,
+  numberedRows,
+  paneOf,
+  showTab,
+  tabRow,
+} from "../../../tests/support";
 
 const TOOL = "mcp__session-panel__open_questions";
 
@@ -47,6 +56,61 @@ test("questions: a new list replaces the old one, and an empty list clears the t
   await showTab(ui, "questions");
   expect(await ui.find({ type: "Text", text: /^Nothing waits for you\.$/ })).toBeDefined();
   expect((await tabRow(ui)).labels).toContain("Questions");
+});
+
+/** Leaves a list whose numbers start at 9. */
+async function askFromNine($: Engine, questions: readonly unknown[]) {
+  await send(
+    $,
+    Array.from({ length: 8 }, (_, index) => ({ question: `Bake loaf ${index + 1}?` })),
+  );
+  await send($, questions);
+}
+
+eachSurface("questions: with 9 and 10 on one list both texts start in one column", async ($, on, surface) => {
+  mock.clock(on, { now: 1_000_000 });
+  await askFromNine($, [PUBLISH, RENAME]);
+  const ui = await $.ui.mount({ ...PANE, surface });
+  await showTab(ui, "questions");
+  expect(numberedRows(await ui.drawn())).toEqual([
+    { number: "9", textAt: 3, isAtRight: true },
+    { number: "10", textAt: 3, isAtRight: true },
+  ]);
+  await ui.unmount();
+});
+
+/** At 37 columns "today" and "rolls" still fit in their first rows. */
+const LOAVES = {
+  question: "Should the bakery sell warm rye today or on Monday?",
+  suggestion: "Wait until Monday, with buns or rolls and jam",
+};
+
+/** The rows of each text that wraps, in a terminal pane of 40 columns. */
+async function rowsAt40($: Engine) {
+  const ui = await $.ui.mount({ ...paneOf(40, 60), surface: "terminal" });
+  await showTab(ui, "questions");
+  const texts = drawnElements(await ui.drawn()).filter(({ type, props }) => type === "Text" && props?.wrap === "wrap");
+  await ui.unmount();
+  return texts.map((text) => drawnText(text).split("\n"));
+}
+
+test("questions: at 40 columns a list up to 9 has 37 for its texts", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await send($, [LOAVES]);
+  expect(await rowsAt40($)).toEqual([
+    ["Should the bakery sell warm rye today", "or on Monday?"],
+    ["Wait until Monday, with buns or rolls", "and jam"],
+  ]);
+});
+
+test("questions: beside a 10 the texts of a 9 have 36 columns, so their rows are the ones that are counted", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await askFromNine($, [LOAVES, RENAME]);
+  expect(await rowsAt40($)).toEqual([
+    ["Should the bakery sell warm rye", "today or on Monday?"],
+    ["Wait until Monday, with buns or", "rolls and jam"],
+    [RENAME.question],
+  ]);
 });
 
 test("questions: a call with no list reads it back", async ($, on) => {

@@ -9,6 +9,7 @@ import {
   drawnText,
   eachSurface,
   keptFromBefore,
+  numberedRows,
   paneOf,
   showTab,
   tabRow,
@@ -289,6 +290,56 @@ test("notes: at 40 columns a text has 35 of them, so its rows are the ones that 
     ["Refine the seating plan so that", "nobody has to walk past the oven to", "reach the jam jars"],
     ["Assumed prices show with tax in", "euro everywhere"],
   ]);
+  await ui.unmount();
+});
+
+eachSurface("notes: with 9 and 10 on one list both texts start in one column", async ($, on, surface) => {
+  mock.clock(on, { now: 1_000_000 });
+  await fill($, 9);
+  await call($, { done: [1, 2, 3, 4, 5, 6, 7, 8], add: [CSV] });
+  const ui = await $.ui.mount({ ...PANE, surface });
+  await showTab(ui, "notes");
+  expect(numberedRows(await ui.drawn())).toEqual([
+    { number: "10", textAt: 3, isAtRight: true },
+    { number: "9", textAt: 3, isAtRight: true },
+  ]);
+  await ui.unmount();
+});
+
+test("notes: beside a 10 the text of a 9 has 34 columns, so its rows are the ones that are counted", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await fill($, 8);
+  // With one column more "lei" would still fit in its first row.
+  const prices = { kind: "assumed", note: "prices show with tax in lei everywhere" };
+  await call($, { done: [1, 2, 3, 4, 5, 6, 7], add: [prices, prices] });
+  const ui = await openNotes($);
+  const rows = ["Assumed prices show with tax in", "lei everywhere"];
+  expect(sentences(await ui.drawn()).map(({ all }) => all.split("\n"))).toEqual([rows, rows, [`Assumed ${CSV.note}`]]);
+  await ui.unmount();
+});
+
+test("notes: turning from a page with a 10 to one with short numbers moves no text sideways", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await fill($, 9, LONG);
+  await call($, { done: [1], add: [LONG] });
+  const ui = await openNotes($);
+  expect(numberedRows(await ui.drawn()).map(({ number }) => number)).toEqual(["10", "9", "8", "7", "6", "5", "4"]);
+  await ui.press({ key: "page:older" });
+  expect(numberedRows(await ui.drawn())).toEqual([
+    { number: "3", textAt: 3, isAtRight: true },
+    { number: "2", textAt: 3, isAtRight: true },
+  ]);
+  await ui.unmount();
+});
+
+test("notes: on a list up to 9 a number's box has no width, and the text starts right after it", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  await fill($, 9);
+  const ui = await openNotes($);
+  const rows = drawnElements(await ui.drawn());
+  const boxes = rows.filter(({ type, children }) => type === "Box" && /^\d$/.test(drawnText(children ?? [])));
+  expect(boxes.map(({ props }) => props)).toEqual(Array.from({ length: 9 }, () => ({ flexShrink: 0 })));
+  expect(numberedRows(await ui.drawn()).map(({ textAt }) => textAt)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 2]);
   await ui.unmount();
 });
 
