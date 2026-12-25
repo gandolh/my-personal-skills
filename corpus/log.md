@@ -1673,3 +1673,13 @@ behind: the empty part of a bar in the light theme. The extension's new look is 
 
 Two points added to [the todo](todos/what-the-review-of-141-to-150-left.md), and two sentences of brief 146's outcome say no more
 than was tried.
+
+## [2026-12-25] fix | The open points of the README round
+
+- **Minesweeper's columns** are as wide as a cell now (imbatranim-apps `74c8a03`, with a test).
+- **The stale status pages** are right: almanac, Mercatus, game-engine and satchel say what is live. For satchel, the live
+  page's JavaScript and CSS are byte for byte the build of its `2122555`.
+- **The READMEs inside the repos** are written from zero too: the seven sites, churchix and the bots in presentation-sites, the
+  Mercatus frontend, and ImbatranimOS's server and desktop.
+- **The pictures** were compared with new captures of the apps, started here from the latest `main`. Changed and replaced:
+  Solstice's toolbar, ImbatranimOS's file list, Wicket's calls table and this repo's panel picture.
