@@ -60,3 +60,39 @@ All settled. None is open.
 - The outcome note has, for each of the three changes, the name of the test that failed and its message.
 - `git diff --stat` shows test files only.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Outcome (2026-12-25)
+
+The first two tests of `notes.test.tsx` have their controls: an open question, and then "Needs you" shows; a call to an
+invented server, and then its row is listed and "No network calls yet." is gone. The second test needs an answer for that
+call, so it has `answerTools(on)` at its start. All 39 tests of the file pass.
+
+**Each change was made in a scratch copy, one at a time, and broke its test:**
+
+1. Notes counted with the questions in `agents.context.ts`:
+   ```
+   (fail) notes: they never put the main conversation under Needs you
+     Expected: not /Needs you/
+     Received: "Needs you 1● Main conversation  2 open questionsNo quota reading yet."
+   ```
+2. `/^mcp__/` without the exception in `capture.controller.ts`:
+   ```
+   (fail) notes: the call isn't listed as a network call
+     expect(received).toBeDefined()
+     Received: undefined
+   ```
+   That is the line that was there before, "No network calls yet.". One more test of the file fails with it, because a
+   recorded call needs a clock.
+3. A gap of one column after the last label in `roomyParts` of `tab-places.ts`:
+   ```
+   (fail) tabs: at 40 columns the row's last column chooses Notes, and at 60 a press past the last label nothing
+     Expected: "Files"
+     Received: "✎ 1"
+   (fail) tab row: a roomy row ends with its last label, and past it nothing is pressed
+     Expected: ["notes", "", ""]
+     Received: ["notes", "notes", ""]
+   ```
+
+None passed under its change, so no test had to be mended.
+
+Only the test file changed, and no version. `npm run check` exits 0 in `mods/` and at the root.

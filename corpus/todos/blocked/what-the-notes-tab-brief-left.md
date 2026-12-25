@@ -7,7 +7,7 @@ blocked-by: the owner has used the Notes tab for a day
 
 Promoted on 2026-12-24 to [task 144](../../briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md) (drawing approved), [task 145](../../briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md) (drawing approved), [task 146](../../briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
 147](../../briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md) and [task
-148](../../briefs/todo/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
+148](../../briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
 
 Left by brief 134 (session-panel 1.17.0) and by 131 before it. The lost "to" of a reminder came
 back with [brief 135](../../briefs/done/135-a-reminder-note-keeps-its-to.md).

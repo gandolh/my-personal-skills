@@ -3,9 +3,20 @@ import { expect, mock, test } from "claude-code/testing";
 import type { Engine } from "claude-code/testing";
 
 import type { DrawnElement } from "../../../tests/support";
-import { drawnElements, drawnText, eachSurface, keptFromBefore, paneOf, showTab, tabRow } from "../../../tests/support";
+import {
+  answerTools,
+  drawnElements,
+  drawnText,
+  eachSurface,
+  keptFromBefore,
+  paneOf,
+  showTab,
+  tabRow,
+} from "../../../tests/support";
 
 const TOOL = "mcp__session-panel__notes";
+
+const QUESTIONS_TOOL = "mcp__session-panel__open_questions";
 
 /** The owner's pane, with 22 rows for a list: two of tabs, a blank one and one of limits go off. */
 const PANE = { ...paneOf(40, 26), surface: "terminal" } as const;
@@ -337,6 +348,9 @@ test("notes: they never put the main conversation under Needs you", async ($, on
   const ui = await $.ui.mount(PANE);
   expect(drawnText(await ui.drawn())).toMatch(/Main conversation/);
   expect(drawnText(await ui.drawn())).not.toMatch(/Needs you/);
+  // An open question does, so the page is able to show the heading here.
+  await $.tool.call({ tool: QUESTIONS_TOOL, questions: [{ question: "Bake two loaves?" }] } as never);
+  expect(drawnText(await ui.drawn())).toMatch(/Needs you/);
   await ui.unmount();
 });
 
@@ -370,10 +384,15 @@ test("notes: a kept note of a kind the pane has no words for is left out, and th
 
 test("notes: the call isn't listed as a network call", async ($, on) => {
   mock.clock(on, { now: 1_000_000 });
+  answerTools(on);
   await call($, { add: [CSV] });
   const ui = await $.ui.mount(PANE);
   await showTab(ui, "network");
   expect(await ui.find({ type: "Text", text: /^No network calls yet\.$/ })).toBeDefined();
+  // A call to another server is listed, so the page is able to show one here.
+  await $.tool.call({ tool: "mcp__bakery__list_orders" } as never);
+  expect(await ui.find({ type: "Text", text: /list_orders/ })).toBeDefined();
+  expect(await ui.find({ type: "Text", text: /^No network calls yet\.$/ })).toBeUndefined();
   await ui.unmount();
 });
 

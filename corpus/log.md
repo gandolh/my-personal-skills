@@ -1532,7 +1532,7 @@ code before it became a brief. Nothing was built.
 - [Task 147](briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md), The painted screens follow
   the newer VS Code extension: the painted screens of the session pane copy the VS Code extension that is out now, and
   no longer 2.1.332.
-- [Task 148](briefs/todo/148-three-tests-that-hold-an-absence-are-seen-to-fail.md), Three tests that hold an absence
+- [Task 148](briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md), Three tests that hold an absence
   are seen to fail: three tests of the notes tab each have a control beside them, so an empty screen can no longer
   pass them.
 - [Task 149](briefs/todo/149-the-order-of-waiters-behind-a-slot-has-a-test.md), The order of waiters behind a slot has
@@ -1592,3 +1592,14 @@ Sixteen lines are masked at two sizes each, and four times the line may take eig
 engine a pattern without a length bound shows only in lines longer than about 300,000 characters that hold the text the
 pattern needs, so the old lines could not have shown one there; the new ones do, four of them. No version. See
 [the brief](briefs/done/142-the-masking-tests-compare-two-sizes.md).
+
+## [2026-12-25] done | Brief 148 - three tests that hold an absence are seen to fail
+
+Two tests of the Notes tab now show that the page can draw what they say is missing: "Needs you" for an open question,
+and a row for a call to another server. All three tests failed in a scratch copy under the change that each one guards
+against. No version. See [the brief](briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md).
+
+## [2026-12-25] note | status.md split at the page cap
+
+`wiki/status.md` reached 200 body lines. Its entries of 2026-11-17 to 2026-11-25 moved verbatim to
+[status-2026-11-17-to-25.md](wiki/status-2026-11-17-to-25.md), with a pointer left behind.

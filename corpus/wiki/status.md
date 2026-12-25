@@ -1,5 +1,5 @@
 ---
-summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). Then the model-routing review of the same day: review runs on Opus (brief 39, v0.59.0), with the follow-up briefs listed in the last section.
+summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). The entries of 2026-11-10 to 2026-11-25 are on pages of their own, and the last section has one line for each brief since 2026-12-01.
 updated: 2026-12-25
 ---
 
@@ -63,65 +63,13 @@ The 7 entries of these two days (the server and UI waves folded into the skills,
 the design team, the stocktake, the evals and house-style 1.3.0; v0.43.0 to v0.53.0) are in
 [status-2026-11-12-and-13.md](status-2026-11-12-and-13.md).
 
-## 2026-11-17: briefs 32-35 from the session history, v0.58.0
+## 2026-11-17 to 2026-11-25
 
-The library is at v0.58.0, with 33 skills. Four briefs came from reading the
-session history against the stocktake of 2026-11-13: `grill-me` asks one
-explained question at a time (32), `orchestrate` holds its gate under the
-5,000-token cut (33, closing F5, F8 and F9), `plan-split-dispatch` has an agent
-cap and status lines and reads `routing.md`'s `Branching` and `Worktrees` (34),
-and the five largest listings are shorter (35, closing F2). Always-on is about
-6,600 tokens. Blocked on the owner's pick: 36 (the unused Vercel skills, F1), 37
-(the workflow agents listed twice) and 38 (`brief-auditor` still a draft). Owner
-steps: the paid evals for the three front-door skills, the plugin update, the
-push. Still open from the stocktake: F3, F4, F6, F7 and F11 to F13.
+The entries of 2026-11-17 to 2026-11-25 (briefs 32 to 52, v0.55.0 to v0.68.2) are on
+[status-2026-11-17-to-25.md](status-2026-11-17-to-25.md).
 
-## 2026-11-17: the model-routing review, from v0.59.0
+## Since 2026-12-01
 
-A month of the owner's subagent runs (2026-10-19 to 2026-11-17, 624 runs) was
-read against the library's routing rules, and the owner answered three
-questions: review runs on Opus, the advisor model stays, effort follows the
-session ([decisions.md](decisions.md)). What follows from it:
-
-| Brief | What it is for | State |
-|---|---|---|
-| 39 Review runs on Opus | every finder and `brief-auditor` on opus, a completion line on step 7 | built, v0.59.0 |
-| 40 An opus dispatch names its reason, and the trivial tier goes | the senior list is binding, two tiers | built, v0.60.0 |
-| 41 The design pipeline dispatches its agents by type | no definition pasted into `general-purpose` | built, v0.61.0 |
-| 38 brief-auditor leaves draft, or goes | the owner picked the five-brief trial, on opus | todo, trial not run |
-| 42 A builder hands back before its run gets long | a trial on three long briefs, no budget number yet | todo |
-| 43 Builders edit files through the shell | cause found (the model batches in the shell; one line does not change it), a recommendation waits for the owner's pick | todo, findings in the brief |
-
-Owner steps: the paid evals for `plan-split-dispatch`, the plugin update to
-0.61.1, a re-run of `scripts/install-agents.mjs`, the push. One question is on
-ticket 41: whether five `effort: high` lines in the library's agent
-definitions stay, now that effort follows the session. Briefs 38 and 42 need
-real builds, so they run inside the next brief run of any repo.
-
-## 2026-11-19: brief 36, the unused Vercel skills pruned, v0.62.0
-
-The library is at v0.62.0, with 29 skills. Brief 36 is done on the owner's pick: the four unused Vercel skills are removed (about 620 tokens a session). Owner step: the plugin update to 0.62.0.
-
-## 2026-11-19: brief 37, the workflow agents listed once, v0.63.0
-
-The library is at v0.63.0, with 29 skills and 8 registered agents. Brief 37 is done on the owner's pick: the four workflow agents' sources sit in `agent-sources/`. Owner steps: the plugin update to 0.63.0, then re-run `scripts/install-agents.mjs` (a machine that has not run it has no workflow agents; one that ran it earlier keeps its guarded copies, and the plugin update removes the duplicates).
-
-## 2026-11-19: brief 43 closed
-
-Brief 43 is done with no change to a shipped file: the owner chose no rule for the builder. Brief 36 and 37 are built (v0.62.0, v0.63.0). Brief 38 and 42 still need real builds.
-
-- 2026-11-19: brief 38 done, `brief-auditor` kept after its five-brief trial (found a miss every time, nothing wrong), v0.64.0.
-- 2026-11-19: brief 42 done, long briefs split at their steps by the controller (wave mode 3b; the builder's hand-off note), v0.65.0.
-- 2026-11-20: pstack's `no-comments` vendored with the `comment-sicko` agent, `poteto-mode`, `why` and `architect` on the owner's ask, v0.66.0: 33 skills and 9 registered agents. Owner step: the plugin update to 0.66.0 and a restart. The same day's research kept anidoodle for later ([anidoodle.md](anidoodle.md)) and dropped statechart and the EGM ideas ([skill-sources-2026-11-20.md](skill-sources-2026-11-20.md)).
-- 2026-11-24: brief 44 done, the `web-platform` skill (the browser policy, 20 guides vendored from GoogleChrome/modern-web-guidance at `2b4aa13` by `scripts/vendor-modern-web-guidance.mjs`), v0.67.0: 34 skills. Owner step: the plugin update to 0.67.0. Briefs 45 and 46 are next.
-- 2026-11-24: brief 45 done, `docs/vendoring.md` (vendoring and re-pinning procedure), pin ages in stocktake's full mode, the two Vercel fetches pinned, v0.68.0. Owner step: the plugin update to 0.68.0. Brief 46 is next.
-- 2026-11-24: brief 46 done, the browser line in 15 repos' web.md and house-style's template, v0.68.1 (imbatranimOS pending the owner's pause). Owner step: the plugin update to 0.68.1.
-- 2026-11-24: v0.68.2, CC BY 4.0 named in the README's licence line and the manifest's `license` (owner's answer). Owner step: the plugin update to 0.68.2.
-- 2026-11-24: briefs 47-51 filed from the open todos (the owner's ask): the gate runner in house-style, the builder rhythm, a stale-page lint measured first, and the oxlint and TypeScript 7 spikes.
-- 2026-11-24: brief 49 done, not built: the stale-page lint measured over Wicket, brief-board and almanac found 1 stale of 13 warnings, under the more-than-half threshold. No version change.
-- 2026-11-25: brief 52 done, each app keeps its own theme key: `theme.md` and rule 14 use `<app>.theme` with a one-time carry-over, `check-base-ui` reports a bare `"theme"` key (house-style 1.5.0, since 1.4.0 was the gate runner), v0.71.0. The seven apps' renames are their own briefs. Owner steps: the plugin update to 0.71.0, the push with the tag `house-style-v1.5.0`.
-- 2026-11-25: brief 50 done, the oxlint spike on a game-engine clone: parity on the promise and switch rules, two assertion shapes missed, lint 55 s to 16 s (4.3 s cached). Recommendation: adopt with conditions as house-style 2.0.0 ([oxlint-spike.md](oxlint-spike.md)). Owner step: the adopt-or-not answer. No version change.
-- 2026-11-25: brief 51 done, the TypeScript 7 spike on a game-engine clone: the gate passes with `tsc` on 7 (one docs tsconfig fix), typecheck 32.5 s to 7.2 s, gate 233 s to 213 s. Recommendation: adopt with conditions, TypeScript 7 as a `ts7` alias beside 6 ([typescript-7-spike.md](typescript-7-spike.md)). Owner step: the adopt-or-not answer. No version change.
 - 2026-12-01: house-style rule 24 is now no comments (pstack's no-comments rule, after the estate cleanup), house-style 1.6.0 without comments, v0.72.0. Owner steps: the plugin update to 0.72.0, the tag `house-style-v1.6.0` (pushed with this commit), each repo's `house-style:sync` to 1.6.0 when convenient.
 - 2026-12-04: brief 55 done, base-ui rule 7 names the motion tokens (fast, normal, slow, ease-out, ease-in) and rule 4 the `data-popup-open:` look of an open trigger; references use the tokens, v0.73.0. No app changed. Owner steps: the plugin update to 0.73.0.
 - 2026-12-02: brief 53 done, juxtopposed's design work judged ([juxtopposed-2026-12.md](juxtopposed-2026-12.md)): 15 patterns, the Satchel and Postern motion briefs confirmed, three skill changes filed as briefs 55-57 for the owner's pick. No version change.
@@ -202,3 +150,4 @@ Brief 43 is done with no change to a shipped file: the owner chose no rule for t
 - 2026-12-25: v0.106.4: `check-image` starts an app whose `.env.example` says `HOST=127.0.0.1` so that a probe reaches it. House-style 1.11.2 is synced and pushed in 17 repos, the open trials of briefs 86, 90 and 100 are run, and every active repo has a README written again from zero with pictures of today's app ([the log](../log.md), 2026-12-25). Owner steps: update the plugin; in each repo, bring in `origin/main` before the next push.
 - 2026-12-25: brief 141 done, v0.106.5: two tests of the gate count work instead of time, so a busy machine no longer fails them ([the outcome](../briefs/done/141-two-gate-tests-count-the-work-and-no-longer-the-time.md)). Owner step: update the plugin.
 - 2026-12-25: brief 142 done: the session panel's masking tests compare two sizes of a line instead of seconds, with lines long enough to show a missing bound in the mod's engine ([the outcome](../briefs/done/142-the-masking-tests-compare-two-sizes.md)). No version.
+- 2026-12-25: brief 148 done: three tests of the Notes tab that hold an absence were seen to fail, and two of them have a control ([the outcome](../briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md)). No version.
