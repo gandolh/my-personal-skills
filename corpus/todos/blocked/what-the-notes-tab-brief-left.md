@@ -5,7 +5,7 @@ status: open
 blocked-by: the owner has used the Notes tab for a day
 ---
 
-Promoted on 2026-12-24 to [task 144](../../briefs/done/144-the-pencil-never-stands-alone-on-a-line.md) (drawing approved), [task 145](../../briefs/done/145-notes-and-questions-start-their-text-in-one-column.md) (drawing approved), [task 146](../../briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
+Promoted on 2026-12-24 to [task 144](../../briefs/done/144-the-pencil-never-stands-alone-on-a-line.md) (drawing approved), [task 145](../../briefs/done/145-notes-and-questions-start-their-text-in-one-column.md) (drawing approved), [task 146](../../briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
 147](../../briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md) and [task
 148](../../briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
 

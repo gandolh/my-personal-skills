@@ -72,3 +72,39 @@ All settled. None is open.
 - For the third result, the page of an agent whose stop was skipped shows its report in a live session.
 - No text from a real session is in the repo: the examples are invented.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Outcome (2026-12-25)
+
+**The second of the three: the hook is skipped, and every page has its report.** No code changed and no version.
+
+Four private sessions on Haiku 5.5, Claude Code 2.1.358, with invented tasks. Three had the installed mod under its own
+name, one the mod from a folder (`--plugin-dir`).
+
+| The agent | Its page |
+| --- | --- |
+| in the background, two of them one after the other | both have their report |
+| in the foreground | has its report |
+| started by another agent | has its report |
+| went on after its report, because Claude asked it again | has the second report, and the end of the second one |
+| told to end with plain text and hand nothing back | has its report |
+
+In an interactive session this Claude Code puts every agent in the background, also one that Claude was told to wait for. The
+foreground one ran in a session with `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1`.
+
+**The skip.** Claude Code's own `sec-default` runs before every mod, takes each `classic.*` event and hands it on past the
+mods. Its debug log says so at every end of an agent, or counts the ends of the last ten seconds:
+`session-panel: classic.SubagentStop bypassed by cc-plugin-sec-default (tier user); beneath runs`. `agent.report` comes through
+right after it, and it is where all the reports above came from. So `classic.SubagentStop` never ran in any of the four.
+
+**The notice.** None came in the three sessions with the installed mod. The session with the mod from a folder had one, in
+the middle of Claude's turn, when the first of its two agents ended:
+
+> session-panel: its classic.SubagentStop hook was skipped. "cc-plugin-sec-default" runs first and sent the event on past it.
+
+It has 164 characters, and 695 as Claude reads it, with the frame that says it isn't from a person. The second agent ended within
+ten seconds and gave none. So a person who installed the mod pays nothing for the skip, and Claude mentions it only in a trial
+of the mod's builders. Older sessions with Claude Code 2.1.355 had the notice too, and how the mod was loaded there isn't known.
+
+[The todo](../../todos/the-panes-stop-hook-never-runs.md) asks what becomes of a hook that never runs.
+
+`npm run check` exits 0 in `mods/` and at the root, after the last brief of this run.

@@ -1526,7 +1526,7 @@ code before it became a brief. Nothing was built.
 - [Task 145](briefs/done/145-notes-and-questions-start-their-text-in-one-column.md), waits for its drawing, The
   texts of notes and questions start in one column: notes and questions numbered 10 and up start their text in the
   same column as the ones before them.
-- [Task 146](briefs/todo/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
+- [Task 146](briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), An agent's report
   stands on its page when Claude Code skips the pane's stop hook: it is known what the pane loses when Claude Code
   skips its stop hook, and the report still stands.
 - [Task 147](briefs/todo/147-the-painted-screens-follow-the-newer-vs-code-extension.md), The painted screens follow
@@ -1655,3 +1655,9 @@ second line. The painted screens at 240 and 420 px are the same as before, pixel
 session-panel 1.19.0. The number's column is as wide as the widest number on the whole list, and the numbers stand at its right. A list
 up to 9 is the same screen as before, in the terminal and in VS Code. See
 [the brief](briefs/done/145-notes-and-questions-start-their-text-in-one-column.md).
+
+## [2026-12-25] done | Brief 146 - an agent's report stands on its page when Claude Code skips the stop hook
+
+Claude Code hands the event past every mod, and `agent.report` brings each report all the same: in four private sessions every agent's
+page had one. No code changed. [A todo](todos/the-panes-stop-hook-never-runs.md) asks what becomes of the hook. See
+[the brief](briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md).
