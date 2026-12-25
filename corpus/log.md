@@ -1668,3 +1668,8 @@ The extension's own style functions and the copy's give the same result on every
 behind: the empty part of a bar in the light theme. The extension's new look is a setting that the screens don't show, see
 [the todo](todos/the-painted-screens-dont-know-the-new-look.md). See
 [the brief](briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md).
+
+## [2026-12-25] todo | What the review of 144 to 147 left
+
+Two points added to [the todo](todos/what-the-review-of-141-to-150-left.md), and two sentences of brief 146's outcome say no more
+than was tried.

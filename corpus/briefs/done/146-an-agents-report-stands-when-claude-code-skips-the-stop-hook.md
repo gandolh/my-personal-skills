@@ -75,7 +75,8 @@ All settled. None is open.
 
 ## Outcome (2026-12-25)
 
-**The second of the three: the hook is skipped, and every page has its report.** No code changed and no version.
+**The second of the three: the hook is skipped, and in the four sessions every page had its report.** An agent that is stopped by
+hand and one that fails weren't tried. No code changed and no version.
 
 Four private sessions on Haiku 5.5, Claude Code 2.1.358, with invented tasks. Three had the installed mod under its own
 name, one the mod from a folder (`--plugin-dir`).
@@ -101,7 +102,7 @@ the middle of Claude's turn, when the first of its two agents ended:
 
 > session-panel: its classic.SubagentStop hook was skipped. "cc-plugin-sec-default" runs first and sent the event on past it.
 
-It has 164 characters, and 695 as Claude reads it, with the frame that says it isn't from a person. The second agent ended within
+It has 123 characters, 164 with its tags, and 695 as Claude reads it, with the frame that says it isn't from a person. The second agent ended within
 ten seconds and gave none. So a person who installed the mod pays nothing for the skip, and Claude mentions it only in a trial
 of the mod's builders. Older sessions with Claude Code 2.1.355 had the notice too, and how the mod was loaded there isn't known.
 
