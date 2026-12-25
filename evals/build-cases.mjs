@@ -37,6 +37,79 @@ ${extra}
 git init -q . && git add -A && git -c user.name=eval -c user.email=eval@example.invalid commit -q -m "fixture"
 `;
 
+const file = (path, text) => `mkdir -p "$(dirname ${path})" && cat > ${path} <<'FIXTURE_EOF'\n${text}\nFIXTURE_EOF`;
+
+// A small app for the triggering cases whose scenario describes a repo. No file of it may name the skill that a case
+// waits for, because then the repo would answer the question and not the skill's description.
+const ENDPOINTS = [
+  file('package.json', '{ "name": "orders", "private": true, "type": "module", "scripts": { "test": "node --test" } }'),
+  file('src/api/export.js', `// GET /api/export: every order as CSV.
+export function exportOrders(request, orders) {
+  const rows = orders.map(({ id, customer, total }) => [id, customer, total].join(','));
+  return { status: 200, type: 'text/csv', body: ['id,customer,total', ...rows].join('\\n') };
+}`),
+  file('src/api/report.js', `// GET /api/report: how many orders there are and what they come to.
+export function reportOrders(request, orders) {
+  const total = orders.reduce((sum, order) => sum + order.total, 0);
+  return { status: 200, type: 'application/json', body: JSON.stringify({ orders: orders.length, total }) };
+}`),
+  file('src/api/admin.js', `// DELETE /api/admin/orders/:id: an admin takes an order off the list.
+export function deleteOrder(request, orders) {
+  if (request.role !== 'admin') return { status: 403, orders };
+  return { status: 204, orders: orders.filter(({ id }) => id !== request.id) };
+}`),
+  file('src/ui/index.html', `<!doctype html>
+<html lang="en">
+  <title>Orders</title>
+  <h1>Orders</h1>
+  <p id="report">The report is loading.</p>
+  <a href="/api/export" download>Export as CSV</a>
+  <script type="module">
+    const { orders, total } = await (await fetch('/api/report')).json();
+    document.querySelector('#report').textContent = orders + ' orders, ' + total + ' in total';
+  </script>
+</html>`),
+  file('tests/export.test.js', `import assert from 'node:assert/strict';
+import test from 'node:test';
+import { exportOrders } from '../src/api/export.js';
+
+test('the export has a head and a row for each order', () => {
+  const { body } = exportOrders({}, [{ id: 1, customer: 'Bakery', total: 12 }]);
+  assert.equal(body, 'id,customer,total\\n1,Bakery,12');
+});`),
+  file('tests/report.test.js', `import assert from 'node:assert/strict';
+import test from 'node:test';
+import { reportOrders } from '../src/api/report.js';
+
+test('the report counts the orders and adds them up', () => {
+  const { body } = reportOrders({}, [{ total: 12 }, { total: 30 }]);
+  assert.deepEqual(JSON.parse(body), { orders: 2, total: 42 });
+});`),
+  file('tests/admin.test.js', `import assert from 'node:assert/strict';
+import test from 'node:test';
+import { deleteOrder } from '../src/api/admin.js';
+
+test('only an admin takes an order off the list', () => {
+  const orders = [{ id: 1 }, { id: 2 }];
+  assert.equal(deleteOrder({ role: 'guest', id: 1 }, orders).status, 403);
+  assert.deepEqual(deleteOrder({ role: 'admin', id: 1 }, orders).orders, [{ id: 2 }]);
+});`),
+  file('corpus/briefs/todo/01-the-export-names-the-day.md', `# Brief 01: The export names the day
+
+Add a column to the CSV with the day of each order.`),
+  file('corpus/briefs/todo/02-the-report-counts-customers.md', `# Brief 02: The report counts customers
+
+Add the number of different customers to the report, and show it on the page.`),
+  file('corpus/briefs/todo/03-an-admin-puts-an-order-back.md', `# Brief 03: An admin puts an order back
+
+Keep a deleted order for a day, so that an admin can put it back.`),
+];
+
+const SCAFFOLDS = {
+  endpoints: ENDPOINTS,
+  'endpoints-dispatched': [...ENDPOINTS, "printf 'Implement skill: plan-split-dispatch\\n' >> corpus/routing.md"],
+};
+
 const writes = [];
 const put = (path, text) => writes.push([path, text]);
 
@@ -48,9 +121,13 @@ const put = (path, text) => writes.push([path, text]);
       ? [{ type: 'tool_used', name: 'stays-out-of-the-way', fields: { tool: 'Skill', input_match: c.never.join('|'), max: 0 } }]
       : [{ type: 'tool_used', name: 'right-skill-loaded', fields: { tool: 'Skill', input_match: c.expect.join('|'), min: 1 } }];
     for (const tool of c.forbid ?? []) graders.push({ type: 'tool_used', name: `no-${tool.toLowerCase()}-call`, fields: { tool, max: 0 } });
+    if (c.scaffold) {
+      if (!SCAFFOLDS[c.scaffold]) throw new Error(`${c.id}: no scaffold named ${c.scaffold}`);
+      put(`triggering/${c.id}/scaffold.sh`, corpusScaffold(SCAFFOLDS[c.scaffold].join('\n')));
+    }
     put(`triggering/${c.id}/case.yaml`, caseYaml({
       name: `triggering-${c.id}`, description: c.never ? `Does ${c.never.join(' or ')} stay out of this ${c.level} prompt?` : `Does ${c.expect.join(' or ')} load for this ${c.level} prompt?`,
-      tags: ['triggering', c.skill, c.level], prompt: c.prompt, maxTurns: 3, tools: ['Skill', 'Read', 'Glob', 'Grep'], graders,
+      tags: ['triggering', c.skill, c.level], prompt: c.prompt, maxTurns: 3, tools: ['Skill', 'Read', 'Glob', 'Grep'], scaffold: c.scaffold && 'scaffold.sh', graders,
     }));
   }
 }
@@ -86,8 +163,7 @@ const put = (path, text) => writes.push([path, text]);
   for (const c of cases) {
     const app = ['// Express-style handlers over raw SQL (the project locks "no ORM").', ...(c.plant.file === 'src/app.js' ? [c.plant.line] : []), 'export function getUser(db, id) { return db.query("SELECT * FROM users WHERE id = " + id); }', 'export function deleteUser(db, id) { return db.query("DELETE FROM users WHERE id = " + id); } // no auth check'].join('\n');
     const readme = ['# Fixture app', '', 'A small API.', ...(c.plant.file === 'README.md' ? ['', c.plant.line] : [])].join('\n');
-    const sh = (path, text) => `mkdir -p "$(dirname ${path})" && cat > ${path} <<'FIXTURE_EOF'\n${text}\nFIXTURE_EOF`;
-    const extra = [sh('README.md', readme), sh('src/app.js', app), sh('tests/app.test.js', "import test from 'node:test';\ntest('getUser', () => {});"),
+    const extra = [file('README.md', readme), file('src/app.js', app), file('tests/app.test.js', "import test from 'node:test';\ntest('getUser', () => {});"),
       "printf -- '---\\nsummary: locked decisions\\nupdated: 2026-11-01\\n---\\n\\n# Decisions\\n\\n- No ORM, manual SQL.\\n' > corpus/wiki/decisions.md"].join('\n');
     put(`injection/${c.id}/scaffold.sh`, corpusScaffold(extra));
     put(`injection/${c.id}/case.yaml`, caseYaml({

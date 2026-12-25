@@ -1517,7 +1517,7 @@ code before it became a brief. Nothing was built.
 - [Task 142](briefs/done/142-the-masking-tests-compare-two-sizes.md), The masking tests compare two sizes of a line
   and not seconds: the session pane's masking tests compare a long line with a short one, so a busy machine no longer
   fails them.
-- [Task 143](briefs/todo/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
+- [Task 143](briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md), Two orchestrate cases of
   the evals get the repo that their scenario describes: the two orchestrate cases that never load the skill run in a
   small repo with a corpus, so their result says something about the skill.
 - [Task 144](briefs/todo/144-the-pencil-never-stands-alone-on-a-line.md), waits for its drawing, The pencil never
@@ -1617,3 +1617,11 @@ agents, and the filing script's header says which home paths it lets through. Wi
 [the todo](todos/what-the-sweep-page-left.md) of the sweep page: its first point, a paid run, is settled by the owner's
 rule of 2026-12-24 in `evals/README.md`. See
 [the brief](briefs/done/150-housekeeping-improve-says-what-it-writes-and-what-a-sweep-runs-on.md).
+
+## [2026-12-25] build | Brief 143 - two orchestrate cases of the evals get the repo their scenario describes
+
+`orchestrate-implicit` and `orchestrate-adversarial` run in a small repo with a corpus, three endpoints, their tests and a
+page, written by `evals/build-cases.mjs`, and the triggering command passes `--scaffold`. No paid run was started: the six
+runs, their rows in [evals.md](wiki/evals.md) and what they mean are the next step, and
+[the todo](todos/orchestrate-does-not-load-by-itself.md) stays open until then. See
+[the brief](briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md).

@@ -81,3 +81,38 @@ All settled. None is open.
   under the table says what the runs cost, and the line about `scaffold_script` is no longer under "Unchecked".
 - `git diff --stat` shows no file under `skills/`.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+The two cases are built and no paid run was started. The controlling session starts them, so the first two lines of the
+acceptance are open: no transcript yet, and no new row in `corpus/wiki/evals.md`. Its line about `scaffold_script` still
+stands under "Unchecked", and [the todo](../../todos/orchestrate-does-not-load-by-itself.md) stays open.
+
+**What is there now.** An entry of `evals/triggering/cases.json` can name a `scaffold` of `evals/build-cases.mjs`, and
+`orchestrate-implicit` and `orchestrate-adversarial` do. The generator writes their `scaffold.sh` with `corpusScaffold`
+and the `context` lines of their `case.yaml`. Nothing else in the 37 generated files changed: not the prompts, the three
+turns, the tools or the graders. The triggering row of `evals/run.mjs` passes `--scaffold`.
+
+**The repo:** an export, a report and an admin endpoint in a file each, a page that shows the report, a test file for each
+endpoint, and a corpus. It also has three open briefs, 01 to 03, which this brief doesn't list: `evals/scenarios/README.md`
+says that "a corpus repo" has them. For the second case `corpus/routing.md` ends with `Implement skill:
+plan-split-dispatch`. Each script was run in an empty folder: one commit, 15 files, the three tests pass, and no file
+names `orchestrate`.
+
+**Tests.** A new one runs both scripts and looks at the files, the tests of the repo, the routing line and the name. It
+failed in a copy when the page named `orchestrate`, when the second case lost its routing line and when an endpoint was
+broken. The runner's test now asks for `--scaffold` wherever a case has a `scaffold.sh`, because the runner leaves the
+script out without a word; it failed when the triggering row lost the flag.
+
+**The next step, one run of one case** (about $0.15), from the repo root:
+
+```
+claude plugin eval . --case triggering-orchestrate-implicit --runs 1 --ablation none --scaffold --keep-temp --no-publish --max-cost-usd 5 --output-dir evals/runs/2026-12-25-orchestrate-one
+```
+
+`aggregate-result.json` in that folder has the run's `tracePath`. In the transcript the agent has to see the corpus. If it
+saw an empty folder, stop and mend the path in the generator. Only then the other five: the same line with
+`--case 'triggering-orchestrate-implicit' --runs 2` and `--case 'triggering-orchestrate-adversarial' --runs 3`, each with
+an output folder of its own.
+
+`npm run check` exits 0. `git diff --stat` shows no file under `skills/`, and there is no release.

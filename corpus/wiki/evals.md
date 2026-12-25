@@ -1,6 +1,6 @@
 ---
 summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, a table for the dated pass rates the owner records after each run, and three lessons from other projects' evals for writing a new case.
-updated: 2026-12-23
+updated: 2026-12-25
 ---
 
 # Model evals
@@ -40,7 +40,8 @@ The library's own graders in `evals/lib/` score recorded transcripts and are wha
 | numbering | 4 | `node evals/run.mjs numbering --go` |
 | injection | 2 | `node evals/run.mjs injection --go` |
 
-Each prints, and with `--go` runs, `claude plugin eval . --case '<eval>-*' --ablation none --no-publish --max-cost-usd 5 --output-dir evals/runs/<date>-<eval>` (plus `--scaffold` for the last two).
+Each prints, and with `--go` runs, `claude plugin eval . --case '<eval>-*' --ablation none --no-publish --max-cost-usd 5 --output-dir evals/runs/<date>-<eval>`, with `--scaffold` for the cases that have a `scaffold.sh`: all of the last two, and
+two of the first since 2026-12-25.
 A run that hits the cap is recorded as incomplete, not as a pass.
 
 ## Results
@@ -99,6 +100,11 @@ loaded.
 loads for a new dialog and stays out of a typo, and it doesn't take `split-plain` from `plan-split-dispatch`. `corpus-flow` and
 `orchestrate` are no worse than before. `--max-cost-usd` stops between runs, not inside one: with 1.45 the last group cost
 $1.59.
+
+**The two `orchestrate` cases have a repo since brief 143** (2026-12-25): a corpus with three open briefs, three endpoints with
+a test each, and a page, as their scenario describes. Every row above is of the empty folder. The paid runs with the repo are
+still to come, two cases of three runs, and what they mean is settled: two or three loads of three say that the case was
+unfair, zero or one that the skill's description is at fault.
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with

@@ -8,7 +8,7 @@ tags: [skills, evals]
 # orchestrate does not load by itself
 
 Promoted on 2026-12-24 to [task
-143](../briefs/todo/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md). Open until its paid
+143](../briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md). Open until its paid
 run has its numbers: two or three loads of three close it, and zero or one makes the skill's description the next task.
 
 In the triggering eval of 2026-12-22 ([the results](../wiki/evals.md)) `orchestrate` loaded only when it was named: 3 of 3 then,

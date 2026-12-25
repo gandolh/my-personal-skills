@@ -28,8 +28,8 @@ node evals/run.mjs triggering --go   # runs it
 ```
 
 The command is `claude plugin eval . --case '<eval>-*' --ablation none --no-publish --max-cost-usd 5 --output-dir evals/runs/<date>-<eval>`,
-plus `--scaffold` for `numbering` and `injection`, which build a scratch repo from
-the case's `scaffold.sh`. Both `--no-publish` and `--max-cost-usd 5` are the
+plus `--scaffold`, which builds a scratch repo from the `scaffold.sh` of each case that
+has one: all of `numbering` and `injection`, and two of `triggering`. Both `--no-publish` and `--max-cost-usd 5` are the
 owner's rule (2026-11-10): the report stays local, and a run that hits the cap
 (exit code 2) is recorded as incomplete, never as a pass. Output goes to
 `evals/runs/` and `evals/results/`, both gitignored. Record the dated pass rates
@@ -63,7 +63,8 @@ finish after it is reached.
 
 ## Add a case
 
-1. Add an entry to the eval's `cases.json`, with its prompt and what must hold.
+1. Add an entry to the eval's `cases.json`, with its prompt and what must hold. A triggering
+   case whose scenario describes a repo names one of the scaffolds of `build-cases.mjs`.
 2. Run `node evals/build-cases.mjs`, then the grader tests.
 3. If the new check needs a new rule, add a grader to `lib/graders.mjs` with a pass and a fail fixture.
 

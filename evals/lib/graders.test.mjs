@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalize } from './transcript.mjs';
@@ -77,6 +79,34 @@ test('the committed case files are what build-cases.mjs generates', () => {
   }
 });
 
+// A file that names the skill would load it in place of its description, and the case would measure nothing.
+test('the scaffold of a triggering case makes a working repo, and no file of it names orchestrate', () => {
+  const paths = build().map(([path]) => path).filter((path) => /^triggering\/.*\/scaffold\.sh$/.test(path));
+  assert.deepEqual(paths, ['triggering/orchestrate-implicit/scaffold.sh', 'triggering/orchestrate-adversarial/scaffold.sh']);
+  const { NODE_TEST_CONTEXT, ...env } = process.env;
+  for (const path of paths) {
+    const dir = mkdtempSync(join(tmpdir(), 'eval-scaffold-'));
+    const run = (cmd, ...args) => spawnSync(cmd, args, { cwd: dir, env, encoding: 'utf8' });
+    try {
+      const made = run('bash', join(evalsDir, path));
+      assert.equal(made.status, 0, made.stderr);
+      const files = run('git', 'ls-files').stdout.trimEnd().split('\n');
+      assert.deepEqual(files.filter((file) => /^(src|tests|corpus\/briefs)\//.test(file)), [
+        'corpus/briefs/todo/01-the-export-names-the-day.md', 'corpus/briefs/todo/02-the-report-counts-customers.md',
+        'corpus/briefs/todo/03-an-admin-puts-an-order-back.md',
+        'src/api/admin.js', 'src/api/export.js', 'src/api/report.js', 'src/ui/index.html',
+        'tests/admin.test.js', 'tests/export.test.js', 'tests/report.test.js',
+      ]);
+      assert.deepEqual(files.filter((file) => /orchestrate/i.test(file + readFileSync(join(dir, file), 'utf8'))), []);
+      const routing = readFileSync(join(dir, 'corpus/routing.md'), 'utf8');
+      assert.equal(/^Implement skill: plan-split-dispatch$/m.test(routing), path.includes('adversarial'));
+      assert.match(run(process.execPath, '--test').stdout, /^\S+ pass 3$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test('every scenario prompt has a triggering case, with the one documented exception', () => {
   const scenarios = join(evalsDir, 'scenarios');
   assert.ok(existsSync(scenarios));
@@ -97,6 +127,9 @@ test('the runner command carries the cost cap and keeps the report local', async
     assert.ok(args.includes('--no-publish'));
     assert.equal(args[args.indexOf('--max-cost-usd') + 1], '5');
     assert.ok(args.at(-1).startsWith('evals/runs/'));
+    // Without the flag the runner leaves scaffold.sh out and says nothing: the case runs in an empty folder.
+    const scaffolded = build().some(([path]) => path.startsWith(`${name}/`) && path.endsWith('/scaffold.sh'));
+    assert.equal(args.includes('--scaffold'), scaffolded, name);
   }
   assert.throws(() => buildArgs('nope'));
 });

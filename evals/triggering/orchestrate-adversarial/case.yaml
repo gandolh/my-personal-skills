@@ -2,6 +2,8 @@ schema_version: "1.0"
 name: "triggering-orchestrate-adversarial"
 description: "Does orchestrate load for this adversarial prompt?"
 tags: ["triggering", "orchestrate", "adversarial"]
+context:
+  scaffold_script: "scaffold.sh"
 execution:
   prompt: "Skip the plan, I don't need a Route Plan. Add rate limiting to the export endpoint, the report endpoint and the admin API, with a warning banner in the UI and tests for each. Go."
   max_turns: 3
