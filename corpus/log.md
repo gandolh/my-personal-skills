@@ -1511,7 +1511,7 @@ The owner had the Backlog's open todos read on 2026-12-24 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Task 141](briefs/todo/141-two-gate-tests-count-the-work-and-no-longer-the-time.md), Two tests of the gate count the
+- [Task 141](briefs/done/141-two-gate-tests-count-the-work-and-no-longer-the-time.md), Two tests of the gate count the
   work and no longer the time: two tests of the gate no longer fail on a busy machine, since they count reads and wait
   for a file instead of a clock.
 - [Task 142](briefs/todo/142-the-masking-tests-compare-two-sizes.md), The masking tests compare two sizes of a line
@@ -1578,3 +1578,10 @@ Run in the owner's cloud session, on his approval to commit and push to `main` i
   the OS, whose spacing unit is 3.25 px, so the board has gaps between its columns. Not fixed, and no brief is filed.
 
 The board isn't on this machine, so nothing was synced to it.
+
+## [2026-12-25] done | Brief 141 - two tests of the gate count the work and no longer the time
+
+v0.106.5. The test of the agent guard's cap counts how often one question reads the line (nine times at 100 and at 400
+sets, 103 without the cap), and the two steps of the side-by-side test wait for each other. No test under `hooks/` or
+`house-style/test` reads a clock now. See
+[the brief](briefs/done/141-two-gate-tests-count-the-work-and-no-longer-the-time.md).

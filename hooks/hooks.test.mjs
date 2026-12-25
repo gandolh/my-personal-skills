@@ -16,7 +16,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { CAPTURE_MARKER, decide } from "./agent-guard.mjs";
+import { CAPTURE_MARKER, decide, parseShell, valueOf } from "./agent-guard.mjs";
 import { sessionDir } from "./session-state.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -887,10 +887,27 @@ describe("agent guard", () => {
     }
   });
 
-  it("answers a line that sets one variable hundreds of times, and still reads the sets before a call", () => {
-    const started = performance.now();
+  it("still reads the sets before a call on a line that sets one variable hundreds of times", () => {
     blocks("builder", [`${"H=npm & $H x; ".repeat(750)}H=heavy.sh; $H git push`]);
-    assert.ok(performance.now() - started < 3000);
+  });
+
+  it("reads a line at most nine times for one variable, however often the line sets it", () => {
+    for (const sets of [100, 400]) {
+      // Every set is in the background, so none reaches the last command and no walk ends the search early.
+      const line = parseShell(`${"H=npm & $H x; ".repeat(sets)}H=heavy.sh & $H git push`);
+      let reads = 0;
+      const counted = new Proxy(line, {
+        get(target, key, receiver) {
+          // The search for the sets and each walk start at the first command.
+          if (key === "0") reads++;
+          return Reflect.get(target, key, receiver);
+        },
+      });
+      const last = line.length - 1;
+      assert.deepEqual(line[last].words, ["$H", "git", "push"]);
+      assert.equal(valueOf(counted, last, "$H"), null);
+      assert.ok(reads > 1 && reads <= 9, `${sets} sets: the line was read ${reads} times`);
+    }
   });
 
   it("reads a program that stands in a variable", () => {

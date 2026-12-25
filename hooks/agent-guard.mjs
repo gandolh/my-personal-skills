@@ -345,7 +345,7 @@ const DECLARES = new Set(["export", "readonly", "local", "declare", "typeset"]);
 const SETS_TRIED = 8;
 
 // What a variable holds at a command: the last text set before it in the same shell, or null when that can't be read.
-function valueOf(raws, before, word) {
+export function valueOf(raws, before, word) {
   const sets = settersOf(raws, word).filter((set) => set.at < before);
   for (const { raw, at, text } of sets.slice(-SETS_TRIED).reverse()) {
     if (!reaches(raws, at, before)) continue;

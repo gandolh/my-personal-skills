@@ -82,3 +82,43 @@ All settled. None is open.
 - With three copies of a busy loop running beside it, `node --test hooks/hooks.test.mjs` passes three times in a row.
 - No assertion in the two changed tests reads a clock.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+v0.106.5, a patch. `valueOf` in `hooks/agent-guard.mjs` has the word `export` and nothing else changed there.
+
+**The guard's test is two tests now.** The line with 750 sets is still asserted as blocked, without a clock. The new one
+asks once for the last command of a line whose sets are all in the background, and counts how often the first command
+is read: nine times at 100 sets and at 400. In a scratch copy with `SETS_TRIED = Infinity` it fails:
+
+```
+✖ reads a line at most nine times for one variable, however often the line sets it
+  AssertionError [ERR_ASSERTION]: 100 sets: the line was read 103 times
+```
+
+The test also asserts that the counter saw more than one read, so a counter that sees nothing fails too.
+
+**The two steps side by side** write their marker first and then wait for the other's: 400 looks, 50 ms apart, and then
+code 1. Two ways of running them one after the other fail. The two steps as two groups:
+
+```
+FAIL slowa (20.3 s)
+ok   slowb (0.2 s)
+--- slowa failed with exit 1.
+```
+
+And a runner in the scratch copy that takes a group's steps one by one:
+
+```
+✖ runs the steps of `a+b` side by side: each waits for the other's marker, and both finish (20460.942711ms)
+  1 !== 0
+```
+
+The markers held the time only for the old assertion, so they are empty files now.
+
+**Under load.** With three busy loops beside it, `node --test hooks/hooks.test.mjs` passed three times in a row, 71 tests
+each.
+
+**Other clocks:** after the change, `performance.now` and `Date.now` stand nowhere in `hooks/` or `house-style/test`.
+
+`npm run check` exits 0. Owner step: update the plugin.

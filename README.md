@@ -11,7 +11,7 @@ place, you see a plan, you say yes, and what was decided is written down.
 question goes to the project's wiki, a change to a screen gets drawn first, a big task gets split. Nothing starts before
 you approve.
 
-**Status:** Personal library, in daily use on its owner's projects. Version 0.106.4, 43 skills.
+**Status:** Personal library, in daily use on its owner's projects. Version 0.106.5, 43 skills.
 
 ## What it does
 
