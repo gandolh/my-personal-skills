@@ -1551,3 +1551,30 @@ are in `design/144-the-pencil-never-stands-alone-on-a-line/`. Moved from `blocke
 [Task 145](briefs/todo/145-notes-and-questions-start-their-text-in-one-column.md) is free to build. The pictures and
 their README are in `design/145-notes-and-questions-start-their-text-in-one-column/`. Moved from `blocked/` to
 `todo/`.
+
+## [2026-12-25] note | The estate: house-style 1.11.2 synced, three open trials run, READMEs from zero
+
+Run in the owner's cloud session, on his approval to commit and push to `main` in his repos.
+
+- **House-style 1.11.2 in 17 repos.** Synced, gated and pushed: orangery, 3d-sandbox, satchel, almanac, ImbatranimOS,
+  gatehouse, atrium, game-engine, just-a-bot, imbatranim-apps, libs, lantern, presentation-sites (root and churchix),
+  shelfmark, wicket, newspapper and ward-auth. The board and Mercatus had it already; postern is retired. No repo needed
+  a change of its own code.
+- **Rule 11 over the estate** ([brief 86](briefs/done/86-check-base-ui-finds-every-confirm-and-alert.md), step 3): 0 findings, and
+  no difference between the old check and the new one, over 20 repos (21 folders).
+- **How often the auditor is due** ([brief 90](briefs/done/90-one-command-verifies-scans-and-pushes-a-built-brief.md)):
+  replayed over the closed briefs, 11 of 40 in shelfmark and 25 of 37 in wicket. Leaving `vendor/` out takes one off each, so the vendored copies aren't
+  what makes the rule fire.
+- **`check-image` on real repos** ([brief 100](briefs/done/100-one-script-checks-a-built-image.md)): orangery passed. lantern's probe
+  could not reach the app, because `.env.example` says `HOST=127.0.0.1`; seven repos have that line. Fixed in v0.106.4,
+  and lantern passes.
+- **READMEs.** Every active repo's README is written again from zero, with pictures taken from the app running locally on
+  demo data. The owner's profile page and prism-rust are among them. This repo's keeps to one page; its tables moved to
+  `docs/skills.md` and `docs/agents.md`.
+- **Stale lines seen on the way.** almanac, satchel and Mercatus say in their status page that nothing is deployed, while
+  gatehouse's live check of 2026-11-24 found all three live. ImbatranimOS's `CLAUDE.md` says that the version bump
+  touches four files; it touches three.
+- **A flaw seen on the way.** In imbatranim-apps, Minesweeper's columns are fixed at 24 px while a cell is 19.5 px wide in
+  the OS, whose spacing unit is 3.25 px, so the board has gaps between its columns. Not fixed, and no brief is filed.
+
+The board isn't on this machine, so nothing was synced to it.

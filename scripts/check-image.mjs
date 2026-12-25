@@ -63,6 +63,8 @@ function settingsFile(repo, asked) {
   return null;
 }
 
+const keepsToLoopback = (settings) => /^HOST=(?:127(?:\.\d+){3}|localhost|::1)\s*$/m.test(settings);
+
 export function hideValues(text, settings) {
   const values = settings
     .split("\n")
@@ -161,6 +163,10 @@ async function main() {
       `${opts.wait}s`,
     ];
     if (settings) args.push("--env-file", settings);
+    if (settings && keepsToLoopback(readFileSync(settings, "utf8"))) {
+      args.push("--env", "HOST=0.0.0.0");
+      line("note", "run", "HOST=0.0.0.0 in place of the settings file's loopback address");
+    }
     if (data) args.push("--volume", `${data}:${opts.data}`);
     const r = await docker([...args, ...opts.extra, image], { log: "run.log" });
     if (r.code !== 0) throw new Failed("run", `exit ${r.code}`, "run.log");

@@ -113,6 +113,21 @@ describe("check-image", { concurrency: 4 }, () => {
     assert.ok(!r.calls.some((c) => c.includes("--env-file")));
   });
 
+  it("opens the app to the machine when .env.example keeps it on the container's own loopback", async () => {
+    for (const host of ["127.0.0.1", "localhost", "::1"]) {
+      const r = await check(app({ ".env.example": `PORT=3000\nHOST=${host}\n` }), ["--", "-e", "HOST=10.0.0.9"]);
+      assert.equal(r.code, 0, r.out);
+      const run = r.calls.find((c) => c.startsWith("run "));
+      assert.match(run, /--env-file \S+ --env HOST=0\.0\.0\.0 -e HOST=10\.0\.0\.9 /);
+      assert.match(r.out, /note {2}run +HOST=0\.0\.0\.0 in place of the settings file's loopback address/);
+    }
+    for (const line of ["HOST=0.0.0.0", "# HOST=127.0.0.1", "DB_HOST=127.0.0.1", "HOST="]) {
+      const r = await check(app({ ".env.example": `PORT=3000\n${line}\n` }));
+      assert.equal(r.code, 0, r.out);
+      assert.ok(!r.calls.some((c) => c.includes("--env HOST")), line);
+    }
+  });
+
   for (const [fake, args, why] of [
     ["build-fails", [], /1 {2}build +exit 1[\s\S]*npm ERR! peer react/],
     ["exits", [], /1 {2}healthy +it exited with 3/],
