@@ -90,6 +90,7 @@ const KNOWN_TOKENS =
 const JWT = /(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g;
 
 const PEM =
+  // eslint-disable-next-line no-restricted-syntax -- A key's text is that long, and the pattern starts only at the fixed words in front of a key.
   /(-----BEGIN [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----)[\s\S]{0,20000}?(-----END [A-Z ]{0,40}PRIVATE KEY(?: BLOCK)?-----)/g;
 
 const SECRET_ASSIGNMENT =

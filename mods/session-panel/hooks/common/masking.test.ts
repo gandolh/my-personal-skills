@@ -244,12 +244,12 @@ const LONG_LINES: readonly (readonly [string, (length: number) => string])[] = [
 for (const [name, line] of LONG_LINES) {
   test(`masking a line four times as long takes less than eight times as long: ${name}`, { timeoutMs: 60_000 }, () => {
     let length = LONG;
-    let small = fastest(line(length / 4));
+    let small = fastest(() => quarterTime(line(length / 4)));
     while (small < 1) {
       length *= 2;
-      small = fastest(line(length / 4));
+      small = fastest(() => quarterTime(line(length / 4)));
     }
-    expect(fastest(line(length)) / small).toBeLessThan(8);
+    expect(growth(line(length / 4), small, line(length))).toBeLessThan(8);
   });
 }
 
@@ -257,14 +257,39 @@ function fill(unit: string, length: number): string {
   return unit.repeat(Math.ceil(length / unit.length));
 }
 
-/** Milliseconds, the best of three: a pause of the machine makes one run slow, and rarely all three. */
-function fastest(line: string): number {
-  const runs = [1, 2, 3].map(() => {
-    const started = performance.now();
-    mask(line);
-    return performance.now() - started;
-  });
-  return Math.min(...runs);
+/**
+ * How many times as long the whole line takes as its quarter. Beside many busy programs three rounds can all be slow for
+ * one of the two, so a result that would fail gets up to six more. Above 32 it stands at once: no pause makes four into
+ * that.
+ */
+function growth(quarter: string, smallest: number, whole: string): number {
+  let small = smallest;
+  let big = fastest(() => timeOf(whole));
+  for (let extra = 0; extra < 6 && big / small >= 8 && big / small <= 32; extra++) {
+    small = Math.min(small, quarterTime(quarter));
+    big = Math.min(big, timeOf(whole));
+  }
+  return big / small;
+}
+
+/** The best of three: a pause of the machine makes one run slow, and rarely all three. */
+function fastest(time: () => number): number {
+  return Math.min(time(), time(), time());
+}
+
+/**
+ * Four reads in a row, so that both sizes keep the processor for about as long. One read of a quarter can end before the
+ * machine gives the processor to another program, and the whole line never does.
+ */
+function quarterTime(line: string): number {
+  return (timeOf(line) + timeOf(line) + timeOf(line) + timeOf(line)) / 4;
+}
+
+/** Milliseconds. */
+function timeOf(line: string): number {
+  const started = performance.now();
+  mask(line);
+  return performance.now() - started;
 }
 
 test("a cookie in a saved browser state is masked whatever its name, and its name and domain stay", () => {

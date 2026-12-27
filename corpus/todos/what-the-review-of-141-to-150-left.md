@@ -8,7 +8,7 @@ tags: [skills, tests, evals]
 # What the review of 141 to 150 left
 
 Promoted on 2026-12-27 to [task 154](../briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md), [task
-155](../briefs/todo/155-a-raised-bound-in-the-masking-fails-the-lint.md) and [task
+155](../briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md) and [task
 156](../briefs/todo/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md). Two more of its points ride in
 [task 152](../briefs/todo/152-skip-the-plan-means-no-route-plan.md) (the scaffold's "capture" line) and [task
 153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md) (`lastTogether`).

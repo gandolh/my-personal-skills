@@ -1701,7 +1701,7 @@ code before it became a brief. Nothing was built.
 - [Task 154](briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md), The guard's test counts the work
   of a whole answer: two tests count the work of the builders' fence for one variable and for a whole line, and a
   copied line no longer hides it.
-- [Task 155](briefs/todo/155-a-raised-bound-in-the-masking-fails-the-lint.md), A raised length bound in the session
+- [Task 155](briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md), A raised length bound in the session
   panel's masking fails the lint: the lint refuses a length bound above 500 in the masking, and the masking's ratio
   tests get more rounds on a busy machine.
 - [Task 156](briefs/todo/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md), The script that files
@@ -1713,3 +1713,10 @@ code before it became a brief. Nothing was built.
 v0.106.9. The test of the cap of eight sets can no longer be fooled by a copy of the line, and a second test holds the work of a whole
 answer. Both failed in two scratch copies without the cap. The guard's code didn't change. See
 [the brief](briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md).
+
+## [2026-12-27] done | Brief 155 - a raised length bound in the session panel's masking fails the lint
+
+The lint refuses a length bound above 500 in `masking.ts`; the private key's 20,000 stands with its reason. The ratio tests of the
+masking failed in each of three runs beside 48 busy loops, so a ratio that would fail gets up to six more rounds. That alone wasn't
+enough: the short line is also read four times in a row now, so that both sizes keep the processor for about as long. No version. See
+[the brief](briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md).

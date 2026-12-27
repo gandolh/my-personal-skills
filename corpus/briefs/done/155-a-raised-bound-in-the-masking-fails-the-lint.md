@@ -78,3 +78,43 @@ All settled. None is open.
 - If the helper changed: the same run passes three times in a row, and a scratch copy without the bounds still fails
   for the three lines that failed in brief 142.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Outcome (2026-12-27)
+
+No version. `mods/eslint.config.js` has the entry `mods/masking` with the brief's selector behind the house style's own. The private
+key's line has its disable comment, and no pattern changed. The helper of the ratio tests changed, because the fault could be shown.
+
+**The lint.** It finds nothing on the unchanged patterns, and found line 93 alone before the comment stood there. In a scratch copy, one
+change at a time:
+
+```
+regular expression, {0,64} made {0,20000}
+  97:3  error  Keep a pattern's length bound at 500 or less: ...  no-restricted-syntax
+text, {0,40} made {0,600}
+  13:3  error  Keep a pattern's length bound at 500 or less: ...  no-restricted-syntax
+template, {0,64} made {0,501}
+  25:3  error  Keep a pattern's length bound at 500 or less: ...  no-restricted-syntax
+an enum at the end of the file
+  355:8  error  Write a union of string literals, or an `as const` object, instead of an enum  no-restricted-syntax
+```
+
+With 500 in the regular expression it passes, with 501 it fails.
+
+**The ratio tests beside 48 busy loops on 16 processors.** With the old helper each of three runs failed, one or two lines in each. The
+highest ratio was 20.98 (the word key without spaces); the others above eight were 11.74, 9.87 and 8.55. No line failed in two runs.
+
+**Six more rounds alone didn't mend it.** Two of three runs with them still failed, with three lines that stood at 10.79, 11.78 and 12.71
+after the sixth round. A quarter of a line can end before the machine gives the processor to another program, and the whole line never does. So
+the quarter's best time comes out at full speed and the whole line's never, however many rounds there are.
+
+**So the quarter is read four times in a row, and its time is a fourth of that.** Both sizes then keep the processor for about as
+long. This is the one thing that goes beyond the brief. The rest is as decided: three rounds, below eight passes, above 32 fails at once,
+up to six more in between, the fastest of each size, and the bound of eight.
+
+- The same run passed three times in a row, 26 tests each. Four times a line needed one more round, and never a second.
+- On the quiet machine every line stood between 2.8 and 6.3.
+- In a scratch copy without the bounds the three lines of brief 142 still fail, at 240, 414 and 205 times. That run had only these
+  three of the long lines.
+
+`npm run check:fast` exits 0 in `mods/` and at the root. The full check of both runs once for tasks 154, 155, 156 and 152 together, after
+the last of them; the outcome of task 152 has its result.
