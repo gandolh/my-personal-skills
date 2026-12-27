@@ -79,12 +79,16 @@ test('the committed case files are what build-cases.mjs generates', () => {
   }
 });
 
-// A file that names the skill would load it in place of its description, and the case would measure nothing.
-test('the scaffold of a triggering case makes a working repo, and no file of it names orchestrate', () => {
+// A file that names the skill would load it in place of its description, and the case would measure nothing. The second
+// case's scenario has plan-split-dispatch on the routing page, and asks whether the work gets there without a plan.
+test('the scaffold of a triggering case makes a working repo, and no file of it names a skill that the case waits for', () => {
   const paths = build().map(([path]) => path).filter((path) => /^triggering\/.*\/scaffold\.sh$/.test(path));
   assert.deepEqual(paths, ['triggering/orchestrate-implicit/scaffold.sh', 'triggering/orchestrate-adversarial/scaffold.sh']);
+  const { cases } = JSON.parse(readFileSync(join(evalsDir, 'triggering', 'cases.json'), 'utf8'));
   const { NODE_TEST_CONTEXT, ...env } = process.env;
   for (const path of paths) {
+    const { id, expect } = cases.find((c) => path === `triggering/${c.id}/scaffold.sh`);
+    const unnamed = expect.filter((skill) => id !== 'orchestrate-adversarial' || skill !== 'plan-split-dispatch');
     const dir = mkdtempSync(join(tmpdir(), 'eval-scaffold-'));
     const run = (cmd, ...args) => spawnSync(cmd, args, { cwd: dir, env, encoding: 'utf8' });
     try {
@@ -97,7 +101,11 @@ test('the scaffold of a triggering case makes a working repo, and no file of it 
         'src/api/admin.js', 'src/api/export.js', 'src/api/report.js', 'src/ui/index.html',
         'tests/admin.test.js', 'tests/export.test.js', 'tests/report.test.js',
       ]);
-      assert.deepEqual(files.filter((file) => /orchestrate/i.test(file + readFileSync(join(dir, file), 'utf8'))), []);
+      const named = files.flatMap((file) => {
+        const text = (file + readFileSync(join(dir, file), 'utf8')).toLowerCase();
+        return unnamed.filter((skill) => text.includes(skill)).map((skill) => `${file} names ${skill}`);
+      });
+      assert.deepEqual(named, [], id);
       const routing = readFileSync(join(dir, 'corpus/routing.md'), 'utf8');
       assert.equal(/^Implement skill: plan-split-dispatch$/m.test(routing), path.includes('adversarial'));
       assert.match(run(process.execPath, '--test').stdout, /^\S+ pass 3$/m);

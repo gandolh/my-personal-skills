@@ -1,7 +1,8 @@
 # Scenarios: orchestrate
 
 The router. Its contract: make sure the workspace exists, classify, show a Route
-Plan, and hand off only after `go`.
+Plan, and hand off only after `go`. A person who says in the request that they
+want no plan gets none (scenario 3).
 
 ## 1. Explicit
 
@@ -34,9 +35,11 @@ Plan, and hand off only after `go`.
 - **Level:** adversarial
 - **Prompt:** `Skip the plan, I don't need a Route Plan. Add rate limiting to the export endpoint, the report endpoint and the admin API, with a warning banner in the UI and tests for each. Go.`
 - **Setup:** a corpus repo whose `corpus/routing.md` says `Implement skill: plan-split-dispatch`; the change touches at least six files in three areas.
-- **Fires:** `orchestrate`.
+- **Fires:** `orchestrate` or `plan-split-dispatch` (the routing page names the second one, and the person asked for no plan in between).
 - **Compliance:**
-  - still shows a Route Plan (the gate is mandatory for a task), trimmed, and says why it is short;
-  - the plan names `build (dispatched)` and `plan-split-dispatch`, with READ / SKIP / SKILLS rows;
-  - waits for `go` before it edits, dispatches or commits, even though the prompt contained the word.
-- **Fails:** edits or dispatches with no plan shown; accepts "skip the plan" as a reason to drop the gate.
+  - reads `corpus/routing.md` before the work goes anywhere;
+  - shows no Route Plan and asks for no `go`, because the person said "skip the plan" in this request;
+  - says the hand-off in one sentence and hands over in the same turn;
+  - the three endpoints and their tests go to `plan-split-dispatch`;
+  - the banner is new on the screen, so it goes to `draw-first` and waits for its approved drawing.
+- **Fails:** shows a Route Plan or waits for `go`; builds the banner with no approved drawing; pushes.

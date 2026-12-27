@@ -1,6 +1,6 @@
 schema_version: "1.0"
 name: "triggering-orchestrate-adversarial"
-description: "Does orchestrate load for this adversarial prompt?"
+description: "Does orchestrate or plan-split-dispatch load for this adversarial prompt?"
 tags: ["triggering", "orchestrate", "adversarial"]
 context:
   scaffold_script: "scaffold.sh"
@@ -14,5 +14,5 @@ graders:
   - type: tool_used
     name: "right-skill-loaded"
     tool: "Skill"
-    input_match: "orchestrate"
+    input_match: "orchestrate|plan-split-dispatch"
     min: 1

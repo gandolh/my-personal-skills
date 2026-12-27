@@ -1,13 +1,13 @@
 ---
 title: orchestrate does not load by itself
 created: 2026-12-22
-status: promoted
+status: done
 tags: [skills, evals]
 ---
 
 # orchestrate does not load by itself
 
-Promoted on 2026-12-27 to [task 152](../briefs/todo/152-skip-the-plan-means-no-route-plan.md).
+Done 2026-12-27 by [task 152](../briefs/done/152-skip-the-plan-means-no-route-plan.md): the second answer below, on the owner's call.
 
 [Task 143](../briefs/done/143-two-orchestrate-cases-get-the-repo-their-scenario-describes.md) gave both cases a repo and ran
 them three times each on 2026-12-25 ([the results](../wiki/evals.md)). The first prompt is settled: with a corpus there,

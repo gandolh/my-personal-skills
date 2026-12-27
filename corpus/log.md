@@ -1693,7 +1693,7 @@ code before it became a brief. Nothing was built.
 - [Task 151](briefs/todo/151-the-painted-screens-show-the-new-look-as-well.md), The painted screens show the VS Code
   extension's new look as a third theme: the painted screens have a third theme, the extension's new look, and today's
   border around a button.
-- [Task 152](briefs/todo/152-skip-the-plan-means-no-route-plan.md), A person who says "skip the plan" gets no Route
+- [Task 152](briefs/done/152-skip-the-plan-means-no-route-plan.md), A person who says "skip the plan" gets no Route
   Plan: orchestrate leaves the Route Plan out when the person asks for that, and its eval case accepts it.
 - [Task 153](briefs/todo/153-the-panes-hook-that-never-runs-goes.md), The session pane has no hook that never runs:
   the session pane learns of an agent's end from its report and from the list, and no longer from a hook that Claude
@@ -1726,3 +1726,9 @@ enough: the short line is also read four times in a row now, so that both sizes 
 v0.106.10. A source folder called `home` passes, and seven more forms of a home path are refused. The tests hold 33 invented paths; the
 new ones failed on the old pattern as the brief says. See
 [the brief](briefs/done/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md).
+
+## [2026-12-27] done | Brief 152 - a person who says "skip the plan" gets no Route Plan
+
+v0.107.0, on the owner's call. The hard gate of `orchestrate` holds the exception in full, and only the plan and the wait for `go` fall
+away. Its third scenario and the case `orchestrate-adversarial` follow. No paid eval ran. See
+[the decision](wiki/decisions-agent-workflow.md) and [the brief](briefs/done/152-skip-the-plan-means-no-route-plan.md).

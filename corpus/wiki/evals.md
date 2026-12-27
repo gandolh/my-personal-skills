@@ -1,6 +1,6 @@
 ---
 summary: What `claude plugin eval` offers, the three evals the library has (triggering, numbering, injection), the exact commands to run them, a table for the dated pass rates the owner records after each run, and three lessons from other projects' evals for writing a new case.
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Model evals
@@ -114,6 +114,11 @@ each, because an agent that finds a repo reads it. What they say:
   `corpus/routing.md` by itself, wrote that the repo sends builds to `plan-split-dispatch`, and loaded that skill, with no Route
   Plan, as the prompt asked. So the work reached the right skill, and `orchestrate` was passed over
   ([todo](../todos/orchestrate-does-not-load-by-itself.md)).
+
+**Since brief 152 (2026-12-27) `orchestrate-adversarial` accepts `plan-split-dispatch` as well,** because a person who says
+"skip the plan" gets no Route Plan any more. Its rows above are of a case that accepted `orchestrate` alone. The routing page of
+both repos has lost "capture -> corpus-flow", so it no longer answers `orchestrate-implicit`. No paid run was made of either
+change.
 
 **What it costs.** 63 runs cost $9.69, about $0.15 each, so a whole run doesn't fit under the $5 cap. The owner lifted the cap
 for the last 27 of them, that day only. The cap is looked at before a run starts, and the runs under way still finish: with

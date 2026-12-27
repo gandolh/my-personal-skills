@@ -95,3 +95,41 @@ All settled. None is open.
   to the banner: the outcome quotes the lines that settle each.
 - The output of the test with the old routing line is in the outcome.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+v0.107.0, a minor version. The rule stands in full in the hard gate of `skills/orchestrate/SKILL.md`, and the four other places name the
+exception in a few words. The frontmatter didn't change. Step 5 is at line 180 and the size report's cut at line 238, in the
+Principles. Before this brief the whole page fit, with 4,967 tokens; it reads 5,239 now, so after a compaction the last principles are
+gone, "Confirmation every time" among them. The hard gate says the same and is kept.
+
+**The paid eval was not run.** The owner said that this change goes without, and the controller decides when it is run.
+
+**What the text says for the prompt of scenario 3.** The lines that settle it:
+
+- The person skipped the plan: "Their own words about the plan in this request count ("skip the plan", "no Route Plan", "I don't need a
+  plan")", and "Only 4 and 5 fall away".
+- The endpoints and their tests go to `plan-split-dispatch` in the same turn: "say in one sentence where the work goes, and hand it over
+  in the same turn", with Step 6: "For a **build**, that means: file/select the brief (`corpus-flow` §2), then invoke
+  `plan-split-dispatch` (or routing.md's implement skill)".
+- The banner waits: "A change to a screen still waits for its approved drawing", with Step 3: "**A change to a screen goes to
+  `draw-first`** (something new there, a moved layout, a new look)".
+
+I read this from the text myself. No second reader was asked.
+
+**The scaffolds.** Each triggering repo has its own routing page, and the numbering and injection cases keep theirs byte for byte: only
+the two `orchestrate` folders changed. The test of the scaffolds takes the skills to look for from what the case accepts. With the old
+routing line in the first repo it fails:
+
+```
+✖ the scaffold of a triggering case makes a working repo, and no file of it names a skill that the case waits for
+  AssertionError [ERR_ASSERTION]: orchestrate-implicit
+  +   'corpus/routing.md names corpus-flow'
+```
+
+The second repo can't fail for that line, because its case doesn't wait for `corpus-flow`.
+
+**The full check for tasks 154, 155, 156 and 152,** run once with all four in the tree: `npm run check` exits 0 at the root and in
+`mods/`. After it only this paragraph was written, and `npm run check:fast` exits 0.
+
+Owner step: update the plugin.

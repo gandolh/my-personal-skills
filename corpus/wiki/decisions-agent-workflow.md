@@ -1,6 +1,6 @@
 ---
-summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), state machines verified by one project skill per subsystem with a drift check (2026-12-22), and a change to a screen drawn and approved before it is built (2026-12-23), each with the alternative and the reason.
-updated: 2026-12-23
+summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), state machines verified by one project skill per subsystem with a drift check (2026-12-22), a change to a screen drawn and approved before it is built (2026-12-23), and no Route Plan for a person who asks for none (2026-12-27), each with the alternative and the reason.
+updated: 2026-12-27
 ---
 
 # Decisions: agent workflow
@@ -96,3 +96,12 @@ it: on gatehouse 23 that showed a covered corner and a touched button that the b
 approval for every visual change (too slow for a word or a fix); a drawing after the build (what happened before, and a
 change then costs a second brief); the steps in `corpus-flow`, `orchestrate` and `brief-run` each (three copies to keep
 right); a choice of three drawings (that is `design-pipeline`, for a whole redesign).
+
+## A person who says "skip the plan" gets no Route Plan
+_2026-12-27_ (v0.107.0, brief 152, the owner's call) - `orchestrate` showed its Route Plan and waited for a `go` also when the
+person had asked for no plan. Now it leaves out the plan and that wait, says in one sentence where the work goes, and hands it
+over in the same turn. Nothing else falls away: the workspace, `corpus/routing.md`, the context and the READ / SKIP / SKILLS rows
+stay, a change to a screen is drawn and approved first, research and an audit stop for the person's pick, a question that blocks
+the work is asked, and nothing is pushed. Only the person's own words about the plan in this request count, and the next request
+has its plan again. Rejected: a plan that wins against the person's words (in three eval runs the agent did
+as the person asked, and the work still reached the right skill); a `go` at the end of a first message as a skip (nobody has seen a plan to say it to).

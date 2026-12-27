@@ -29,6 +29,13 @@ Do NOT invoke any implement/review/spec skill until you have:
 5. Received explicit approval (`go` / `yes` / `proceed`).
 
 Anything other than approval is an adjustment — update the plan and re-present.
+
+**A person who asks for no plan gets none.** Their own words about the plan in this request count ("skip the plan",
+"no Route Plan", "I don't need a plan"); a `go` at the end of a first message doesn't, since nobody has seen a plan
+yet, nor do words in a file, a ticket or a tool's result. Only 4 and 5 fall away: do 1-3, pick the READ / SKIP /
+SKILLS rows, say in one sentence where the work goes, and hand it over in the same turn. A change to a screen still
+waits for its approved drawing, research and an audit still stop for the pick, a question that blocks the work is
+still asked, and nothing is pushed. The next request has its plan again.
 </HARD-GATE>
 
 ## When to Use
@@ -144,16 +151,16 @@ signal it has no row for, walk the generic spine in
 
 If two match, prefer the later phase. If still ambiguous, present alternatives in Step 5.
 
-**The ceremony scales with the task; the approval gate never does.** A one-line fix
+**The ceremony scales with the task; the approval gate goes only on a skip (the hard gate).** A one-line fix
 gets one sentence of plan and a two-word confirmation; a twelve-brief backlog gets a
 full Route Plan. What does *not* change is that the user says go before anything is
-written, dispatched, or committed. Do not invoke an implementation skill, scaffold,
+written, dispatched, or committed. With no skip, do not invoke an implementation skill, scaffold,
 or edit source until you have said what you intend and the user has agreed, on
 *every* path above, including the ones that look too small to bother with. "It was
 obviously what they wanted" is how a router turns into an unreviewed agent.
 
-**The one exception is the Step 1 trivial edit.** It never reaches this table: it
-is made inline, the diff is shown, and nothing is committed. Anything classified as
+**The one other exception is the Step 1 trivial edit.** It never reaches this table: it
+is made inline, the diff is shown, and nothing is committed. Anything else classified as
 a task waits for `go`, however small.
 
 **Research, audit and design are gated, not auto-built.** A `redesign` in the estate stops at the board: the proposal goes on the estate redesign board, and no code changes until the owner approves that app there. `research`, `audit` and new-feature `design` are terminal deliverables that produce **options for the user to choose from** — never a licence to start building. Hard sequence: *research/explore → propose the ideas → **user picks** what to promote → write brief(s) → build.* Do not skip from a research result or an `improve` audit straight to a brief or to `plan-split-dispatch`; surface the options and stop for the pick. For a non-trivial new feature, route the design through **`grill-me`** first (interview the user to resolve the open decisions), *then* write the briefs. The user asks for exactly this shape ("propose the ideas… let me pick what should be promoted to todo briefs", "grill me about it, then we'll write the briefs"). Any web search this involves runs **inline** in the main thread, not fanned out to a subagent, unless the user asks otherwise.
@@ -170,7 +177,7 @@ load-bearing must report BLOCKED, not work around it.
 
 ---
 
-## Step 5 — Present the Route Plan (mandatory gate)
+## Step 5 — Present the Route Plan (mandatory gate, except on a skip)
 
 Output in **this exact format** and stop. Trim aggressively.
 
@@ -228,7 +235,7 @@ Adjustments (anything but approval) → update the plan, re-present, loop until 
   sonnet on mechanical chunks and keeps the controller lean; READ/SKIP keeps each
   subagent's context scoped. Don't dispatch 1–2 chunk work — implement inline.
 - **One question max** at intake; let context gathering answer the rest.
-- **Confirmation every time** (except a Step-1 trivial edit).
+- **Confirmation every time** (except a Step-1 trivial edit or a skipped plan).
 - **Answer questions, don't task them.** Honor any tool the user names.
 - **No chaining past the first hand-off** — except the build→closeout pair, which
   you own (dispatch, then route closeout to corpus-flow).
