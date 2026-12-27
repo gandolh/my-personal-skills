@@ -1,11 +1,13 @@
 ---
 title: The pane's stop hook never runs
 created: 2026-12-25
-status: open
+status: promoted
 tags: [mods, agents]
 ---
 
 # The pane's stop hook never runs
+
+Promoted on 2026-12-27 to [task 153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md).
 
 Left by [task 146](../briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md). The session pane listens to
 `classic.SubagentStop` (`mods/session-panel/hooks/features/agents/agents.controller.ts`), and Claude Code 2.1.358 hands that event on

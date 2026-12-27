@@ -1,16 +1,15 @@
 ---
 title: What the Notes tab brief left
 created: 2026-12-24
-status: open
-blocked-by: the owner has used the Notes tab for a day
+status: done
 ---
 
-Promoted on 2026-12-24 to [task 144](../../briefs/done/144-the-pencil-never-stands-alone-on-a-line.md) (drawing approved), [task 145](../../briefs/done/145-notes-and-questions-start-their-text-in-one-column.md) (drawing approved), [task 146](../../briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
-147](../../briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md) and [task
-148](../../briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
+Promoted on 2026-12-24 to [task 144](../briefs/done/144-the-pencil-never-stands-alone-on-a-line.md) (drawing approved), [task 145](../briefs/done/145-notes-and-questions-start-their-text-in-one-column.md) (drawing approved), [task 146](../briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md), [task
+147](../briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md) and [task
+148](../briefs/done/148-three-tests-that-hold-an-absence-are-seen-to-fail.md). What is still open is marked below.
 
 Left by brief 134 (session-panel 1.17.0) and by 131 before it. The lost "to" of a reminder came
-back with [brief 135](../../briefs/done/135-a-reminder-note-keeps-its-to.md).
+back with [brief 135](../briefs/done/135-a-reminder-note-keeps-its-to.md).
 
 **For the owner to say**
 
@@ -39,3 +38,6 @@ back with [brief 135](../../briefs/done/135-a-reminder-note-keeps-its-to.md).
 - In `screens/`, a wrapping `Text` inside a row needs a Box with `flexDirection="column"` around it, or `shoot.mjs`
   fails with "text wraps inside a row".
 - A trial copy under another plugin name must also rename `mcp__session-panel__` in `hooks/`, or its tools never match.
+
+Closed on 2026-12-27. The owner used the Notes tab and called it about right. Its faults were closed by tasks 141, 144,
+145, 147 and 148, and the hook that never runs is [task 153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md).

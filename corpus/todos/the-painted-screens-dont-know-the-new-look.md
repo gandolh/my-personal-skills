@@ -1,11 +1,13 @@
 ---
 title: The painted screens don't know the extension's new look
 created: 2026-12-25
-status: open
+status: promoted
 tags: [mods, design]
 ---
 
 # The painted screens don't know the extension's new look
+
+Promoted on 2026-12-27 to [task 151](../briefs/todo/151-the-painted-screens-show-the-new-look-as-well.md).
 
 Left by [task 147](../briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md). Read in the VS Code extension 2.1.353.
 

@@ -1386,7 +1386,7 @@ Brief 134's trial on Haiku gave "Remember check the price list before Friday": t
 tool's description shows "Remember to …" and then asks for the note "without those words".
 [Task 135](briefs/done/135-a-reminder-note-keeps-its-to.md) lets the pane write the "to" and drops one a note brings
 along. The rest of what 134 and 131 left is in
-[a todo](todos/blocked/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
+[a todo](todos/what-the-notes-tab-brief-left.md): the tab row's second line in VS Code at 320 px is the owner's to
 decide.
 
 ## [2026-12-24] done | Brief 135 - a reminder note keeps its "to"
@@ -1683,3 +1683,27 @@ than was tried.
   Mercatus frontend, and ImbatranimOS's server and desktop.
 - **The pictures** were compared with new captures of the apps, started here from the latest `main`. Changed and replaced:
   Solstice's toolbar, ImbatranimOS's file list, Wicket's calls table and this repo's panel picture.
+
+## [2026-12-27] todo | Tasks 151 to 156 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-27 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Task 151](briefs/todo/151-the-painted-screens-show-the-new-look-as-well.md), The painted screens show the VS Code
+  extension's new look as a third theme: the painted screens have a third theme, the extension's new look, and today's
+  border around a button.
+- [Task 152](briefs/todo/152-skip-the-plan-means-no-route-plan.md), A person who says "skip the plan" gets no Route
+  Plan: orchestrate leaves the Route Plan out when the person asks for that, and its eval case accepts it.
+- [Task 153](briefs/todo/153-the-panes-hook-that-never-runs-goes.md), The session pane has no hook that never runs:
+  the session pane learns of an agent's end from its report and from the list, and no longer from a hook that Claude
+  Code skips.
+- [Task 154](briefs/todo/154-the-guards-test-counts-the-work-of-a-whole-answer.md), The guard's test counts the work
+  of a whole answer: two tests count the work of the builders' fence for one variable and for a whole line, and a
+  copied line no longer hides it.
+- [Task 155](briefs/todo/155-a-raised-bound-in-the-masking-fails-the-lint.md), A raised length bound in the session
+  panel's masking fails the lint: the lint refuses a length bound above 500 in the masking, and the masking's ratio
+  tests get more rounds on a busy machine.
+- [Task 156](briefs/todo/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md), The script that files
+  drafts tells a home path from a folder called home: improve's filing script lets a source folder called home pass
+  and refuses seven more forms of a home path.
