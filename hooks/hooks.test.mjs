@@ -896,18 +896,44 @@ describe("agent guard", () => {
       // Every set is in the background, so none reaches the last command and no walk ends the search early.
       const line = parseShell(`${"H=npm & $H x; ".repeat(sets)}H=heavy.sh & $H git push`);
       let reads = 0;
-      const counted = new Proxy(line, {
+      // The search for the sets and each walk read the words of every command, in the line or in a copy of it.
+      line[0] = new Proxy(line[0], {
         get(target, key, receiver) {
-          // The search for the sets and each walk start at the first command.
-          if (key === "0") reads++;
+          if (key === "words") reads++;
           return Reflect.get(target, key, receiver);
         },
       });
       const last = line.length - 1;
       assert.deepEqual(line[last].words, ["$H", "git", "push"]);
-      assert.equal(valueOf(counted, last, "$H"), null);
+      assert.equal(valueOf(line, last, "$H"), null);
       assert.ok(reads > 1 && reads <= 9, `${sets} sets: the line was read ${reads} times`);
     }
+  });
+
+  it("answers a line four times as long with less than 32 times the work", () => {
+    const { has } = Set.prototype;
+    const looksFor = (sets) => {
+      const line = `${"H=npm & $H x; ".repeat(sets)}H=heavy.sh; $H git push`;
+      let looks = 0;
+      let answer;
+      // Each walk through the line asks a Set about its words, so the looks follow the work of the whole answer.
+      Set.prototype.has = function (value) {
+        looks++;
+        return has.call(this, value);
+      };
+      try {
+        answer = bash("builder", line);
+      } finally {
+        Set.prototype.has = has;
+      }
+      assert.ok(answer, `${sets} sets: should block`);
+      const commands = parseShell(line).length;
+      assert.ok(looks >= commands, `${sets} sets: ${looks} looks for ${commands} commands, so they count no work`);
+      return looks;
+    };
+    // With the cap the work grows with the square of the line (16 times), without it with the cube (64 times).
+    const [short, long] = [looksFor(100), looksFor(400)];
+    assert.ok(long < 32 * short, `${short} looks for 100 sets, ${long} for 400: ${(long / short).toFixed(1)} times`);
   });
 
   it("reads a program that stands in a variable", () => {

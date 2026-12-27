@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). The entries of 2026-11-10 to 2026-11-25 are on pages of their own, and the last section has one line for each brief since 2026-12-01.
-updated: 2026-12-25
+updated: 2026-12-27
 ---
 
 # Status
@@ -159,3 +159,4 @@ The entries of 2026-11-17 to 2026-11-25 (briefs 32 to 52, v0.55.0 to v0.68.2) ar
 - 2026-12-25: brief 145 done, session-panel 1.19.0: the texts of notes and questions start in one column from number 10 on as well ([the outcome](../briefs/done/145-notes-and-questions-start-their-text-in-one-column.md)). Owner steps: `/reload-plugins` in the sessions that are open.
 - 2026-12-25: brief 146 done: Claude Code skips the session pane's stop hook, and every agent's page has its report all the same ([the outcome](../briefs/done/146-an-agents-report-stands-when-claude-code-skips-the-stop-hook.md)). No code changed.
 - 2026-12-25: brief 147 done: the session panel's painted screens follow the VS Code extension 2.1.353 in its default look ([the outcome](../briefs/done/147-the-painted-screens-follow-the-newer-vs-code-extension.md)). No version. Its new look isn't painted: [the todo](../todos/the-painted-screens-dont-know-the-new-look.md).
+- 2026-12-27: brief 154 done, v0.106.9: two tests hold the work of the builders' fence, for one variable and for a whole line ([the outcome](../briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md)). Owner step: update the plugin.

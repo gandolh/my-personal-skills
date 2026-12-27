@@ -1698,7 +1698,7 @@ code before it became a brief. Nothing was built.
 - [Task 153](briefs/todo/153-the-panes-hook-that-never-runs-goes.md), The session pane has no hook that never runs:
   the session pane learns of an agent's end from its report and from the list, and no longer from a hook that Claude
   Code skips.
-- [Task 154](briefs/todo/154-the-guards-test-counts-the-work-of-a-whole-answer.md), The guard's test counts the work
+- [Task 154](briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md), The guard's test counts the work
   of a whole answer: two tests count the work of the builders' fence for one variable and for a whole line, and a
   copied line no longer hides it.
 - [Task 155](briefs/todo/155-a-raised-bound-in-the-masking-fails-the-lint.md), A raised length bound in the session
@@ -1707,3 +1707,9 @@ code before it became a brief. Nothing was built.
 - [Task 156](briefs/todo/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md), The script that files
   drafts tells a home path from a folder called home: improve's filing script lets a source folder called home pass
   and refuses seven more forms of a home path.
+
+## [2026-12-27] done | Brief 154 - the guard's test counts the work of a whole answer
+
+v0.106.9. The test of the cap of eight sets can no longer be fooled by a copy of the line, and a second test holds the work of a whole
+answer. Both failed in two scratch copies without the cap. The guard's code didn't change. See
+[the brief](briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md).

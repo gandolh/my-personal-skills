@@ -70,3 +70,36 @@ All settled. None is open.
 - With three busy loops beside it, `node --test hooks/hooks.test.mjs` passes three times in a row.
 - `git diff hooks/agent-guard.mjs` is empty.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+v0.106.9, a patch. `hooks/hooks.test.mjs` counts the reads of `words` on the line's first command, and has a second test that counts the
+looks into a `Set` during one call of `decide`. `hooks/agent-guard.mjs` didn't change.
+
+In a scratch copy with `SETS_TRIED` infinite both fail:
+
+```
+✖ reads a line at most nine times for one variable, however often the line sets it
+  AssertionError [ERR_ASSERTION]: 100 sets: the line was read 102 times
+✖ answers a line four times as long with less than 32 times the work
+  AssertionError [ERR_ASSERTION]: 2031726 looks for 100 sets, 128486826 for 400: 63.2 times
+```
+
+In a second copy `valueOf` also walks a copy of the line. Both fail with the same numbers:
+
+```
+✖ reads a line at most nine times for one variable, however often the line sets it
+  AssertionError [ERR_ASSERTION]: 100 sets: the line was read 102 times
+✖ answers a line four times as long with less than 32 times the work
+  AssertionError [ERR_ASSERTION]: 2031726 looks for 100 sets, 128486826 for 400: 63.2 times
+```
+
+The old test passed with no cap when `valueOf` made that copy after its search for the sets, and failed with "read 1 times" when it made it
+before. The new ones fail for both. With the cap and the copied line both pass, so a harmless change of the code doesn't fail them. The
+line with 750 sets is still asserted as blocked.
+
+With three busy loops beside it, `node --test hooks/hooks.test.mjs` passed three times in a row, 72 of 72, at a load average of 13 to
+20.
+
+`npm run check:fast` exits 0. The full `npm run check` runs once for tasks 154, 155, 156 and 152 together, after the last of them; the
+outcome of task 152 has its result. Owner step: update the plugin.
