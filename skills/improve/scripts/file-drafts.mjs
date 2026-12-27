@@ -4,8 +4,11 @@
 //                        [--intro <sentence>] [--date YYYY-MM-DD] [--write]
 // Without --write it prints what it would file and writes nothing. A draft that holds a home path or a name
 // from the --names file (one name a line) is refused, and then no draft of the file is filed. A home path is an
-// absolute one, one with the tilde or one with the variable, also straight after a one-letter flag, after `file://`
-// or on a mounted drive. A relative path with a folder called `home` passes, because a project may have such a folder.
+// absolute one, one with the tilde or one with the variable. It is also refused behind a flag, short or long, behind a
+// file, sftp, ssh or vscode-remote address, at the top of a mounted drive, under /var, in a person's folder under
+// /run/media, and on Windows with single or doubled backslashes. A folder called home inside the repo is no home path,
+// and neither is one under a folder with one letter or deeper on a mounted drive. /media/ passes as well: containers
+// mount their data there.
 // Exit codes: 0 filed or dry run, 1 a draft was refused, 2 wrong use.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -15,8 +18,12 @@ const FOLDERS = ["todo", "blocked", "done", "superseded"];
 const FIELDS = ["slug", "title", "dep", "builder", "log", "draw"];
 const BLOCKED_BY = "**Blocked by:** the owner's yes to its drawing on the design board";
 const WIDTH = 118;
-const HOME_PATH =
-  /(?<![\w.\-/])(?:-[A-Za-z])?(?:file:\/\/[\w.\-]*)?(?:(?:\/(?:mnt|cygdrive|Volumes)(?:\/[\w.\-]+)*|\/[a-z])?\/(?:home|Users)\/|~\/|\$\{?HOME\b|[A-Za-z]:\\Users\\)/;
+const HOME_PATH = new RegExp(
+  [
+    String.raw`(?<![\w.\-/])(?:-[A-Za-z]+)?(?:(?:file|sftp|ssh|vscode-remote):\/\/[\w.\-+@:%]*)?`,
+    String.raw`(?:(?:\/(?:mnt|cygdrive|Volumes)\/[\w.\-]+|\/var)?\/(?:home|Users)\/|\/[a-z]\/Users\/|\/run\/media\/[\w.\-]+\/|~\/|\$\{?HOME\b|[A-Za-z]:\\{1,2}Users\\)`,
+  ].join(""),
+);
 
 const pad = (n) => String(n).padStart(2, "0");
 

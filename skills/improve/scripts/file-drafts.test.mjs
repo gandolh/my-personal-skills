@@ -133,6 +133,30 @@ test("a home path behind a flag, a file address or a mounted drive is refused to
   }
 });
 
+test("a home path in another address, on another system's drive or behind a long flag is refused too", () => {
+  const home = ["", "home", "ana"].join("/");
+  const windows = ["", "Users", "ana"].join("/");
+  const paths = [
+    `sftp://pi@shelf.example:22${home}/kettle`,
+    `ssh://shelf.example${home}/kettle`,
+    `vscode-remote://wsl+quince${home}/kettle`,
+    `/var${home}/kettle`,
+    ["", "run", "media", "ana", "stick", "kettle"].join("/"),
+    `-isystem${home}/kettle`,
+    ["C:", "Users", "ana", "kettle"].join("\\\\"),
+    ["C:", "Users", "ana", "kettle"].join("\\"),
+    `/mnt/c${home}/kettle`,
+    `/cygdrive/c${windows}/kettle`,
+    `file:///var${home}/kettle`,
+    `${"$"}{HOME}/kettle`,
+  ];
+  const filed = paths.filter((path) => {
+    const r = file(repo(), [draft({ context: `Seen in \`${path}\` on the second boil.` })], "--write");
+    return r.status !== 1 || !/a home path/.test(said(r));
+  });
+  assert.deepEqual(filed, []);
+});
+
 test("a folder called home inside the repo is no home path", () => {
   const dir = repo();
 
@@ -146,6 +170,19 @@ test("a folder called home inside the repo is no home path", () => {
 
   assert.equal(r.status, 0, said(r));
   assert.equal(existsSync(join(dir, "corpus/briefs/todo/01-kettle-keeps-its-count.md")), true);
+});
+
+test("a folder called home under a short folder or deeper on a mounted drive is no home path", () => {
+  const paths = [
+    ["", "a", "home", "kettle"].join("/"),
+    ["", "mnt", "app", "src", "home", "Feed.tsx"].join("/"),
+    ["", "media", "stick", "kettle"].join("/"),
+    ["", "media", "stick", "home", "kettle"].join("/"),
+    ["https://shop.example", "a", "Users", "list"].join("/"),
+    `${"$"}HOMEPAGE/kettle`,
+  ];
+  const refused = paths.filter((path) => file(repo(), [draft({ context: `Seen in \`${path}\` on the second boil.` })], "--write").status !== 0);
+  assert.deepEqual(refused, []);
 });
 
 test("a draft that holds a name from the --names file is refused, a word that only contains it is not", () => {

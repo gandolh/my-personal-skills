@@ -71,3 +71,38 @@ All settled. None is open.
 - A dry run over a drafts file that names a source file in a folder called `home` under `/mnt/app/src` files it. One
   with a home folder behind `sftp://` is refused, and the message names its line.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+v0.106.10, a patch. The pattern is the brief's, character for character, and the header names what is refused and what passes.
+
+**The new lines on the old pattern.** They stand in two tests of their own beside the three that are there, which didn't change. Each
+new test lists every path that comes out wrong, where the loops of the old ones stop at the first. The end of each home path is cut here,
+because the repo's own check refuses one in a changed file:
+
+```
+✖ a home path in another address, on another system's drive or behind a long flag is refused too
+  + 'sftp://pi@shelf.example:22/home/...'
+  + 'ssh://shelf.example/home/...'
+  + 'vscode-remote://wsl+quince/home/...'
+  + '/var/home/...'
+  + '/run/media/ana/stick/kettle'
+  + '-isystem/home/...'
+  + 'C:\\Users\\...'
+  + 'file:///var/home/...'
+✖ a folder called home under a short folder or deeper on a mounted drive is no home path
+  + '/a/home/kettle'
+  + '/mnt/app/src/home/Feed.tsx'
+```
+
+These are the brief's seven forms and its two harmless paths, and one more line for `/var`, behind `file://`. The brief doesn't list its 33
+paths, so the tests hold 33 of their own: 23 refused and 10 that pass. With the new pattern all are right.
+
+**Dry runs** over a scratch repo:
+
+- A draft that names `/mnt/app/src/home/Feed.tsx` would be filed, exit 0. The old script refused it.
+- One with a home folder behind `sftp://` is refused, exit 1, also with `--write`. The message is `kettle-keeps-its-count: a home path, line 9:` and
+  the line itself.
+
+`npm run check:fast` exits 0. The full `npm run check` runs once for tasks 154, 155, 156 and 152 together, after the last of them; the
+outcome of task 152 has its result. Owner step: update the plugin.

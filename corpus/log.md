@@ -1704,7 +1704,7 @@ code before it became a brief. Nothing was built.
 - [Task 155](briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md), A raised length bound in the session
   panel's masking fails the lint: the lint refuses a length bound above 500 in the masking, and the masking's ratio
   tests get more rounds on a busy machine.
-- [Task 156](briefs/todo/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md), The script that files
+- [Task 156](briefs/done/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md), The script that files
   drafts tells a home path from a folder called home: improve's filing script lets a source folder called home pass
   and refuses seven more forms of a home path.
 
@@ -1720,3 +1720,9 @@ The lint refuses a length bound above 500 in `masking.ts`; the private key's 20,
 masking failed in each of three runs beside 48 busy loops, so a ratio that would fail gets up to six more rounds. That alone wasn't
 enough: the short line is also read four times in a row now, so that both sizes keep the processor for about as long. No version. See
 [the brief](briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md).
+
+## [2026-12-27] done | Brief 156 - the script that files drafts tells a home path from a folder called home
+
+v0.106.10. A source folder called `home` passes, and seven more forms of a home path are refused. The tests hold 33 invented paths; the
+new ones failed on the old pattern as the brief says. See
+[the brief](briefs/done/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md).
