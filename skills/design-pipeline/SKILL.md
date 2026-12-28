@@ -38,6 +38,11 @@ that run loses the definition's tool list (the judge has Read and Glob only)
 and starts from a larger context. If the session's agent list lacks the four,
 tell the user before you fall back.
 
+Where the project uses brief-board, run `brief-board visit <ticket> <agent>` on the
+redesign brief's ticket as you send each one, and `brief-board leave <ticket> <agent>`
+when it hands back or you stop it. Two sketchers or two judges are two visits. Skip
+both with no board, no ticket, or a board that already failed in this session.
+
 The full build is not one of these. It is a sonnet builder with the hallmark
 skill and the project's own rules for redesign proposals, started from the
 winning sketch.

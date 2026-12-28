@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). The entries of 2026-11-10 to 2026-11-25 are on pages of their own, and the last section has one line for each brief since 2026-12-01.
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 
 # Status
@@ -163,3 +163,4 @@ The entries of 2026-11-17 to 2026-11-25 (briefs 32 to 52, v0.55.0 to v0.68.2) ar
 - 2026-12-27: brief 155 done: a length bound above 500 in the session panel's masking fails the lint, and the masking's ratio tests hold beside three times as many busy programs as processors ([the outcome](../briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md)). No version.
 - 2026-12-27: brief 156 done, v0.106.10: `improve`'s filing script lets a source folder called `home` pass and refuses seven more forms of a home path ([the outcome](../briefs/done/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md)). Owner step: update the plugin.
 - 2026-12-27: brief 152 done, v0.107.0: a person who says "skip the plan" gets no Route Plan from `orchestrate`, and the work is handed over in the same turn ([the outcome](../briefs/done/152-skip-the-plan-means-no-route-plan.md)). No paid eval ran. Owner step: update the plugin.
+- 2026-12-28: brief 81 done, v0.107.1: `brief-run` and `design-pipeline` say when to report an agent they send out on brief-board, with `visit` and `leave` ([the outcome](../briefs/done/81-the-skills-report-the-agents-they-send-out.md)). Owner step: update the plugin.

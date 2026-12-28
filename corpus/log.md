@@ -816,7 +816,7 @@ hooks' tests go from 32 to 41, and the replay keeps every rule; plugin v0.98.1. 
 
 brief-board is getting a page that draws agents at work, and it can't see the auditor or the design agents, which never
 write to the board. The owner chose that the session which sends them reports it.
-[Brief 81](briefs/todo/81-the-skills-report-the-agents-they-send-out.md) adds that to two skills. It waits for
+[Brief 81](briefs/done/81-the-skills-report-the-agents-they-send-out.md) adds that to two skills. It waits for
 brief-board 42.
 
 ## [2026-12-22] todo | Tasks 82 to 88 filed: an improvements sweep
@@ -1732,3 +1732,9 @@ new ones failed on the old pattern as the brief says. See
 v0.107.0, on the owner's call. The hard gate of `orchestrate` holds the exception in full, and only the plan and the wait for `go` fall
 away. Its third scenario and the case `orchestrate-adversarial` follow. No paid eval ran. See
 [the decision](wiki/decisions-agent-workflow.md) and [the brief](briefs/done/152-skip-the-plan-means-no-route-plan.md).
+
+## [2026-12-28] done | Brief 81 - the skills report the agents they send out
+
+v0.107.1. `brief-run` names `brief-board visit` and `brief-board leave` where it sends `brief-auditor`, and `design-pipeline` where it
+dispatches its four agents, each with when to skip them. No agent, hook or description changed. See
+[the brief](briefs/done/81-the-skills-report-the-agents-they-send-out.md).

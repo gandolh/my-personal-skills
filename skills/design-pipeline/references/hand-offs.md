@@ -1,9 +1,11 @@
 # The hand-offs, step by step
 
 Each step names what the controller gives the agent and what it checks
-before the next step starts. Paths are relative to one working folder for
-the redesign run (the estate keeps its own beside its build notes). Keep it
-outside every repo.
+before the next step starts. Where the project uses brief-board, a `visit` goes
+with each dispatch of the four agents and a `leave` with each hand-back
+(`SKILL.md`, "The agents", says how, and when to skip them). Paths are relative
+to one working folder for the redesign run (the estate keeps its own beside its
+build notes). Keep it outside every repo.
 
 ```
 <run>/

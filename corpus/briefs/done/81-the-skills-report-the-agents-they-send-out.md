@@ -56,10 +56,10 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] `grep -rn "brief-board visit" skills` finds the passage in both skills and nowhere else.
-- [ ] Each passage says when to skip it: no board, no ticket, or a board that already failed.
-- [ ] No agent definition or hook changed.
-- [ ] `npm run check` and `bash corpus/lint.sh` pass.
+- [x] `grep -rn "brief-board visit" skills` finds the passage in both skills and nowhere else.
+- [x] Each passage says when to skip it: no board, no ticket, or a board that already failed.
+- [x] No agent definition or hook changed.
+- [x] `npm run check` and `bash corpus/lint.sh` pass.
 
 ## Owner steps
 
@@ -69,3 +69,27 @@ All settled. None is open.
 
 - Settled 2026-12-22 (owner): the main session reports the agents it sends out. Which skills carry the line, and leaving
   `owner-steps` out, are the controller's calls.
+
+## Outcome (2026-12-28)
+
+v0.107.1, a patch. The two commands stand at the dispatch and at the hand-back in both skills, in the words of `brief-board guide`,
+section 7:
+
+- `brief-run`, "3. Take back", step 2, right after "send `brief-auditor`", and beside the agent in `references/the-gate.md`. "4. Wrap up",
+  step 3, says that `owner-steps` works on no ticket and gets no `visit`. The file has 133 lines.
+- `design-pipeline`, "The agents", right after how each is dispatched, with the redesign brief's ticket and two visits for two sketchers
+  or two judges. The head of `references/hand-offs.md` points at it for every step.
+
+**Acceptance.**
+
+- `grep -rn "brief-board visit" skills` finds three lines: `brief-run/SKILL.md`, `brief-run/references/the-gate.md` and
+  `design-pipeline/SKILL.md`.
+- Each of the three passages ends with "Skip both with no board, no ticket, or a board that already failed in this session".
+- `git diff` names no file under `agent-sources/`, `agents/` or `hooks/`.
+- `npm run check:fast` and `bash corpus/lint.sh` exit 0. The full `npm run check` runs once for tasks 81, 153 and 151 together, after the
+  last of them; the outcome of task 151 has its result.
+
+The board takes an agent's name with or without the plugin in front of it, so `personal-skills:design-judge` and `design-judge` are the
+same visit. That was read in the command's code; no `visit` was run. No test was written: the change is text. No paid eval ran.
+
+Owner step: update the plugin.

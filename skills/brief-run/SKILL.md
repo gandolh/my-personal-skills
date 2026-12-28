@@ -88,7 +88,11 @@ has only this file.
 2. **Run the gate yourself.** The builder's "tests pass" is not evidence.
    `node ${CLAUDE_PLUGIN_ROOT}/scripts/ship-brief.mjs <repo> <base>`, with the base from
    the ledger. When it says the auditor is due, send `brief-auditor` and pass its first
-   line back as `--audited`. Add `--push` only when the user asked for pushes.
+   line back as `--audited`. Where the project uses brief-board, run
+   `brief-board visit <ticket> brief-auditor` as you send it and
+   `brief-board leave <ticket> brief-auditor` when it hands back or you stop it. Skip both
+   with no board, no ticket, or a board that already failed in this session. Add `--push`
+   only when the user asked for pushes.
 3. **Read the risky diffs** (auth, tokens, personal data). A brief flagged for those gets
    the built-in `/security-review` too.
 4. **Check the closeout by the files, not the commit message:** the brief is in `done/`
@@ -111,7 +115,7 @@ The user asked for it, the usage ran low, or the queue has nothing left to send.
    clean point: commit what passes, write its hand-off note, stop its processes. Take back
    each one as in 3.
 3. **Make the deploy list.** When the run leaves deploys for the owner, dispatch
-   `owner-steps` (read only).
+   `owner-steps` (read only). It works on no ticket, so it gets no `visit`.
 4. **Check the memory:** if you keep notes on briefs, run
    `node ${CLAUDE_PLUGIN_ROOT}/scripts/check-memory.mjs <memory folder> <workspace folder>`
    and correct what it names.

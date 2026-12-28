@@ -42,6 +42,9 @@ Three passes, in this order:
   read only, on opus: each acceptance line met, unmet or unverifiable with its evidence, plus
   the review-only rules for the brief's kind. Hand it the brief, the range, the builder's
   report and the `verify-brief` output. Its first line goes back as `--audited "<line>"`.
+  Where the project uses brief-board, `brief-board visit <ticket> brief-auditor` goes with the
+  dispatch and `brief-board leave <ticket> brief-auditor` with the hand-back, or when you stop
+  it. Skip both with no board, no ticket, or a board that already failed in this session.
 - **Your own pass:** read the risky diffs (auth, tokens, personal data), look at one or
   two screenshots, and make the rulings. Check the closeout by the files, not the commit
   message: the brief is in `done/` with its outcome note, and `log.md` has its entry.
