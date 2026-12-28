@@ -5,6 +5,7 @@ import type { Engine } from "claude-code/testing";
 import { SURFACES, drawnElements, drawnText, keptFromBefore, paneOf, showTab, tabRow } from "../../tests/support";
 import type { Drawn, DrawnElement } from "../../tests/support";
 import type { PaneState } from "../../types";
+import { Choice, makeKit } from "../ui/components";
 import { registerPane } from "./pane.controller";
 import { keepShownTabs } from "./pane.service";
 import { drawTabRow } from "./tab-row.view";
@@ -262,6 +263,21 @@ test("tabs: on the other surfaces the row wraps, and Questions and Notes go to t
     expect(await rowsOf("net")).toEqual([["wrap", "net:activity", "net:writes"]]);
     await ui.unmount();
   }
+});
+
+test("tabs: a row that is to keep five buttons together and has four keeps all four on one line", async ($, on) => {
+  on("ui.render", { component: "Pane", requestId: "plain" }, (engine, e) =>
+    Choice(makeKit(engine, e), {
+      name: "loaf",
+      value: "rye",
+      options: ["rye", "oat", "malt", "corn"].map((value) => ({ value, label: value, hotkey: value.charAt(0) })),
+      lastTogether: 5,
+      onSelect: () => Promise.resolve(),
+    }),
+  );
+  const ui = await $.ui.mount({ ...PANE, requestId: "plain", surface: "vscode" });
+  expect(await buttonRows(ui)).toEqual([["nowrap", "loaf:rye", "loaf:oat", "loaf:malt", "loaf:corn"]]);
+  await ui.unmount();
 });
 
 /** Each box that holds buttons itself: whether it wraps, and the keys of those buttons. */

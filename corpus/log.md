@@ -1695,7 +1695,7 @@ code before it became a brief. Nothing was built.
   border around a button.
 - [Task 152](briefs/done/152-skip-the-plan-means-no-route-plan.md), A person who says "skip the plan" gets no Route
   Plan: orchestrate leaves the Route Plan out when the person asks for that, and its eval case accepts it.
-- [Task 153](briefs/todo/153-the-panes-hook-that-never-runs-goes.md), The session pane has no hook that never runs:
+- [Task 153](briefs/done/153-the-panes-hook-that-never-runs-goes.md), The session pane has no hook that never runs:
   the session pane learns of an agent's end from its report and from the list, and no longer from a hook that Claude
   Code skips.
 - [Task 154](briefs/done/154-the-guards-test-counts-the-work-of-a-whole-answer.md), The guard's test counts the work
@@ -1744,7 +1744,7 @@ dispatches its four agents, each with when to skip them. No agent, hook or descr
 Tried in private sessions: `classic.SubagentStop` reaches the mod where Claude Code has no managed settings and no Team or Enterprise
 organization. It isn't raised for an agent that is stopped by hand or fails, and `agent.report` comes for both. There the hook also lists
 agents that Claude Code starts for itself: [the todo](todos/the-pane-lists-agents-that-nobody-sent.md). Two decisions of
-[the brief](briefs/todo/153-the-panes-hook-that-never-runs-goes.md) collide over the end of a resumed agent, and it says how. No code changed.
+[the brief](briefs/done/153-the-panes-hook-that-never-runs-goes.md) collide over the end of a resumed agent, and it says how. No code changed.
 
 ## [2026-12-28] done | Brief 151 - the painted screens show the VS Code extension's new look as a third theme
 
@@ -1752,3 +1752,10 @@ agents that Claude Code starts for itself: [the todo](todos/the-pane-lists-agent
 says so and paints dark and light. The copy's functions give the same as the bundle's own on every element of the 17 screens, and all 17
 hold together. The border of a button is the text's colour at a fifth of its strength now. No version. See
 [the brief](briefs/done/151-the-painted-screens-show-the-new-look-as-well.md).
+
+## [2026-12-28] done | Brief 153 - the pane's stop hook stays, and a row of buttons holds how many it keeps together
+
+session-panel 1.19.1. The task was to take out a hook that never runs, and that was wrong: it runs for an agent that finishes, outside an
+organization too, and is never raised for one that is stopped, fails or runs out of turns. The hook and its tests stay. Built instead: a
+`lastTogether` above the number of buttons keeps all of them on one line. See
+[the brief](briefs/done/153-the-panes-hook-that-never-runs-goes.md).

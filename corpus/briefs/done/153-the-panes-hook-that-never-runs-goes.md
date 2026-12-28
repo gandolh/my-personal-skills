@@ -112,3 +112,42 @@ stopped nor the failed agent. Two things in this brief don't hold, though:
 with its assertions unchanged, and `ended-agents`, `agent-list` and `agent-rows` pass as well. Then `endsNow` and `endedAgain` go, and what
 stays is what the hook does today. The other way is to leave the time, and that test then expects the resumed agent under Working until
 the agent list says that it ended.
+
+## Outcome (2026-12-28)
+
+**The title doesn't fit what was done: the hook stays.** The premise of this task was wrong. `classic.SubagentStop` does run, for an agent
+that finishes, in a session without managed settings and outside a Team or Enterprise organization. The four sessions it was read from
+(task 146) never ran it.
+
+**What the trial showed for each ending,** in private sessions of Claude Code 2.1.358 with the mod from a folder. A small local program gave
+the model's answers in place of the cheapest model; Claude Code, the agents and the hooks were the real ones.
+
+| The end of the agent | The hook | Its page |
+| --- | --- | --- |
+| finished | ran, just before `agent.report` | Done, with its report |
+| stopped by hand | never raised | Stopped |
+| failed (a model that doesn't exist) | never raised | Failed |
+| out of turns (`maxTurns: 1`) | never raised | Done, with no report |
+
+The decision to take the hook out needed a log that says for the stopped and the failed agent that it was skipped. The log says neither
+"ran" nor "skipped" for them, and for a finished agent it says "ran".
+
+**So all that hangs on the hook stays as it was:** `endsNow` and `endedAgain`, the tests and the painted screens that end an agent with this
+event, and the sentence in `DESIGN.md` about a stop that another hook blocks. The question at the end of "Found on 2026-12-28" needs no
+answer: a second report of an ended agent replaces the text and leaves the time, and the hook moves the time where it runs, as before.
+
+**What was built, session-panel 1.19.1:** `Choice` holds `lastTogether` at the number of its buttons, with `Math.max(0, ...)` in
+`hooks/ui/components.tsx`. Its test is in `hooks/pane/tab-strip.test.tsx`, beside the one for the row of tabs: "tabs: a row that is to keep
+five buttons together and has four keeps all four on one line".
+
+- Without the line it fails: three buttons stand in the row that wraps, and the last one alone in the box.
+- Broken once with `Math.max(1, ...)` it fails too: the first button stands outside the box.
+- All 51 pictures of the 17 painted screens are the same as before it, pixel for pixel.
+
+**Checks.** `npm run check:fast` at the root and in `mods/`, the tests of `tab-strip.test.tsx` (12) and `bash corpus/lint.sh` exit 0.
+The full `npm run check` in `mods/` is not part of this list.
+
+**Of the Acceptance** the search that finds no `SubagentStop` and no `endsNow` doesn't hold, on purpose, and a trial of the mod from a folder
+can still bring the notice about a skipped hook where Claude Code skips it. No text from a real session is in the repo.
+
+**Left open:** [the pane lists agents that nobody sent](../../todos/the-pane-lists-agents-that-nobody-sent.md), which this hook causes.

@@ -7,7 +7,7 @@ tags: [mods, agents]
 
 # The session pane lists agents that nobody sent
 
-Seen while [task 153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md) was tried, in a private session of Claude Code 2.1.358 with
+Seen while [task 153](../briefs/done/153-the-panes-hook-that-never-runs-goes.md) was tried, in a private session of Claude Code 2.1.358 with
 the mod from a folder. The Agents tab had one or two rows more after each turn, all under Done, with a piece of an id for a name:
 
 ```
@@ -26,5 +26,8 @@ It happens where that event reaches a mod, which is any session without managed 
 ([what was tried](the-panes-stop-hook-never-runs.md)). By that rule a person with an account of their own has these rows today. How many the pane keeps
 was not looked at: it holds 400 agents.
 
-**The way out is in task 153.** In a copy of the mod without the hook the same four agents gave the same four rows and pages, and none of
-these came.
+In a copy of the mod without the hook the same four agents gave the same four rows and pages, and none of these came. Task 153 kept the
+hook, so they still come.
+
+**To decide:** the hook goes for this reason, or it makes no run for an agent it doesn't know whose `agent_type` is empty. The second wasn't
+tried, and whether an agent of the session can come with an empty `agent_type` was not looked at.

@@ -40,4 +40,4 @@ back with [brief 135](../briefs/done/135-a-reminder-note-keeps-its-to.md).
 - A trial copy under another plugin name must also rename `mcp__session-panel__` in `hooks/`, or its tools never match.
 
 Closed on 2026-12-27. The owner used the Notes tab and called it about right. Its faults were closed by tasks 141, 144,
-145, 147 and 148, and the hook that never runs is [task 153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md).
+145, 147 and 148, and the hook that never runs is [task 153](../briefs/done/153-the-panes-hook-that-never-runs-goes.md).

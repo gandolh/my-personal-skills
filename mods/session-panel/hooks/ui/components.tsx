@@ -126,7 +126,7 @@ export function makeKit($: EngineInterface, e: RenderInput<"Pane">): Kit {
 export function Choice(kit: Kit, props: ChoiceProps): RenderElement {
   const { Box } = kit.els;
   const buttons = props.options.map((option) => choiceButton(kit, props, option));
-  const alone = buttons.length - (props.lastTogether ?? 0);
+  const alone = Math.max(0, buttons.length - (props.lastTogether ?? 0));
   return (
     <Box flexDirection="row" flexWrap="wrap" columnGap="sm" rowGap="xs">
       {buttons.slice(0, alone)}

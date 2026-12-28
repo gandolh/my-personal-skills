@@ -11,7 +11,7 @@ Promoted on 2026-12-27 to [task 154](../briefs/done/154-the-guards-test-counts-t
 155](../briefs/done/155-a-raised-bound-in-the-masking-fails-the-lint.md) and [task
 156](../briefs/done/156-the-filing-script-tells-a-home-path-from-a-folder-called-home.md). Two more of its points ride in
 [task 152](../briefs/done/152-skip-the-plan-means-no-route-plan.md) (the scaffold's "capture" line) and [task
-153](../briefs/todo/153-the-panes-hook-that-never-runs-goes.md) (`lastTogether`).
+153](../briefs/done/153-the-panes-hook-that-never-runs-goes.md) (`lastTogether`).
 
 An independent read of the six commits found nothing that stops them, and these smaller points. None was run.
 
