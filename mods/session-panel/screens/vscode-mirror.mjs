@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -8,6 +8,10 @@ import { pathToFileURL } from "node:url";
  * Box's and a Text's style stand right after it. Cut that piece out, run it beside `boxStyle` and `textStyle` on the
  * same props, and compare what they return: names change with each build, results only when the drawing does.
  * "paneNodes" finds the limits, "Drawing cut at" what each element becomes, and "buttonDim_" in `index.css` its rules.
+ *
+ * The new look (`claudeCode.newLook`) takes the same styles through a second step, found by "--mod-added-background":
+ * compare that piece with `newBoxStyle` and `newTextStyle`. Its rules are read from the installed extension at each run.
+ * It draws a button with `plain` in a way of its own, which is not copied: the pane has none outside the terminal.
  */
 export const MIRRORED_VERSION = "2.1.353";
 
@@ -34,6 +38,34 @@ const THEME_KEYS = {
   bashMessageBackgroundColor: "var(--app-code-background)",
 };
 
+/** The colours that the new look takes for another one. */
+const RENAMED_COLORS = new Map([
+  ["remember", "suggestion"],
+  ["planMode", "suggestion"],
+  ["merged", "magenta"],
+  ["autoAccept", "magenta"],
+  ["bashBorder", "magenta"],
+  ["diffAddedWord", "diffAdded"],
+  ["diffAddedDimmed", "diffAdded"],
+  ["diffRemovedWord", "diffRemoved"],
+  ["diffRemovedDimmed", "diffRemoved"],
+]);
+
+/** What the new look puts behind an added or a removed line. */
+const LINE_BACKGROUNDS = new Map([
+  ["diffAdded", "var(--mod-added-background)"],
+  ["diffAddedDimmed", "var(--mod-added-background)"],
+  ["diffAddedWord", "var(--mod-added-word-background)"],
+  ["diffRemoved", "var(--mod-removed-background)"],
+  ["diffRemovedDimmed", "var(--mod-removed-background)"],
+  ["diffRemovedWord", "var(--mod-removed-word-background)"],
+]);
+
+/** On these the new look picks the text's colour by how dark the ground is. */
+const GROUND_COLORS = new Set(["error", "success", "warning", "claude", "permission", "suggestion", "ide"]);
+const PAGE_COLOR = /-background\)$/;
+const LEAF_TYPES = new Set(["Button", "Select", "Input", "Link", "Code", "Markdown"]);
+
 const ANSI_NAMES = new Set(["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white", "gray", "grey"]);
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 const RGB = /^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/;
@@ -57,7 +89,7 @@ const THEMES = {
     "--vscode-gitDecoration-deletedResourceForeground": "#c74e39",
     "--vscode-button-foreground": "#ffffff",
     "--vscode-button-background": "#0078d4",
-    "--vscode-editorWidget-border": "#313131",
+    "--vscode-editorWidget-border": "#cccccc33",
     "--vscode-input-foreground": "#cccccc",
     "--vscode-input-background": "#313131",
     "--vscode-input-border": "#3c3c3c",
@@ -88,7 +120,7 @@ const THEMES = {
     "--vscode-gitDecoration-deletedResourceForeground": "#ad0707",
     "--vscode-button-foreground": "#ffffff",
     "--vscode-button-background": "#005fb8",
-    "--vscode-editorWidget-border": "#e5e5e5",
+    "--vscode-editorWidget-border": "#3b3b3b33",
     "--vscode-input-foreground": "#3b3b3b",
     "--vscode-input-background": "#ffffff",
     "--vscode-input-border": "#cecece",
@@ -108,11 +140,20 @@ const THEMES = {
   },
 };
 
-const APP_VARIABLES = `
+/** What only the new look reads. */
+const NEW_LOOK_COLORS = `
+  --vscode-focusBorder: #0078d4;
+  --vscode-button-border: #ffffff1a;
+`;
+
+const FONT_VARIABLES = `
   --vscode-font-family: "Segoe WPC", "Segoe UI", system-ui, sans-serif;
   --vscode-chat-font-family: var(--vscode-font-family);
   --vscode-editor-font-family: Consolas, "Courier New", monospace;
   --vscode-editor-font-size: 14px;
+`;
+
+const APP_VARIABLES = `
   --app-primary-foreground: var(--vscode-foreground);
   --app-secondary-foreground: var(--vscode-descriptionForeground);
   --app-disabled-foreground: var(--vscode-disabledForeground);
@@ -166,6 +207,8 @@ const ELEMENT_CSS = `
 .input, .select { font-family: inherit; font-size: inherit; color: var(--app-input-foreground); background: var(--app-input-background); border: 1px solid var(--app-input-border); padding: 0 var(--app-spacing-small); border-radius: 4px; flex: 16ch; min-width: 8ch; max-width: 100%; }
 `;
 
+// The content of a docked pane starts 13 px from its side: 4 px around the frame, its line of 1 px and 8 px in the box.
+// Here it is the line of .frame and the 12 px at the sides of .pane.
 const SHEET_CSS = `
 html, body { margin: 0; }
 body { background: var(--vscode-editor-background); font-family: var(--vscode-font-family); font-size: 13px; color: var(--vscode-foreground); }
@@ -173,6 +216,47 @@ body { background: var(--vscode-editor-background); font-family: var(--vscode-fo
 .frame { flex: none; box-sizing: border-box; background: var(--vscode-sideBar-background); border: 1px solid var(--vscode-panel-border); }
 .frame-title { padding: 4px 12px; font-size: 11px; color: var(--vscode-descriptionForeground); border-bottom: 1px solid var(--vscode-panel-border); }
 .pane { padding: 8px 12px 12px; overflow-x: auto; }
+`;
+
+// The new look takes the 4 px away and has 11 px in the box, 3 px above the content and 8 px under it. The frame is
+// drawn here too, so the box keeps only the variables of the extension's frame. Its stylesheet makes the page as high
+// as the window, which would cut the sheet.
+const NEW_LOOK_SHEET_CSS = `
+html, body { display: block; height: auto; }
+.pane { display: block; border: 0; padding: 3px 11px 8px; }
+`;
+
+const NEW_LOOK_FILE = join("webview", "newLook.css");
+const CLASS_NAMES = [
+  "root",
+  "box",
+  "text",
+  "link",
+  "code",
+  "button",
+  "buttonDim",
+  "markdownPlain",
+  "field",
+  "input",
+  "select",
+  "cut",
+];
+/** Without its rule for one of these a picture would not show the new look. */
+const NEEDED_CLASSES = ["root", "box", "text", "button", "buttonDim"];
+
+const DEFAULT_LOOK = {
+  classOf: (name) => name,
+  box: (node) => boxStyle(node.props ?? {}),
+  text: (node) => textStyle(node.props ?? {}),
+};
+
+// The rules of the new look read the text of an element's style as the browser writes it, and a copy of that text.
+const STYLE_COPY_SCRIPT = `
+for (const element of document.querySelectorAll(".pane [style]")) {
+  const text = element.style.cssText;
+  element.setAttribute("style", text);
+  element.setAttribute("data-style", text);
+}
 `;
 
 const CHECK_SCRIPT = `
@@ -310,12 +394,46 @@ function check() {
 document.fonts.ready.then(check);
 `;
 
+/**
+ * The new look of the extension in `folder`: its stylesheet, and the classes of a pane's elements in it. Each element
+ * has two, one with the rules of every look and one with the new look's, and their endings change with each build.
+ */
+export function findNewLook(folder) {
+  const file = join(folder, NEW_LOOK_FILE);
+  if (folder === "" || !existsSync(file)) {
+    return { missing: `${NEW_LOOK_FILE} of the VS Code extension was not found` };
+  }
+  const css = readFileSync(file, "utf8");
+  const shared = /\.markdownPlain_([\w-]+)/.exec(css)?.[1];
+  const own = /\[data-look="?new"?\] \.buttonDim_([\w-]+)/.exec(css)?.[1];
+  const isWhole = NEEDED_CLASSES.every((name) => css.includes(`.${name}_${shared}`) && css.includes(`.${name}_${own}`));
+  const frame = /\[data-look="?new"?\] \.(marked_[\w-]+)/.exec(css)?.[1];
+  if (!isWhole || frame === undefined) {
+    return { missing: `the classes of a pane's elements were not found in ${NEW_LOOK_FILE}` };
+  }
+  const classes = new Map(CLASS_NAMES.map((name) => [name, [name, `${name}_${shared}`, `${name}_${own}`].join(" ")]));
+  classes.set("pane", `pane ${frame}`);
+  return { file, look: { classOf: (name) => classes.get(name), box: newBoxStyle, text: newTextStyle } };
+}
+
+/** A page in the new look, in the dark colours: it is there for the layout, which does not depend on them. */
+export function renderNewLookPage({ name, trees, newLook }) {
+  const frames = trees.map(({ width, tree }) => frameHtml(name, tree, width, newLook.look)).join("");
+  return `<!doctype html>
+<html><head><meta charset="utf-8"><title>${escapeHtml(name)} new look</title>
+<link rel="stylesheet" href="${escapeHtml(pathToFileURL(newLook.file).href)}">
+<style>${fontFaces()}
+:root {${themeVariables("dark")}${NEW_LOOK_COLORS}${FONT_VARIABLES}}
+${SHEET_CSS}${NEW_LOOK_SHEET_CSS}</style></head>
+<body data-look="new" class="vscode-dark"><div class="sheet">${frames}</div><script>${STYLE_COPY_SCRIPT}${CHECK_SCRIPT}</script></body></html>`;
+}
+
 export function renderPage({ name, trees, theme }) {
-  const frames = trees.map(({ width, tree }) => frameHtml(name, tree, width)).join("");
+  const frames = trees.map(({ width, tree }) => frameHtml(name, tree, width, DEFAULT_LOOK)).join("");
   return `<!doctype html>
 <html><head><meta charset="utf-8"><title>${escapeHtml(name)} ${theme}</title>
 <style>${fontFaces()}
-:root {${themeVariables(theme)}${APP_VARIABLES}}
+:root {${themeVariables(theme)}${FONT_VARIABLES}${APP_VARIABLES}}
 ${ELEMENT_CSS}${SHEET_CSS}</style></head>
 <body><div class="sheet">${frames}</div><script>${CHECK_SCRIPT}</script></body></html>`;
 }
@@ -341,8 +459,8 @@ function walk(node, depth, tally) {
   }
 }
 
-function frameHtml(name, tree, width) {
-  return `<div class="frame" data-width="${width}" style="width:${width}px"><div class="frame-title">${escapeHtml(name)} · ${width} px</div><div class="pane"><div class="root">${element(tree)}</div></div></div>`;
+function frameHtml(name, tree, width, look) {
+  return `<div class="frame" data-width="${width}" style="width:${width}px"><div class="frame-title">${escapeHtml(name)} · ${width} px</div><div class="${look.classOf("pane")}" data-engine-site="Pane" data-engine-pane><div class="${look.classOf("root")}">${element(tree, look)}</div></div></div>`;
 }
 
 function themeVariables(theme) {
@@ -380,7 +498,7 @@ function fontFaces() {
     .join("\n");
 }
 
-function element(node) {
+function element(node, look) {
   if (typeof node === "string") {
     return escapeHtml(node);
   }
@@ -388,74 +506,75 @@ function element(node) {
     return "";
   }
   const props = node.props ?? {};
-  const inner = (node.children ?? []).map(element).join("");
+  const inner = (node.children ?? []).map((child) => element(child, look)).join("");
   switch (node.type) {
     case "Box":
-      return boxHtml(props, inner);
+      return boxHtml(node, inner, look);
     case "Text":
-      return `<span class="text" style="${styleText(textStyle(props))}">${inner}</span>`;
+      return `<span class="${look.classOf("text")}" style="${styleText(look.text(node))}">${inner}</span>`;
     case "Button":
-      return buttonHtml(props, inner);
+      return buttonHtml(props, inner, look);
     case "Select":
-      return selectHtml(props);
+      return selectHtml(props, look);
     case "Input":
-      return inputHtml(props);
+      return inputHtml(props, look);
     case "Link":
-      return linkHtml(props, inner);
+      return linkHtml(props, inner, look);
     case "Code":
-      return `<pre class="code"><code>${escapeHtml(String(props.source ?? ""))}</code></pre>`;
+      return `<pre class="${look.classOf("code")}"><code>${escapeHtml(String(props.source ?? ""))}</code></pre>`;
     case "Markdown":
-      return `<div class="text markdownPlain">${escapeHtml(String(props.text ?? ""))}</div>`;
+      return `<div class="${look.classOf("text")} ${look.classOf("markdownPlain")}">${escapeHtml(String(props.text ?? ""))}</div>`;
     default:
       return inner;
   }
 }
 
-function boxHtml(props, inner) {
-  const style = boxStyle(props);
+function boxHtml(node, inner, look) {
+  const style = look.box(node);
   const marks = [];
   if (style.flexDirection.startsWith("row")) {
     marks.push("data-row");
   } else {
     marks.push("data-column");
   }
-  if (props.flexWrap === "wrap") {
+  if (node.props?.flexWrap === "wrap") {
     marks.push('data-wrap="asked"');
   }
-  return `<div class="box" ${marks.join(" ")} style="${styleText(style)}">${inner}</div>`;
+  return `<div class="${look.classOf("box")}" ${marks.join(" ")} style="${styleText(style)}">${inner}</div>`;
 }
 
-function buttonHtml(props, inner) {
+function buttonHtml(props, inner, look) {
   const kind = when(props.dimColor === true, "buttonDim") ?? "button";
   const label = when(props.label !== undefined, escapeHtml(String(props.label))) ?? inner;
-  return `<button type="button" class="${kind}" data-key="${escapeHtml(String(props.key ?? ""))}">${label}</button>`;
+  const primary = when(props.variant === "primary", " data-primary") ?? "";
+  return `<button type="button" class="${look.classOf(kind)}"${primary} data-key="${escapeHtml(String(props.key ?? ""))}">${label}</button>`;
 }
 
-function selectHtml(props) {
+function selectHtml(props, look) {
   const options = (props.options ?? [])
     .map((option) => {
       const selected = when(option.value === props.value, " selected") ?? "";
       return `<option value="${escapeHtml(option.value)}"${selected}>${escapeHtml(option.label ?? option.value)}</option>`;
     })
     .join("");
-  return `<label class="field">${fieldLabel(props.label)}<select class="select">${options}</select></label>`;
+  return `<label class="${look.classOf("field")}">${fieldLabel(props.label)}<select class="${look.classOf("select")}">${options}</select></label>`;
 }
 
-function inputHtml(props) {
+function inputHtml(props, look) {
   const submit =
     when(
       props.submitLabel !== undefined,
-      `<button type="submit" class="button">${escapeHtml(props.submitLabel)}</button>`,
+      `<button type="submit" class="${look.classOf("button")}">${escapeHtml(props.submitLabel)}</button>`,
     ) ?? "";
-  return `<label class="field">${fieldLabel(props.label)}<input class="input" placeholder="${escapeHtml(props.placeholder ?? "")}" value="${escapeHtml(props.value ?? "")}">${submit}</label>`;
+  return `<label class="${look.classOf("field")}">${fieldLabel(props.label)}<input class="${look.classOf("input")}" placeholder="${escapeHtml(props.placeholder ?? "")}" value="${escapeHtml(props.value ?? "")}">${submit}</label>`;
 }
 
-function linkHtml(props, inner) {
+function linkHtml(props, inner, look) {
   const text = inner || escapeHtml(String(props.label ?? props.href ?? ""));
   if (props.href === undefined) {
-    return `<span class="text">${text}</span>`;
+    return `<span class="${look.classOf("text")}">${text}</span>`;
   }
-  return `<a class="link" href="${escapeHtml(props.href)}">${text}</a>`;
+  return `<a class="${look.classOf("link")}" href="${escapeHtml(props.href)}">${text}</a>`;
 }
 
 function fieldLabel(label) {
@@ -587,6 +706,71 @@ function textColors(props) {
     color: background ?? "var(--app-primary-background)",
     backgroundColor: color ?? "var(--app-primary-foreground)",
   };
+}
+
+function newBoxStyle(node) {
+  return withLineBackground(node, boxStyle);
+}
+
+function newTextStyle(node) {
+  const style = withLineBackground(node, textStyle);
+  const { color = "text", backgroundColor, inverse } = node.props ?? {};
+  if (color === "text" && inverse !== true && GROUND_COLORS.has(backgroundColor)) {
+    return { ...style, color: undefined, "--ground": style.backgroundColor };
+  }
+  const isPageColored = PAGE_COLOR.test(style.color ?? "") && style.backgroundColor?.startsWith("var(") === true;
+  if (isPageColored && (node.children ?? []).every((child) => typeof child === "string")) {
+    return { ...style, "--inverse": 1 };
+  }
+  return style;
+}
+
+/** The first step with the new look's names of colours, and its own background behind an added or a removed line. */
+function withLineBackground(node, firstStep) {
+  const props = node.props ?? {};
+  const style = firstStep({
+    ...props,
+    color: newName(props.color),
+    backgroundColor: newName(props.backgroundColor),
+    borderColor: newName(props.borderColor),
+  });
+  const isLine = LINE_BACKGROUNDS.has(props.backgroundColor) || RENAMED_COLORS.has(props.backgroundColor);
+  if (!isLine || (node.type === "Text" && props.inverse === true) || !readsOnATint(node)) {
+    return style;
+  }
+  return { ...style, backgroundColor: LINE_BACKGROUNDS.get(props.backgroundColor) };
+}
+
+function newName(color) {
+  return RENAMED_COLORS.get(color) ?? color;
+}
+
+/** Whether the words in it have a colour of the theme, and none has the colour of the page. */
+function readsOnATint(node) {
+  const inks = inksOf(node, "theme");
+  return inks.includes("theme") && !inks.includes("page");
+}
+
+function inksOf(node, around) {
+  if (typeof node === "string") {
+    return when(/\S/.test(node), [around]) ?? [];
+  }
+  if (LEAF_TYPES.has(node.type)) {
+    return [around];
+  }
+  const ink = when(node.type === "Text", inkOf(node.props?.color)) ?? around;
+  return (node.children ?? []).flatMap((child) => inksOf(child, ink));
+}
+
+function inkOf(color) {
+  const painted = paint(color);
+  if (painted === undefined) {
+    return undefined;
+  }
+  if (PAGE_COLOR.test(painted)) {
+    return "page";
+  }
+  return when(painted.startsWith("var("), "theme") ?? "mixed";
 }
 
 function when(condition, value) {

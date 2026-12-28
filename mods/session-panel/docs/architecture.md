@@ -154,6 +154,6 @@ A terminal without pictures answers the first swap with `the Image draws its alt
 
 ## See every screen
 
-`node screens/shoot.mjs` draws each tab from a fixed session (`screens/fixture.tsx`) as the VS Code extension paints it, dark and light, at 240, 320 and 420 px. The images and `report.md` go to `screens/out/`, which is not committed. It needs Chrome (`CHROME` names another binary) and fails when a row breaks onto two lines, a text wraps inside a row, or a label is cut too short. `--review` adds a written review by Claude, which costs tokens.
+`node screens/shoot.mjs` draws each tab from a fixed session (`screens/fixture.tsx`) as the VS Code extension paints it, dark, light and in its new look, at 240, 320 and 420 px. The images and `report.md` go to `screens/out/`, which is not committed. It needs Chrome (`CHROME` names another binary) and fails when a row breaks onto two lines, a text wraps inside a row, or a label is cut too short. `--review` adds a written review by Claude, which costs tokens.
 
 It paints a copy of the extension's mapping (`screens/vscode-mirror.mjs`) and says when the installed extension is newer. The terminal, the desktop app and phones are not painted.

@@ -1690,7 +1690,7 @@ The owner had the Backlog's open todos read on 2026-12-27 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Task 151](briefs/todo/151-the-painted-screens-show-the-new-look-as-well.md), The painted screens show the VS Code
+- [Task 151](briefs/done/151-the-painted-screens-show-the-new-look-as-well.md), The painted screens show the VS Code
   extension's new look as a third theme: the painted screens have a third theme, the extension's new look, and today's
   border around a button.
 - [Task 152](briefs/done/152-skip-the-plan-means-no-route-plan.md), A person who says "skip the plan" gets no Route
@@ -1745,3 +1745,10 @@ Tried in private sessions: `classic.SubagentStop` reaches the mod where Claude C
 organization. It isn't raised for an agent that is stopped by hand or fails, and `agent.report` comes for both. There the hook also lists
 agents that Claude Code starts for itself: [the todo](todos/the-pane-lists-agents-that-nobody-sent.md). Two decisions of
 [the brief](briefs/todo/153-the-panes-hook-that-never-runs-goes.md) collide over the end of a resumed agent, and it says how. No code changed.
+
+## [2026-12-28] done | Brief 151 - the painted screens show the VS Code extension's new look as a third theme
+
+`shoot.mjs` paints and measures the new look with the stylesheet of the installed extension, which it reads at each run; without it the run
+says so and paints dark and light. The copy's functions give the same as the bundle's own on every element of the 17 screens, and all 17
+hold together. The border of a button is the text's colour at a fifth of its strength now. No version. See
+[the brief](briefs/done/151-the-painted-screens-show-the-new-look-as-well.md).

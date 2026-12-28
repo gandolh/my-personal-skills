@@ -103,3 +103,57 @@ All settled. None is open.
   doesn't.
 - No rule of the extension's stylesheet is in the diff.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Outcome (2026-12-28)
+
+`node screens/shoot.mjs` writes three pictures for each of the 17 screens: dark, light and the new look. Read in the extension 2.1.353, the
+version of this task, and not run.
+
+**All 17 screens hold together in the new look,** at 240, 320 and 420 px, by the layout checks and by eye: `agents`, `main`,
+`agent-working`, `agent-done`, `files`, `network-activity`, `network-writes`, `network-call`, `network-call-raw`, `questions`, `notes`,
+`context-cold`, `empty-agents`, `empty-files`, `empty-network`, `empty-questions` and `empty-notes`. So there is no todo for a screen.
+The pages are 5 to 95 px longer there: a button takes 26 px of height, with its margins.
+
+**The pictures.**
+
+- The border step changed 176,356 pixels in the 34 dark and light pictures. All are pixels of a border or of its rounded corner. The cards
+  of the Agents tab changed as well as the buttons, because a Box with a border and no colour of its own takes the same variable. No
+  screen has a block of code.
+- After the third theme, the 34 are pixel for pixel those of the border step.
+- Notes, the Network tab's activity and the agents were drawn a second time with the bundle's own functions for a style, its style copy, its
+  rules for a button and its class names. No pixel differs from the copy.
+
+**The copy against the bundle.** Both steps of both functions give the same as the bundle's piece on 7,122 styles of the 17 screens and on
+169,136 invented ones. No screen uses what the second step adds, such as the background of an added line, so only the invented props hold
+it. It renames nine colours, not ten.
+
+**What a button and the space look like there, read in the stylesheet:**
+
+- An element has two classes, one with the rules of every look and one with the new look's. Both endings are found at each run.
+- The rules read the style's text as the browser writes it, so the page rewrites each style that way before it is measured.
+- The space around the content is another one: no margin, a line of 1 px and 11 px in the box, so the content starts 12 px from the side.
+  The default look keeps its 13, with a comment beside the rule.
+- The frame around a pane sets how light a coloured text must be. Without it every yellow text came out without its colour, which was a
+  fault of the copy. The page has the frame's class for that.
+- The chosen tab is blue and bold. The todo has it grey, and it does come out grey on a page without the attribute that marks a pane.
+
+**Not in the copy:** a button with `plain`, which the new look draws as a link and the pane has in the terminal only; and what the extension
+does when a pane is too low for its content, where buttons lose their margin.
+
+**When it can't be painted.** With an empty folder, without the stylesheet and with a class renamed, the run paints dark and light, says
+"The new look was neither painted nor checked" with the reason on a line of its own, and exits 0. With a rule added that makes the dim
+buttons too wide, only the new look fails, by name ("notes, new look at 240 px: FAIL overflow"), and the run exits 1.
+
+**Breaks,** each seen to differ from the bundle: a renamed colour less, a tint under a text that has no colour of the theme, no ground for a
+coloured fill, `--inverse` left out, the style copy left out, the chosen button not marked, and the frame's class left out.
+
+`docs/architecture.md` names the third theme too, which this task didn't list. No version, and `hooks/` and the fixture are unchanged.
+
+**The full check, for tasks 81 and 151 and the notes of 153.** `npm run check` at the root exits 0. `npm run check` in `mods/` exits 0 at
+the third run, on the same files as the first two. Each of those had one failing test that measures time, on a machine with other heavy
+programs, and each of the two files passed in the other runs. Neither was changed:
+
+- `ended-agents.test.tsx`: its first test took longer than its 5 seconds.
+- `masking.test.ts`: the line of `--secret-string` with escapes grew by more than the eight times it may. Alone, the file passes.
+
+The screens were painted once more with the finished script: the 34 dark and light pictures are those of the border step.

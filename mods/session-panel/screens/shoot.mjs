@@ -5,7 +5,16 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { fontNote, hasWindowsFonts, measureTree, MIRRORED_VERSION, PANE_LIMITS, renderPage } from "./vscode-mirror.mjs";
+import {
+  findNewLook,
+  fontNote,
+  hasWindowsFonts,
+  measureTree,
+  MIRRORED_VERSION,
+  PANE_LIMITS,
+  renderNewLookPage,
+  renderPage,
+} from "./vscode-mirror.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MOD = resolve(HERE, "..");
@@ -13,6 +22,7 @@ const OUT = join(HERE, "out");
 const WIDTHS = [240, 320, 420];
 const WIDTH_RULES = new Set(["label-squeezed", "select-cut"]);
 const THEMES = ["dark", "light"];
+const NEW_LOOK = "new look";
 const SHEET_PADDING = 16;
 const SHEET_GAP = 24;
 const MEASURE_HEIGHT = 600;
@@ -102,10 +112,11 @@ function main() {
   const cli = claudeVersion();
   console.log(`Drawing with Claude Code ${cli} (${CLAUDE}).`);
   warnOnCliDrift(cli, installed);
+  const newLook = findNewLook(installed.folder);
   const screens = drawScreens();
   next = tempDir(".out-next-", HERE);
-  const results = shootAll(screens);
-  const report = writeReport(results, installed, cli);
+  const results = shootAll(screens, newLook);
+  const report = writeReport(results, { installed, cli, newLook });
   rmSync(OUT, { recursive: true, force: true });
   renameSync(next, OUT);
   TEMP_DIRS.delete(next);
@@ -163,10 +174,10 @@ function warnOnCliDrift(cli, installed) {
   );
 }
 
-function shootAll(screens) {
+function shootAll(screens, newLook) {
   const profile = tempDir("session-panel-chrome-");
   try {
-    return screens.map((screen) => shoot(screen, profile));
+    return screens.map((screen) => shoot(screen, newLook, profile));
   } finally {
     removeTemp(profile);
   }
@@ -279,27 +290,29 @@ function screenAtWidths(name, trees) {
   return { name, trees };
 }
 
-function shoot(screen, profile) {
-  const pages = THEMES.map((theme) => writePage(screen, theme));
-  const checks = measure(pages[0].file, profile);
-  const fullHeight = sheetHeight(checks.frames);
-  const height = Math.min(fullHeight, MAX_SHOT_HEIGHT);
-  const images = pages.map((page) => {
-    const image = page.file.replace(/\.html$/, ".png");
-    chrome(profile, [
-      `--screenshot=${image}`,
-      `--window-size=${sheetWidth()},${height}`,
-      pathToFileURL(page.file).href,
-    ]);
-    return relative(next, image);
-  });
+function shoot(screen, newLook, profile) {
+  const looks = [shootLook(THEMES, writePages(screen), profile)];
+  if (newLook.missing === undefined) {
+    looks.push(shootLook([NEW_LOOK], [writeNewLookPage(screen, newLook)], profile));
+  }
   return {
     name: screen.name,
-    frames: checks.frames,
     limits: screen.trees.flatMap(({ width, tree }) => limitIssues(width, measureTree(tree))),
-    croppedFrom: croppedFrom(fullHeight),
-    images,
+    looks,
   };
+}
+
+/** The pictures of one look. Its themes differ in colour only, so the first page's layout stands for all of them. */
+function shootLook(themes, files, profile) {
+  const checks = measure(files[0], profile);
+  const fullHeight = sheetHeight(checks.frames);
+  const height = Math.min(fullHeight, MAX_SHOT_HEIGHT);
+  const images = files.map((file) => {
+    const image = file.replace(/\.html$/, ".png");
+    chrome(profile, [`--screenshot=${image}`, `--window-size=${sheetWidth()},${height}`, pathToFileURL(file).href]);
+    return relative(next, image);
+  });
+  return { themes: themes.join(" and "), frames: checks.frames, croppedFrom: croppedFrom(fullHeight), images };
 }
 
 function croppedFrom(fullHeight) {
@@ -309,10 +322,18 @@ function croppedFrom(fullHeight) {
   return 0;
 }
 
-function writePage(screen, theme) {
-  const file = join(next, `${screen.name}.${theme}.html`);
-  writeFileSync(file, renderPage({ name: screen.name, trees: screen.trees, theme }));
-  return { theme, file };
+function writePages({ name, trees }) {
+  return THEMES.map((theme) => writePage(`${name}.${theme}`, renderPage({ name, trees, theme })));
+}
+
+function writeNewLookPage({ name, trees }, newLook) {
+  return writePage(`${name}.new-look`, renderNewLookPage({ name, trees, newLook }));
+}
+
+function writePage(name, html) {
+  const file = join(next, `${name}.html`);
+  writeFileSync(file, html);
+  return file;
 }
 
 function measure(file, profile) {
@@ -393,12 +414,12 @@ function limitIssues(width, tally) {
     }));
 }
 
-function writeReport(results, installed, cli) {
+function writeReport(results, { installed, cli, newLook }) {
   const lines = [
     "# session-panel screens",
     "",
     `Drawn with Claude Code ${cli}. VS Code mapping copied from ${MIRRORED_VERSION}; installed extension: ${installed.version || "not found"}. ${fontNote()}`,
-    `Widths: ${WIDTHS.join(", ")} px. Themes: ${THEMES.join(", ")}.`,
+    `Widths: ${WIDTHS.join(", ")} px. Themes: ${themeNames(newLook).join(", ")}.`,
     "",
   ];
   let failures = 0;
@@ -411,30 +432,45 @@ function writeReport(results, installed, cli) {
       lines.push(`- FAIL ${issue.rule}: ${issue.text}`);
       failLines.push(`${result.name}: FAIL ${issue.rule}: ${issue.text}`);
     }
-    for (const frame of result.frames) {
-      const failing = frame.issues.filter((issue) => !isUnverified(issue));
-      warnings += frame.issues.length - failing.length;
-      failures += failing.length;
-      lines.push(...frameLines(frame));
-      failLines.push(
-        ...failing.map((issue) => `${result.name} at ${frame.width} px: FAIL ${issue.rule}: ${issue.text}`),
-      );
+    for (const look of result.looks) {
+      for (const frame of look.frames) {
+        const failing = frame.issues.filter((issue) => !isUnverified(issue));
+        warnings += frame.issues.length - failing.length;
+        failures += failing.length;
+        lines.push(...frameLines(look, frame));
+        failLines.push(
+          ...failing.map(
+            (issue) => `${result.name}, ${look.themes} at ${frame.width} px: FAIL ${issue.rule}: ${issue.text}`,
+          ),
+        );
+      }
+      if (look.croppedFrom > 0) {
+        lines.push(
+          `- The images in ${look.themes} stop at ${MAX_SHOT_HEIGHT} px of ${look.croppedFrom} px; the checks above cover the whole screen.`,
+        );
+      }
     }
-    if (result.croppedFrom > 0) {
-      lines.push(
-        `- The images stop at ${MAX_SHOT_HEIGHT} px of ${result.croppedFrom} px; the checks above cover the whole screen.`,
-      );
-    }
-    lines.push("", ...result.images.map((image) => `![${result.name}](${image})`), "");
+    lines.push("", ...imagesOf(result).map((image) => `![${result.name}](${image})`), "");
   }
-  const summary = summaryLine(results, failures, warnings);
+  const summary = summaryLine(results, { failures, warnings, newLook });
   lines.splice(4, 0, summary, "");
   writeFileSync(join(next, "report.md"), `${lines.join("\n")}\n`);
   return { failures, summary, failLines };
 }
 
-function frameLines(frame) {
-  const head = `- ${frame.width} px: ${frame.issues.length} failing, ${frame.truncated.length} cut with an ellipsis`;
+function themeNames(newLook) {
+  if (newLook.missing === undefined) {
+    return [...THEMES, NEW_LOOK];
+  }
+  return THEMES;
+}
+
+function imagesOf(result) {
+  return result.looks.flatMap((look) => look.images);
+}
+
+function frameLines(look, frame) {
+  const head = `- ${look.themes} at ${frame.width} px: ${frame.issues.length} failing, ${frame.truncated.length} cut with an ellipsis`;
   const issues = frame.issues.map(issueLine);
   const cut = frame.truncated.slice(0, 5).map((text) => `  - cut to ${text.shown} characters: ${text.text}`);
   return [head, ...issues, ...cut];
@@ -451,14 +487,26 @@ function isUnverified(issue) {
   return !hasWindowsFonts() && WIDTH_RULES.has(issue.rule);
 }
 
-function summaryLine(results, failures, warnings) {
+function summaryLine(results, { failures, warnings, newLook }) {
+  return `${verdict(results, { failures, warnings, newLook })}\n${newLookNote(newLook)}`.trim();
+}
+
+function verdict(results, { failures, warnings, newLook }) {
+  const screens = `${results.length} screens (${themeNames(newLook).join(", ")})`;
   if (failures > 0) {
-    return `FAIL: ${failures} layout failures across ${results.length} screens.`;
+    return `FAIL: ${failures} layout failures across ${screens}.`;
   }
   if (warnings > 0) {
-    return `PASS: ${results.length} screens at ${WIDTHS.join(", ")} px, with ${warnings} width warnings left unverified because Segoe UI was not found.`;
+    return `PASS: ${screens} at ${WIDTHS.join(", ")} px, with ${warnings} width warnings left unverified because Segoe UI was not found.`;
   }
-  return `PASS: ${results.length} screens, no layout failure at ${WIDTHS.join(", ")} px.`;
+  return `PASS: ${screens}, no layout failure at ${WIDTHS.join(", ")} px.`;
+}
+
+function newLookNote(newLook) {
+  if (newLook.missing === undefined) {
+    return "";
+  }
+  return `The new look was neither painted nor checked: ${newLook.missing}.`;
 }
 
 function review(results, model) {
@@ -471,7 +519,7 @@ function review(results, model) {
     `DESIGN.md: ${join(MOD, "DESIGN.md")}`,
     `Layout report: ${join(OUT, "report.md")}`,
     "Screens:",
-    ...results.flatMap((result) => screenLines(result)),
+    ...results.flatMap(screenLines),
   ].join("\n");
   console.log(`Reviewing the screens with ${model}...`);
   const run = runTool(
@@ -502,9 +550,11 @@ function review(results, model) {
 }
 
 function screenLines(result) {
-  const images = result.images.map((image) => join(OUT, image));
-  if (result.croppedFrom === 0) {
-    return images;
-  }
-  return [...images, `(${result.name} is cut at ${MAX_SHOT_HEIGHT} px of ${result.croppedFrom} px)`];
+  return result.looks.flatMap((look) => {
+    const images = look.images.map((image) => join(OUT, image));
+    if (look.croppedFrom === 0) {
+      return images;
+    }
+    return [...images, `(${result.name} in ${look.themes} is cut at ${MAX_SHOT_HEIGHT} px of ${look.croppedFrom} px)`];
+  });
 }
