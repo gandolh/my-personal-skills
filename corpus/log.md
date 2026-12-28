@@ -1738,3 +1738,10 @@ away. Its third scenario and the case `orchestrate-adversarial` follow. No paid 
 v0.107.1. `brief-run` names `brief-board visit` and `brief-board leave` where it sends `brief-auditor`, and `design-pipeline` where it
 dispatches its four agents, each with when to skip them. No agent, hook or description changed. See
 [the brief](briefs/done/81-the-skills-report-the-agents-they-send-out.md).
+
+## [2026-12-28] todo | Brief 153 - the pane's stop hook runs outside an organization
+
+Tried in private sessions: `classic.SubagentStop` reaches the mod where Claude Code has no managed settings and no Team or Enterprise
+organization. It isn't raised for an agent that is stopped by hand or fails, and `agent.report` comes for both. There the hook also lists
+agents that Claude Code starts for itself: [the todo](todos/the-pane-lists-agents-that-nobody-sent.md). Two decisions of
+[the brief](briefs/todo/153-the-panes-hook-that-never-runs-goes.md) collide over the end of a resumed agent, and it says how. No code changed.

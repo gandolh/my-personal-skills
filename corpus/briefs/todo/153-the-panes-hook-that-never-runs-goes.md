@@ -93,3 +93,22 @@ All settled. None is open.
   hook comes.
 - No text from a real session is in the repo.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0.
+
+## Found on 2026-12-28
+
+The live check of step 2 is done, and the table is in [the todo](../../todos/the-panes-stop-hook-never-runs.md). The hook ran for neither the
+stopped nor the failed agent. Two things in this brief don't hold, though:
+
+- **The hook isn't dead everywhere.** Claude Code passes `classic.*` by a mod only with managed settings or in a Team or Enterprise
+  organization. In any other session the hook runs when an agent ends normally, just before its report. It also adds
+  [a row for each agent that Claude Code starts for itself](../../todos/the-pane-lists-agents-that-nobody-sent.md). Without the hook those
+  rows are gone, and the pages of all four endings stay the same.
+- **Two decisions collide.** "A second report of an ended agent replaces the text and leaves the time" and "What they assert stays word
+  for word" can't both hold. The test "agents: a stop that lands before its spawn is recorded keeps its report and its end" fails with
+  `agent.report`: an agent that is resumed and reports before its second start is recorded stands under Working. The other ten moved tests
+  of the file, and the two in `app.test.tsx`, pass word for word.
+
+**To decide:** a second report of an ended agent also moves its end. With `endsNow: true` in the `agent.report` hook every moved test passes
+with its assertions unchanged, and `ended-agents`, `agent-list` and `agent-rows` pass as well. Then `endsNow` and `endedAgain` go, and what
+stays is what the hook does today. The other way is to leave the time, and that test then expects the resumed agent under Working until
+the agent list says that it ended.
