@@ -57,6 +57,8 @@ and the other agents 12%. The main sessions run on the model with the tightest l
   average, and compact more often. At 200k to 250k the sum comes out about a tenth under today's, by this page's
   ratios and with a compaction priced as one re-read, one summary and one new write. Fewer turns for each builder
   would save more.
+- The owner said no to a smaller window on 2026-12-29: a controller that is compacted more often forgets more of its
+  run. The window stays as it is.
 
 ## What every builder carries
 

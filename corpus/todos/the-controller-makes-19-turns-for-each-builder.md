@@ -14,7 +14,7 @@ the model with the tightest limit.
 What the turns are, read in the ledgers and not counted one by one: a look at the load, the order's text, the gate,
 the auditor, the push, the board, the ledger line, and a line to the owner.
 
-Three things stand behind it, and each could become a task:
+Two things stand behind it, and each could become a task:
 
 - **The run's helpers are not in the library.** The run uses scripts that queue the gate, hold heavy commands to a
   number of slots, make and remove a worktree, write an order and push. They live in a run's scratch folder and are
@@ -23,9 +23,14 @@ Three things stand behind it, and each could become a task:
 - **The library doesn't know the worktree way.** The owner allowed builders side by side in worktrees on 2026-12-27,
   and the run works that way. `brief-run` still says one builder a repo, and `agent-sources/brief-builder.md` says no
   branches and no worktrees. The machine's notes carry the rule for now.
-- **The conversation is large when it is re-read.** A smaller compaction window (`claude --autocompact`,
-  `/autocompact`, or `autoCompactWindow` in the settings) trades more compactions for a smaller average. By the
-  review's ratios 200k to 250k comes out about a tenth under today's. A `SessionStart` hook with the `compact` matcher
-  could put the ledger's last lines back after each compaction, so that a smaller window loses nothing the run needs.
+
+A third was ruled out. The conversation is large when it is re-read, and a smaller compaction window (`claude
+--autocompact`, `/autocompact`, or `autoCompactWindow` in the settings) would trade more compactions for a smaller
+average, about a tenth under today's by the review's ratios. The owner said no on 2026-12-29: a controller that is
+compacted more often forgets more of its run. Don't propose it again.
+
+What is left of it is the other half. A `SessionStart` hook with the `compact` matcher could put the ledger's last
+lines back after each compaction, at today's window. A run would then lose less at the 71 compactions it already
+has in a week.
 
 To decide first: which of the helpers are the same on every machine, and which belong in the machine's notes.
