@@ -1768,7 +1768,7 @@ stays, and the rest became these briefs. Nothing was built.
 - [Task 157](briefs/done/157-orchestrate-fits-and-a-skipped-plan-is-yes.md), orchestrate fits under the cut, and a
   skipped plan is brief-run's yes: the last principles of orchestrate are inside the first 5,000 tokens again, and
   brief-run doesn't ask a person who skipped the plan.
-- [Task 158](briefs/todo/158-the-pane-lists-only-agents-the-session-sent.md), The session pane lists only the agents
+- [Task 158](briefs/done/158-the-pane-lists-only-agents-the-session-sent.md), The session pane lists only the agents
   that the session sent: the pane no longer listens to the event that Claude Code also raises for agents of its own.
 
 ## [2026-12-29] todo | Tasks 159 to 162 filed: a sprites library for three screens
@@ -1794,3 +1794,9 @@ v0.107.2. `orchestrate` went from about 5,240 tokens to 4,936: a paragraph and a
 said once. Each rule that a moved line held has its place in the outcome's table. `brief-run` shows its queue and starts when the person
 has skipped the Route Plan. No paid eval ran. See [the decision](wiki/decisions-agent-workflow.md) and
 [the brief](briefs/done/157-orchestrate-fits-and-a-skipped-plan-is-yes.md).
+
+## [2026-12-29] done | Brief 158 - the session pane lists only the agents that the session sent
+
+session-panel 1.19.2. Tried in private sessions with the hook and without it: an agent that is resumed and one in the background lose
+nothing without it, and an agent of a workflow stays under Working with no report, because `agent.report` isn't raised for one. So the hook
+stays, and a stop that names no type makes no row for an id the pane doesn't know. See [the brief](briefs/done/158-the-pane-lists-only-agents-the-session-sent.md).

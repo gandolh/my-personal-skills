@@ -298,6 +298,53 @@ test("agents: a stop with no spawn record takes its start, task and parent from 
   expect(drawn).toContain("ran 30.0s");
 });
 
+test("agents: an agent that Claude Code started for itself has no row", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  on("classic.SubagentStop", () => ({}));
+  await $.classic.SubagentStop({ ...stopInput("f00dfeed1234", "Write the tests next"), agent_type: "" });
+
+  const drawn = await drawnAgents($, "");
+  expect(drawn).toContain("Main conversation");
+  expect(drawn).not.toContain("f00dfeed");
+  expect(drawn).not.toContain("Done");
+});
+
+test("agents: a stop that names no type ends an agent the pane knows", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  on("classic.SubagentStop", () => ({}));
+  spawnIds(on, ["a1"]);
+  await $.agent.spawn(
+    spawnInput({
+      prompt: "Fix it.",
+      description: "Fix it",
+      subagentType: "general-purpose",
+    }),
+  );
+  await $.classic.SubagentStop({ ...stopInput("a1", "It works now."), agent_type: "" });
+
+  const drawn = await drawnAgents($, "a1");
+  expect(drawn).toContain("Done");
+  expect(drawn).toContain("It works now.");
+});
+
+test("agents: a report that names no type still makes a row for an agent the pane doesn't know", async ($, on) => {
+  mock.clock(on, { now: 1_000_000 });
+  on("agent.report", (_$, e) => ({ text: e.text }));
+  const lists = [[listedAgent({ id: "x1", type: "", description: "Audit the docs" })]];
+  on("agent.list", () => ({ value: lists.shift() ?? [] }));
+  await $.agent.report({
+    agentId: "x1",
+    status: "completed",
+    subagentType: "",
+    provider: { plugin: "engine", tier: "core" },
+    text: "Two pages are out of date.",
+  });
+
+  const drawn = await drawnAgents($, "x1");
+  expect(drawn).toContain("Audit the docs");
+  expect(drawn).toContain("Two pages are out of date.");
+});
+
 test("agents: a resumed agent keeps its first prompt, and its report shows again once it ended", async ($, on) => {
   const clock = mock.clock(on, { now: 1_000_000 });
   on("classic.SubagentStop", () => ({}));

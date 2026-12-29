@@ -91,3 +91,46 @@ All settled. None is open.
 - The pictures of all painted screens are pixel for pixel those of step 2.
 - No text from a real session is in the repo.
 - `npm run check` in `mods/` exits 0, and `npm run check` at the root exits 0. Deploy step: none.
+
+## Outcome (2026-12-29)
+
+session-panel 1.19.2. **The hook stays**, by the third of the decisions: one of the three kinds loses its end and its report without it. That
+is an agent of a workflow. The types of Claude Code 2.1.358 say the same of `agent.report`: "Not raised for a workflow's `agent()`". The
+upkeep of the list leaves a workflow's agents alone as well, so such a row would say Working for as long as the session lives.
+
+**What the trial showed.** Private sessions of Claude Code 2.1.358 with a configuration folder of their own, the mod from a folder and
+invented tasks. A small local program gave the model's answers, so there was no account and no paid model. "Without the hook" is a copy
+without it in which every report of an ended agent moves its end, as this task planned it.
+
+| The agent | Its row and page with today's hook | Without the hook | With what was built |
+| --- | --- | --- | --- |
+| ended, then resumed | Done, one row, the report of the second run | the same | the same |
+| in the background | Done, with its report | the same | the same |
+| of a workflow | Done, with its report | **Working, no report, and its time still counts a minute later** | Done, with its report |
+| Claude Code's own | 8 rows in that session, under Done | none | none |
+
+**What was built.** The hook passes over a stop whose `agent_type` is empty when the pane doesn't know its id
+(`hooks/features/agents/agents.controller.ts`, with `isClaudeCodesOwn` in `agents.service.ts`). An agent the pane knows still ends when its
+stop names no type, and `agent.report` still makes a row for an id the pane doesn't know. By the same decision `endsNow`, `endedAgain`, the
+tests that end an agent with this event, the painted screens and `DESIGN.md` stay as they were.
+
+**Tests,** in `hooks/features/agents/agents.test.tsx`:
+
+- "an agent that Claude Code started for itself has no row" was seen to fail before the fix: the row was there under Done.
+- "a stop that names no type ends an agent the pane knows" and "a report that names no type still makes a row for an agent the pane doesn't
+  know" hold what had to stay. They would fail if the hook passed over every stop with no type, or if the rule reached the reports too. They
+  were not seen to fail.
+
+**Acceptance.**
+
+- The table is above.
+- Five turns with one agent in a live session gave one row, and no notice about a skipped hook came. The session went on with the three kinds
+  and ended with three rows, one for each agent.
+- The search for `SubagentStop`, `endsNow` and `endedAgain` finds the hook and all that hangs on it, on purpose.
+- No test was moved, and no assertion of an older test changed.
+- The pictures of the 17 painted screens are pixel for pixel those from before: all 51 are identical (dark, light and the new look).
+- No text from a real session is in the repo.
+- `npm run check` exits 0 in `mods/` and at the root, with tasks 157 and 158 both in the tree. After it only pages of the corpus were
+  written, and `npm run check:fast` exits 0 at the root.
+
+Owner step: `/reload-plugins` in the sessions that are open. Rows that such a session already has stay until its list is cleared.

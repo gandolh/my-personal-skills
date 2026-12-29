@@ -2,7 +2,7 @@ import type { On } from "claude-code";
 
 import { isPaneShown } from "../../pane/pane.service";
 import { settings } from "../../settings";
-import { recordSpawn, recordStop } from "./agents.service";
+import { isClaudeCodesOwn, recordSpawn, recordStop } from "./agents.service";
 
 export function registerAgents(on: On): void {
   on("agent.spawn", async ($, e, next) => {
@@ -25,7 +25,7 @@ export function registerAgents(on: On): void {
 
   on("classic.SubagentStop", async ($, e, next) => {
     const result = await next(e);
-    if (result.block !== undefined) {
+    if (result.block !== undefined || (await isClaudeCodesOwn($, e.agent_id, e.agent_type))) {
       return result;
     }
     await recordStop($, {

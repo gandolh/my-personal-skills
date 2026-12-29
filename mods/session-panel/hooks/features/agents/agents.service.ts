@@ -59,6 +59,11 @@ export async function recordStop($: EngineInterface, stop: AgentStop): Promise<v
   }
 }
 
+/** One that Claude Code started for itself, such as the one that suggests the next prompt: it ends with no type. */
+export async function isClaudeCodesOwn($: EngineInterface, id: string, type: string): Promise<boolean> {
+  return type === "" && (await readRuns($))[id] === undefined;
+}
+
 async function saveSpawn($: EngineInterface, spawn: AgentSpawn): Promise<void> {
   const { input, result } = spawn;
   if (result.deny !== undefined || result.agentId === undefined) {
