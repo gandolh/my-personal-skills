@@ -1814,7 +1814,7 @@ use, and the installed plugin and agents were a week behind the library. Nothing
   note about it.
 - [Task 165](briefs/todo/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
   and the memory index, and its edit scripts check their match.
-- [Task 166](briefs/blocked/166-a-note-can-hold-a-command-to-run.md) waits for the owner's yes to its drawing: a
+- [Task 166](briefs/superseded/166-a-note-can-hold-a-command-to-run.md) waits for the owner's yes to its drawing: a
   note with a command that a press puts in the prompt box.
 - Todos: [the controller's turns and the run's helpers](todos/the-controller-makes-19-turns-for-each-builder.md),
   [a builder's wait in one longer call](todos/a-builder-waits-in-one-longer-call.md),
@@ -1838,3 +1838,24 @@ compaction window for the controller.
 checks, in one bundle that imports nothing (62 KB, 12 KB gzipped). All 258 frames are the ones brief-board's files draw, held by a sha256 of
 each. `BUILDER` and `CAPTURER` are exported as well, because files of brief-board that stay import them by name. No consumer is switched. See
 [the brief](briefs/done/159-a-sprites-library-the-people-of-the-rooms-page.md).
+
+## [2026-12-29] todo | Tasks 167 to 171 filed: the agents a brief run needs, and a press that runs a command
+
+The owner asked whether the brief runs need more specialized agents, or whether the existing ones should be split or
+improved. Counted from the week's transcripts in [agents-2026-12.md](wiki/agents-2026-12.md): the general-purpose
+agent wrote briefs in batches 26 times and drew proposals 7 times, each time under rules the controller wrote by
+hand. The builder stays one agent. Nothing was built.
+
+- [Task 167](briefs/todo/167-brief-writer-drafts-a-batch-outside-the-repos.md): `brief-writer` drafts a batch into a
+  marked folder outside the repos.
+- [Task 168](briefs/todo/168-a-script-files-drafts-as-briefs.md): a script gives the drafts their numbers and files
+  them.
+- [Task 169](briefs/todo/169-an-agent-draws-a-proposal.md): `proposal-drawer`, with the capturer's fence.
+- [Task 170](briefs/todo/170-the-auditors-first-line-says-what-holds-a-push.md): the auditor's first line gets
+  three fields, and the gate reads them.
+- [Task 171](briefs/blocked/171-a-press-runs-a-command-claude-hands-over.md) waits for the owner's yes to its
+  drawing: a press on a command in a reply or a note runs it, and the output comes back. It takes the place of
+  [task 166](briefs/superseded/166-a-note-can-hold-a-command-to-run.md).
+- Todos: [the backlog grill has no skill](todos/the-backlog-grill-has-no-skill.md),
+  [a builder's hint follows its context](todos/a-builders-hint-follows-its-context.md) and
+  [agents that did not run](todos/agents-that-did-not-run-in-a-week.md).

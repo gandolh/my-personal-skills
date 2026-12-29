@@ -117,7 +117,8 @@ that the old text was there. A `replace` that finds nothing changes nothing and 
   about it.
 - [Task 165](../briefs/todo/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
   and the memory index, and a script that edits checks its match.
-- [Task 166](../briefs/blocked/166-a-note-can-hold-a-command-to-run.md): a note in the pane can hold a command. It
+- [Task 166](../briefs/superseded/166-a-note-can-hold-a-command-to-run.md): a note in the pane can hold a command.
+  [Task 171](../briefs/blocked/171-a-press-runs-a-command-claude-hands-over.md) took its place the same day, and
   waits for its drawing.
 - Todos, for the owner to pick from: the controller's 19 turns a builder and the run's scripts, a builder's wait in one
   longer call (answered the same day: it can't be), a script for this review, a sweep as a workflow, Claude Code's

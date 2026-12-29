@@ -12,8 +12,9 @@ Done 2026-12-29 with the answer no. In a session with a person, started with
 background after 180 seconds, as without the variable (Claude Code 2.1.358). The variable doesn't move that limit, so
 the wait of at most 170 seconds stays. What follows is the todo as it was filed.
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Builders made 4,042 calls in a week only to wait, each at most 170 seconds, because Claude Code moves a
-background agent's foreground call to the background at 180 seconds. Each wait re-reads the builder's conversation.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Builders made 4,042 calls in a
+week only to wait, each at most 170 seconds, because Claude Code moves a background agent's foreground call to the
+background at 180 seconds. Each wait re-reads the builder's conversation.
 
 Claude Code has a variable for that limit, `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS`. A builder's cache lasts 5
 minutes, so 285 seconds would be the longest wait that keeps it. That is 40% fewer waits for the same gate.

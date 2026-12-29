@@ -1,6 +1,8 @@
 # Task 166: A note in the session pane can hold a command to run
 
-**Blocked by:** the owner's yes to its drawing on the design board
+> Superseded on 2026-12-29 by [task 171](../blocked/171-a-press-runs-a-command-claude-hands-over.md). The owner asked
+> the same day for a press that runs a command from a reply and gives its output back. Task 171 keeps this note with a
+> command and adds the reply's blocks and what a press does.
 
 **Depends on:** none
 

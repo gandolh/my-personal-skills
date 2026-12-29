@@ -7,9 +7,9 @@ tags: [scripts, stocktake]
 
 # A script for the transcript review
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Both reviews so far wrote their scanner from nothing, in a scratch folder: about ten small Python files
-that read every transcript of a week and count turns, tokens, calls, waits, gates, hook blocks, compactions, skills
-and what a person typed.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Both reviews so far wrote their
+scanner from nothing, in a scratch folder: about ten small Python files that read every transcript of a week and count
+turns, tokens, calls, waits, gates, hook blocks, compactions, skills and what a person typed.
 
 A script in the library would print the same tables in under a minute, and a third review would start from the
 numbers. What the two reviews had to learn each time:

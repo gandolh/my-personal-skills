@@ -7,7 +7,8 @@ tags: [checks]
 
 # Claude Code's own checks on the library
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Claude Code has commands that check a plugin, and the library's gate uses none of them.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Claude Code has commands that
+check a plugin, and the library's gate uses none of them.
 
 - `claude plugin validate . --strict` fails here on two warnings: no `author` in `.claude-plugin/plugin.json` and in
   the marketplace's two entries, and a `CLAUDE.md` at the plugin's root, which Claude Code doesn't load for the

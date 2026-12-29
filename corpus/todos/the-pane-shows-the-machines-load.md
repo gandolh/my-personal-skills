@@ -7,9 +7,10 @@ tags: [mods, brief-run]
 
 # The pane shows the machine's load
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Before each dispatch the controller of a brief run looks at the load and the free memory, by rule, with a
-call of its own. In the week of the review the machine ran out of room four times with four builders at work, and
-the cap on agents was changed about eight times by hand.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Before each dispatch the
+controller of a brief run looks at the load and the free memory, by rule, with a call of its own. In the week of the
+review the machine ran out of room four times with four builders at work, and the cap on agents was changed about
+eight times by hand.
 
 The pane could show two figures beside the limits: the load against the number of processors, and the free memory. A
 person would see why the run holds back, and when a cap is too high.

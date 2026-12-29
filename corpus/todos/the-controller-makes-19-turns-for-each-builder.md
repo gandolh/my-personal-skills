@@ -7,9 +7,9 @@ tags: [brief-run, cost]
 
 # The controller makes 19 turns for each builder
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). In the week of 2026-12-22 the sessions that ran the brief runs made 19 turns for each builder they sent, and
-each turn re-read 253k tokens on average. Those turns re-read about 60% of what the builders themselves re-read, on
-the model with the tightest limit.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). In the week of 2026-12-22 the
+sessions that ran the brief runs made 19 turns for each builder they sent, and each turn re-read 253k tokens on
+average. Those turns re-read about 60% of what the builders themselves re-read, on the model with the tightest limit.
 
 What the turns are, read in the ledgers and not counted one by one: a look at the load, the order's text, the gate,
 the auditor, the push, the board, the ledger line, and a line to the owner.

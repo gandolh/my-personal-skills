@@ -7,9 +7,9 @@ tags: [improve, agents]
 
 # Try a sweep over many repos as a workflow
 
-From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Claude Code can run a script that sends agents in a fixed order (the Workflow tool). It has a cap on agents
-at once, 16 unless the script sets one, and it resumes a run that was cut: the agents that finished are not sent
-again.
+From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Claude Code can run a script that
+sends agents in a fixed order (the Workflow tool). It has a cap on agents at once, 16 unless the script sets one, and
+it resumes a run that was cut: the agents that finished are not sent again.
 
 An `improve` sweep over many repos has that shape: one read-only agent a repo, the same prompt, a result in a fixed
 form, then one pass that ranks them. Today the controller sends each agent by hand and writes the ledger line itself.
