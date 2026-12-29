@@ -1898,3 +1898,9 @@ session-panel 1.20.0. When a session starts, the mod compares the library's vers
 of installed plugins, and leaves one note in the Notes tab when the installed one is older. Taken off, the note stays
 off in every session until one of the versions changes. With level versions it goes by itself, and Claude's own notes
 are left alone. See [the brief](briefs/done/164-the-pane-says-when-the-installed-skills-are-behind.md).
+
+## [2026-12-29] todo | Task 172 filed: the owner's request
+
+- [Task 172](briefs/todo/172-an-audit-asks-the-code-simplifier.md), An audit asks the code simplifier what it would
+  change: `improve` gets a simplification phase that runs the `code-simplifier` agent in a copy, on the long files
+  that change most.
