@@ -4,7 +4,7 @@ Agents that the skills send out, and the scripts that check their work.
 
 ## Workflow agents
 
-Six agents for brief runs and audits carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
+Seven agents for brief runs, drawings and audits carry hooks that enforce their rules. Claude Code ignores hooks in a plugin's agents, so the plugin does not register them: their sources sit in `agent-sources/` and the script below installs them at user level. A machine that has not run it has no workflow agents.
 
 ```
 node scripts/install-agents.mjs --dry-run   # what it would write
@@ -15,6 +15,7 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 |---|---|---|
 | `brief-builder` | sonnet | Builds one brief in one repo and commits locally. It can't push, start sub-agents, pkill, build docker images, read `.env` files or kill another agent's process |
 | `screen-capturer` | sonnet | Screenshots of one or more apps, seeded and headless. It writes only to its marked folders and changes no repo |
+| `proposal-drawer` | opus | Makes the pictures for briefs that wait for a drawing: today beside the proposal, from two copies of the app in a scratch folder. It keeps each sketch as a patch, has the same fence as `screen-capturer`, and leaves the design board and the brief to the main session |
 | `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit. When the prompt asks for "drafts", it writes a batch for one or more repos and changes none of them: drafts without numbers, in a folder outside every checkout that the caller marked with an empty `.brief-writer-out` file |
 | `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs when `ship-brief` says it is due |
 | `code-finder` | opus | Reads one repo for faults through the caller's lenses, read only, and returns at most 6 findings with their evidence; `improve` sends it |

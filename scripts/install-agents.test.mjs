@@ -162,6 +162,37 @@ describe("install-agents", () => {
     assert.equal(run("Bash", { command: "git commit -am x" }), 2);
   });
 
+  it("the installed proposal-drawer can sketch in a marked scratch folder, and can change or commit nothing in a checkout", () => {
+    const target = mkdtempSync(join(scratch, "drawer-"));
+    install("--target", target);
+    const text = readFileSync(join(target, "agents", "proposal-drawer.md"), "utf8");
+    const matcher = new RegExp(`^(?:${/^ {4}- matcher: "(.*)"$/m.exec(text)[1]})$`);
+    const hookCommand = /^ {10}command: '(.*)'$/m.exec(text)[1];
+    const copy = join(mkdtempSync(join(scratch, "marked-")), "bakery-12", "new");
+    mkdirSync(copy, { recursive: true });
+    writeFileSync(join(copy, "..", "..", ".screen-capturer-out"), "");
+    const repo = mkdtempSync(join(scratch, "repo-"));
+    mkdirSync(join(repo, ".git"));
+    // Claude Code runs the hook only for a tool that the matcher names.
+    const run = (cwd, tool_name, tool_input) => {
+      if (!matcher.test(tool_name)) return { status: 0, stderr: "" };
+      return spawnSync("bash", ["-c", hookCommand], {
+        input: JSON.stringify({ agent_id: "t", cwd, tool_name, tool_input }),
+        encoding: "utf8",
+        env: { ...process.env, AGENT_GUARD_STATE: join(scratch, "state") },
+      });
+    };
+    for (const tool of ["Write", "Edit"]) {
+      assert.equal(run(copy, tool, { file_path: join(copy, "src", "a.css") }).status, 0, tool);
+      const refused = run(repo, tool, { file_path: join(repo, "src", "a.css") });
+      assert.equal(refused.status, 2, tool);
+      assert.match(refused.stderr, /git checkout/, tool);
+    }
+    const commit = run(repo, "Bash", { command: "git commit -am x" });
+    assert.equal(commit.status, 2);
+    assert.match(commit.stderr, /git commit changes a checkout/);
+  });
+
   it("keeps an agent file it didn't write unless --force", () => {
     const target = mkdtempSync(join(scratch, "foreign-"));
     mkdirSync(join(target, "agents"));

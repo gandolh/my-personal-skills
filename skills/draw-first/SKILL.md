@@ -8,8 +8,9 @@ description: Draws a change to a screen on the design board and waits for the ow
 The owner sees a change to a screen before it is built. A picture is cheap to change. Built code costs a second
 brief.
 
-The main session draws. An agent that was sent to write or build a brief has no artifact tools, so it never draws: the
-writer stops and says what needs a drawing, and the builder works from the copy in the repo.
+The main session shows the drawing and asks. It may send `proposal-drawer` for the pictures. An agent that was sent to
+write or build a brief never draws: the writer stops and says what needs a drawing, and the builder works from the copy
+in the repo.
 
 ## What is drawn
 
@@ -46,7 +47,8 @@ without a `corpus/` there is no brief to move: draw, ask, and build on the yes.
 
 2. **Draw it on the app's real page.** Run a copy of the app from your scratch folder and put the change into the page,
    with the app's own components, stylesheet and tokens. The drawing is a capture of that page. One made from memory
-   hides what the change runs into.
+   hides what the change runs into. When there is more than one brief to draw, or the app takes long to start, send
+   `proposal-drawer` for the pictures.
    - Only the screens that change, at 1280 and 390, at twice the size, and in dark too when colours change. An app that
      isn't made for phones gets no 390, and the note says so.
    - Believable demo content. The pictures end up in the repo, so no real name, address or message.

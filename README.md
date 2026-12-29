@@ -11,7 +11,7 @@ place, you see a plan, you say yes, and what was decided is written down.
 question goes to the project's wiki, a change to a screen gets drawn first, a big task gets split. Nothing starts before
 you approve.
 
-**Status:** Personal library, in daily use on its owner's projects. Version 0.111.0, 43 skills.
+**Status:** Personal library, in daily use on its owner's projects. Version 0.112.0, 43 skills.
 
 ## What it does
 
@@ -65,8 +65,8 @@ In Claude Code:
 
 Then restart it.
 
-Six agents enforce their rules with hooks, which a plugin can't carry, so a script installs them into your own `.claude`
-folder. The first line only shows what it would write:
+Seven agents enforce their rules with hooks, which a plugin can't carry, so a script installs them into your own
+`.claude` folder. The first line only shows what it would write:
 
 ```bash
 node scripts/install-agents.mjs --dry-run
@@ -97,7 +97,7 @@ among it.
 | Path | What lives there |
 |---|---|
 | `skills/` | One folder per skill |
-| `agents/`, `agent-sources/` | The agents that come with the plugin, and the six that the script installs |
+| `agents/`, `agent-sources/` | The agents that come with the plugin, and the seven that the script installs |
 | `commands/`, `hooks/` | The slash commands and the hooks |
 | `house-style/` | The rules and scripts that other repos copy |
 | `mods/` | The session panel |
