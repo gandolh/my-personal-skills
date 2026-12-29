@@ -143,6 +143,8 @@ export type KeptNote = {
   number: number;
   kind: NoteKind;
   note: string;
+  /** Only on a note that the mod wrote itself: the two versions of the skills it is about. */
+  versions?: string;
 };
 
 export type NoteList = {

@@ -123,6 +123,7 @@ Measured as the share of one core, against a session without the mod: nothing at
 - The terrarium asks for each next frame, so a scene at rest has no timer. It rests after a quiet minute, without the window's focus, and while another tab shows.
 - The two message hooks match on the text first, so a short message never reaches the mod.
 - One open file is held in memory, never in the session's state.
+- `notes` compares the installed skills with the library once, when the session starts or the mod is loaded again (`skills-note.service.ts`). That reads two small files.
 
 With real pictures, while three ended agents wander, the whole process takes about 2.5% of one core, and 0.4% once the scene rests. In its tab at 18 rows it takes 2.9%, where the 12 rows of before took 2.8% in the same minutes (2026-12-23): a taller scene moves more tiles. With another tab open the process takes 0.5%, what a session costs whose scene is at rest. A faster walking beat (`TICK_MS`) swaps more tiles, and each swap costs the engine as well as the mod. Read in three sessions side by side on 2026-12-23: a beat of 150 ms costs what 200 ms cost before `png.ts` stored each row once, and 125 ms costs 0.15 points more. Measure again before you shorten it: the CPU time of the process, both versions at the same moments, for minutes, because the load of the computer and the walks of the characters move it by half a point.
 

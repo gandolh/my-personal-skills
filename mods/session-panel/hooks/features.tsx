@@ -23,6 +23,7 @@ import { drawPreview } from "./features/preview/preview.view";
 import { registerNotes } from "./features/notes/notes.controller";
 import { countNotes, offerNotes } from "./features/notes/notes.service";
 import { drawNotes } from "./features/notes/notes.view";
+import { noteOldSkills } from "./features/notes/skills-note.service";
 import { registerQuestions } from "./features/questions/questions.controller";
 import { countQuestions, offerQuestions } from "./features/questions/questions.service";
 import { drawQuestions } from "./features/questions/questions.view";
@@ -75,6 +76,7 @@ export async function startFeatures($: EngineInterface, isTerminal: boolean): Pr
   await offerNetworkCommand($);
   await offerQuestions($).catch(() => undefined);
   await offerNotes($).catch(() => undefined);
+  await noteOldSkills($).catch(() => undefined);
   await forgetSceneSize($).catch(() => undefined);
   if (isTerminal) {
     hearCtrlClicks($);

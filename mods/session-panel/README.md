@@ -139,6 +139,9 @@ The newest stands first, and the dim number on the tab says how many there are. 
 
 Press a note to start `Note 5: ` in the prompt box. Press the `✕` at its right end to take it off. Claude is not told, and sees it the next time it uses the tool. Claude takes notes off as well, once they are dealt with. The list holds nine, and none goes by itself.
 
+One note is the mod's own: a reminder to update the `personal-skills` plugin, when the version Claude Code runs is older than the library the mod was loaded from.
+Taken off, it comes back only for another version of either one. It goes by itself once both are level.
+
 The notes stay with their conversation, as the questions do. To get one, say "leave me a note". If Claude leaves too many or too few, say so in your `CLAUDE.md`.
 
 ## Good to know

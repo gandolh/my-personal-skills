@@ -113,7 +113,7 @@ that the old text was there. A `replace` that finds nothing changes nothing and 
 
 - [Task 163](../briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md): a run says at its start that the
   installed plugin or agents are older than the library.
-- [Task 164](../briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a note
+- [Task 164](../briefs/done/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a note
   about it.
 - [Task 165](../briefs/done/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
   and the memory index, and a script that edits checks its match.

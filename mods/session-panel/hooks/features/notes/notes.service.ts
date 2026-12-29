@@ -3,7 +3,7 @@ import type { EngineInterface, ToolCallResult } from "claude-code";
 import type { KeptNote, NoteList } from "../../../types";
 import type { SentNote } from "./note-words";
 import { NOTE_KINDS, sentNote, sentenceOf } from "./note-words";
-import { changeNotes, readNotes } from "./notes.repository";
+import { changeNotes, keepTakenOff, readNotes } from "./notes.repository";
 
 /** What a call asks for. The numbers come off first, so they make room for the new notes. */
 type Change = { add: readonly SentNote[]; done: readonly unknown[] };
@@ -12,7 +12,7 @@ const NOTE_LIMIT = 80;
 
 const ADD_LIMIT = 3;
 
-const COUNT_LIMIT = 9;
+export const COUNT_LIMIT = 9;
 
 const DESCRIPTION = `Call this when something comes up that the user should know or come back to, and that is lost once your reply has scrolled away. It adds a short note to the Notes tab of a pane beside the chat.
 
@@ -68,16 +68,23 @@ export async function answerNotesCall(
     return answer([`Notes: ${items.length}`, ...linesOf(items)].join("\n"));
   }
   let refusal = "";
+  let takenOff: readonly KeptNote[] = [];
   const list = await changeNotes($, (before) => {
     refusal = noRoomText(before, change);
+    takenOff = before.items.filter(({ number }) => change.done.includes(number));
     return refusal === "" ? changed(before, change) : before;
   });
-  return refusal === "" ? answer(changeText(list, change.add.length)) : { deny: refusal };
+  if (refusal !== "") {
+    return { deny: refusal };
+  }
+  await rememberTakenOff($, takenOff);
+  return answer(changeText(list, change.add.length));
 }
 
 /** The person takes a note off. Claude sees it in the numbers of the tool's next answer. */
-export async function takeOff($: EngineInterface, { number }: KeptNote): Promise<void> {
-  await changeNotes($, (list) => changed(list, { add: [], done: [number] }));
+export async function takeOff($: EngineInterface, item: KeptNote): Promise<void> {
+  await changeNotes($, (list) => changed(list, { add: [], done: [item.number] }));
+  await rememberTakenOff($, [item]);
 }
 
 export async function startReply($: EngineInterface, { number }: KeptNote): Promise<void> {
@@ -90,7 +97,15 @@ export function newestFirst(items: readonly KeptNote[]): KeptNote[] {
   return [...items].reverse();
 }
 
-function changed({ items, lastNumber }: NoteList, { add, done }: Change): NoteList {
+/** The mod's own note doesn't come back once it was taken off, in this session or another one. */
+async function rememberTakenOff($: EngineInterface, items: readonly KeptNote[]): Promise<void> {
+  const versions = items.find((item) => item.versions !== undefined)?.versions;
+  if (versions !== undefined) {
+    await keepTakenOff($, versions).catch(() => undefined);
+  }
+}
+
+export function changed({ items, lastNumber }: NoteList, { add, done }: Change): NoteList {
   const added = add.map((note, index) => ({ ...note, number: lastNumber + index + 1 }));
   return {
     items: [...items.filter(({ number }) => !done.includes(number)), ...added],

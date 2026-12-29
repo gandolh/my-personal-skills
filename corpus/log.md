@@ -1810,7 +1810,7 @@ use, and the installed plugin and agents were a week behind the library. Nothing
 
 - [Task 163](briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md): a brief run says at its start
   that the installed plugin or agents are older than the library.
-- [Task 164](briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a
+- [Task 164](briefs/done/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a
   note about it.
 - [Task 165](briefs/done/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
   and the memory index, and its edit scripts check their match.
@@ -1891,3 +1891,10 @@ trade, and `think`, `ask` and `cheer`, which everybody has. The sketcher, the he
 whiteboard doesn't fit in 32 columns, so its pictures are 44 wide. `npm run sheet` writes one page that plays everything. None of the 258
 pictures of 1.0.0 changed. Task 161 waits for the owner's yes to that page. See
 [the brief](briefs/done/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md).
+
+## [2026-12-29] done | Brief 164 - the session pane says when the installed skills are older than the library
+
+session-panel 1.20.0. When a session starts, the mod compares the library's version with the one in Claude Code's record
+of installed plugins, and leaves one note in the Notes tab when the installed one is older. Taken off, the note stays
+off in every session until one of the versions changes. With level versions it goes by itself, and Claude's own notes
+are left alone. See [the brief](briefs/done/164-the-pane-says-when-the-installed-skills-are-behind.md).
