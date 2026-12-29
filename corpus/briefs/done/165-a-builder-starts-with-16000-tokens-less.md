@@ -97,3 +97,39 @@ All settled. None is open.
 - The rule on scripts names the count and what to do when it is wrong.
 - `npm run check` exits 0. Deploy step: none. Owner steps: update the plugin, run the installer, and the first
   builder after it gives the number for the outcome note.
+
+## Outcome (2026-12-29)
+
+v0.109.0, a minor. The builder's `tools` line has no `Skill`, and `omitClaudeMd: true` stands under it.
+
+**How a builder reads `unslop`,** rule 4 of "Read first": "Any skill the brief or the prompt names, as a file, because you have no Skill tool:
+`${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` first, then the pages it points to." The installed copy has the library's real folder in the
+place of the variable.
+
+**A skill that Claude Code refuses to agents,** the same rule: "A skill with `disable-model-invocation: true` in its frontmatter is closed to
+agents: follow it only when the machine's notes allow it by name, else leave it and say so in your report."
+
+**The repo's `CLAUDE.md`,** rule 2: "The repo's `CLAUDE.md` and `corpus/CLAUDE.md`, with the Read tool: you start without them. When the repo's
+names a folder with rules of its own, read that folder's `CLAUDE.md` too."
+
+**The rule on scripts,** under "How you work": "A script that edits a file counts the old text first, and stops without writing when the count
+is not the one it expects (`assert text.count(old) == 1`). Then read the file and correct the old text." The sentence after it says why.
+
+**The installer** rewrites `${CLAUDE_PLUGIN_ROOT}/skills` to the `skills` folder beside the script. `--dry-run` prints the files and not their
+text, so the path was read in a real install into a scratch folder. No `${CLAUDE_PLUGIN_ROOT}` is left in any of the six agents there.
+
+**The guard** lets a builder read a skill's file outside its repo, with Read and with `sed`, and the machine's notes too. No test covered
+either. One does now, on the installed copy in `scripts/install-agents.test.mjs`. It failed first, because the builder's text named no folder.
+
+**Not changed, because nothing asked for it:** `scripts/check-skills.mjs` reads only the frontmatter of an agent, so it does not refuse the
+new path. The sentence of `brief-run` on the standing rules does not name the Skill tool. That skill still has 3,386 tokens.
+
+**Acceptance.** The path and the guard are held by that test. The frontmatter and the rules were read, not tested. `npm run check` exits 0, run
+once for tasks 163 and 165 together, before this closeout. No trial session and no paid eval ran.
+
+**Open: the first builder after the owner's install.** Its first turn should stand near 12,000 tokens, and its gate should pass as before. The
+number is not known yet. Once this brief is in the remote's `main`, `npm run check` holds it final, so a later number goes under the
+`omitClaudeMd` entry of [the research page](../../wiki/builder-context-cost-2026-12.md).
+
+Deploy step: none. Owner steps: `claude plugin update personal-skills@personal-skills-marketplace`, a restart of Claude Code, then
+`node scripts/install-agents.mjs`.

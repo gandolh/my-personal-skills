@@ -1812,7 +1812,7 @@ use, and the installed plugin and agents were a week behind the library. Nothing
   that the installed plugin or agents are older than the library.
 - [Task 164](briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a
   note about it.
-- [Task 165](briefs/todo/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
+- [Task 165](briefs/done/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
   and the memory index, and its edit scripts check their match.
 - [Task 166](briefs/superseded/166-a-note-can-hold-a-command-to-run.md) waits for the owner's yes to its drawing: a
   note with a command that a press puts in the prompt box.
@@ -1875,3 +1875,11 @@ starts a new tab in the person's terminal and runs the command there, and Claude
 may hold sensitive data. The brief is rewritten for that: the mod keeps the time of a press and the terminal's id,
 keeps no output, and refuses a call that reads a terminal it opened. So the output no longer comes back, which the
 first version promised. The brief still waits for the yes to its drawing.
+
+## [2026-12-29] done | Brief 165 - a builder starts with 16,000 tokens less, and its edit scripts check their match
+
+v0.109.0. `brief-builder` has no Skill tool and `omitClaudeMd: true`, so the list of every skill and the main session's
+memory index no longer come with it. It reads the repo's `CLAUDE.md` with the Read tool and a skill as a file, from the
+folder that `install-agents.mjs` writes into the installed copy. A script that edits counts the old text first. The
+first turn of an installed builder is still to be measured. See
+[the brief](briefs/done/165-a-builder-starts-with-16000-tokens-less.md).

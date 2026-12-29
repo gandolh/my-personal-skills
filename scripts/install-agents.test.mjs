@@ -104,6 +104,30 @@ describe("install-agents", () => {
     assert.equal(run("git status"), 0);
   });
 
+  it("the installed builder says where the library's skills are, and can read one from outside its repo", () => {
+    const target = mkdtempSync(join(scratch, "skills-"));
+    install("--target", target);
+    const text = readFileSync(join(target, "agents", "brief-builder.md"), "utf8");
+    const skills = /`([^`]+)\/<name>\/SKILL\.md`/.exec(text)?.[1];
+    assert.equal(skills, join(pluginDir, "skills"));
+    const skill = join(skills, "unslop", "SKILL.md");
+    assert.ok(existsSync(skill));
+
+    const hookCommand = /^ {10}command: '(.*)'$/m.exec(text)[1];
+    const repo = mkdtempSync(join(scratch, "repo-"));
+    mkdirSync(join(repo, ".git"));
+    const run = (tool_name, tool_input) =>
+      spawnSync("bash", ["-c", hookCommand], {
+        input: JSON.stringify({ agent_id: "t", cwd: repo, tool_name, tool_input }),
+        encoding: "utf8",
+        env: { ...process.env, AGENT_GUARD_STATE: join(scratch, "state") },
+      }).status;
+    assert.equal(run("Read", { file_path: skill }), 0);
+    assert.equal(run("Bash", { command: `sed -n 1,80p ${skill}` }), 0);
+    assert.equal(run("Read", { file_path: join(target, "brief-run.md") }), 0);
+    assert.equal(run("Read", { file_path: join(target, ".env") }), 2);
+  });
+
   it("the installed brief-writer can write a brief and nothing beside corpus/", () => {
     const target = mkdtempSync(join(scratch, "writer-"));
     install("--target", target);

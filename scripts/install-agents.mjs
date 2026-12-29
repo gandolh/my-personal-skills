@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 export const WORKFLOW_AGENTS = ["brief-builder", "screen-capturer", "brief-writer", "brief-auditor", "owner-steps", "code-finder"];
 const PLACEHOLDER = "${CLAUDE_PLUGIN_ROOT}/hooks/agent-guard.mjs";
+const SKILLS_PLACEHOLDER = "${CLAUDE_PLUGIN_ROOT}/skills";
 const STAMP = "# Installed by personal-skills scripts/install-agents.mjs. Edit the library's copy and re-run it.";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -26,11 +27,12 @@ function parseArgs(argv) {
   return opts;
 }
 
-export function installedText(source, guardPath) {
+export function installedText(source, guardPath, skillsPath) {
   if (!source.startsWith("---\n")) throw new Error("no frontmatter");
   if (!source.includes(PLACEHOLDER)) throw new Error(`no ${PLACEHOLDER} to rewrite`);
   if (/["'$`\\]/.test(guardPath)) throw new Error(`the guard's path can't hold quotes, $, backticks or backslashes: ${guardPath}`);
-  return `---\n${STAMP}\n${source.slice(4).split(PLACEHOLDER).join(guardPath)}`;
+  const text = source.slice(4).split(PLACEHOLDER).join(guardPath).split(SKILLS_PLACEHOLDER).join(skillsPath);
+  return `---\n${STAMP}\n${text}`;
 }
 
 function main() {
@@ -51,7 +53,7 @@ function main() {
 
   for (const name of WORKFLOW_AGENTS) {
     const dst = join(opts.target, "agents", `${name}.md`);
-    const text = installedText(readFileSync(join(root, "agent-sources", `${name}.md`), "utf8"), guardDst);
+    const text = installedText(readFileSync(join(root, "agent-sources", `${name}.md`), "utf8"), guardDst, join(root, "skills"));
     const now = existsSync(dst) ? readFileSync(dst, "utf8") : null;
     let action = now === null ? "write" : now === text ? "same" : "update";
     if (action === "update" && !now.includes(STAMP) && !opts.force) action = "keep";

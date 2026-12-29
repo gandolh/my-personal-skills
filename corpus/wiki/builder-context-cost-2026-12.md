@@ -1,6 +1,6 @@
 ---
 summary: Research into cutting the context/cache-read cost of long brief-builder runs. We learned the cost is context that piles up during a run, re-billed every turn; the main levers are behavioural and already filed (briefs 42, 48, 91, 99). The API's own context features (compaction, context editing) belong to the Claude Code harness, not to a subagent, so they are not ours to configure. One open item needs a harness-docs read.
-updated: 2026-12-22
+updated: 2026-12-29
 ---
 
 # Cutting builder context cost (2026-12)
@@ -71,6 +71,10 @@ sources page). What we *can* set for the builder subagent:
   **Tried 2026-12-22: not worth it** ([brief 105](../briefs/done/105-trial-a-smaller-bash-output-ceiling-for-builders.md)).
 - **`omitClaudeMd`**: would drop the root CLAUDE.md from the builder's context, but the
   text-ablation showed it is load-bearing (it asks for `npm run check` and the commit). **No.**
+  **Yes since 2026-12-29** ([brief 165](../briefs/done/165-a-builder-starts-with-16000-tokens-less.md)). A trial that day
+  showed that it also leaves out the main session's memory index, about 5,300 tokens, and that the `CLAUDE.md` of a
+  folder below the session's still arrives when the agent reads a file there. The builder's own rule 2 has it read the
+  repo's `CLAUDE.md`, so the check and the commit stay asked for.
 - **Output styles are not subagent-scopeable** (docs: other subagents run their own system
   prompt), so terseness must live in the agent's body — which confirms the brief-91 output-
   hygiene line is the right home. **Covered by 91.**
