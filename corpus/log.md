@@ -1823,3 +1823,11 @@ use, and the installed plugin and agents were a week behind the library. Nothing
   [Claude Code's own checks](todos/claude-codes-own-checks-on-the-library.md),
   [who used the limit](todos/the-pane-says-who-used-the-limit.md) and
   [the machine's load in the pane](todos/the-pane-shows-the-machines-load.md).
+
+## [2026-12-29] done | Todo closed: a builder's wait can't be one longer call
+
+[The todo](todos/a-builder-waits-in-one-longer-call.md) asked whether `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` moves
+the 180 seconds after which Claude Code puts a background agent's foreground call into the background. The owner ran
+the trial in a session with a person: it doesn't. The wait of at most 170 seconds stays, and
+[the review page](wiki/transcript-review-2026-12-29.md) says so. The same day the owner ruled out a smaller
+compaction window for the controller.

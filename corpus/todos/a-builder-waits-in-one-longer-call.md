@@ -1,11 +1,16 @@
 ---
 title: A builder waits in one longer call
 created: 2026-12-29
-status: open
+status: done
 tags: [agents, cost]
 ---
 
 # A builder waits in one longer call
+
+Done 2026-12-29 with the answer no. In a session with a person, started with
+`CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS=285000`, a background agent's `sleep 250; echo done` was moved to the
+background after 180 seconds, as without the variable (Claude Code 2.1.358). The variable doesn't move that limit, so
+the wait of at most 170 seconds stays. What follows is the todo as it was filed.
 
 From [the transcript review of 2026-12-29](../wiki/transcript-review-2026-12-29.md). Builders made 4,042 calls in a week only to wait, each at most 170 seconds, because Claude Code moves a
 background agent's foreground call to the background at 180 seconds. Each wait re-reads the builder's conversation.

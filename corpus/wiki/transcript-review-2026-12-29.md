@@ -42,8 +42,9 @@ and the other agents 12%. The main sessions run on the model with the tightest l
 - Each look re-reads the builder's whole conversation: about 714M of the 3,207M tokens.
 - It is still the cheap way to wait. A builder's cache lasts 5 minutes. After a longer silence the conversation is
   written again, which costs as much as twelve looks. That happened 164 times in the week.
-- A trial of `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` said nothing: in a session without a person an agent's call of
-  250 seconds ran whole with the variable and without it. Whether it moves the 180 seconds is open.
+- `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` doesn't move the 180 seconds. In a session with a person, started with
+  the variable at 285000, an agent's call of 250 seconds was moved to the background after 180. In a session without
+  a person the same call ran whole, with the variable and without it. So the short wait stays.
 
 ## The controller re-reads a large conversation
 
@@ -119,5 +120,5 @@ that the old text was there. A `replace` that finds nothing changes nothing and 
 - [Task 166](../briefs/blocked/166-a-note-can-hold-a-command-to-run.md): a note in the pane can hold a command. It
   waits for its drawing.
 - Todos, for the owner to pick from: the controller's 19 turns a builder and the run's scripts, a builder's wait in one
-  longer call, a script for this review, a sweep as a workflow, Claude Code's own checks on the library, what a day
-  cost, and the machine's load in the pane.
+  longer call (answered the same day: it can't be), a script for this review, a sweep as a workflow, Claude Code's
+  own checks on the library, what a day cost, and the machine's load in the pane.
