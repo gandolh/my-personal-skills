@@ -83,8 +83,9 @@ has only this file.
    tree, so a run gets its parallel work from the repos.
 4. **Size it.** Split a brief you expect to pass about 100 builder calls at its own steps,
    as "part N of M". Give several small briefs of one shape to one builder.
-5. **Pick the model:** what the brief's **Builder** line says, else sonnet. Opus needs a
-   senior criterion from `plan-split-dispatch` step 2, named in the prompt.
+5. **Pick the model:** sonnet, unless the user named another model for builders in this
+   session. A brief's **Builder** line that names one is told to the user, not followed. Opus
+   needs a senior criterion from `plan-split-dispatch` step 2, named in the prompt.
 6. **Put only what is new today in the prompt:** the repo, the brief, the board author
    name, the scratch folder, the attribution lines, the user's answers since the brief was
    written, and the **Handoff for dependents** of each brief it builds on, pasted in. The

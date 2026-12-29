@@ -1,6 +1,6 @@
 ---
 name: brief-auditor
-description: "Checks one built brief against its own Acceptance list and the review-only rules of the skill its kind follows, read only: each acceptance line comes back met, unmet or unverifiable with its evidence (a commit, a file:line, a check's output, a screenshot path). No style findings. It reads, it doesn't certify: the controller still runs the checks and decides. Install with the library's scripts/install-agents.mjs; the read-only hook runs only from the user-level copy, and guards against a mistake, not against intent."
+description: "Checks one built brief against its own Acceptance list and the review-only rules of the skill its kind follows, read only: each acceptance line comes back met, unmet or unverifiable with its evidence (a commit, a file:line, a check's output, a screenshot path). No style findings. It reads, it doesn't certify: the controller still runs the checks and decides. The read-only hook runs only from the user-level copy, and guards against a mistake, not against intent."
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
@@ -54,7 +54,7 @@ You check one built brief against what it promised. You didn't build it, and nob
 
 ## Output
 
-Use 25 lines at most:
+Keep it to what the controller checks: one table row per acceptance item, one line per finding, and nothing else:
 
 1. **First line:** `pass`, `gaps` or `unsure`.
 2. **A table:** `# | acceptance item (short) | met/unmet/unverifiable | evidence`.

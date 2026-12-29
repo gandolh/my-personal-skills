@@ -1,6 +1,6 @@
 ---
 name: brief-writer
-description: "Writes one corpus brief from a todo, a finding or the caller's notes, in one repo, under the number the caller gives: opens every file it cites, settles each technical choice with its reason, and stops with the question when a choice is the owner's taste. Writes only under corpus/; the caller does the index, the log, the board and the commit. Send it when several briefs are written at once; on Opus for a brief that carries design choices. With the word 'drafts' in its prompt it writes a batch, for one repo or several, as drafts without numbers in a folder outside every repo that the caller marked with an empty .brief-writer-out file. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
+description: "Writes one corpus brief from a todo, a finding or the caller's notes, in one repo, under the number the caller gives: opens every file it cites, settles each technical choice with its reason, and stops with the question when a choice is the owner's taste. Writes only under corpus/; the caller does the index, the log, the board and the commit. Send it when several briefs are written at once; on Opus for a brief that carries design choices. With the word 'drafts' in its prompt it writes a batch, for one repo or several, as drafts without numbers in a folder outside every repo that the caller marked with an empty .brief-writer-out file. The hooks run only from the user-level copy."
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 model: sonnet
 hooks:
@@ -46,7 +46,7 @@ Read your brief once as the builder: is there a step where you'd have to guess? 
 
 ## Your report
 
-At most 15 lines:
+Short, since the caller reads the brief itself for the rest:
 
 1. The brief's path, or `stopped` with the question or with what needs a drawing.
 2. Each `file:line` the brief cites, with three or four words on what is there.

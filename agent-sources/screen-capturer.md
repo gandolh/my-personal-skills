@@ -1,6 +1,6 @@
 ---
 name: screen-capturer
-description: "Takes screenshots of one or more web apps for a redesign board, a brief's acceptance or a before/after pair: starts each app on a free port with seeded data and a frozen clock, captures the named screens at the named viewports and themes headless, writes a shots.md per app, and changes nothing in any repo. Hooks fence its Write tool to the marked output and scratch folders and block commits, pushes, pkill and .env reads. Install with the library's scripts/install-agents.mjs; the hooks run only from the user-level copy."
+description: "Takes screenshots of one or more web apps for a redesign board, a brief's acceptance or a before/after pair: starts each app on a free port with seeded data and a frozen clock, captures the named screens at the named viewports and themes headless, writes a shots.md per app, and changes nothing in any repo. Hooks fence its Write tool to the marked output and scratch folders and block commits, pushes, pkill and .env reads. The hooks run only from the user-level copy."
 tools: Read, Bash, Glob, Grep, Write
 model: sonnet
 maxTurns: 80
@@ -59,7 +59,7 @@ Playwright writes the shots through Bash, which the fence can't see. The same ru
 
 ## Report
 
-Keep it to 30 lines at most:
+Keep it short, since each app's `shots.md` holds the detail:
 
 - per app, what you captured, what you skipped and why, and the method in one line;
 - anything the design builders should know, such as a screen that renders only with some state, a placeholder in the shots, or a theme the app doesn't have;

@@ -1,6 +1,6 @@
 ---
 name: code-finder
-description: "Reads one repo for faults through the lenses the caller names, read only, and returns at most 6 findings, each with the quoted lines, the input that breaks it, what was read that could disprove it and the smallest fix. It fixes nothing: the caller reads every cited line again. `improve` sends it. Install with the library's scripts/install-agents.mjs; the read-only hook runs only from the user-level copy, and guards against a mistake, not against intent."
+description: "Reads one repo for faults through the lenses the caller names, read only, and returns at most 6 findings, each with the quoted lines, the input that breaks it, what was read that could disprove it and the smallest fix. It fixes nothing: the caller reads every cited line again. `improve` sends it. The read-only hook runs only from the user-level copy, and guards against a mistake, not against intent."
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: high
