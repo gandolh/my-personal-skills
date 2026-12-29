@@ -82,3 +82,41 @@ All settled. None is open.
   run installs nothing. The outcome quotes the lines.
 - `brief-run` stays under its first 5,000 tokens.
 - `npm run check` exits 0. Deploy step: none. Owner steps: update the plugin, then run the installer.
+
+## Outcome (2026-12-29)
+
+v0.108.0, a minor, for the new script.
+
+**`install-agents.mjs --check`** prints the lines of `--dry-run`, word for word, and writes nothing. It exits 0 when every file is the
+library's and 1 when one would be written, updated or kept.
+
+**`check-installed.mjs`** prints one line and exits 0, 1 or 2. It relies on these keys of Claude Code's record: `plugins`, in it the key
+`personal-skills@<marketplace>`, and in each entry of that key's list `version`. Three cases that the decisions leave open:
+
+- With the plugin installed for more than one scope, the oldest version counts.
+- A record file that isn't there exits 2, like one that can't be read. A silent 0 would hide a wrong folder.
+- A version that is no `x.y.z` exits 2, because it can't be compared.
+
+**What `brief-run` says now.** Where the two checks run from, section 1, step 1: "Where `brief-run.md` names the library's checkout, run two
+checks from that checkout, never from `${CLAUDE_PLUGIN_ROOT}`: that is one of the copies, and it can't tell that it is old." Where the result
+is shown, the same step: "Write what they say into the ledger", and step 4: "When a check of step 1 exited with 1 or 2, the message says what
+it printed and names the owner's two commands". That nothing is installed, step 4: "The run installs nothing: that would swap the guard under
+agents that are at work." The skill has 3,386 tokens (3,069 before), and its frontmatter is unchanged.
+
+**The README** names `claude plugin update` for a new release. The line it replaces named `/plugin marketplace update`, which by Claude
+Code's own help refreshes the marketplace and not the plugin. The command itself was not run here.
+
+**The measuring command** of step 3 fails, because `measure.mjs` takes a folder of skills and not a file. `measure.mjs skills` gave the
+numbers above.
+
+**Tests.** Both test files failed first: the one for `--check` on the unknown argument, the one for the new script on the missing file. The
+test for `--check` holds an older agent, a foreign one and a missing one, and compares the folder's files before and after. The test for the
+record writes its own into a temporary folder.
+
+**Acceptance.** The first two points are held by those tests, and `--check` was run by hand on a scratch folder as well: exit 0 when level,
+exit 1 with the one changed file named, the same checksums after. `npm run check:fast` exits 0. The full `npm run check` runs once for tasks
+163 and 165 together, after the second, and the outcome of task 165 has its result. No paid eval ran.
+
+Deploy step: none. Owner steps: `claude plugin update personal-skills@personal-skills-marketplace`, a restart of Claude Code, then
+`node scripts/install-agents.mjs`. The machine's notes (`~/.claude/brief-run.md`) must name the library's checkout, or a run skips both
+checks.

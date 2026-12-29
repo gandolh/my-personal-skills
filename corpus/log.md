@@ -1808,7 +1808,7 @@ numbers are in [transcript-review-2026-12-29.md](wiki/transcript-review-2026-12-
 time in short waits, the controller makes 19 turns for each builder, every builder carries 16,500 tokens it doesn't
 use, and the installed plugin and agents were a week behind the library. Nothing was built.
 
-- [Task 163](briefs/todo/163-a-run-says-when-the-installed-copies-are-behind.md): a brief run says at its start
+- [Task 163](briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md): a brief run says at its start
   that the installed plugin or agents are older than the library.
 - [Task 164](briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a
   note about it.
@@ -1859,3 +1859,10 @@ hand. The builder stays one agent. Nothing was built.
 - Todos: [the backlog grill has no skill](todos/the-backlog-grill-has-no-skill.md),
   [a builder's hint follows its context](todos/a-builders-hint-follows-its-context.md) and
   [agents that did not run](todos/agents-that-did-not-run-in-a-week.md).
+
+## [2026-12-29] done | Brief 163 - a run says when the installed copies are older than the library
+
+v0.108.0. `scripts/check-installed.mjs` compares the plugin that Claude Code runs with the library, and
+`install-agents.mjs --check` does the same for the agents and their guard. `brief-run` runs both from the library's
+checkout when a run starts, and the message that shows the queue says what is behind. It installs nothing. See
+[the brief](briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md).

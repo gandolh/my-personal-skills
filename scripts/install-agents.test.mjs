@@ -37,6 +37,38 @@ describe("install-agents", () => {
     assert.deepEqual(readdirSync(target), []);
   });
 
+  it("--check exits 1 and names an older agent, a missing one and one it didn't write, and changes nothing", () => {
+    const target = mkdtempSync(join(scratch, "check-"));
+    assert.equal(install("--target", target).code, 0);
+    const files = () => Object.fromEntries(readdirSync(target, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+      .map((e) => [join(e.parentPath, e.name), readFileSync(join(e.parentPath, e.name), "utf8")]));
+    const level = files();
+    const same = install("--check", "--target", target);
+    assert.equal(same.code, 0, same.out);
+    assert.deepEqual(files(), level);
+
+    const builder = join(target, "agents", "brief-builder.md");
+    writeFileSync(builder, level[builder].replace("# Brief builder", "# An older builder"));
+    const older = files();
+    const r = install("--check", "--target", target);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /update .*brief-builder\.md/);
+    assert.equal(r.out.match(/ same /g).length, WORKFLOW_AGENTS.length);
+    assert.equal(r.out, install("--dry-run", "--target", target).out);
+    assert.deepEqual(files(), older);
+
+    writeFileSync(builder, "---\nname: brief-builder\n---\nmine\n");
+    const foreign = install("--check", "--target", target);
+    assert.equal(foreign.code, 1);
+    assert.match(foreign.out, /keep .*brief-builder\.md/);
+
+    rmSync(builder);
+    const missing = install("--check", "--target", target);
+    assert.equal(missing.code, 1);
+    assert.match(missing.out, /write .*brief-builder\.md/);
+    assert.ok(!existsSync(builder));
+  });
+
   it("installs the agents with the guard's absolute path, and a second run changes nothing", () => {
     const target = mkdtempSync(join(scratch, "real-"));
     assert.equal(install("--target", target).code, 0);

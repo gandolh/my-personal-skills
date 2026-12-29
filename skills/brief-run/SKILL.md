@@ -37,6 +37,13 @@ has only this file.
    this machine. The last run's ledger, or the newest `resume` entry in `corpus/log.md`.
    The board, if the repo uses one: which tickets are in progress, and which runs nobody
    holds any more.
+
+   Claude Code runs copies of this library, and they can be older than it. Where
+   `brief-run.md` names the library's checkout, run two checks from that checkout, never
+   from `${CLAUDE_PLUGIN_ROOT}`: that is one of the copies, and it can't tell that it is old.
+   `node scripts/check-installed.mjs` compares the plugin,
+   `node scripts/install-agents.mjs --check` the agents and their guard. Write what they say
+   into the ledger. Where no checkout is named, skip both without a word.
 2. **Check it before you act on it.** Run `git status` and `git log` in each repo the
    ledger names, and compare. Infer no approval that isn't in writing. A ledger that
    doesn't end with a resume queue belongs to a run that was cut off: rebuild the queue
@@ -54,6 +61,11 @@ has only this file.
    Cap 3.  shop 14 → 15 (opus)  ‖  site 08+09  ‖  api 21
    Waits:  site 10 (on api 21), shop 16 (blocked: the vendor's answer)
    ```
+
+   When a check of step 1 exited with 1 or 2, the message says what it printed and names
+   the owner's two commands: `claude plugin update personal-skills@personal-skills-marketplace`,
+   then `node scripts/install-agents.mjs` in the checkout. Level copies add nothing to it.
+   The run installs nothing: that would swap the guard under agents that are at work.
 
    Then wait for a yes. Don't ask when you have one: the user said "just go", named the
    briefs, answered `go` to `orchestrate`'s Route Plan, or skipped that plan (its hard gate

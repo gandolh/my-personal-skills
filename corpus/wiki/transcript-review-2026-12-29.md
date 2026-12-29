@@ -111,7 +111,7 @@ that the old text was there. A `replace` that finds nothing changes nothing and 
 
 ## What came of it
 
-- [Task 163](../briefs/todo/163-a-run-says-when-the-installed-copies-are-behind.md): a run says at its start that the
+- [Task 163](../briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md): a run says at its start that the
   installed plugin or agents are older than the library.
 - [Task 164](../briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a note
   about it.

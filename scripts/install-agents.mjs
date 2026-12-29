@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+// Copies the workflow agents and their guard hook into the user's Claude Code folder.
+//   node scripts/install-agents.mjs [--target <dir>] [--force]
+//   --dry-run   print what it would write, and write nothing
+//   --check     the same lines, and exit 1 when a file differs from the library's
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -11,9 +15,10 @@ const STAMP = "# Installed by personal-skills scripts/install-agents.mjs. Edit t
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 function parseArgs(argv) {
-  const opts = { dryRun: false, force: false, target: join(homedir(), ".claude") };
+  const opts = { dryRun: false, check: false, force: false, target: join(homedir(), ".claude") };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--dry-run") opts.dryRun = true;
+    else if (argv[i] === "--check") opts.dryRun = opts.check = true;
     else if (argv[i] === "--force") opts.force = true;
     else if (argv[i] === "--target" && argv[i + 1]) opts.target = resolve(argv[++i]);
     else throw new Error(`unknown argument ${argv[i]}`);
@@ -33,7 +38,7 @@ function main() {
   try {
     opts = parseArgs(process.argv.slice(2));
   } catch (err) {
-    console.error(`${err.message}\nusage: node scripts/install-agents.mjs [--dry-run] [--target <dir>] [--force]`);
+    console.error(`${err.message}\nusage: node scripts/install-agents.mjs [--dry-run | --check] [--target <dir>] [--force]`);
     return 2;
   }
   const guardSrc = join(root, "hooks", "agent-guard.mjs");
@@ -61,6 +66,7 @@ function main() {
     if (p.copy) copyFileSync(p.copy, p.path);
     else writeFileSync(p.path, p.text);
   }
+  if (opts.check) return plan.some((p) => p.action !== "same") ? 1 : 0;
   const kept = plan.filter((p) => p.action === "keep").length;
   if (!opts.dryRun) console.log("New sessions pick the agents up; a running session doesn't.");
   return kept ? 1 : 0;

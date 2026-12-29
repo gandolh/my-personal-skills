@@ -11,7 +11,7 @@ place, you see a plan, you say yes, and what was decided is written down.
 question goes to the project's wiki, a change to a screen gets drawn first, a big task gets split. Nothing starts before
 you approve.
 
-**Status:** Personal library, in daily use on its owner's projects. Version 0.107.2, 43 skills.
+**Status:** Personal library, in daily use on its owner's projects. Version 0.108.0, 43 skills.
 
 ## What it does
 
@@ -63,7 +63,7 @@ In Claude Code:
 /plugin install personal-skills@personal-skills-marketplace
 ```
 
-Then restart it. `/plugin marketplace update personal-skills-marketplace` fetches a newer version.
+Then restart it.
 
 Six agents enforce their rules with hooks, which a plugin can't carry, so a script installs them into your own `.claude`
 folder. The first line only shows what it would write:
@@ -72,6 +72,9 @@ folder. The first line only shows what it would write:
 node scripts/install-agents.mjs --dry-run
 node scripts/install-agents.mjs
 ```
+
+Both are copies, so after each release run `claude plugin update personal-skills@personal-skills-marketplace`, restart
+Claude Code, then run `node scripts/install-agents.mjs` again.
 
 Another agent that reads the Agent Skills format, such as opencode, can use the skills too: copy or link `skills/` into
 its skills folder. The commands, the agents and the hooks are for Claude Code only.
