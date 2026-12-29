@@ -1866,3 +1866,12 @@ v0.108.0. `scripts/check-installed.mjs` compares the plugin that Claude Code run
 `install-agents.mjs --check` does the same for the agents and their guard. `brief-run` runs both from the library's
 checkout when a run starts, and the message that shows the queue says what is behind. It installs nothing. See
 [the brief](briefs/done/163-a-run-says-when-the-installed-copies-are-behind.md).
+
+## [2026-12-29] decision | Task 171: the command runs in a tab of the person's own, and Claude never reads it
+
+The owner picked the third of the three answers that
+[task 171](briefs/blocked/171-a-press-runs-a-command-claude-hands-over.md) offered, and added a rule: the press
+starts a new tab in the person's terminal and runs the command there, and Claude never reads the result, because it
+may hold sensitive data. The brief is rewritten for that: the mod keeps the time of a press and the terminal's id,
+keeps no output, and refuses a call that reads a terminal it opened. So the output no longer comes back, which the
+first version promised. The brief still waits for the yes to its drawing.
