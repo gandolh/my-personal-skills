@@ -1770,3 +1770,20 @@ stays, and the rest became these briefs. Nothing was built.
   brief-run doesn't ask a person who skipped the plan.
 - [Task 158](briefs/todo/158-the-pane-lists-only-agents-the-session-sent.md), The session pane lists only the agents
   that the session sent: the pane no longer listens to the event that Claude Code also raises for agents of its own.
+
+## [2026-12-29] todo | Tasks 159 to 162 filed: a sprites library for three screens
+
+The owner wants the pixel characters of brief-board's Rooms page in a shared library, with the typical gestures of
+each agent's trade, used by the session-panel mod and by Oriel too. Researched in
+[sprites-library-2026-12.md](wiki/sprites-library-2026-12.md): the three sprite systems share ideas and no pixel, so
+the library holds the people, the way a look is laid over a body, the checks and the timing, and each screen keeps
+its scene. It goes into the libraries repository. Nothing was built.
+
+- [Task 159](briefs/todo/159-a-sprites-library-the-people-of-the-rooms-page.md): `sprites` 1.0.0, the people as they
+  are today, proven by a hash of every frame.
+- [Task 160](briefs/todo/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
+  three trades as a sample, and one page that plays them, which the owner looks at.
+- [Task 161](briefs/blocked/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
+  that sample.
+- [Task 162](briefs/blocked/162-the-terrarium-shows-an-agents-trade.md) waits for the owner's yes to its drawing:
+  the library's people in the terrarium, or the creatures dressed for the trade.
