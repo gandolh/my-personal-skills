@@ -1800,3 +1800,26 @@ has skipped the Route Plan. No paid eval ran. See [the decision](wiki/decisions-
 session-panel 1.19.2. Tried in private sessions with the hook and without it: an agent that is resumed and one in the background lose
 nothing without it, and an agent of a workflow stays under Working with no report, because `agent.report` isn't raised for one. So the hook
 stays, and a stop that names no type makes no row for an id the pane doesn't know. See [the brief](briefs/done/158-the-pane-lists-only-agents-the-session-sent.md).
+
+## [2026-12-29] todo | Tasks 163 to 166 and seven todos filed: the second transcript review
+
+The owner asked what the transcripts of the week say about the workflow, the skills, the memory and the mod. The
+numbers are in [transcript-review-2026-12-29.md](wiki/transcript-review-2026-12-29.md): builders spend 37% of their
+time in short waits, the controller makes 19 turns for each builder, every builder carries 16,500 tokens it doesn't
+use, and the installed plugin and agents were a week behind the library. Nothing was built.
+
+- [Task 163](briefs/todo/163-a-run-says-when-the-installed-copies-are-behind.md): a brief run says at its start
+  that the installed plugin or agents are older than the library.
+- [Task 164](briefs/todo/164-the-pane-says-when-the-installed-skills-are-behind.md): the session pane leaves a
+  note about it.
+- [Task 165](briefs/todo/165-a-builder-starts-with-16000-tokens-less.md): a builder starts without the skill list
+  and the memory index, and its edit scripts check their match.
+- [Task 166](briefs/blocked/166-a-note-can-hold-a-command-to-run.md) waits for the owner's yes to its drawing: a
+  note with a command that a press puts in the prompt box.
+- Todos: [the controller's turns and the run's helpers](todos/the-controller-makes-19-turns-for-each-builder.md),
+  [a builder's wait in one longer call](todos/a-builder-waits-in-one-longer-call.md),
+  [a script for the review](todos/a-script-for-the-transcript-review.md),
+  [a sweep as a workflow](todos/try-a-sweep-as-a-workflow.md),
+  [Claude Code's own checks](todos/claude-codes-own-checks-on-the-library.md),
+  [who used the limit](todos/the-pane-says-who-used-the-limit.md) and
+  [the machine's load in the pane](todos/the-pane-shows-the-machines-load.md).
