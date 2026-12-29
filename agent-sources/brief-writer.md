@@ -66,7 +66,7 @@ The prompt asks for this way with the word "drafts". You change no repo, because
 ```
 slug: kebab-case, at most 8 words, says the outcome
 title: the outcome as a sentence without a full stop
-dep: none | brief NN | {{slug-of-another-draft}} | {{repo:slug}}
+dep: none | brief NN | {{slug-of-another-draft}} | {{repo:slug}}, with a comma between two
 builder: Sonnet: why | Opus: why
 log: one clause for the repo's log, lower case, no full stop
 draw: no | yes

@@ -49,6 +49,8 @@ formal spec yet.
 ## 2 — Promote a todo to a brief
 
 When the user is ready to actually build a todo (or files a brief directly).
+A script does steps 1 to 3 for a batch of drafts from `brief-writer`. Read its `out/` folder, then add `--write`:
+`node ${CLAUDE_PLUGIN_ROOT}/scripts/file-drafts.mjs <folder> --repo <name>=<path>`.
 
 1. **Pick the next number.** Briefs are numbered with a zero-padded prefix that
    is **stable for the life of the file**. Find the current max across all four

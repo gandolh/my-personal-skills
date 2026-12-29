@@ -1848,7 +1848,7 @@ hand. The builder stays one agent. Nothing was built.
 
 - [Task 167](briefs/done/167-brief-writer-drafts-a-batch-outside-the-repos.md): `brief-writer` drafts a batch into a
   marked folder outside the repos.
-- [Task 168](briefs/todo/168-a-script-files-drafts-as-briefs.md): a script gives the drafts their numbers and files
+- [Task 168](briefs/done/168-a-script-files-drafts-as-briefs.md): a script gives the drafts their numbers and files
   them.
 - [Task 169](briefs/todo/169-an-agent-draws-a-proposal.md): `proposal-drawer`, with the capturer's fence.
 - [Task 170](briefs/todo/170-the-auditors-first-line-says-what-holds-a-push.md): the auditor's first line gets
@@ -1912,3 +1912,11 @@ numbers, and `cards.md` on the todo cards, into a folder that the caller marked 
 The guard lets it write there when the folder lies in no git checkout, and refuses the marker itself. The way that
 writes one brief under `corpus/` is as before. Task 168 files the drafts. See
 [the brief](briefs/done/167-brief-writer-drafts-a-batch-outside-the-repos.md).
+
+## [2026-12-29] done | Brief 168 - a script files a batch of drafts as briefs
+
+v0.111.0. `scripts/file-drafts.mjs` reads the drafts of several repos from one folder and files them: the next number,
+"Brief" or "Task", the numbers where one draft names another, `blocked/` for one that needs a drawing, the log entry and
+the promoted todo cards. One draft it can't file stops the run before anything is written, and without `--write` no repo
+changes. The rules it shares with `improve`'s filing script live in `skills/improve/scripts/drafts.mjs`. See
+[the brief](briefs/done/168-a-script-files-drafts-as-briefs.md).
