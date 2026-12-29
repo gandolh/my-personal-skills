@@ -82,8 +82,50 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] The fixture test passes: every frame of the 15 characters is the one brief-board draws today.
-- [ ] `sprites.js` has no import, and loads in Node with `node -e "import('./sprites.js')"` from its folder.
-- [ ] The names in the README are the names the bundle exports.
-- [ ] The version is 1.0.0 in `package.json`, at the top of the changelog and in the main README's table.
-- [ ] `npm run check` in the libraries repository exits 0.
+- [x] The fixture test passes: every frame of the 15 characters is the one brief-board draws today.
+- [x] `sprites.js` has no import, and loads in Node with `node -e "import('./sprites.js')"` from its folder.
+- [x] The names in the README are the names the bundle exports.
+- [x] The version is 1.0.0 in `package.json`, at the top of the changelog and in the main README's table.
+- [x] `npm run check` in the libraries repository exits 0.
+
+## Outcome (2026-12-29)
+
+`sprites` 1.0.0 is in the libraries repository, the commit ending in `(brief 159)`. It holds the 15 characters on their 15 shared poses, with
+two or three of their own at work, which makes 258 frames. No picture changed, no app was touched and nothing was vendored.
+
+**The bundle** is `sprites.js`, 62,204 bytes raw and 11,558 gzipped (`gzip -9`), with `sprites.d.ts` beside it. Neither has an import.
+
+**The proof.** A script composed every look on every pose from brief-board's files at `0ab435a` and wrote a sha256 of each frame's rows.
+`src/frames.json` holds them, and `src/frames.test.ts` composes the same frames from the library and compares. It also holds the names, the
+size of 32x32 and the anchor at 16,29. The script is not kept: a new look's hashes come from the failing test, as the README says under
+"Adding a look".
+
+**The one break.** One pixel in the front of the helper's hat turned from `n` to `m`. The helper's test failed and no other. Of its 17
+frames the 13 that wear that side of the hat were wrong: `stand`, `toward1` to `toward4`, `asleep`, `sit`, `mug1`, `mug2`, `page1`, `page2`,
+`work1` and `work2`. The four `away` frames stayed right.
+
+**Two exports more than the decision lists: `BUILDER` and `CAPTURER`.** Files of brief-board that stay import those looks by name: its
+sample script (`scripts/build-rooms-sample.mjs`) and `web/src/rooms/poses.test.ts`. Both are in `CAST` too.
+
+**Small things that are not a plain copy:**
+
+- What the dropped comments said about the slots, the walk, the stool and the looks is in the README, in its tables. The doc comments that
+  spoke of the board, the sheet or a room now speak of any consumer.
+- The moved tests lost their non-null assertions, which the lint there warns about. What they assert is the same.
+- One test is new beside the fixture: every character passes the three checks. In brief-board the bake does that, and the bake stays there.
+- The main README says four libraries now, and links the new README. Its table has the row.
+
+**Tests.** All four test files failed before the source was there. 56 pass in the package.
+
+**Acceptance.**
+
+- The fixture test passes for all 15 characters.
+- `sprites.js` has no import. `node -e "import('./sprites.js')"` from its folder exits 0.
+- `test/libraries.test.ts` compares the README's names with the exports, and passes.
+- The same test holds 1.0.0 in the three places.
+- `npm run check` in the libraries repository exits 0, with 318 tests. `npm run build` exits 0.
+
+**Not run:** whether Claude Code loads the bundle inside a mod. Task 162 begins with that. brief-board's sheets were not baked from the copy;
+its brief 58 does that and compares the bytes.
+
+Deploy step: none.

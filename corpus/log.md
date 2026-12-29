@@ -1779,7 +1779,7 @@ each agent's trade, used by the session-panel mod and by Oriel too. Researched i
 the library holds the people, the way a look is laid over a body, the checks and the timing, and each screen keeps
 its scene. It goes into the libraries repository. Nothing was built.
 
-- [Task 159](briefs/todo/159-a-sprites-library-the-people-of-the-rooms-page.md): `sprites` 1.0.0, the people as they
+- [Task 159](briefs/done/159-a-sprites-library-the-people-of-the-rooms-page.md): `sprites` 1.0.0, the people as they
   are today, proven by a hash of every frame.
 - [Task 160](briefs/todo/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
   three trades as a sample, and one page that plays them, which the owner looks at.
@@ -1831,3 +1831,10 @@ the 180 seconds after which Claude Code puts a background agent's foreground cal
 the trial in a session with a person: it doesn't. The wait of at most 170 seconds stays, and
 [the review page](wiki/transcript-review-2026-12-29.md) says so. The same day the owner ruled out a smaller
 compaction window for the controller.
+
+## [2026-12-29] done | Brief 159 - a sprites library, with the people of the Rooms page
+
+`sprites` 1.0.0 in the libraries repository: 15 characters, 15 shared poses, the palette, the functions that compose a frame and the three
+checks, in one bundle that imports nothing (62 KB, 12 KB gzipped). All 258 frames are the ones brief-board's files draw, held by a sha256 of
+each. `BUILDER` and `CAPTURER` are exported as well, because files of brief-board that stay import them by name. No consumer is switched. See
+[the brief](briefs/done/159-a-sprites-library-the-people-of-the-rooms-page.md).

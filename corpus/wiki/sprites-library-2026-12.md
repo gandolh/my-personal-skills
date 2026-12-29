@@ -107,6 +107,16 @@ Making a PNG stays with whoever needs one. brief-board has its own baker and the
 for a runtime without a compiler. The page that plays every scene is made by a script in the library's own folder and
 is not part of a copy.
 
+**Shipped in 1.0.0 (task 159, 2026-12-29):** the people, `stack`, `characterFrames`, `posesOf`, the three checks and the
+types `Grid`, `Point`, `Palette`, `Frame`, `Placement`, `Facing`, `Pose` and `Look`. Three things differ from this page:
+
+- `BUILDER` and `CAPTURER` are exported beside `CAST`, because files of brief-board that stay import them by name.
+- A figure stands 26 to 30 pixels tall with its hat, not 28 for everybody **[M]**.
+- The bundle is 62 KB, 12 KB gzipped **[M]**, nearly all of it grids. A page that shows a baked sheet keeps it out of its
+  own script.
+
+`Scene`, `Repertoire`, `Activity` and `characterOf` come with task 160.
+
 ## The order
 
 1. Task 159: `sprites` 1.0.0, the people as they are. brief-board's brief 58 then uses the copy, and its two sheets
