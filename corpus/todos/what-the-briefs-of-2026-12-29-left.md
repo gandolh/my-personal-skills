@@ -7,7 +7,7 @@ tags: [brief-run, mods, libraries]
 
 # What the briefs of 2026-12-29 left
 
-Noticed while tasks 160 and 163 to 165 were built and checked, and not mended there. Each is small; none is urgent.
+Noticed while tasks 160, 163 to 165 and 167 to 170 were built and checked, and not mended there. Each is small; none is urgent.
 
 ## The builder and the run
 
@@ -37,6 +37,34 @@ Noticed while tasks 160 and 163 to 165 were built and checked, and not mended th
 
 - **The root typecheck gives every package the browser's types,** although `packages/sprites` builds its declarations
   without them. A browser global in its source passes the typecheck and fails only in the build.
+
+## From tasks 167 to 170
+
+- **The test net of `scripts/verify-brief.mjs` counts two things wrong.** A line `todo: <card>` inside a test's
+  invented drafts is counted as a skipped test (`:241`; task 168's test file gave five), and the cases after a regular
+  expression inside a template literal are not counted at all (task 169's test went from 9 to 7 cases with only added
+  lines). Both stop a push until somebody reads the diff.
+- **Three places still say that only the main session draws:** `corpus/wiki/decisions-agent-workflow.md:93`,
+  `skills/corpus-flow/references/workflow-steps.md:155` and `skills/brief-run/SKILL.md:55`. Since task 169 the main
+  session may send `proposal-drawer`.
+- **`skills/stocktake/scripts/measure.mjs:38` gives a stack trace for a file as its argument,** where a usage line
+  would say that it wants the skills folder.
+- **`docs/agents.md` is behind twice:** "The scripts that check the results" doesn't name `scripts/file-drafts.mjs`,
+  and `:26` describes the gate without the auditor's three fields and without `--audit-overruled`.
+- **`wrap` in `skills/improve/scripts/drafts.mjs` can break a line just before a lone `-` or `#`,** which Markdown then
+  reads as a list item or a heading. It did so before task 168 too.
+- **A draft whose slug equals an older, unrelated brief is skipped as "filed already",** with a message. A second
+  brief of the same name can't be filed without another slug.
+- **The template in `skills/corpus-flow/references/workflow-steps.md:77` isn't what the repos' briefs look like:** its
+  title has a dash, and it has no `## Decisions` section.
+- **The guard can't tell the writer's two ways of working apart.** In `writer` mode it lets a write into a folder
+  marked `.brief-writer-out` and into `corpus/`, whichever the caller asked for.
+- **The builder's hand-back hook wants text on the `**Checks:**` line itself.** Three builders were sent back for a
+  heading with its list underneath. Either the hook reads the lines below, or the agent's text says so in one line.
+- **`agent-sources/brief-auditor.md:15` still says "(draft)" in its heading,** though `docs/history.md` says the agent
+  was kept.
+- **`scripts/ship-brief.mjs:276` and `:278` aren't in Prettier's shape,** and the root check runs no Prettier over
+  `scripts/`.
 
 ## What to do then
 

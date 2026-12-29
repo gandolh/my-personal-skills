@@ -1783,7 +1783,7 @@ its scene. It goes into the libraries repository. Nothing was built.
   are today, proven by a hash of every frame.
 - [Task 160](briefs/done/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
   three trades as a sample, and one page that plays them, which the owner looks at.
-- [Task 161](briefs/blocked/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
+- [Task 161](briefs/todo/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
   that sample.
 - [Task 162](briefs/blocked/162-the-terrarium-shows-an-agents-trade.md) waits for the owner's yes to its drawing:
   the library's people in the terrarium, or the creatures dressed for the trade.
@@ -1934,3 +1934,9 @@ v0.113.0. The line has three fields and a sentence: `pass`, `gaps` or `unsure`, 
 the deploy. `ship-brief` stops on a line of another shape, and on `push: hold` when it was told to push.
 `--audit-overruled "<why>"` lets that push through when the user said so. `deploy: hold` never stops a push: it is
 printed for the owner's steps. No real auditor ran. See [the brief](briefs/done/170-the-auditors-first-line-says-what-holds-a-push.md).
+
+## [2026-12-30] unblocked | Task 161: the owner's yes to the sample
+
+[Task 161](briefs/todo/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) is free to build. The owner approved the sample of task 160 with one change:
+the sketcher's "swatch" scene is drawn again as a hand-held palette. Moved from `blocked/` to `todo/`. The card
+[what-the-briefs-of-2026-12-29-left.md](todos/what-the-briefs-of-2026-12-29-left.md) has what tasks 167 to 170 left.

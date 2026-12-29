@@ -1,6 +1,7 @@
 # Task 161: sprites 1.2.0, the other trades and two new looks
 
-**Blocked by:** the owner's yes to the sample of task 160 on the design board
+**The sample:** approved by the owner on 2026-12-30 as sprites 1.1.0 has it, with one change: the sketcher's "swatch"
+scene is drawn again as a hand-held palette, because the round patch read as paint and not as a choice of colours.
 
 **Depends on:** task 160.
 
@@ -22,7 +23,7 @@ pictures everybody has, a gesture and their scenes.
 
 ## Decisions
 
-All settled, unless the owner's answer to the sample changes one.
+All settled. The owner's answer to the sample changed one: which old frame may change, under the palette's point below.
 
 - **The scenes.** Each is two or three pictures, with the rules of task 160: under two seconds, the first picture
   shows the job alone, nothing states a result, the thing of its own is inside the character's picture.
@@ -51,7 +52,10 @@ All settled, unless the owner's answer to the sample changes one.
 - **The scenes are the controller's picks,** as the twelve gestures of brief-board's brief 43 were. The owner may swap
   any.
 - **One thing keeps one shape** in the hand, at work and in a scene.
-- **The palette stays at 32 colours,** and no old frame changes.
+- **The palette stays at 32 colours,** and no old frame changes but one: the sketcher's "swatch" scene of 1.1.0, which is
+  drawn again as a hand-held palette. The asset producer also mixes a colour on a palette (batch 3), and the two must
+  still be told apart at three pixels to an art pixel: by the easel beside the sketcher, or by another first scene
+  for the asset producer, whichever reads better. The outcome says which.
 - **Version 1.2.0,** one commit per batch and one for the version, the README and the changelog.
 
 ## Files you OWN
@@ -66,7 +70,8 @@ All settled, unless the owner's answer to the sample changes one.
 
 ## Steps
 
-1. Read what the owner said about the sample, and apply it to the table above before drawing.
+1. The owner said yes to the sample on 2026-12-30, with the one change in the Decisions. Draw that scene again first,
+   as a commit of its own.
 2. Batches 1 to 3. After each, make the page of task 160 and look at every new scene at three pixels to an art pixel,
    by day and by night.
 3. Batch 4: the two looks with their 15 pictures, then their gesture and scenes.
