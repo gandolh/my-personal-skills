@@ -1781,7 +1781,7 @@ its scene. It goes into the libraries repository. Nothing was built.
 
 - [Task 159](briefs/done/159-a-sprites-library-the-people-of-the-rooms-page.md): `sprites` 1.0.0, the people as they
   are today, proven by a hash of every frame.
-- [Task 160](briefs/todo/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
+- [Task 160](briefs/done/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
   three trades as a sample, and one page that plays them, which the owner looks at.
 - [Task 161](briefs/blocked/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
   that sample.
@@ -1883,3 +1883,11 @@ memory index no longer come with it. It reads the repo's `CLAUDE.md` with the Re
 folder that `install-agents.mjs` writes into the installed copy. A script that edits counts the old text first. The
 first turn of an installed builder is still to be measured. See
 [the brief](briefs/done/165-a-builder-starts-with-16000-tokens-less.md).
+
+## [2026-12-29] done | Brief 160 - sprites 1.1.0, scenes, three trades and a page to look at
+
+`sprites` 1.1.0 in the libraries repository: a character has a repertoire, its gesture with the times of brief-board's page, the scenes of its
+trade, and `think`, `ask` and `cheer`, which everybody has. The sketcher, the helper and a new `researcher` have the scenes of theirs. The
+whiteboard doesn't fit in 32 columns, so its pictures are 44 wide. `npm run sheet` writes one page that plays everything. None of the 258
+pictures of 1.0.0 changed. Task 161 waits for the owner's yes to that page. See
+[the brief](briefs/done/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md).

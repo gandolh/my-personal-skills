@@ -84,10 +84,68 @@ All settled. None is open.
 
 ## Acceptance
 
-- [ ] Every look has `think`, `ask` and `cheer`, and a test holds it.
-- [ ] The three sample characters have the scenes of the table, and the researcher is in `CAST`.
-- [ ] The fixture test of 1.0.0 passes unchanged.
-- [ ] `checkPalette` still counts 32 colours.
-- [ ] The page opens from the disk with no request to a network, plays every scene and stops on the button.
-- [ ] The outcome names, for each new scene, what it was mistaken for before it was drawn again, if anything.
-- [ ] `npm run check` in the libraries repository exits 0.
+- [x] Every look has `think`, `ask` and `cheer`, and a test holds it.
+- [x] The three sample characters have the scenes of the table, and the researcher is in `CAST`.
+- [x] The fixture test of 1.0.0 passes unchanged.
+- [x] `checkPalette` still counts 32 colours.
+- [x] The page opens from the disk with no request to a network, plays every scene and stops on the button.
+- [x] The outcome names, for each new scene, what it was mistaken for before it was drawn again, if anything.
+- [x] `npm run check` in the libraries repository exits 0.
+
+## Outcome (2026-12-29)
+
+`sprites` 1.1.0 is built in the libraries repository, the commit ending in `(brief 160)`. No app was touched and nothing was vendored. The
+look at the page is still to be asked for, and task 161 waits for it.
+
+**What the library has now:**
+
+- `repertoireOf(look)` gives a character's scenes and `sceneFrames(look, STANDS_AT)` their 110 pictures. `POSES` and `characterFrames` give
+  the same frames as in 1.0.0, so brief-board's first sheet can stay as it is and the scenes go on a second one.
+- The times of the 15 gestures are those of the `WORK` table at `0ab435a`. A script compared all 15.
+- `characterOf`, `Activity`, `Scene`, `Step` and `Repertoire`. `Look` has two optional fields more, and `Facing` a fourth value, `up`, for the
+  head that looks up.
+- `npm run sheet -w @libraries/sprites -- <folder>` writes `sprites.html`.
+- The bundle is 83,827 bytes raw and 15,132 gzipped (62,204 and 11,558 before).
+
+**The whiteboard doesn't fit in 32 columns,** also at an angle, so the pictures of `draw`, `erase` and `ponder` are 44 wide. The extra columns
+are on the right and the floor point stays at 16,29. The easel fits in 32, with the sketcher three pixels to the left of the floor point.
+
+**What each scene was mistaken for before it was drawn again.** Judged without its label, at three pixels to an art pixel and larger. The
+builder judged them, nobody else.
+
+| Scene | Drawings | Mistaken for |
+|---|---|---|
+| `think` | 2 | a cough or a yawn: the fist covered an eye |
+| `ask`, `cheer` | 1 | nothing |
+| `paint` | 4 | nothing else, but the brush hid the picture, and the frame cut off the canvas and the brush |
+| `swatch` | 4 | a peacock or a hand fan. One of the four was a fault of the drawing script, one was cut off by the frame |
+| `draw` | 5 | the letters G and 9, which were the outlined boxes. The arrow was a T, a squiggle, the letter y and a plus sign |
+| `erase` | 5 | a hand that touches the board, then a brush or a broom, when the eraser came loose from the hand |
+| `ponder` | 5 | a lollipop or a microphone, a belly, somebody drinking, a phone |
+| `tap` | 2 | the tablet was a window, a solar panel or a calculator |
+| `scratch` | 2 | nothing, perhaps a salute. Only the tablet was drawn again |
+| the researcher's look | 3 | the glasses were cat's ears, then a box or a cook's cap. The marker was a bottle |
+
+**Still weak: `swatch`.** The fan is seven pixels long, because the canvas leaves no more room, and at three pixels it can be a ball or a round
+patch of paint on the canvas. In `draw` the marker covers most of the arrow, which is seen whole only in `ponder`.
+
+**Not in the decisions:** the researcher has a gesture of its own, `work1` and `work2`, writing on a sheet. The table names only its three scenes,
+but task 161 asks that every character in `CAST` has a gesture. `researcher` stands at the end of `CAST`, so a sheet made from the whole of
+`CAST` gets one more row.
+
+**Tests.** `scenes.test.ts` was written first and failed. It holds the names of each repertoire, a picture for every step, the limits of time and
+of three pictures, the floor row and the height, the width of 44, and a sha256 of each scene's picture in `scenes.json`. The check on the height
+failed once on real art: the researcher was two pixels shorter from behind.
+
+**Acceptance.**
+
+- [x] Every look has `think`, `ask` and `cheer`: `scenes.test.ts`, for all 16.
+- [x] The three sample characters have the scenes of the table, and the researcher is in `CAST`: the same file.
+- [x] `frames.test.ts` is unchanged and passes. The 258 hashes of 1.0.0 are the same, with 17 new lines for the researcher.
+- [x] The palette has 32 colours, and `checkPalette` finds nothing.
+- [x] The page was opened from the disk in a headless Chromium that was offline. It asked for its own file and nothing else. All 284 pictures
+  moved, and after a press on the button they were the same a second later.
+- [x] What each scene was mistaken for is in the table.
+- [x] `npm run check` in the libraries repository exits 0. `npm run build` exits 0.
+
+Deploy step: none.
