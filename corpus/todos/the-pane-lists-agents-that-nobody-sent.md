@@ -1,11 +1,13 @@
 ---
 title: The session pane lists agents that nobody sent
 created: 2026-12-28
-status: open
+status: promoted
 tags: [mods, agents]
 ---
 
 # The session pane lists agents that nobody sent
+
+Promoted to [task 158](../briefs/todo/158-the-pane-lists-only-agents-the-session-sent.md) on 2026-12-29.
 
 Seen while [task 153](../briefs/done/153-the-panes-hook-that-never-runs-goes.md) was tried, in a private session of Claude Code 2.1.358 with
 the mod from a folder. The Agents tab had one or two rows more after each turn, all under Done, with a piece of an id for a name:

@@ -1,11 +1,13 @@
 ---
 title: orchestrate is past its first 5,000 tokens
 created: 2026-12-27
-status: open
+status: promoted
 tags: [orchestrate, skills]
 ---
 
 # orchestrate is past its first 5,000 tokens
+
+Promoted to [task 157](../briefs/todo/157-orchestrate-fits-and-a-skipped-plan-is-yes.md) on 2026-12-29.
 
 Left by the builder of task 152, which added the rule for a skipped plan.
 

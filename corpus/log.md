@@ -1759,3 +1759,14 @@ session-panel 1.19.1. The task was to take out a hook that never runs, and that 
 organization too, and is never raised for one that is stopped, fails or runs out of turns. The hook and its tests stay. Built instead: a
 `lastTogether` above the number of buttons keeps all of them on one line. See
 [the brief](briefs/done/153-the-panes-hook-that-never-runs-goes.md).
+
+## [2026-12-29] todo | Tasks 157 to 158 filed: the open todos, sorted
+
+Every open todo was read against today's code. What was already repaired is closed, what waits on something outside
+stays, and the rest became these briefs. Nothing was built.
+
+- [Task 157](briefs/todo/157-orchestrate-fits-and-a-skipped-plan-is-yes.md), orchestrate fits under the cut, and a
+  skipped plan is brief-run's yes: the last principles of orchestrate are inside the first 5,000 tokens again, and
+  brief-run doesn't ask a person who skipped the plan.
+- [Task 158](briefs/todo/158-the-pane-lists-only-agents-the-session-sent.md), The session pane lists only the agents
+  that the session sent: the pane no longer listens to the event that Claude Code also raises for agents of its own.
