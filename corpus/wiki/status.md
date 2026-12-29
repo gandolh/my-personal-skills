@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). The entries of 2026-11-10 to 2026-11-25 are on pages of their own, and the last section has one line for each brief since 2026-12-01.
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 # Status
@@ -167,3 +167,4 @@ The entries of 2026-11-17 to 2026-11-25 (briefs 32 to 52, v0.55.0 to v0.68.2) ar
 - 2026-12-28: brief 151 done: the session panel's painted screens have the VS Code extension's new look as a third theme, and all 17 hold together in it ([the outcome](../briefs/done/151-the-painted-screens-show-the-new-look-as-well.md)). No version.
 - 2026-12-28: brief 153 done, session-panel 1.19.1: the hook for an agent's end stays, because it does run for an agent that finishes; a row of buttons asked to keep more of them together than it has keeps them all ([the outcome](../briefs/done/153-the-panes-hook-that-never-runs-goes.md)). Owner steps: `/reload-plugins` in the sessions that are open.
 - 2026-12-29: tasks 159 to 162 filed, a `sprites` library for brief-board's Rooms page, the session-panel terrarium and Oriel ([sprites-library-2026-12.md](sprites-library-2026-12.md)): 159 and 160 to do, 161 waits for the owner's yes to 160's sample, 162 for its drawing. Nothing built.
+- 2026-12-29: brief 157 done, v0.107.2: `orchestrate` is inside its first 5,000 tokens again, and `brief-run` takes a skipped Route Plan as the yes to its queue ([the outcome](../briefs/done/157-orchestrate-fits-and-a-skipped-plan-is-yes.md)). No paid eval ran. Owner step: update the plugin.

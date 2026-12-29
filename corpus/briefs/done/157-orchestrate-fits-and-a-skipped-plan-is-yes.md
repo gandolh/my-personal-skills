@@ -79,3 +79,37 @@ All settled. None is open.
 - A reader who has only the two skills and the request "work on the briefs, skip the plan" can say that the queue is
   shown and nobody is asked. The outcome quotes the two lines.
 - `npm run check` exits 0. Deploy step: none.
+
+## Outcome (2026-12-29)
+
+v0.107.2, a patch. `orchestrate` measures 4,936 tokens up to "never guess it", its last line (5,239 before), and the size report has no cut
+line for it.
+
+**Each rule that a moved or dropped line held, and where it stands now.**
+
+| The rule | It stood in | It stands in |
+| --- | --- | --- |
+| A repo with its own project router uses that one | the intro and "When NOT to Use" | "When NOT to Use", last point |
+| With no codegraph skill in the project, mention once that `corpus-flow` §0b can set it up | Step 0 | Step 0, one sentence with the link; in full in `references/routing-template.md`, "The code-graph layer" |
+| That mention doesn't hold up the request | Step 0 | Step 0 ("then continue"), and the same section |
+| Never create a personal codegraph skill, because the accuracy is measured for each repo | Step 0 | the same section, whole |
+| Use exactly the tool or MCP that the user names, in every mode | Step 0 and the principle "Answer questions" | that principle |
+| Never `Agent` or `WebFetch` in place of a named tool | Step 0 | that principle |
+| A ticket ID: fetch it with the tracker's tool | Step 2 | `references/context-probes.md`; Step 2 names the kind |
+| An MR or PR: view it with the host's CLI, and get the diff | Step 2 | the same page; Step 2 names the kind |
+| A free-form intent: one `Explore` agent of medium breadth | Step 2 | the same page; Step 2 names the kind |
+| A verb alone: the log and the stat against the base | Step 2 | the same page; Step 2 names the kind |
+| `routing.md` names the tracker and the host | Step 2 | Step 0, and the head of the same page |
+| Ideas first, then the user's pick, then briefs; a big feature goes through `grill-me` first | Step 3, with two quotations as examples | Step 3, without the quotations |
+
+**"Work on the briefs, skip the plan", with only the two skills to read.** `orchestrate`, Step 3: "The `go` on your Route Plan is the approval
+`brief-run` needs, so it doesn't ask twice; a skipped plan (the hard gate) is that approval too." `brief-run`, "1. Start or resume", step 4,
+begins with "Show the queue and the cap in one message" and goes on: "Then wait for a yes. Don't ask when you have one: the user said "just
+go", named the briefs, answered `go` to `orchestrate`'s Route Plan, or skipped that plan (its hard gate says what counts as a skip)." So the
+queue is shown and nobody is asked. A blocked brief stays out by step 3 of the same list, and a drawing waits by the hard gate.
+
+**Acceptance.** `git diff` shows no change to a frontmatter and none under `evals/`. `npm run check:fast` exits 0. The full `npm run check`
+runs once for tasks 157 and 158 together, after the second; the outcome of task 158 has its result. No test was written, because the change
+is text, and no paid eval ran.
+
+Owner step: update the plugin.

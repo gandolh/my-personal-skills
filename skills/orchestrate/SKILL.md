@@ -17,9 +17,6 @@ hand off to the right skill. You are the conductor of three generic skills:
   fresh subagents with curated context.
 - **this skill** — the router that routes intake to the right one.
 
-This is the **generic** variant. A repo with its own bespoke project router
-should use that instead; this is for everything else.
-
 <HARD-GATE>
 Do NOT invoke any implement/review/spec skill until you have:
 1. Ensured the `corpus/` workspace exists (Step 0).
@@ -85,14 +82,8 @@ Look for **`corpus/routing.md`**.
   from [`references/routing-template.md`](references/routing-template.md). Announce it in one line ("Bootstrapped corpus/ +
   routing.md — tune routing.md anytime"), then continue. Never route without it.
 
-**Code-graph layer.** If `.claude/skills/codegraph/` is absent, mention once that
-`corpus-flow` §0b can bootstrap it (a benchmarked, repo-specific structural-query
-skill) — then continue. Don't stall the request on it, and never create a
-*personal* codegraph skill: the accuracy envelope is per-repo, so it belongs in
-the project.
-
-**Named-tool override (all modes):** if the user names a tool/MCP, use exactly
-that — never substitute `Agent`/`WebFetch` for a named tool.
+With no `.claude/skills/codegraph/` in the project, mention once
+[the code-graph layer](references/routing-template.md#the-code-graph-layer), then continue.
 
 ---
 
@@ -123,14 +114,8 @@ Dispatch relevant probes **in a single message**; wait for all before classifyin
 list open briefs (`corpus/briefs/todo/`) and each brief and todo in `corpus/briefs/blocked/`
 and `corpus/todos/blocked/` with its condition (`Blocked by:` / `blocked-by:`); `git status` + `git branch --show-current`.
 
-**Conditional (driven by routing.md):**
-
-| If input is | Add to the fan-out |
-|---|---|
-| A ticket ID | Fetch it via routing.md's tracker tool (description, status, AC). |
-| An MR / PR | View it via routing.md's host CLI for description + changed files + state; get the diff. |
-| Free-form intent | One `Explore` agent (medium breadth) with the topic terms + any path hint. |
-| Verb-only ("open a PR") | `git log <base>..HEAD --oneline`, `git diff <base>...HEAD --stat`. |
+**Conditional:** a ticket ID, an MR/PR, a free-form intent and a verb alone ("open a
+PR") each add [a probe](references/context-probes.md).
 
 Build a scratchpad: open-briefs digest, ticket/MR digest, candidate files, git
 state, relevant wiki pages. Don't read whole files here — paths + one-liners suffice.
@@ -143,7 +128,7 @@ Walk routing.md's **Intent routing** table top-down; first match wins. For a
 signal it has no row for, walk the generic spine in
 [`references/intent-spine.md`](references/intent-spine.md) the same way.
 
-**"The briefs" go to `brief-run`** (start, continue, wrap up), even where a row of `routing.md` sends a build to `plan-split-dispatch`; one brief by name stays with `corpus-flow` §3. The `go` on your Route Plan is the approval `brief-run` needs, so it doesn't ask twice.
+**"The briefs" go to `brief-run`** (start, continue, wrap up), even where a row of `routing.md` sends a build to `plan-split-dispatch`; one brief by name stays with `corpus-flow` §3. The `go` on your Route Plan is the approval `brief-run` needs, so it doesn't ask twice; a skipped plan (the hard gate) is that approval too.
 
 **A change to a screen goes to `draw-first`** (something new there, a moved layout, a new look), even where an older `routing.md` builds it at once. The `go` covers the brief and its drawing, not code.
 
@@ -163,7 +148,7 @@ obviously what they wanted" is how a router turns into an unreviewed agent.
 is made inline, the diff is shown, and nothing is committed. Anything else classified as
 a task waits for `go`, however small.
 
-**Research, audit and design are gated, not auto-built.** A `redesign` in the estate stops at the board: the proposal goes on the estate redesign board, and no code changes until the owner approves that app there. `research`, `audit` and new-feature `design` are terminal deliverables that produce **options for the user to choose from** — never a licence to start building. Hard sequence: *research/explore → propose the ideas → **user picks** what to promote → write brief(s) → build.* Do not skip from a research result or an `improve` audit straight to a brief or to `plan-split-dispatch`; surface the options and stop for the pick. For a non-trivial new feature, route the design through **`grill-me`** first (interview the user to resolve the open decisions), *then* write the briefs. The user asks for exactly this shape ("propose the ideas… let me pick what should be promoted to todo briefs", "grill me about it, then we'll write the briefs"). Any web search this involves runs **inline** in the main thread, not fanned out to a subagent, unless the user asks otherwise.
+**Research, audit and design are gated, not auto-built.** A `redesign` in the estate stops at the board: the proposal goes on the estate redesign board, and no code changes until the owner approves that app there. `research`, `audit` and new-feature `design` are terminal deliverables that produce **options for the user to choose from** — never a licence to start building. Hard sequence: *research/explore → propose the ideas → **user picks** what to promote → write brief(s) → build.* Do not skip from a research result or an `improve` audit straight to a brief or to `plan-split-dispatch`; surface the options and stop for the pick. For a non-trivial new feature, route the design through **`grill-me`** first (interview the user to resolve the open decisions), *then* write the briefs. Any web search this involves runs **inline** in the main thread, not fanned out to a subagent, unless the user asks otherwise.
 
 ---
 
@@ -236,7 +221,8 @@ Adjustments (anything but approval) → update the plan, re-present, loop until 
   subagent's context scoped. Don't dispatch 1–2 chunk work — implement inline.
 - **One question max** at intake; let context gathering answer the rest.
 - **Confirmation every time** (except a Step-1 trivial edit or a skipped plan).
-- **Answer questions, don't task them.** Honor any tool the user names.
+- **Answer questions, don't task them.** In every mode, use exactly the tool or MCP the
+  user names, never `Agent` or `WebFetch` in its place.
 - **No chaining past the first hand-off** — except the build→closeout pair, which
   you own (dispatch, then route closeout to corpus-flow).
 - **Commit completed briefs at closeout; never push without the user's go.** Once

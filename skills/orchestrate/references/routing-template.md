@@ -54,3 +54,10 @@ says nothing, ask the user once.
 |-----------|------|------|--------|
 | feature   | corpus/wiki/decisions.md, the brief, <key dirs> | unrelated areas | <skills to load> |
 ```
+
+## The code-graph layer
+
+If `.claude/skills/codegraph/` is absent, mention once that `corpus-flow` §0b can
+bootstrap it (a benchmarked, repo-specific structural-query skill) — then continue.
+Don't stall the request on it, and never create a *personal* codegraph skill: the
+accuracy envelope is per-repo, so it belongs in the project.

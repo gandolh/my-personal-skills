@@ -1765,7 +1765,7 @@ organization too, and is never raised for one that is stopped, fails or runs out
 Every open todo was read against today's code. What was already repaired is closed, what waits on something outside
 stays, and the rest became these briefs. Nothing was built.
 
-- [Task 157](briefs/todo/157-orchestrate-fits-and-a-skipped-plan-is-yes.md), orchestrate fits under the cut, and a
+- [Task 157](briefs/done/157-orchestrate-fits-and-a-skipped-plan-is-yes.md), orchestrate fits under the cut, and a
   skipped plan is brief-run's yes: the last principles of orchestrate are inside the first 5,000 tokens again, and
   brief-run doesn't ask a person who skipped the plan.
 - [Task 158](briefs/todo/158-the-pane-lists-only-agents-the-session-sent.md), The session pane lists only the agents
@@ -1787,3 +1787,10 @@ its scene. It goes into the libraries repository. Nothing was built.
   that sample.
 - [Task 162](briefs/blocked/162-the-terrarium-shows-an-agents-trade.md) waits for the owner's yes to its drawing:
   the library's people in the terrarium, or the creatures dressed for the trade.
+
+## [2026-12-29] done | Brief 157 - orchestrate fits under the cut, and a skipped plan is brief-run's yes
+
+v0.107.2. `orchestrate` went from about 5,240 tokens to 4,936: a paragraph and a table moved to its references, and what stood twice is
+said once. Each rule that a moved line held has its place in the outcome's table. `brief-run` shows its queue and starts when the person
+has skipped the Route Plan. No paid eval ran. See [the decision](wiki/decisions-agent-workflow.md) and
+[the brief](briefs/done/157-orchestrate-fits-and-a-skipped-plan-is-yes.md).

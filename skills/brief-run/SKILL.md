@@ -56,8 +56,9 @@ has only this file.
    ```
 
    Then wait for a yes. Don't ask when you have one: the user said "just go", named the
-   briefs, or answered `go` to `orchestrate`'s Route Plan. After it, run through the whole
-   queue without asking again at each brief.
+   briefs, answered `go` to `orchestrate`'s Route Plan, or skipped that plan (its hard gate
+   says what counts as a skip). After it, run through the whole queue without asking again
+   at each brief.
 
 ## 2. Send
 

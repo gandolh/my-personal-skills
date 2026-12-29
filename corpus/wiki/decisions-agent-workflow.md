@@ -1,6 +1,6 @@
 ---
-summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), state machines verified by one project skill per subsystem with a drift check (2026-12-22), a change to a screen drawn and approved before it is built (2026-12-23), and no Route Plan for a person who asks for none (2026-12-27), each with the alternative and the reason.
-updated: 2026-12-27
+summary: Locked calls on how agents work, split from decisions.md on 2026-12-06, all from the skill-plugins research of that day - `security-audit` runs only when typed (gstack's cut-skill evidence), no fact-forcing gate before a builder's first edit (ecc's GateGuard, not confirmed, +40% cost), no rule that demands a cause (i-have-adhd's regression), each trap filed where it is true (repo, skill or machine), state machines verified by one project skill per subsystem with a drift check (2026-12-22), a change to a screen drawn and approved before it is built (2026-12-23), no Route Plan for a person who asks for none (2026-12-27), and that skip as the yes `brief-run` needs (2026-12-29), each with the alternative and the reason.
+updated: 2026-12-29
 ---
 
 # Decisions: agent workflow
@@ -105,3 +105,11 @@ stay, a change to a screen is drawn and approved first, research and an audit st
 the work is asked, and nothing is pushed. Only the person's own words about the plan in this request count, and the next request
 has its plan again. Rejected: a plan that wins against the person's words (in three eval runs the agent did
 as the person asked, and the work still reached the right skill); a `go` at the end of a first message as a skip (nobody has seen a plan to say it to).
+
+## A skipped plan is the yes that `brief-run` needs
+_2026-12-29_ (v0.107.2, brief 157) - `brief-run` waits for a yes to its queue unless it has one, and the `go` on `orchestrate`'s Route
+Plan was one. A person who skipped the plan had given no `go`, and neither skill said what follows. Now the skip counts as the yes:
+`brief-run` shows the queue and the cap in its one message and starts. A brief in `todo/` was agreed on when it was filed there, and the
+person has just said that they want no plan. A blocked brief stays out of the queue, and a drawing still waits for its own yes. The
+words that count as a skip stand in `orchestrate`'s hard gate alone. Rejected: asking once more, which brings back the wait that the
+person had just turned down.
