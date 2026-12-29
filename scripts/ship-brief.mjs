@@ -8,13 +8,14 @@ import { denyPatterns, gateScan, isTestFile, testNet } from "./verify-brief.mjs"
 
 const USAGE =
   'usage: node scripts/ship-brief.mjs <repo> <base> [--gate "<cmd>"]... [--untouched <glob>]... [--flaky <file>] ' +
-  '[--no-audit] [--reviewed <n>] [--push] [--audited "<the auditor\'s first line>"]';
+  '[--no-audit] [--reviewed <n>] [--push] [--audited "<the auditor\'s first line>"] [--audit-overruled "<why>"]';
 
 const VERIFY = join(dirname(fileURLToPath(import.meta.url)), "verify-brief.mjs");
+const AUDIT_SHAPE = "<pass|gaps|unsure>; push: <ok|hold>; deploy: <ok|hold|none>. <one sentence>";
 const BIG = { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 };
 
 function parseArgs(argv) {
-  const opts = { passed: [], push: false, audited: null, reviewed: null, positional: [] };
+  const opts = { passed: [], push: false, audited: null, overruled: null, reviewed: null, positional: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const value = () => {
@@ -26,6 +27,7 @@ function parseArgs(argv) {
     else if (a === "--no-audit") opts.passed.push(a);
     else if (a === "--push") opts.push = true;
     else if (a === "--audited") opts.audited = value().trim();
+    else if (a === "--audit-overruled") opts.overruled = value().trim();
     else if (a === "--reviewed") {
       opts.reviewed = Number(value());
       if (!Number.isInteger(opts.reviewed) || opts.reviewed < 1) throw new Error("--reviewed needs a number of hits");
@@ -35,7 +37,13 @@ function parseArgs(argv) {
   }
   if (opts.positional.length !== 2) throw new Error("needs <repo> and <base>");
   if (opts.audited === "") throw new Error("--audited needs the auditor's first line");
+  if (opts.overruled === "") throw new Error("--audit-overruled needs the reason");
   return opts;
+}
+
+export function readAudit(line) {
+  const m = /^(pass|gaps|unsure); push: (ok|hold); deploy: (ok|hold|none)\. (\S.*)$/.exec(line);
+  return m && { verdict: m[1], push: m[2], deploy: m[3], sentence: m[4] };
 }
 
 const SECRETS = [
@@ -207,6 +215,10 @@ function main() {
     return 1;
   };
 
+  const audit = opts.audited && readAudit(opts.audited);
+  if (opts.audited && !audit) return stop("audited", `the auditor's first line must read: ${AUDIT_SHAPE}`);
+  const held = audit?.push === "hold" && !opts.overruled;
+
   const verify = spawnSync(process.execPath, [VERIFY, repo, base, ...opts.passed], BIG);
   process.stdout.write(verify.stdout ?? "");
   process.stderr.write(verify.stderr ?? "");
@@ -276,7 +288,9 @@ function main() {
     if (hits.length) reasons.push(`the gate scan in ${commit} (${hits.length} to read)`);
   }
   line(reasons.length ? "due" : "0", "auditor", reasons.length ? reasons.join(", ") : "not due");
-  if (reasons.length && opts.audited) line("0", "audited", opts.audited);
+  if (audit) line(held ? "hold" : "0", "audited", opts.audited);
+  if (audit?.push === "hold" && opts.overruled) line("0", "overruled", opts.overruled);
+  if (audit?.deploy === "hold") line("hold", "deploy", audit.sentence);
 
   const list = (...args) => git(args).out.split("\n").filter(Boolean);
   const changed = imageReason(list("diff", "--name-only", `${base}..${head}`), list("ls-files"));
@@ -290,13 +304,19 @@ function main() {
     console.log(`Nothing to push: ${upstream} has ${short}.`);
     return 0;
   }
+  if (!opts.push && held) {
+    console.log(`Held: ${outgoing} commit(s) for ${upstream}. ${audit.sentence}`);
+    return 0;
+  }
   if (!opts.push) {
-    const audit = reasons.length && !opts.audited ? ' and --audited "<the auditor\'s first line>"' : "";
-    console.log(`Ready: ${outgoing} commit(s) for ${upstream}. Push with --push${audit}.`);
+    const unaudited = reasons.length && !opts.audited ? ' and --audited "<the auditor\'s first line>"' : "";
+    console.log(`Ready: ${outgoing} commit(s) for ${upstream}. Push with --push${unaudited}.`);
     return 0;
   }
   if (reasons.length && !opts.audited)
     return stop("auditor", 'send brief-auditor first, then pass --audited "<its first line>"');
+  if (held)
+    return stop("auditor", `push: hold. ${audit.sentence} If the user says to push it, pass --audit-overruled "<why>"`);
   const pushed = remoteGit(["push", "--no-follow-tags", remote, `${head}:${target}`]);
   if (pushed.code !== 0) return stop("push", pushed.err.split("\n").slice(-3).join(" "));
   console.log(`Pushed ${outgoing} commit(s) to ${upstream}, now at ${short}.`);

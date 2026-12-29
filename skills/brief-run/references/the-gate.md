@@ -41,7 +41,12 @@ Three passes, in this order:
   a migration, a delete, a deploy file), a test-net loss or a gate-scan hit. A light slot,
   read only, on opus: each acceptance line met, unmet or unverifiable with its evidence, plus
   the review-only rules for the brief's kind. Hand it the brief, the range, the builder's
-  report and the `verify-brief` output. Its first line goes back as `--audited "<line>"`.
+  report and the `verify-brief` output. Its first line goes back as `--audited "<line>"`. It
+  has three fields and a sentence: `pass`, `gaps` or `unsure`, then `push: ok` or `hold`, then
+  `deploy: ok`, `hold` or `none`. The gate stops on a line of another shape. `push: hold` stops
+  a run with `--push`; `--audit-overruled "<why>"` lets it through, and you pass that only when
+  the user said so. `deploy: hold` never stops a push. The gate prints it, and it goes into the
+  owner's steps.
   Where the project uses brief-board, `brief-board visit <ticket> brief-auditor` goes with the
   dispatch and `brief-board leave <ticket> brief-auditor` with the hand-back, or when you stop
   it. Skip both with no board, no ticket, or a board that already failed in this session.

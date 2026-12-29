@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { auditorReasons, imageReason } from "./ship-brief.mjs";
+import { auditorReasons, imageReason, readAudit } from "./ship-brief.mjs";
 
 const script = join(dirname(fileURLToPath(import.meta.url)), "ship-brief.mjs");
 const scratch = mkdtempSync(join(tmpdir(), "ship-brief-test-"));
@@ -15,6 +15,9 @@ const HOME_PATH = ["", "home", "someone", "app"].join("/");
 const TOKEN = `ghp_${"a1B2".repeat(9)}`;
 const OLD_TEST =
   'it("adds", () => {\n  expect(1 + 1).toBe(2);\n});\nit("takes", () => {\n  expect(2 - 1).toBe(1);\n});\n';
+
+const PASSED = "pass; push: ok; deploy: ok. The bakery's order list does what the brief says.";
+const HELD = "gaps; push: hold; deploy: ok. A token is in the diff.";
 
 const git = (cwd, ...args) => {
   const who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"];
@@ -156,9 +159,68 @@ describe("ship-brief", { concurrency: 4 }, () => {
     assert.equal(ready.code, 0, ready.out);
     assert.match(ready.out, /^ due {2}auditor +sign-in \(server\/src\/auth\/login\.ts\)$/m);
     await stops(c, [], /STOP {2}auditor +send brief-auditor first/);
-    const r = await ship(c.dir, ["--push", "--audited", "pass"]);
+    const r = await ship(c.dir, ["--push", "--audited", PASSED]);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /^ {3}0 {2}audited +pass$/m);
+    assert.match(r.out, /^ {3}0 {2}audited +pass; push: ok; deploy: ok\. The bakery's order list/m);
+    assert.equal(c.tip(), git(c.dir, "rev-parse", "HEAD"));
+  });
+
+  it("stops on an auditor's line of another shape, before the checks run", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/src/auth/login.ts": "export const a = 1;\n" });
+    const r = await stops(c, ["--audited", "Nothing blocks the push."], /^STOP {2}audited +/m);
+    assert.ok(r.out.includes("<pass|gaps|unsure>; push: <ok|hold>; deploy: <ok|hold|none>. <one sentence>"), r.out);
+    assert.doesNotMatch(r.out, /auditor {2}|gate/);
+  });
+
+  it("stops the push on push: hold, until the user overrules it", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/src/auth/login.ts": "export const a = 1;\n" });
+    await stops(c, ["--audited", HELD], /^STOP {2}auditor +push: hold\. A token is in the diff\./m);
+    const r = await ship(c.dir, ["--push", "--audited", HELD, "--audit-overruled", "the token is a test value"]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^ {3}0 {2}overruled +the token is a test value$/m);
+    assert.equal(c.tip(), git(c.dir, "rev-parse", "HEAD"));
+  });
+
+  it("does not call a held push ready", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/src/auth/login.ts": "export const a = 1;\n" });
+    const r = await ship(c.dir, ["--audited", HELD]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^Held: 1 commit\(s\) for origin\/main\. A token is in the diff\.$/m);
+    assert.doesNotMatch(r.out, /Ready/);
+  });
+
+  it("heeds push: hold on a brief that needed no auditor", async () => {
+    const c = checkout();
+    commit(c.dir, { "src/a.ts": "export const a = 1;\n" });
+    const r = await stops(c, ["--audited", HELD], /^STOP {2}auditor +push: hold\. A token is in the diff\./m);
+    assert.match(r.out, /^ {3}0 {2}auditor +not due$/m);
+  });
+
+  it("does not take an overrule for the auditor's line", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/src/auth/login.ts": "export const a = 1;\n" });
+    await stops(c, ["--audit-overruled", "it is fine"], /STOP {2}auditor +send brief-auditor first/);
+  });
+
+  it("prints deploy: hold for the owner, and pushes all the same", async () => {
+    const c = checkout();
+    commit(c.dir, { "server/migrations/007.sql": "SELECT 1;\n" });
+    const line = "gaps; push: ok; deploy: hold. The migration drops the bakery's open orders (finding 1).";
+    const r = await ship(c.dir, ["--push", "--audited", line]);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /^hold {2}deploy +The migration drops the bakery's open orders \(finding 1\)\.$/m);
+    assert.equal(c.tip(), git(c.dir, "rev-parse", "HEAD"));
+  });
+
+  it("takes deploy: none from a repo that deploys nothing", async () => {
+    const c = checkout();
+    commit(c.dir, { "src/session.ts": "export const a = 1;\n" });
+    const r = await ship(c.dir, ["--push", "--audited", "pass; push: ok; deploy: none. The ledger adds up."]);
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /^hold/m);
     assert.equal(c.tip(), git(c.dir, "rev-parse", "HEAD"));
   });
 
@@ -183,7 +245,7 @@ describe("ship-brief", { concurrency: 4 }, () => {
     const c = checkout();
     commit(c.dir, { "src/old.test.ts": null });
     await stops(c, [], /due {2}auditor +a test-net loss/);
-    assert.equal((await ship(c.dir, ["--push", "--audited", "pass"])).code, 0);
+    assert.equal((await ship(c.dir, ["--push", "--audited", PASSED])).code, 0);
     commit(c.dir, { "src/b.ts": "// eslint-disable-next-line\nexport const b = 1;\n" });
     await stops(c, [], /due {2}auditor +the gate scan \(1 to read\)/);
   });
@@ -216,7 +278,48 @@ describe("ship-brief", { concurrency: 4 }, () => {
     const c = checkout();
     for (const args of [["--force"], ["--audited", " "], ["--reviewed", "some"]])
       assert.equal((await ship(c.dir, args)).code, 2, args.join(" "));
+    const noReason = await ship(c.dir, ["--audit-overruled", " "]);
+    assert.equal(noReason.code, 2, noReason.out);
+    assert.match(noReason.out, /^--audit-overruled needs the reason$/m);
     assert.equal((await ship(c.dir, [], {}, "no-such-base")).code, 2);
+  });
+});
+
+describe("the auditor's first line", () => {
+  it("has three fields and a sentence", () => {
+    assert.deepEqual(readAudit("gaps; push: ok; deploy: hold. The till closes twice. See finding 1."), {
+      verdict: "gaps",
+      push: "ok",
+      deploy: "hold",
+      sentence: "The till closes twice. See finding 1.",
+    });
+    for (const [line, verdict, push, deploy] of [
+      ["pass; push: ok; deploy: ok. The ledger adds up.", "pass", "ok", "ok"],
+      ["gaps; push: hold; deploy: hold. The ledger adds up.", "gaps", "hold", "hold"],
+      ["unsure; push: ok; deploy: none. The ledger adds up.", "unsure", "ok", "none"],
+    ])
+      assert.deepEqual(readAudit(line), { verdict, push, deploy, sentence: "The ledger adds up." });
+  });
+
+  it("is refused in any other shape", () => {
+    for (const line of [
+      "",
+      "pass",
+      "Nothing blocks the push.",
+      "gaps: the ledger has no test.",
+      "**gaps; push: ok; deploy: ok.** The ledger has no test.",
+      "**gaps**; push: ok; deploy: ok. The ledger has no test.",
+      "# gaps; push: ok; deploy: ok. The ledger has no test.",
+      "Verdict: gaps; push: ok; deploy: ok. The ledger has no test.",
+      "fail; push: ok; deploy: ok. The ledger has no test.",
+      "gaps; push: ok. The ledger has no test.",
+      "gaps; deploy: ok; push: ok. The ledger has no test.",
+      "gaps; push: none; deploy: ok. The ledger has no test.",
+      "gaps; push: ok; deploy: later. The ledger has no test.",
+      "gaps; push: ok; deploy: ok.",
+      "gaps; push: ok; deploy: ok. The ledger has no test.\n| 1 | the ledger | unmet |",
+    ])
+      assert.equal(readAudit(line), null, line);
   });
 });
 

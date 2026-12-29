@@ -81,3 +81,45 @@ All settled. None is open.
 - A reader who has only the agent's text can say when `push` is `hold` and when a gap is only `gaps`. The outcome
   quotes the lines.
 - `npm run check` exits 0. Deploy step: none. Owner steps: update the plugin, then run the installer.
+
+## Outcome (2026-12-30)
+
+Built as specified, v0.113.0, in the commit that ends in `(brief 170)`. No real auditor ran. The line's shape is covered
+by the gate's tests, with invented lines, and by reading the agent's text.
+
+- **The parser** is `readAudit` in `scripts/ship-brief.mjs`. It gives the three fields and the sentence, or nothing for a
+  line of another shape. The sentence is required, because the gate shows it as the reason.
+- **A line of another shape** stops the run before the repo's checks start, with exit 1. So nobody waits for a gate that
+  can't end in a push. An empty line is a wrong call, exit 2, as before.
+- **`push: hold`** stops a run with `--push`, also when the gate itself had not asked for an auditor. Without `--push`
+  the last line says "Held" and the sentence, where it would have said "Ready".
+- **`--audit-overruled "<why>"`** prints the reason and lets the push through. It does not stand in for the auditor: when
+  one is due and `--audited` is missing, the push still stops.
+- **`deploy: hold`** is a line of its own with the sentence, and the push goes on.
+
+**The tests.** Each works on a temporary repo and pushes to a bare repo beside it. Eight failed before the code was
+there. The test of `deploy: none` could not, because the old gate took any line. Then each rule was taken out once:
+
+| Rule taken out | Test that failed |
+|---|---|
+| Another shape stops | "stops on an auditor's line of another shape, before the checks run" |
+| `push: hold` stops a push | "stops the push on push: hold, until the user overrules it", "heeds push: hold on a brief that needed no auditor" |
+| `--audit-overruled` lets it through | "stops the push on push: hold, until the user overrules it" |
+| `none` is a value of `deploy` | "takes deploy: none from a repo that deploys nothing", "has three fields and a sentence" |
+| `deploy: hold` is printed | "prints deploy: hold for the owner, and pushes all the same" |
+
+Two older tests passed `--audited pass`. The gate now refuses that, so they pass a whole line.
+
+**What a reader of the agent's text alone finds:**
+
+- When `push` is `hold`: "It is `hold` only when the commits must not leave the machine as they are: one of them has a
+  secret in it, or a fault that a later commit can't take back."
+- When `deploy` is `hold`: "It is `hold` when live data or live users would be harmed before a repair."
+- When a gap is only `gaps`: "An unmet acceptance item is `gaps`, and holds nothing by itself."
+- Who decides: "`hold` is your reading of the code. The controller decides." The rule under it, "Never say a check
+  passes", is unchanged.
+
+**Acceptance.** The three calls it names are in the tests with those lines. `npm run check` exits 0.
+
+Deploy step: none. Owner steps: `claude plugin update personal-skills@personal-skills-marketplace`, a restart of Claude
+Code, then `node scripts/install-agents.mjs`.

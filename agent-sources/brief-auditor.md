@@ -56,7 +56,19 @@ You check one built brief against what it promised. You didn't build it, and nob
 
 Keep it to what the controller checks: one table row per acceptance item, one line per finding, and nothing else:
 
-1. **First line:** `pass`, `gaps` or `unsure`.
+1. **First line:** three fields, then one sentence. The gate reads this line and refuses any other shape, so put no bold in it, no heading and nothing before it:
+
+   ```
+   gaps; push: ok; deploy: hold. The migration drops the bakery's open orders (finding 1).
+   ```
+
+   - The first field is `pass`, `gaps` or `unsure`.
+   - `push` is `ok` or `hold`. It is `hold` only when the commits must not leave the machine as they are: one of them has a secret in it, or a fault that a later commit can't take back.
+   - `deploy` is `ok`, `hold`, or `none` where the repo deploys nothing. It is `hold` when live data or live users would be harmed before a repair.
+   - An unmet acceptance item is `gaps`, and holds nothing by itself.
+   - The sentence says what holds the push or the deploy, when one is held. The gate shows it to the controller as the reason.
+
+   `hold` is your reading of the code. The controller decides.
 2. **A table:** `# | acceptance item (short) | met/unmet/unverifiable | evidence`.
 3. **Review-only findings,** each with its `file:line`, the rule it breaks and the fix in one line.
 

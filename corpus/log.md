@@ -1851,7 +1851,7 @@ hand. The builder stays one agent. Nothing was built.
 - [Task 168](briefs/done/168-a-script-files-drafts-as-briefs.md): a script gives the drafts their numbers and files
   them.
 - [Task 169](briefs/done/169-an-agent-draws-a-proposal.md): `proposal-drawer`, with the capturer's fence.
-- [Task 170](briefs/todo/170-the-auditors-first-line-says-what-holds-a-push.md): the auditor's first line gets
+- [Task 170](briefs/done/170-the-auditors-first-line-says-what-holds-a-push.md): the auditor's first line gets
   three fields, and the gate reads them.
 - [Task 171](briefs/blocked/171-a-press-runs-a-command-claude-hands-over.md) waits for the owner's yes to its
   drawing: a press on a command in a reply or a note runs it, and the output comes back. It takes the place of
@@ -1927,3 +1927,10 @@ v0.112.0. `proposal-drawer` runs two copies of an app from a scratch folder, ske
 today beside the proposal, with the sketch kept as a patch. It has the capturer's fence, unchanged. The main session
 still shows the drawing and asks, and `draw-first` says when to send the agent. The script installs seven agents. No real
 drawer ran. See [the brief](briefs/done/169-an-agent-draws-a-proposal.md).
+
+## [2026-12-30] done | Brief 170 - the auditor's first line says what holds a push
+
+v0.113.0. The line has three fields and a sentence: `pass`, `gaps` or `unsure`, then what holds the push, then what holds
+the deploy. `ship-brief` stops on a line of another shape, and on `push: hold` when it was told to push.
+`--audit-overruled "<why>"` lets that push through when the user said so. `deploy: hold` never stops a push: it is
+printed for the owner's steps. No real auditor ran. See [the brief](briefs/done/170-the-auditors-first-line-says-what-holds-a-push.md).
