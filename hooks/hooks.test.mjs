@@ -1392,6 +1392,38 @@ describe("agent guard", () => {
     ]);
   });
 
+  it("lets the brief writer draft in a marked folder outside every checkout, and nowhere beside it", () => {
+    const marker = ".brief-writer-out";
+    const repo = gitRepo();
+    const out = mkdtempSync(join(scratch, "drafts-"));
+    const inCheckout = join(repo, "drafts");
+    const clone = join(out, "clone");
+    for (const dir of [join(repo, "corpus"), inCheckout, join(clone, ".git"), `${out}-2`]) mkdirSync(dir, { recursive: true });
+    for (const dir of [out, inCheckout]) writeFileSync(join(dir, marker), "");
+    symlinkSync(repo, join(out, "repo"));
+    symlinkSync(`${out}-2`, join(out, "beside"));
+    const write = (file, name = "Write", cwd = repo) =>
+      decide("writer", { agent_id: `agent-${++n}`, cwd, tool_name: name, tool_input: { file_path: file, content: "x" } }) ?? "passed";
+    const refused = (file, reason) => {
+      for (const name of ["Write", "Edit"]) {
+        const why = write(file, name);
+        assert.match(why, reason, file);
+        assert.match(why, /only under the corpus\/ folder of a git checkout, or inside a folder that holds a \.brief-writer-out file/, file);
+      }
+    };
+    assert.equal(write(join(out, "almanac.md")), "passed");
+    assert.equal(write(join(out, "almanac.md"), "Edit"), "passed");
+    assert.equal(write(join(out, "second", "cards.md")), "passed");
+    assert.equal(write("cards.md", "Write", out), "passed");
+    assert.equal(write(join(repo, "corpus", "briefs", "todo", "07-x.md")), "passed");
+    for (const file of [join(inCheckout, "almanac.md"), join(clone, "almanac.md"), join(out, "repo", "a.md")])
+      refused(file, /lies in the git checkout/);
+    for (const file of [join(scratch, "stray.md"), join(`${out}-2`, "a.md"), join(out, "beside", "a.md")]) refused(file, /isn't there/);
+    refused(`${out}/../stray.md`, /without "\.\."/);
+    for (const dir of [out, `${out}-2`, join(repo, "corpus")]) refused(join(dir, marker), /the caller makes the \.brief-writer-out file/);
+    blocks("writer", [`touch ${out}-2/${marker}`, `echo x > ${out}/almanac.md`]);
+  });
+
   it("keeps the auditor's Bash read only", () => {
     passes("audit", [
       "git show HEAD --stat",

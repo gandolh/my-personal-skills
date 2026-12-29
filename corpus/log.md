@@ -1846,7 +1846,7 @@ improved. Counted from the week's transcripts in [agents-2026-12.md](wiki/agents
 agent wrote briefs in batches 26 times and drew proposals 7 times, each time under rules the controller wrote by
 hand. The builder stays one agent. Nothing was built.
 
-- [Task 167](briefs/todo/167-brief-writer-drafts-a-batch-outside-the-repos.md): `brief-writer` drafts a batch into a
+- [Task 167](briefs/done/167-brief-writer-drafts-a-batch-outside-the-repos.md): `brief-writer` drafts a batch into a
   marked folder outside the repos.
 - [Task 168](briefs/todo/168-a-script-files-drafts-as-briefs.md): a script gives the drafts their numbers and files
   them.
@@ -1904,3 +1904,11 @@ are left alone. See [the brief](briefs/done/164-the-pane-says-when-the-installed
 - [Task 172](briefs/todo/172-an-audit-asks-the-code-simplifier.md), An audit asks the code simplifier what it would
   change: `improve` gets a simplification phase that runs the `code-simplifier` agent in a copy, on the long files
   that change most.
+
+## [2026-12-29] done | Brief 167 - `brief-writer` drafts a batch of briefs outside the repos
+
+v0.110.0. When its prompt asks for "drafts", `brief-writer` changes no repo. It writes one drafts file a repo, without
+numbers, and `cards.md` on the todo cards, into a folder that the caller marked with an empty `.brief-writer-out` file.
+The guard lets it write there when the folder lies in no git checkout, and refuses the marker itself. The way that
+writes one brief under `corpus/` is as before. Task 168 files the drafts. See
+[the brief](briefs/done/167-brief-writer-drafts-a-batch-outside-the-repos.md).

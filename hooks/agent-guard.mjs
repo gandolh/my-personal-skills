@@ -1336,12 +1336,20 @@ function landsAt(path) {
   }
 }
 
-function corpusWriteRule(file, cwd) {
-  const only = "this agent writes only under the corpus/ folder of a git checkout";
+const DRAFTS_MARKER = ".brief-writer-out";
+
+function writerWriteRule(file, cwd) {
+  const only = `this agent writes only under the corpus/ folder of a git checkout, or inside a folder that holds a ${DRAFTS_MARKER} file and lies in no git checkout`;
   if (file.split(/[\\/]/).includes("..")) return `${only}; give the path without ".."`;
   const target = landsAt(resolve(cwd || process.cwd(), file));
-  const top = target && gitTop(dirname(target));
-  return top && target.startsWith(join(top, "corpus") + sep) ? null : `${only} (${target ?? file} isn't there)`;
+  if (!target) return `${only} (${file} isn't there)`;
+  if (basename(target) === DRAFTS_MARKER) return `the caller makes the ${DRAFTS_MARKER} file, never a writer; ${only}`;
+  const top = gitTop(dirname(target));
+  if (top) return target.startsWith(join(top, "corpus") + sep) ? null : `${only} (${target} lies in the git checkout ${top}, outside its corpus/)`;
+  for (let d = dirname(target); ; d = dirname(d)) {
+    if (existsSync(join(d, DRAFTS_MARKER))) return null;
+    if (dirname(d) === d) return `${only} (${target} isn't there)`;
+  }
 }
 
 const STOP_EVENTS = new Set(["SubagentStop", "Stop"]);
@@ -1433,7 +1441,7 @@ export function decide(mode, event) {
       file && mode === "capturer"
         ? captureWriteRule(file, event.cwd)
         : file && mode === "writer"
-          ? corpusWriteRule(file, event.cwd)
+          ? writerWriteRule(file, event.cwd)
           : null;
     if (why) return why;
     if (file) remember(event, [dirname(resolve(event.cwd || process.cwd(), file))]);

@@ -15,7 +15,7 @@ node scripts/install-agents.mjs             # agents and the guard hook into the
 |---|---|---|
 | `brief-builder` | sonnet | Builds one brief in one repo and commits locally. It can't push, start sub-agents, pkill, build docker images, read `.env` files or kill another agent's process |
 | `screen-capturer` | sonnet | Screenshots of one or more apps, seeded and headless. It writes only to its marked folders and changes no repo |
-| `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit |
+| `brief-writer` | sonnet, opus for design choices | Writes one brief under the number the caller gives, from a todo or notes. It writes only under `corpus/`; the caller reads it, then does the index, the log and the commit. When the prompt asks for "drafts", it writes a batch for one or more repos and changes none of them: drafts without numbers, in a folder outside every checkout that the caller marked with an empty `.brief-writer-out` file |
 | `brief-auditor` | opus | Checks a built brief's acceptance lines and review-only rules, read only; runs when `ship-brief` says it is due |
 | `code-finder` | opus | Reads one repo for faults through the caller's lenses, read only, and returns at most 6 findings with their evidence; `improve` sends it |
 | `owner-steps` | haiku | Compiles the deploy list per stack from the board, read only, and flags a wrong deploy phase |
