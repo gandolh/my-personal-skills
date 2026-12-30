@@ -1955,3 +1955,13 @@ took the version: its objects hide nobody at work, and the scenes fit its weight
 works on them in a copy, and each hunk is vetted before it counts. The page is
 `skills/improve/references/simplify.md`. No paid eval and no run of the phase. See
 [the brief](briefs/done/172-an-audit-asks-the-code-simplifier.md).
+
+## [2026-12-31] maintenance | The sprites page says what 1.1.0 and 1.2.0 shipped
+
+[sprites-library-2026-12.md](wiki/sprites-library-2026-12.md) stopped at 1.0.0. Tasks 160 and 161 and brief-board's briefs 59
+and 61 are named there now.
+
+## [2026-12-31] todo | The date check counts in UTC
+
+A page dated today fails the check in the first two hours of a day in Romania:
+[the todo](todos/the-date-check-counts-in-utc.md).

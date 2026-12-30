@@ -1,6 +1,6 @@
 ---
 summary: Research of 2026-12-29 behind tasks 159 to 162 - should the pixel characters of brief-board's Rooms page, Oriel's avatars and the session-panel terrarium come from one shared library? The three sprite systems side by side (what is drawn, at which size, from which source, how it reaches the screen, which states it shows), what they already share (grids of palette keys, one body with swappable colours, the same three creatures and marks in two of them) and what can't be shared (the sizes of 28, 24 and 11 to 19 pixels, the three ways to the screen, the scenes), a verdict for each piece, the choice of the libraries repository over this one with its matrix and its hedge, the library's shape (one bundle of grids and small functions, no images), the order of the briefs, and what is left to drawings (how a trade shows in the terrarium and on Oriel's strip). Read before changing the sprites library or drawing a character in any of the three.
-updated: 2026-12-29
+updated: 2026-12-31
 ---
 
 # One sprite library for three screens, researched 2026-12-29
@@ -115,7 +115,10 @@ types `Grid`, `Point`, `Palette`, `Frame`, `Placement`, `Facing`, `Pose` and `Lo
 - The bundle is 62 KB, 12 KB gzipped **[M]**, nearly all of it grids. A page that shows a baked sheet keeps it out of its
   own script.
 
-`Scene`, `Repertoire`, `Activity` and `characterOf` come with task 160.
+**Shipped in 1.1.0 (task 160, 2026-12-29):** the scenes, with `repertoireOf`, `sceneFrames` and `characterOf`, the three
+that everybody has beside `gesture`, and three trades as a sample. **Shipped in 1.2.0 (task 161, 2026-12-30):** two scenes
+for each of the other trades and two new people, `brief-writer` and `code-finder`. The library's `CHANGELOG.md` names
+every scene. The bundle is 125 KB, 22 KB gzipped **[M]**. brief-board's briefs 59 and 61 use it.
 
 ## The order
 
