@@ -1783,7 +1783,7 @@ its scene. It goes into the libraries repository. Nothing was built.
   are today, proven by a hash of every frame.
 - [Task 160](briefs/done/160-sprites-1-1-0-scenes-three-trades-and-a-page-to-look-at.md): scenes and repertoires,
   three trades as a sample, and one page that plays them, which the owner looks at.
-- [Task 161](briefs/todo/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
+- [Task 161](briefs/done/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) waits for the owner's yes to
   that sample.
 - [Task 162](briefs/blocked/162-the-terrarium-shows-an-agents-trade.md) waits for the owner's yes to its drawing:
   the library's people in the terrarium, or the creatures dressed for the trade.
@@ -1937,6 +1937,14 @@ printed for the owner's steps. No real auditor ran. See [the brief](briefs/done/
 
 ## [2026-12-30] unblocked | Task 161: the owner's yes to the sample
 
-[Task 161](briefs/todo/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) is free to build. The owner approved the sample of task 160 with one change:
+[Task 161](briefs/done/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md) is free to build. The owner approved the sample of task 160 with one change:
 the sketcher's "swatch" scene is drawn again as a hand-held palette. Moved from `blocked/` to `todo/`. The card
 [what-the-briefs-of-2026-12-29-left.md](todos/what-the-briefs-of-2026-12-29-left.md) has what tasks 167 to 170 left.
+
+## [2026-12-30] done | Brief 161 - sprites 1.2.0, the other trades and two new looks
+
+`sprites` 1.2.0 in the libraries repository. Every one of the 18 characters has a gesture and at least two scenes of its trade, 30 of them new.
+`brief-writer` (a pencil behind the ear, a small typewriter) and `code-finder` (a head lamp, a torch) are in the cast with all shared pictures.
+The sketcher's `swatch` scene is a palette in the hand, as the owner asked. No picture of `characterFrames` changed. A scratch copy of brief-board
+took the version: its objects hide nobody at work, and the scenes fit its weight limits. See
+[the brief](briefs/done/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md), which says what each drawing was mistaken for.
