@@ -1901,7 +1901,7 @@ are left alone. See [the brief](briefs/done/164-the-pane-says-when-the-installed
 
 ## [2026-12-29] todo | Task 172 filed: the owner's request
 
-- [Task 172](briefs/todo/172-an-audit-asks-the-code-simplifier.md), An audit asks the code simplifier what it would
+- [Task 172](briefs/done/172-an-audit-asks-the-code-simplifier.md), An audit asks the code simplifier what it would
   change: `improve` gets a simplification phase that runs the `code-simplifier` agent in a copy, on the long files
   that change most.
 
@@ -1948,3 +1948,10 @@ the sketcher's "swatch" scene is drawn again as a hand-held palette. Moved from 
 The sketcher's `swatch` scene is a palette in the hand, as the owner asked. No picture of `characterFrames` changed. A scratch copy of brief-board
 took the version: its objects hide nobody at work, and the scenes fit its weight limits. See
 [the brief](briefs/done/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md), which says what each drawing was mistaken for.
+
+## [2026-12-30] done | Brief 172 - an audit asks the code simplifier what it would change
+
+`improve` has a simplification phase (v0.114.0): a script picks up to six long files that change often, `code-simplifier`
+works on them in a copy, and each hunk is vetted before it counts. The page is
+`skills/improve/references/simplify.md`. No paid eval and no run of the phase. See
+[the brief](briefs/done/172-an-audit-asks-the-code-simplifier.md).

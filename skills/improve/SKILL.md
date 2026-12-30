@@ -87,6 +87,10 @@ what was read that could disprove it, the smallest fix, a size and a confidence.
 finding with no concrete failure scenario is an opinion, and gets dropped in Step 3.
 An item marked **unsettled: run this** is yours to run or to drop.
 
+**Simplification.** Beside the lenses, hand the files that a script picks to the `code-simplifier` agent, in a copy,
+as [`references/simplify.md`](references/simplify.md) says. It counts as one of the three agents at once. Without that
+agent, or with no file that qualifies, there is no phase and the report says so.
+
 ### Step 3 — Vet (controller, opus) — the step that earns the skill
 
 Most raw findings are wrong. Go through every one and **re-read the cited code
@@ -99,6 +103,10 @@ yourself** before believing it. Drop:
 - Pre-existing patterns the codebase applies deliberately and consistently.
 - Style nits a linter or formatter already owns.
 - Anything already sitting in `corpus/briefs/todo/`, `corpus/briefs/blocked/` or `corpus/todos/blocked/`.
+
+For a simplification, read every hunk. Drop one that only restyles, that a corpus decision covers, that changes only
+a comment, or whose result you can't see to be the same when no test pins it. A file with fewer than 15 changed lines
+left is no finding ([`references/simplify.md`](references/simplify.md)).
 
 State the drop count honestly in the report — "31 raw findings, 9 survived" is a
 signal about the codebase *and* about the audit.
@@ -122,6 +130,7 @@ never a licence to build — the same gate `orchestrate` applies to research.
 ## Audit — <repo> (<date>)
 
 **Scope:** <what was read>  ·  **Findings:** <N> raw → <M> vetted
+**Simplification:** <files read, hunks kept of how many, or skipped and why>
 
 ### Now
 1. <one line> — <file:line> — <why it matters, why cheap>
@@ -164,6 +173,9 @@ Two rules specific to audit-born briefs:
 - **One finding per brief.** Bundling "fix these six debt items" produces a brief
   nobody can mark done, and defeats the dependency order of a run.
 
+A picked simplification is a brief of its own, one per file or per group that changes together. It carries each change
+with its path and lines, as [`references/simplify.md`](references/simplify.md) says.
+
 Then hand off: `brief-run` for a batch, or inline for a 1–2 file fix.
 
 ## Several repos
@@ -181,6 +193,7 @@ unless the request says "briefs only". One repo keeps the procedure above.
 |---|---|---|
 | Recon, vetting, ranking, brief-writing | **opus** | judgment — the expensive half is deciding what is *not* real |
 | Finders (per lens) | **opus** | finding a fault is review |
+| `code-simplifier` | **opus** | whether a change keeps behaviour is review |
 | A sweep's agent (one per repo) | **opus** | it finds faults and writes briefs, the work of the two rows above |
 
 ## Failure modes

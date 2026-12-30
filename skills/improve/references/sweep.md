@@ -6,17 +6,18 @@
   criteria and returns drafts of briefs.
 - **The agent works in a copy,** so a builder can work in the checkout at the same time.
 - **A fault counts only with a script that shows it.** The controller runs each script again before it files anything.
-- **At most three briefs per repo.** The rest goes into a "left for later" list.
+- **At most three briefs per repo,** a simplification among them (step 6 below). The rest goes into a "left for later" list.
 - **The stop for a pick stays** (Step 5 of `SKILL.md`). It is skipped only when the owner's request says "briefs only".
 
 The page has four parts: the rules that bind every agent, the order page a repo gets, the controller's steps and the
-format of a draft. Three scripts in `${CLAUDE_PLUGIN_ROOT}/skills/improve/scripts/` do the mechanical work. Each takes
+format of a draft. Four scripts in `${CLAUDE_PLUGIN_ROOT}/skills/improve/scripts/` do the mechanical work. Each takes
 every path as an argument.
 
 | Script | Call | What it does |
 |---|---|---|
 | `copy.sh` | `bash copy.sh <repo> <copy>` | Writes the last commit's tracked files to `<copy>`, without `.git`, and links every `node_modules` folder into it. |
 | `slot.sh` | `bash slot.sh <slots> <seconds> <command…>` | Runs one heavy command at nice 10 with a time limit. As many run at a time as `<slots>/count` says, one without that file. |
+| `simplify-scope.mjs` | `node simplify-scope.mjs <repo>` | Prints the source files most worth simplifying, for the [simplification phase](simplify.md). |
 | `file-drafts.mjs` | `node file-drafts.mjs <drafts.md> --repo <repo> --names <file> [--write]` | Numbers a repo's drafts, wraps them, writes them into `corpus/briefs/` and adds the log entry. Without `--write` it only prints. |
 
 ## 1. The rules that bind every agent
@@ -176,15 +177,19 @@ At most 3 drafts, best first. End with your reply in the form part 1 gives, at m
 5. **Check each reply before you file.** Read every cited line again. Run every script again in a fresh copy. Run what
    the agent could only read, when this machine can. Drop what a decision, an approved design or an open brief covers.
    *Why:* an agent's draft is a claim, and only a second run makes it a finding.
-6. **Correct the open briefs an agent found wrong,** in place, each with a log entry. *Why:* a wrong brief costs a
+6. **Run the [simplification phase](simplify.md) for each repo,** after its agent has handed back and within the same
+   limit of agents. The repo's agent starts no agents, so this is yours. A picked file or group becomes a draft that you
+   write, in the format of part 4, added to the repo's drafts file. It takes one of the repo's three places, and a
+   proved fault goes before it. It needs no script that shows a fault. *Why:* it reports no fault.
+7. **Correct the open briefs an agent found wrong,** in place, each with a log entry. *Why:* a wrong brief costs a
    builder's whole run.
-7. **Present the checked drafts and stop for the pick,** as Step 5 of `SKILL.md` says. Skip the stop only when the
+8. **Present the checked drafts and stop for the pick,** as Step 5 of `SKILL.md` says. Skip the stop only when the
    request says "briefs only".
-8. **File.** Run `file-drafts.mjs` for each repo without `--write`, read what it prints, then run it with `--write`.
+9. **File.** Run `file-drafts.mjs` for each repo without `--write`, read what it prints, then run it with `--write`.
    It refuses a draft that holds a home path or a name from the names file, and then files none of that file's drafts.
    Tickets are made the way the machine's notes say. No script of this skill talks to a tracker.
-9. **Report:** how many drafts came in, how many were filed, what was dropped and why, the questions for the owner,
-   and the "left for later" lists.
+10. **Report:** how many drafts came in, how many were filed, what was dropped and why, each repo's simplification
+    line, the questions for the owner, and the "left for later" lists.
 
 ## 4. The format of a draft
 

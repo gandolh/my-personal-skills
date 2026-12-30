@@ -11,7 +11,7 @@ place, you see a plan, you say yes, and what was decided is written down.
 question goes to the project's wiki, a change to a screen gets drawn first, a big task gets split. Nothing starts before
 you approve.
 
-**Status:** Personal library, in daily use on its owner's projects. Version 0.113.0, 43 skills.
+**Status:** Personal library, in daily use on its owner's projects. Version 0.114.0, 43 skills.
 
 ## What it does
 
@@ -53,6 +53,7 @@ flowchart LR
 
 A brief is a file that describes one piece of work well enough for someone else to build it. `/orchestrate` only sends
 work on and never does it itself. [docs/user-flows.md](docs/user-flows.md) draws the four main flows step by step.
+`improve` also asks Anthropic's `code-simplifier` plugin what it would simplify, when that plugin is installed.
 
 ## Install
 
