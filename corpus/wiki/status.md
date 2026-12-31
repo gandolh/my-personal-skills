@@ -1,6 +1,6 @@
 ---
 summary: Snapshot of the skills library - on 2026-11-09 version 0.35.0 and the 26 briefs filed that day (02-27) with what each is for; after the grilling of 2026-11-10, the trackers, brief 27's library half at version 0.36.0 (the house-style skill and the plugin's hooks), brief 02's base-ui skill at version 0.37.0, brief 03's code-structure skill at version 0.38.0, house-style 1.0.0 at version 0.39.0, brief 24's Hallmark at version 0.40.0 (2026-11-11), the server wave's lessons folded into code-structure at version 0.43.0, and the UI wave's lessons folded into base-ui at version 0.44.0 with trackers 15 and 16 closed (2026-11-12), and the four history-driven releases of 2026-11-17 (briefs 32-35, v0.55.0 to v0.58.0) with three briefs waiting on the owner's pick (36-38). The entries of 2026-11-10 to 2026-11-25 are on pages of their own, and the last section has one line for each brief since 2026-12-01.
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 
 # Status
@@ -183,3 +183,4 @@ The entries of 2026-11-17 to 2026-11-25 (briefs 32 to 52, v0.55.0 to v0.68.2) ar
 - 2026-12-30: brief 161 done, `sprites` 1.2.0 in the libraries repository: scenes for the thirteen characters that had none, `brief-writer` and `code-finder` as new looks, and the sketcher's palette ([the outcome](../briefs/done/161-sprites-1-2-0-the-other-trades-and-two-new-looks.md)). No consumer has it yet; brief-board's briefs 59 and 61 are next there. Owner step: look at the new scenes.
 - 2026-12-30: brief 172 done, v0.114.0: `improve` picks a repo's long, often changed files and asks the `code-simplifier` agent, in a copy, what it would change; what survives the vetting is ranked with the other findings ([the outcome](../briefs/done/172-an-audit-asks-the-code-simplifier.md)). The phase itself has not run yet. Owner step: update the plugin.
 - 2026-12-31: brief 173 done, v0.115.0: the dependency audit reports an `.nvmrc` with no `mise.toml` in its folder or two different Node numbers, and `ship-brief` asks for the image check when `mise.toml` changes ([the outcome](../briefs/done/173-the-audit-reads-mise-toml.md)). This repo has its `mise.toml`; the other repos get theirs with task 174. Owner steps: update the plugin, then run the installer.
+- 2026-12-31: brief 174 done: a `mise.toml` with Node 26.15.0 stands beside each `.nvmrc` in 21 repos; ImbatranimOS gets its own from the controller ([the outcome](../briefs/done/174-every-repo-has-a-mise-toml.md)). Owner steps: the pushes.
