@@ -1965,3 +1965,9 @@ and 61 are named there now.
 
 A page dated today fails the check in the first two hours of a day in Romania:
 [the todo](todos/the-date-check-counts-in-utc.md).
+
+## [2026-12-31] decision | A Node version stands in .nvmrc and in mise.toml
+
+The owner's words: "Make them use the nvmrc and mise to cover for more people". Tasks
+[173](briefs/todo/173-the-audit-reads-mise-toml.md) (the audit watches that the two agree) and
+[174](briefs/todo/174-every-repo-has-a-mise-toml.md) (the file goes into every active repo) are filed.
