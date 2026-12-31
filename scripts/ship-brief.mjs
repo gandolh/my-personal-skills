@@ -175,7 +175,7 @@ export function auditorReasons(diff) {
 }
 
 const DOCKERFILE = /(?:^|\/)(?:Dockerfile|Containerfile)[^/]*$/;
-const LOCKFILE = /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|\.nvmrc)$/;
+const LOCKFILE = /(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|\.nvmrc|mise\.toml)$/;
 
 export function imageReason(changed, tracked) {
   if (!tracked.some((f) => DOCKERFILE.test(f))) return null;

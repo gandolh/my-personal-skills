@@ -260,6 +260,7 @@ describe("ship-brief", { concurrency: 4 }, () => {
     assert.match(r.out, /^ due {2}image +\.nvmrc changed: node \S+check-image\.mjs /m);
     assert.match(r.out, /^Pushed 1 commit/m);
     assert.equal(imageReason(["web/package-lock.json"], ["infrastructure/Dockerfile"]), "web/package-lock.json");
+    assert.equal(imageReason(["web/mise.toml"], ["Dockerfile"]), "web/mise.toml");
     assert.equal(imageReason(["package-lock.json"], ["package.json"]), null, "a repo with no image");
     assert.equal(imageReason(["src/a.ts"], ["Dockerfile"]), null);
   });

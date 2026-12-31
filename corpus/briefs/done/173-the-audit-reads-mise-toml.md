@@ -53,3 +53,32 @@ All settled. None is open.
 
 - A repo with 26.15.0 in one file and 26.14.0 in the other gets one finding that names both.
 - `npm run check` exits 0. A patch or a minor release, as the repo's rule says.
+
+## Outcome (2026-12-31)
+
+The audit reads `mise.toml`, in a commit ending in `(brief 173)`, as v0.115.0. It is a minor release, for a new rule.
+This repo has its own `mise.toml` with `node = "26.15.0"`.
+
+**The run here shows the comparison of the two files only.** nodejs.org and endoflife.date are refused in this
+session, so the script exits 2 and no release list was read. The security-release check of a `mise.toml` Node ran on
+the tests' fixtures only.
+
+- This repo: no finding about `.nvmrc` or `mise.toml`. It reports four moderate npm findings in
+  `house-style/package-lock.json`, which this task doesn't touch.
+- A scratch clone of `oriel`: with no `mise.toml`, one finding, "no mise.toml beside it". With `26.14.0` in it, one
+  finding, "node@26.14.0 .nvmrc says 26.15.0". With `26.15.0`, none.
+
+**Choices the brief left open:**
+
+- The finding stands on the `mise.toml` line and takes that file's number: `node@<mise.toml's> .nvmrc says <other>`.
+- A leading `v` doesn't count. `26.15` and `26.15.0` are two different numbers.
+- A word such as `lts` that differs from `.nvmrc` gets the finding and the floating `unchecked` line.
+- `[tools.node]`, a list, and a dotted or inline `tools` key with `node` are listed as `unchecked`, "not a single
+  version".
+- An accepted `node@<version>` covers these findings too, as it covers every finding with that name and version.
+
+The existing tests' repos that have an `.nvmrc` got a `mise.toml` with the same number, so their expected lines stay.
+
+**Not checked here:** `mise` isn't installed, so this repo's `mise.toml` was not tried with it. Owner step: in a fresh
+clone, `mise install` and `node --version` show 26.15.0. Then update the plugin and run
+`node scripts/install-agents.mjs`, for the builder's changed line.

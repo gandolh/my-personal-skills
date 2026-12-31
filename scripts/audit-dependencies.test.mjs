@@ -42,6 +42,7 @@ const appFiles = {
   "infrastructure/Dockerfile": "old-node.Dockerfile.fixture",
   "infrastructure/compose.yaml": "compose.yaml.fixture",
   ".nvmrc": "nvmrc.fixture",
+  "mise.toml": { text: '[tools]\nnode = "24"\n' },
 };
 
 const advisory = (id, ghsa, title, severity, vulnerable_versions) => ({
@@ -386,7 +387,11 @@ describe("audit-dependencies", () => {
   it("exits 0 with nothing on stdout when every tracked file is clean, ignoring untracked ones", async () => {
     const clean = repo(
       "clean",
-      { Dockerfile: { text: "FROM node:24.24.0-alpine3.22\n" }, ".nvmrc": { text: "v24.24.0\n" } },
+      {
+        Dockerfile: { text: "FROM node:24.24.0-alpine3.22\n" },
+        ".nvmrc": { text: "v24.24.0\n" },
+        "mise.toml": { text: '[tools]\nnode = "24.24.0"\n' },
+      },
       { "old/Dockerfile": { text: "FROM node:18.0.0-buster\n" }, "package-lock.json": "package-lock.json.fixture" },
     );
     const s = await serve();
@@ -421,6 +426,79 @@ describe("audit-dependencies", () => {
       `unchecked ${dir} compose.yaml:5 \${{ matrix.db }}: ${why}`,
     ]);
     assert.equal(r.code, 0, r.err);
+  });
+
+  const nodeRepo = async (name, files) => {
+    const dir = repo(name, Object.fromEntries(Object.entries(files).map(([to, text]) => [to, { text }])));
+    const s = await serve();
+    const r = await run(envFor(s.base), dir);
+    await s.close();
+    return { ...r, dir, lines: r.out ? r.out.split("\n") : [] };
+  };
+  const mise = (node) => `[tools]\nnode = ${node}\n`;
+  const behind = (count) => `${count} behind 24.24.0 (${day(-7)})`;
+
+  it("names both numbers when mise.toml and .nvmrc differ, and checks both for security releases", async () => {
+    const r = await nodeRepo("mise-differs", { ".nvmrc": "26.15.0\n", "mise.toml": mise('"26.14.0"') });
+    assert.equal(r.code, 1, r.err);
+    assert.deepEqual(r.lines, [`${r.dir} node mise.toml:2 - node@26.14.0 .nvmrc says 26.15.0`]);
+    const old = await nodeRepo("mise-old", { ".nvmrc": "24.24.0\n", "mise.toml": mise('"24.22.1"') });
+    assert.deepEqual(old.lines, [
+      `${old.dir} node mise.toml:2 - node@24.22.1 .nvmrc says 24.24.0`,
+      `${old.dir} node mise.toml:2 - node@24.22.1 2 security releases behind 24.24.0 (${day(-7)})`,
+    ]);
+  });
+
+  it("checks a Node that stands equal in both files once, in the plain and the table form", async () => {
+    for (const [name, node] of [
+      ["mise-plain", '"24.22.1" # pinned'],
+      ["mise-table", "{ version = '24.22.1' }"],
+    ]) {
+      const r = await nodeRepo(name, { ".nvmrc": "v24.22.1\n", "mise.toml": mise(node) });
+      assert.deepEqual(r.lines, [`${r.dir} node .nvmrc:1 - node@24.22.1 ${behind("2 security releases")}`]);
+    }
+    const table = await nodeRepo("mise-table-differs", { ".nvmrc": "26.15.0\n", "mise.toml": mise('{ version = "26.14.0" }') });
+    assert.deepEqual(table.lines, [`${table.dir} node mise.toml:2 - node@26.14.0 .nvmrc says 26.15.0`]);
+  });
+
+  it("reports an .nvmrc with no mise.toml in its folder, and pairs the files folder by folder", async () => {
+    const r = await nodeRepo("mise-folders", {
+      ".nvmrc": "26.15.0\n",
+      "web/.nvmrc": "26.15.0\n",
+      "web/mise.toml": mise('"26.14.0"'),
+      "api/.nvmrc": "26.14.0\n",
+      "api/mise.toml": mise('"26.14.0"'),
+    });
+    assert.deepEqual(r.lines, [
+      `${r.dir} node .nvmrc:1 - node@26.15.0 no mise.toml beside it`,
+      `${r.dir} node web/mise.toml:2 - node@26.14.0 .nvmrc says 26.15.0`,
+    ]);
+  });
+
+  it("checks a mise.toml that has no .nvmrc beside it, and leaves one with no node line alone", async () => {
+    const r = await nodeRepo("mise-alone", {
+      "mise.toml": mise('"24.22.1"'),
+      "web/.nvmrc": "26.15.0\n",
+      "web/mise.toml": '[tools]\nrust = "1.100.1"\n\n[env]\nnode = "20.0.0"\n',
+    });
+    assert.deepEqual(r.lines, [`${r.dir} node mise.toml:2 - node@24.22.1 ${behind("2 security releases")}`]);
+  });
+
+  it("lists a floating or unreadable Node in mise.toml as unchecked", async () => {
+    const r = await nodeRepo("mise-floating", {
+      "mise.toml": mise('"lts"'),
+      "a/mise.toml": mise('["26.15.0", "24.24.0"]'),
+      "b/mise.toml": '[tools.node]\nversion = "24.22.1"\n',
+      "c/.nvmrc": "26\n",
+      "c/mise.toml": mise('"26"'),
+    });
+    assert.equal(r.code, 0, r.err);
+    assert.deepEqual(r.lines, [
+      `unchecked ${r.dir} a/mise.toml:2 node = ["26.15.0", "24.24.0"]: not a single version`,
+      `unchecked ${r.dir} b/mise.toml:1 [tools.node]: not a single version`,
+      `unchecked ${r.dir} c/.nvmrc:1 26: floating Node version`,
+      `unchecked ${r.dir} mise.toml:2 lts: floating Node version`,
+    ]);
   });
 
   it("prints the usage and exits 2 with no repo, a flag or a folder that isn't a git checkout", async () => {

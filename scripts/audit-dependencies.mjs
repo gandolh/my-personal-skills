@@ -11,9 +11,11 @@ Audits the dependencies in each git checkout's tracked files, read-only:
                                  docs site reaches the package through its dependencies, else "build"
   Cargo.lock, uv.lock,           OSV querybatch, registry packages and exact pins only: the advisory
   requirements*.txt              and the first fixed version
-  FROM and image: lines, .nvmrc  a Node older than its line's last security release (nodejs.org); a
-                                 Node, Debian, Alpine, Ubuntu or NixOS release out of support or
+  FROM and image: lines, .nvmrc, a Node older than its line's last security release (nodejs.org); a
+  mise.toml                      Node, Debian, Alpine, Ubuntu or NixOS release out of support or
                                  within 60 days of it (endoflife.date)
+  .nvmrc, mise.toml              an .nvmrc with no mise.toml in its folder, or a mise.toml there
+                                 whose node under [tools] is another number
   electron, playwright-core      an Electron line out of support (endoflife.date); a Chromium more
                                  than 6 majors behind Chrome (Playwright's browser list, from npm)
 stdout: one line per finding, "<repo> <kind> <file>[:<line>] <severity|-> <package>@<version> <detail>",
@@ -554,18 +556,64 @@ async function checkImage(ctx, where, ref) {
   if (floating.length) ctx.note(where, `${ref}: floating ${floating.join(" and ")}`);
 }
 
-async function checkNvmrc(ctx, file, text) {
-  const value =
-    text
-      .split("\n")
-      .map((l) => l.trim())
-      .find(Boolean) ?? "";
-  const where = `${file}:1`;
-  const version = /^v?(\d+(?:\.\d+){0,2})$/.exec(value)?.[1];
+const nvmrcValue = (text) =>
+  text
+    .split("\n")
+    .map((l) => l.trim())
+    .find(Boolean) ?? "";
+const nodeNumber = (value) => /^v?(\d+(?:\.\d+){0,2})$/.exec(value)?.[1];
+
+async function checkNodeValue(ctx, where, value) {
+  const version = nodeNumber(value);
   const floating = [];
   if (version) await checkNode(ctx, where, version, floating);
   else floating.push("Node version");
   if (floating.length) ctx.note(where, `${value}: floating ${floating.join(" and ")}`);
+}
+
+function miseNode(text) {
+  let table = "";
+  for (const [i, raw] of text.split("\n").entries()) {
+    const line = i + 1;
+    const content = raw.trim();
+    const header = /^\[\[?\s*([^\][]*?)\s*\]\]?\s*(?:#.*)?$/.exec(content);
+    if (header) {
+      table = header[1];
+      if (table === "tools.node") return { line, other: content };
+      continue;
+    }
+    if (table === "" && /^(tools\.node\b|tools\s*=.*\bnode\b)/.test(content)) return { line, other: content };
+    const value = table === "tools" ? /^(["']?)node\1\s*=\s*(.*)$/.exec(content)?.[2] : undefined;
+    if (value === undefined) continue;
+    const inline = /^\{(.*)\}\s*(?:#.*)?$/.exec(value)?.[1];
+    const version =
+      inline === undefined
+        ? /^(["'])([^"']*)\1\s*(?:#.*)?$/.exec(value)?.[2]
+        : /(?:^|,)\s*version\s*=\s*(["'])([^"']*)\1/.exec(inline)?.[2];
+    return version === undefined ? { line, other: content } : { line, version };
+  }
+  return undefined;
+}
+
+async function checkNvmrc(ctx, file, text, hasMise) {
+  const value = nvmrcValue(text);
+  const where = `${file}:1`;
+  if (!hasMise) ctx.finding("node", where, "-", "node", nodeNumber(value) ?? value, "no mise.toml beside it");
+  await checkNodeValue(ctx, where, value);
+}
+
+async function checkMise(ctx, file, text, nvmrc) {
+  const node = miseNode(text);
+  if (!node) return;
+  const where = `${file}:${node.line}`;
+  if (node.other !== undefined) return ctx.note(where, `${node.other}: not a single version`);
+  const own = nodeNumber(node.version) ?? node.version;
+  if (nvmrc !== undefined) {
+    const pinned = nodeNumber(nvmrc) ?? nvmrc;
+    if (own === pinned) return;
+    ctx.finding("node", where, "-", "node", own, `.nvmrc says ${pinned}`);
+  }
+  await checkNodeValue(ctx, where, node.version);
 }
 
 function context(repo) {
@@ -643,7 +691,17 @@ async function auditRepo(repo) {
 
   for (const file of files) {
     const name = basename(file);
-    if (name === ".nvmrc") await ctx.attempt("lockfile", file, () => checkNvmrc(ctx, file, read(file)));
+    const beside = (other) => join(dirname(file), other);
+    if (name === ".nvmrc") {
+      const hasMise = files.includes(beside("mise.toml"));
+      await ctx.attempt("lockfile", file, () => checkNvmrc(ctx, file, read(file), hasMise));
+    }
+    if (name === "mise.toml") {
+      const nvmrc = beside(".nvmrc");
+      await ctx.attempt("lockfile", file, () =>
+        checkMise(ctx, file, read(file), files.includes(nvmrc) ? nvmrcValue(read(nvmrc)) : undefined),
+      );
+    }
     if (!isDockerfile(name) && !isYaml(name)) continue;
     let refs = [];
     await ctx.attempt("lockfile", file, async () => {

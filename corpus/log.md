@@ -1969,5 +1969,11 @@ A page dated today fails the check in the first two hours of a day in Romania:
 ## [2026-12-31] decision | A Node version stands in .nvmrc and in mise.toml
 
 The owner's words: "Make them use the nvmrc and mise to cover for more people". Tasks
-[173](briefs/todo/173-the-audit-reads-mise-toml.md) (the audit watches that the two agree) and
+[173](briefs/done/173-the-audit-reads-mise-toml.md) (the audit watches that the two agree) and
 [174](briefs/todo/174-every-repo-has-a-mise-toml.md) (the file goes into every active repo) are filed.
+
+## [2026-12-31] done | Brief 173 - the audit reads mise.toml
+
+v0.115.0: `scripts/audit-dependencies.mjs` reports an `.nvmrc` with no `mise.toml` beside it and two different Node
+numbers, and checks the Node in `mise.toml` for security releases. This repo has a `mise.toml`. See
+[the brief](briefs/done/173-the-audit-reads-mise-toml.md).

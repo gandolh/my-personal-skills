@@ -26,7 +26,8 @@ What it reads, and from where:
 |---|---|---|
 | `package-lock.json` | `npm audit --json --package-lock-only` | each advisory on each version, marked `app` or `build` |
 | `Cargo.lock`, `uv.lock`, `requirements*.txt` | OSV's `querybatch` | the advisory and the first fixed version |
-| `FROM` and `image:` lines, `.nvmrc` | Node's release list, endoflife.date | a Node older than its line's last security release; a Node, Debian, Alpine, Ubuntu or NixOS release out of support or within 60 days of it |
+| `FROM` and `image:` lines, `.nvmrc`, `mise.toml` | Node's release list, endoflife.date | a Node older than its line's last security release; a Node, Debian, Alpine, Ubuntu or NixOS release out of support or within 60 days of it |
+| `.nvmrc` and the `mise.toml` in its folder | the two files | an `.nvmrc` with no `mise.toml` beside it, or two different Node numbers |
 | `electron`, `playwright-core` in a lockfile | endoflife.date, Playwright's browser list | an Electron line out of support; a Chromium more than six majors behind Chrome |
 
 Each finding is one line on stdout: `<repo> <kind> <file>[:<line>] <severity> <package>@<version> <detail>`, with
@@ -52,6 +53,17 @@ A package moves for one of three reasons:
 3. A fix this repo needs, for a bug it hits or a feature a brief needs.
 
 A newer version alone is not a reason. Each move in a brief names its reason.
+
+A Node version stands in two files, `.nvmrc` for nvm and `mise.toml` for mise, and a move changes both:
+
+```toml
+[tools]
+node = "26.15.0"
+```
+
+The number is written out twice. A `mise.toml` that reads `.nvmrc` stops with "not trusted" until each person who
+clones the repo runs `mise trust`. Of `mise.toml`, the script reads `node` under `[tools]` only, as `"x"` or
+`{ version = "x" }`, and lists another form as `unchecked`.
 
 ## 3. Move it
 

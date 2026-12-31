@@ -11,7 +11,7 @@ Filed 2026-12-31 from the owner's words: "Make them use the nvmrc and mise to co
 ## Context
 
 Whoever clones a repo should get its Node, with nvm or with mise. Every active repo has `.nvmrc` with 26.15.0. mise doesn't read
-that file by itself, and [task 173](173-the-audit-reads-mise-toml.md) says why the number is written twice.
+that file by itself, and [task 173](../done/173-the-audit-reads-mise-toml.md) says why the number is written twice.
 
 ## Decisions
 
